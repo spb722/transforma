@@ -1,17 +1,37 @@
-name: Publish Docker images
+# Test → build → deploy.
+#
+#   push to main      runs the tests, builds both images, tags them with the commit SHA (and
+#                     `latest`), then deploys that SHA to the server.
+#   v* tag            builds and tags a release image. Never deploys.
+#   Run workflow      (Actions tab) with a version: redeploys an image that was already built,
+#                     e.g. the SHA of the last good commit. That is the manual rollback.
+#
+# The server checks itself after every deploy (scripts/deploy.sh) and goes back to the
+# previous version on its own if the new one does not answer its health check.
+name: Build and deploy
 
 on:
   push:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Commit SHA to deploy (full 40 characters). Leave empty to build and deploy the latest main.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
   packages: write
 
 jobs:
+  test:
+    if: inputs.version == ''
+    uses: ./.github/workflows/test.yml
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -38,12 +58,15 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Every build also gets its full commit SHA as a tag. `latest` is overwritten each time,
+      # the SHA tags are not — they are what deploys and rollbacks point at.
       - uses: docker/metadata-action@v6
         id: meta
         with:
           images: ghcr.io/${{ steps.repo.outputs.owner }}/transforma-${{ matrix.image }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,format=long,prefix=
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
 
@@ -57,3 +80,49 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    needs: build
+    # Runs after a successful build of main, or alone for a manual "deploy this version".
+    if: always() && (needs.build.result == 'success' && github.ref == 'refs/heads/main' || inputs.version != '' && needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    # One deploy at a time; a second merge waits for the first deploy to finish.
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://transforma.duckdns.org
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pick the version
+        id: version
+        env:
+          INPUT: ${{ inputs.version }}
+        run: |
+          VERSION="${INPUT:-$GITHUB_SHA}"
+          if ! [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Version must be a full 40-character commit SHA, got '$VERSION'"; exit 1
+          fi
+          echo "sha=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Set up SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          # Pinned host key: the server is checked against a saved fingerprint, never trusted blindly.
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      # The script is sent from this commit over SSH, so the server always runs the current
+      # version of it, even when redeploying an older image.
+      - name: Deploy ${{ steps.version.outputs.sha }}
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" \
+            'bash -s' -- "${{ steps.version.outputs.sha }}" < scripts/deploy.sh

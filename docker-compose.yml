@@ -23,10 +23,19 @@ services:
 
   # Passkey auth + per-user data (Node, no framework).
   # image: prebuilt (docker compose pull). build: from source (docker compose up --build).
+  # TAG picks a built version (a commit SHA); unset means latest. scripts/deploy.sh sets it.
   api:
-    image: ghcr.io/spb722/transforma-api:latest
+    image: ghcr.io/spb722/transforma-api:${TAG:-latest}
     build: ./api
     restart: unless-stopped
+    # "Healthy" means the API answers. The web container waits for it, and deploys use the
+    # same endpoint to decide whether to keep a new version or go back.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
     env_file: .env
     environment:
       - PORT=3000            # internal port (nginx proxies here) — do not change
@@ -41,7 +50,7 @@ services:
   # Builds the React frontend (multi-stage) and serves it, proxying /api → api
   # and the exercise media from the shared volume. Single origin for passkeys.
   web:
-    image: ghcr.io/spb722/transforma-web:latest
+    image: ghcr.io/spb722/transforma-web:${TAG:-latest}
     build:
       context: .
       dockerfile: web/Dockerfile
@@ -50,7 +59,7 @@ services:
       media:
         condition: service_completed_successfully
       api:
-        condition: service_started
+        condition: service_healthy
     ports:
       - "${WEB_PORT:-8080}:80"
     volumes:
