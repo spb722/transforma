@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkInForm, markSent, refreshDraft, sameForm, saveProblem } from './check-in-form.js'
+import { checkInForm, markSent, refreshDraft, sameForm, saveProblem, checkInSummary } from './check-in-form.js'
 
 const report = { id: 'c1', version: 2, adherence: 'some', weightValue: 74.5, weightUnit: 'lb', notes: 'Knee sore' }
 
@@ -66,5 +66,19 @@ describe('why a save failed', () => {
   it('passes on what the server says needs fixing', () => {
     expect(saveProblem({ status: 422, message: 'Add at least one meal' })).toBe('Add at least one meal')
     expect(saveProblem({ status: 422, message: 'Please correct the highlighted fields', fields: { notes: 'must be 0–2000 characters' } })).toBe('Please correct the highlighted fields: notes must be 0–2000 characters')
+  })
+})
+
+describe('checkInSummary', () => {
+  const report = { weekStart: '2026-12-21', adherence: 'mostly', needsReview: true }
+  it('describes this week', () => {
+    expect(checkInSummary(null, '2026-12-21', false)).toBe('You have not sent one this week.')
+    expect(checkInSummary(null, '2026-12-21', true)).toBe('No check-in for this week.')
+    expect(checkInSummary(report, '2026-12-21', false)).toBe('Followed most of it · Your trainer has not reviewed it yet')
+    expect(checkInSummary({ ...report, needsReview: false }, '2026-12-21', true)).toBe('Followed most of it')
+  })
+  it('never passes an older report off as this week’s', () => {
+    expect(checkInSummary(report, '2026-12-28', false)).toMatch(/^You have not sent one this week\. Last one, week of Mon, 21 Dec( 2026)?: followed most of it · Your trainer has not reviewed it yet$/)
+    expect(checkInSummary(report, '2026-12-28', true)).toMatch(/^No check-in for this week\. Last one, week of Mon, 21 Dec( 2026)?: followed most of it · needs your review$/)
   })
 })

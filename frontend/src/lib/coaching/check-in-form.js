@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { followed, niceDay } from './words.js'
 
 // A new form has no answer chosen: a preselected one would be sent as if the client had said it.
 export function checkInForm(report) {
@@ -52,4 +53,14 @@ export function useDraft(key, readSaved) {
     sent: draft => setState(current => markSent(current, key, draft)),
     takeSaved: () => { const saved = readSaved(); setState({ key, base: saved, draft: saved }) }
   }
+}
+
+// The server sends the latest report, whichever week it is from.
+export function checkInSummary(report, weekStart, trainer) {
+  const waiting = !report?.needsReview ? '' : trainer ? ' · needs your review' : ' · Your trainer has not reviewed it yet'
+  if (report?.weekStart === weekStart) return followed(report.adherence) + waiting
+  const none = trainer ? 'No check-in for this week.' : 'You have not sent one this week.'
+  if (!report) return none
+  const answer = followed(report.adherence)
+  return `${none} Last one, week of ${niceDay(report.weekStart)}: ${answer[0].toLowerCase()}${answer.slice(1)}${waiting}`
 }

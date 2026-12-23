@@ -8,9 +8,10 @@ import ContactClient from '../../components/coaching/ContactClient.jsx'
 import TodayWorkoutCard from '../../components/coaching/TodayWorkoutCard.jsx'
 import WorkoutDetails from '../../components/coaching/WorkoutDetails.jsx'
 import OneTimeWorkout from '../../components/coaching/OneTimeWorkout.jsx'
-import { dateInZone } from '../../lib/coaching/dates.js'
-import { followed, niceDay, zoneNote } from '../../lib/coaching/words.js'
+import { dateInZone, mondayInZone } from '../../lib/coaching/dates.js'
+import { loadProblem, niceDay, zoneNote } from '../../lib/coaching/words.js'
 import { Button, Skeleton } from '../../components/ui.jsx'
+import { checkInSummary } from '../../lib/coaching/check-in-form.js'
 import { confirmSheet } from '../../sheets.jsx'
 import { ownAssignmentSchedule } from '../../lib/coaching/schedule.js'
 
@@ -89,11 +90,7 @@ export default function ClientWorkspace({ mode }) {
   const planText = () => workspace.workout ? `${workspace.workout.content.name} · ${workspace.workout.content.days.length} training ${workspace.workout.content.days.length === 1 ? 'day' : 'days'}` : 'No weekly plan yet. One-time workouts show in the schedule.'
   const planPanel = () => <section className="coaching-panel"><h2>Workout plan</h2><p>{planText()}</p><div className="coaching-actions">{active && <><Button onClick={() => open('workout')}>{workspace.workout ? 'Edit weekly plan' : 'Send a weekly plan'}</Button><Button onClick={() => setAssignDate(today)}>Add a workout for one date</Button></>}</div>{startError && <p className="coaching-error" role="alert">{startError}</p>}</section>
   const dietPanel = () => <section className="coaching-panel"><h2>Diet</h2><p>{workspace.diet ? `${workspace.diet.content.name} · Updated ${niceDay(dateInZone(new Date(workspace.diet.publishedAt), workspace.relationship.timeZone))}` : trainer ? 'No diet sent yet.' : 'Your trainer has not sent a diet yet.'}</p><div className="coaching-actions">{trainer ? <Button onClick={() => open('diet')}>{workspace.diet ? 'Edit diet' : 'Assign diet'}</Button> : workspace.diet ? <Button onClick={() => open('diet')}>View diet</Button> : null}</div></section>
-  const checkInPanel = () => {
-    const report = workspace.checkIn
-    const waiting = !report?.needsReview ? '' : trainer ? ' · needs your review' : ' · Your trainer has not reviewed it yet'
-    return <section className="coaching-panel"><h2>Weekly check-in</h2><p>{report ? `${followed(report.adherence)}${waiting}` : trainer ? 'No check-in for this week.' : 'You have not sent one this week.'}</p><Button onClick={() => open('check-in')}>{trainer ? 'Review check-in' : 'Open check-in'}</Button></section>
-  }
+  const checkInPanel = () => <section className="coaching-panel"><h2>Weekly check-in</h2><p>{checkInSummary(workspace.checkIn, mondayInZone(new Date(), workspace.relationship.timeZone), trainer)}</p><Button onClick={() => open('check-in')}>{trainer ? 'Review check-in' : 'Open check-in'}</Button></section>
   const feesPanel = () => {
     const unpaid = workspace.fees?.filter(x => x.status === 'unpaid').length || 0
     const overdue = workspace.fees?.filter(x => x.overdue).length || 0
@@ -111,7 +108,7 @@ export default function ClientWorkspace({ mode }) {
   const eyebrow = trainer ? 'Client workspace' : workspace?.trainer?.displayName ? `With ${workspace.trainer.displayName}` : 'Coaching'
   return <CoachingShell mode={mode} title={title} eyebrow={eyebrow} action={<Button onClick={() => nav(trainer ? '/studio' : '/coaching')}>Back</Button>}>
     {workspaceError && <section className="coaching-panel">
-      <p className="coaching-error" role="alert">{workspaceError.message || 'Could not load this page.'}</p>
+      <p className="coaching-error" role="alert">{loadProblem(workspaceError) || 'Could not load this page.'}</p>
       {workspace && <p className="coaching-muted">Showing what was last loaded. It may be out of date.</p>}
       <div className="coaching-actions"><Button disabled={refreshing} onClick={refreshWorkspace}>Try again</Button></div>
     </section>}

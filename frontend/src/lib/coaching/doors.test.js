@@ -8,6 +8,9 @@ describe('landingPath', () => {
     expect(landingPath({ id: 'old-cache' })).toBe('/home')
     expect(landingPath(null)).toBe('/home')
   })
+  it('returns a trainer to the workout they are in the middle of', () => {
+    expect(landingPath({ id: 't', capabilities: { trainer: true } }, true)).toBe('/workout')
+  })
 })
 
 describe('coachingDoor', () => {

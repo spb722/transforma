@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { feeEvent, followed, niceDay, niceTime, zoneNote } from './words.js'
+import { feeEvent, followed, loadProblem, niceDay, niceTime, zoneNote } from './words.js'
 
 const now = new Date('2026-12-23T10:29:00.751Z')
 
@@ -27,5 +27,13 @@ describe('everyday words and dates', () => {
     expect(['created', 'confirmed', 'corrected', 'voided'].map(feeEvent)).toEqual(['Fee added', 'Payment confirmed', 'Payment undone', 'Fee cancelled'])
     expect(followed('other')).toBe('other')
     expect(feeEvent('other')).toBe('other')
+  })
+})
+
+describe('loadProblem', () => {
+  it('explains a lost connection instead of showing the browser’s own words', () => {
+    expect(loadProblem(new TypeError('Failed to fetch'))).toBe('Could not connect. Check your internet, then try again.')
+    expect(loadProblem({ status: 503, message: 'x' })).toBe('The server is not answering right now. Try again in a moment.')
+    expect(loadProblem({ status: 404, message: 'Record not found' })).toBe('Record not found')
   })
 })

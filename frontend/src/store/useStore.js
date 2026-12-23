@@ -55,6 +55,7 @@ export const useStore = create((set, get) => {
     set({ S })
     if (MOBILE) nativePersist()
     if (push && get().user) {
+      set({ synced: false })
       clearTimeout(pushTm)
       pushTm = setTimeout(() => get().pushState(), 1500)
     }
@@ -92,6 +93,8 @@ export const useStore = create((set, get) => {
     S: (() => { const s = loadState(); registerCustom(s.customEx); return s })(),
     user: (() => { try { return JSON.parse(localStorage.getItem('gym_user')) || null } catch { return null } })(),
     ready: false,
+    // True only while the server is known to hold exactly what is on this device.
+    synced: false,
     // Instance capabilities from GET /api/config. `config.coach` is present only when the
     // owner has both enabled the Coach and connected a provider — every Coach entry point in
     // the app hangs off it, so an unconfigured instance renders exactly what it always did.
@@ -111,7 +114,7 @@ export const useStore = create((set, get) => {
     setUser(u) {
       const previousId = get().user?.id || localStorage.getItem(OWNER)
       const nextId = u?.id || null
-      if (get().user?.id !== nextId) userGeneration += 1
+      if (get().user?.id !== nextId) { userGeneration += 1; set({ synced: false }) }
       // Only unowned guest data can migrate into a newly created profile.
       if (previousId && previousId !== nextId) {
         clearTimeout(pushTm)
@@ -134,12 +137,15 @@ export const useStore = create((set, get) => {
       const userId = get().user.id, generation = userGeneration
       clearTimeout(pushTm)
       try {
-        await api('/api/data', { method: 'PUT', body: JSON.stringify({ state: get().S }) })
-        if (currentUser(userId, generation)) localStorage.removeItem('gym_dirty')
+        const sent = get().S
+        await api('/api/data', { method: 'PUT', body: JSON.stringify({ state: sent }) })
+        if (!currentUser(userId, generation)) return
+        localStorage.removeItem('gym_dirty')
+        if (get().S === sent) set({ synced: true })
       } catch (e) {
         if (!currentUser(userId, generation)) return
         if (e.status === 401) clearLocalSession()
-        else localStorage.setItem('gym_dirty', '1')
+        else { localStorage.setItem('gym_dirty', '1'); set({ synced: false }) }
       }
     },
     async pullState() {
@@ -155,9 +161,13 @@ export const useStore = create((set, get) => {
           const next = Object.assign(clone(DEF), state)
           if (active) next.active = active
           persist(next, false)
-        } else if (dirty || hasData(S)) { await get().pushState() }
+          set({ synced: true })
+        } else if (dirty || hasData(S)) await get().pushState()
+        else set({ synced: true })
       } catch (e) {
-        if (e.status === 401 && currentUser(userId, generation)) clearLocalSession()
+        if (!currentUser(userId, generation)) return
+        if (e.status === 401) clearLocalSession()
+        else set({ synced: false })
       }
     },
 

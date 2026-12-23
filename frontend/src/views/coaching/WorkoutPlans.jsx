@@ -12,6 +12,7 @@ import { coachingApi, coachingMutation, retryableCoachingMutation } from '../../
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { planProblem } from '../../lib/coaching/plan-edit.js'
 import { normalizeWorkoutDraft, personalPlanSource, starterPlanSource } from '../../lib/coaching/plan-sources.js'
+import { loadProblem } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
 import { confirmSheet } from '../../sheets.jsx'
 import { Button, StatusBadge, ConflictBanner } from '../../components/ui.jsx'
@@ -76,6 +77,7 @@ function ClientWorkoutPlans({ relationshipId }) {
   const [status, setStatus] = useState('')
   const [removingPlan, setRemovingPlan] = useState(false)
   const [loadError, setLoadError] = useState('')
+  const [loadTry, setLoadTry] = useState(0)
   const [showAllUpcoming, setShowAllUpcoming] = useState(false)
   const [view, setView] = useState('overview') // overview: the client's plan · choose: pick a plan · edit: check it, then send
   const [importOpen, setImportOpen] = useState(false)
@@ -102,10 +104,11 @@ function ClientWorkoutPlans({ relationshipId }) {
   useEffect(() => {
     let active = true
     initializedFor.current = null
-    loadTrainerWorkspace(relationshipId).catch(error => { if (active) setLoadError(error.message) })
+    setLoadError('')
+    loadTrainerWorkspace(relationshipId).catch(error => { if (active) setLoadError(loadProblem(error)) })
     refreshSources()
     return () => { active = false }
-  }, [relationshipId, loadTrainerWorkspace])
+  }, [relationshipId, loadTrainerWorkspace, loadTry])
 
   useEffect(() => {
     if (!trainerWorkspace || trainerWorkspace.relationship?.id !== relationshipId || initializedFor.current === relationshipId) return
@@ -125,7 +128,7 @@ function ClientWorkoutPlans({ relationshipId }) {
     if (!occurrenceConflicts[editingOccurrence.id]) setOccurrenceErrors(current => ({ ...current, [editingOccurrence.id]: '' }))
   }
   const fullName = trainerWorkspace?.client?.name || 'your client'
-  const clientName = fullName.split(' ')[0]
+  const clientName = trainerWorkspace ? fullName.split(' ')[0] : fullName
   const occurrenceDirty = !!occurrenceEditDraft && JSON.stringify(occurrenceEditDraft) !== JSON.stringify(occurrenceDraft(editingOccurrence))
   // Both editors can be open on this page, and the router keeps one guard, so they share it.
   useLeaveGuard(dirty || occurrenceDirty, { message: dirty ? `This plan has not been sent to ${clientName}. Your changes will be lost.` : 'Your change to one workout has not been saved. It will be lost.' })
@@ -191,10 +194,10 @@ function ClientWorkoutPlans({ relationshipId }) {
     setPublishConflict(false)
     try {
       const published = await save(() => retryableCoachingMutation('/plans/publish', { relationshipId, kind: 'workout', expectedVersion: trainerWorkspace?.workoutAssignmentVersion || 0, sourceTemplateId, content: draft }))
-      const workspace = await loadTrainerWorkspace(relationshipId)
+      setDirty(false)   // it is with the client now, whatever happens to the refresh below
+      const workspace = await loadTrainerWorkspace(relationshipId).catch(() => { throw new Error(`Sent to ${clientName}, but this page could not refresh, so it may show the old schedule. Check your connection.`) })
       if (workspace?.workout?.revisionId !== published.revisionId || workspace.workoutAssignmentVersion !== published.version) throw unverifiedChange()
       await refreshSources()
-      setDirty(false)
       setView('overview')
       notify(`Sent to ${clientName}. It's on their phone now.`)
     } catch (error) {
@@ -339,8 +342,17 @@ function ClientWorkoutPlans({ relationshipId }) {
       setManagedOccurrenceId(null)
       notify('This workout was customized for one day')
     } catch (error) {
-      if (error.status === 409) { await loadTrainerWorkspace(relationshipId).catch(() => {}); setOccurrenceConflicts(current => ({ ...current, [editingOccurrence.id]: true })) }
-      const message = error.status === 409 ? `${error.message}. Schedule reloaded; your edit is preserved.` : error.message
+      let message = error.message
+      if (error.status === 409) {
+        const workspace = await loadTrainerWorkspace(relationshipId).catch(() => null)
+        const latest = (workspace?.occurrences || workspace?.workout?.occurrences || []).find(item => item.id === editingOccurrence.id)
+        setOccurrenceConflicts(current => ({ ...current, [editingOccurrence.id]: true }))
+        // Saving again must build on the newest version, or it would conflict forever.
+        if (latest?.state === 'scheduled') {
+          setEditingOccurrence(latest)
+          message = 'This workout was changed somewhere else. Your edit is still here. Saving again replaces the other change.'
+        } else message = latest ? 'This workout was started, finished or taken off the schedule, so it can no longer be changed.' : `${error.message}. Your edit is still here.`
+      }
       setOccurrenceErrors(current => ({ ...current, [editingOccurrence.id]: message }))
       setStatus(message)
     } finally { setSavingOccurrenceId(null) }
@@ -427,7 +439,7 @@ function ClientWorkoutPlans({ relationshipId }) {
       : <Button icon="chevronLeft" onClick={leaveEditor}>Back</Button>
 
   if (!trainerWorkspace) return <CoachingShell mode="trainer" title="Workout plan" eyebrow="Client" action={<Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
-    <section className="coaching-panel"><p role={loadError ? 'alert' : 'status'}>{loadError || 'Loading client workout…'}</p></section>
+    <section className="coaching-panel"><p role={loadError ? 'alert' : 'status'}>{loadError || 'Loading client workout…'}</p>{loadError && <div className="coaching-actions"><Button onClick={() => setLoadTry(count => count + 1)}>Try again</Button></div>}</section>
   </CoachingShell>
 
   return <CoachingShell mode="trainer" title={view === 'choose' ? 'Choose a plan' : view === 'edit' ? 'Check the plan' : 'Workout plan'} eyebrow={trainerWorkspace?.client?.name || 'Client'} action={backButton}>

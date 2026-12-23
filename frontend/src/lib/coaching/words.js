@@ -31,3 +31,7 @@ export function zoneNote(timeZone, now = new Date(), viewerZone = undefined) {
 
 export const followed = value => ({ all: 'Followed all of it', mostly: 'Followed most of it', some: 'Followed some of it', none: 'Followed none of it' })[value] || value
 export const feeEvent = type => ({ created: 'Fee added', confirmed: 'Payment confirmed', corrected: 'Payment undone', voided: 'Fee cancelled' })[type] || type
+
+// Why a page could not load. Without a status the request never reached the server.
+export const loadProblem = error => !error?.status ? 'Could not connect. Check your internet, then try again.'
+  : error.status >= 500 ? 'The server is not answering right now. Try again in a moment.' : error.message

@@ -1,7 +1,8 @@
 import { activeOwnRelationship } from './schedule.js'
 
-// Where the app opens when no screen was asked for.
-export const landingPath = user => user?.capabilities?.trainer ? '/studio' : '/home'
+// Where the app opens when no screen was asked for. The client list has no way back into a
+// running workout, so a trainer in the middle of one goes there instead.
+export const landingPath = (user, training = false) => !user?.capabilities?.trainer ? '/home' : training ? '/workout' : '/studio'
 
 // Which ways into coaching a client gets. The workspace is saved on the device, so it answers
 // offline; the relationship list arrives first when online, and is the only one to know about

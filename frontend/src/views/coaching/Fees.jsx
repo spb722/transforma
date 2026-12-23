@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import ContactTrainer from '../../components/coaching/ContactTrainer.jsx'
 import { useNavigate, useParams } from 'react-router-dom'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { coachingMutation } from '../../lib/coaching/api.js'
 import { canPay, money, openCheckout } from '../../lib/coaching/fees.js'
-import { feeEvent, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
+import { feeEvent, loadProblem, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import { Button, StatusBadge, EmptyState } from '../../components/ui.jsx'
 
 const iso = () => new Date().toISOString().slice(0, 10)
@@ -26,9 +26,12 @@ function FeeView({ mode }) {
   const load = mode === 'trainer' ? store.loadTrainerWorkspace : store.loadOwnWorkspace
   const [status, setStatus] = useState('')
   const [form, setForm] = useState({ amount: '', currency: 'INR', periodStart: iso(), periodEnd: iso(), dueDate: iso(), paymentUrl: '' })
-  useEffect(() => {
-    Promise.all([load(relationshipId), store.loadBootstrap()]).catch(() => {})
+  const [loadError, setLoadError] = useState(null)
+  const refresh = useCallback(() => {
+    setLoadError(null)
+    return Promise.all([load(relationshipId), store.loadBootstrap()]).catch(setLoadError)
   }, [relationshipId, load, store.loadBootstrap])
+  useEffect(() => { refresh() }, [refresh])
   useEffect(() => {
     const code = store.bootstrap?.currencies?.[0]?.code
     if (code) setForm(x => ({ ...x, currency: code }))
@@ -84,9 +87,17 @@ function FeeView({ mode }) {
         <Button onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>
       }
     >
-      {!workspace && (
+      {loadError && (
+        <div className="coaching-error" role="alert">
+          <p>{loadProblem(loadError)}</p>
+          <div className="coaching-actions">
+            <Button onClick={refresh}>Try again</Button>
+          </div>
+        </div>
+      )}
+      {!workspace && !loadError && (
         <section className="coaching-panel">
-          <p role={store.error ? 'alert' : 'status'}>{store.error?.message || 'Loading fees…'}</p>
+          <p role="status">Loading fees…</p>
         </section>
       )}
       {workspace && mode === 'trainer' && (

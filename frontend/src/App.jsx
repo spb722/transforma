@@ -165,7 +165,7 @@ function Shell() {
               <Route path="/coaching/:relationshipId/progress" element={user ? <Progress mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/fees" element={user ? <Fees mode="client" /> : <Navigate to="/home" replace />} />
               {/* Opening the app names no screen, so trainers get their client list. */}
-              <Route path="*" element={<Navigate to={landingPath(user)} replace />} />
+              <Route path="*" element={<Navigate to={landingPath(user, !!S.active)} replace />} />
             </Routes>
           )}
         </ErrorBoundary>

@@ -7,7 +7,7 @@ import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
 import { Button, ConflictBanner } from '../../components/ui.jsx'
 import { mondayInZone } from '../../lib/coaching/dates.js'
 import { checkInForm, saveProblem, useDraft } from '../../lib/coaching/check-in-form.js'
-import { followed, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
+import { followed, loadProblem, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
 
 const CHOICES = [['all', 'All of it'], ['mostly', 'Most of it'], ['some', 'Some of it'], ['none', 'None of it']]
@@ -53,7 +53,7 @@ function CheckInView({ mode }) {
       if (!result) throw new Error('Could not load the check-in. Try again.')
       return result
     } catch (error) {
-      if (currentRequest()) setLoadError(error.message)
+      if (currentRequest()) setLoadError(loadProblem(error))
       throw error
     } finally { if (currentRequest()) setLoading(false) }
   }, [load, relationshipId, userId])

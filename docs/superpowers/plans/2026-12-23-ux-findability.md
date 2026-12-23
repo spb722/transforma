@@ -62,72 +62,72 @@
 
 **Files:** `src/App.jsx`, `src/components/TabBar.jsx`, `src/components/coaching/CoachingShell.jsx`, `src/views/Home.jsx`, `src/views/Settings.jsx`, `src/components/ui.jsx` (`ScreenHeader` only), `src/views/Plan.jsx` / `Stats.jsx` / `Library.jsx` (header label only), `src/index.css` (`#tabbar` block and new Home classes only), create `src/lib/coaching/doors.js` + test
 
-- [ ] Test, then write `landingPath(user)`: `'/studio'` when `user?.capabilities?.trainer`, else `'/home'`.
-- [ ] Test, then write `coachingDoor(ownWorkspace, bootstrap)`: `{ active, relationshipId, any }`. `active` when `ownWorkspace.relationship.status === 'active'`, or bootstrap has an active relationship. `any` also covers ended ones.
-- [ ] `/` and unknown routes go to `landingPath(user)`. Signing out returns to `/`, so the next account lands correctly.
-- [ ] TabBar: a sixth tab `Coaching` to `/coaching` when `active`. Labels in sentence case, no letter spacing; all six fit at 360px in the longest language without overlap.
-- [ ] Home, when `active`: section "From your trainer" under the workout card with Diet, Weekly check-in, Fees, each a 44px or taller button to `/coaching/:id/diet|check-in|fees`. Shown even without a workout plan.
-- [ ] Home, for trainers: "Your clients" / "See who needs help today" button to `/studio`, directly under the header.
-- [ ] CoachingShell: client nav `Personal` becomes `My workouts`; trainer nav gains `My workouts` to `/home`; `Studio settings` reads `Settings` in the nav so four items fit at 360px.
-- [ ] Settings: `Coaching` row to `/coaching` when `any`.
-- [ ] Header badge: `Synced` / `On this device`, honest when the last sync failed (`gym_dirty`) or offline: show no badge.
+- [x] Test, then write `landingPath(user)`: `'/studio'` when `user?.capabilities?.trainer`, else `'/home'`.
+- [x] Test, then write `coachingDoor(ownWorkspace, bootstrap)`: `{ active, relationshipId, any }`. `active` when `ownWorkspace.relationship.status === 'active'`, or bootstrap has an active relationship. `any` also covers ended ones.
+- [x] `/` and unknown routes go to `landingPath(user)`. Signing out returns to `/`, so the next account lands correctly.
+- [x] TabBar: a sixth tab `Coaching` to `/coaching` when `active`. Labels in sentence case, no letter spacing; all six fit at 360px in the longest language without overlap.
+- [x] Home, when `active`: section "From your trainer" under the workout card with Diet, Weekly check-in, Fees, each a 44px or taller button to `/coaching/:id/diet|check-in|fees`. Shown even without a workout plan.
+- [x] Home, for trainers: "Your clients" / "See who needs help today" button to `/studio`, directly under the header.
+- [x] CoachingShell: client nav `Personal` becomes `My workouts`; trainer nav gains `My workouts` to `/home`; `Studio settings` reads `Settings` in the nav so four items fit at 360px.
+- [x] Settings: `Coaching` row to `/coaching` when `any`.
+- [x] Header badge: `Synced` / `On this device`, honest when the last sync failed (`gym_dirty`) or offline: show no badge.
 
 ### Task 2: Weekly plan editor (findings 3, 4, 5)
 
 **Files:** `src/components/coaching/WorkoutPlanEditor.jsx`, `src/components/coaching/editor.css`, `src/views/coaching/WorkoutPlans.jsx`, `src/components/coaching/OneTimeWorkout.jsx`, create `src/lib/coaching/plan-edit.js` + test
 
-- [ ] Test, then write `resizeSets(sets, count, fallback)`: clamps 1 to 20; growing copies the last set; shrinking drops from the end; surviving sets are the same values. Pin: `[50,55,60]` to 4 gives `[50,55,60,60]`.
-- [ ] Test, then write `exerciseSummary(exercise, unit)`: "3 sets · 8 reps · 50 kg" when equal, "3 sets · 8 reps · 50–60 kg" when they differ; also time and cardio.
-- [ ] Sets become − count + (44px, named "Fewer sets of X" / "More sets of X"). No typing.
-- [ ] Each exercise is a button row (name, summary, `aria-expanded`) that opens its fields. Folded at first; a newly added exercise opens. Applies to `singleDay` too.
-- [ ] A set is one row at 360px: "Set 1", reps, weight. Column names shown once above; inputs keep their `aria-label`.
-- [ ] Day Remove button stays inside its card at 360px.
-- [ ] `useLeaveGuard` for an unsent weekly plan and for an unsaved one-day edit or one-time workout. Remove the page's own `beforeunload`.
+- [x] Test, then write `resizeSets(sets, count, fallback)`: clamps 1 to 20; growing copies the last set; shrinking drops from the end; surviving sets are the same values. Pin: `[50,55,60]` to 4 gives `[50,55,60,60]`.
+- [x] Test, then write `exerciseSummary(exercise, unit)`: "3 sets · 8 reps · 50 kg" when equal, "3 sets · 8 reps · 50–60 kg" when they differ; also time and cardio.
+- [x] Sets become − count + (44px, named "Fewer sets of X" / "More sets of X"). No typing.
+- [x] Each exercise is a button row (name, summary, `aria-expanded`) that opens its fields. Folded at first; a newly added exercise opens. Applies to `singleDay` too.
+- [x] A set is one row at 360px: "Set 1", reps, weight. Column names shown once above; inputs keep their `aria-label`.
+- [x] Day Remove button stays inside its card at 360px.
+- [x] `useLeaveGuard` for an unsent weekly plan and for an unsaved one-day edit or one-time workout. Remove the page's own `beforeunload`.
 
 ### Task 3: Diet and check-in (findings 4, 7, 12)
 
 **Files:** `src/views/coaching/DietPlans.jsx`, `MyDiet.jsx`, `WeeklyCheckIn.jsx`, `src/components/coaching/DietPlanEditor.jsx`, `CheckInResponse.jsx`, `diet.css`, `checkin.css`, create `src/lib/coaching/check-in-form.js` + test
 
-- [ ] Test, then write `checkInForm(report)` and `sameForm(a, b)`; a new form has `adherence: ''`.
-- [ ] Check-in asks "How much of your plan did you follow?" with All of it / Most of it / Some of it / None of it. Saving with none chosen shows "Choose one of these first" beside the choices and sends nothing. Stored values stay `all|mostly|some|none`.
-- [ ] Guard diet edits, check-in edits and the trainer's reply. Saving clears it. A failed save keeps the text and the guard.
-- [ ] Every diet field has a visible label (Meal, Food, Portion). Foods and meals can be removed; removing one with text asks first.
-- [ ] `Publish to client` becomes `Send to {first name}`, matching the plan page.
-- [ ] Dates through `words.js`.
+- [x] Test, then write `checkInForm(report)` and `sameForm(a, b)`; a new form has `adherence: ''`.
+- [x] Check-in asks "How much of your plan did you follow?" with All of it / Most of it / Some of it / None of it. Saving with none chosen shows "Choose one of these first" beside the choices and sends nothing. Stored values stay `all|mostly|some|none`.
+- [x] Guard diet edits, check-in edits and the trainer's reply. Saving clears it. A failed save keeps the text and the guard.
+- [x] Every diet field has a visible label (Meal, Food, Portion). Foods and meals can be removed; removing one with text asks first.
+- [x] `Publish to client` becomes `Send to {first name}`, matching the plan page.
+- [x] Dates through `words.js`.
 
 ### Task 4: Trainer overview and inviting (findings 6, 8)
 
 **Files:** `src/views/coaching/TrainerHome.jsx`, `trainer-today.css`, `Invitations.jsx`, `TrainerSettings.jsx`, create `src/lib/coaching/attention.js` + test
 
-- [ ] Test, then write `attentionReasons(item)`: ordered plain reasons: missed workouts, workout feedback, check-in to answer, workout left unfinished or without sets, fee overdue. A missing check-in alone returns `[]`.
-- [ ] Test, then write `sortClients(items)`: clients with reasons first, more reasons first, otherwise the order given. Does not mutate.
-- [ ] Filters: All clients, Needs attention, Training today, Awaiting check-in. Stat tiles use the same counts.
-- [ ] Rows show each reason as its own short label. Time zone through `zoneNote`.
-- [ ] With no studio profile the button reads "Set up and invite" and opens `/studio/settings?next=invite`; the first save then opens `/studio/invitations`. Invitations offers the same button in place of the disabled one.
+- [x] Test, then write `attentionReasons(item)`: ordered plain reasons: missed workouts, workout feedback, check-in to answer, workout left unfinished or without sets, fee overdue. A missing check-in alone returns `[]`.
+- [x] Test, then write `sortClients(items)`: clients with reasons first, more reasons first, otherwise the order given. Does not mutate.
+- [x] Filters: All clients, Needs attention, Training today, Awaiting check-in. Stat tiles use the same counts.
+- [x] Rows show each reason as its own short label. Time zone through `zoneNote`.
+- [x] With no studio profile the button reads "Set up and invite" and opens `/studio/settings?next=invite`; the first save then opens `/studio/invitations`. Invitations offers the same button in place of the disabled one.
 
 ### Task 5: Working out (findings 10, 13)
 
 **Files:** `src/views/Workout.jsx`, `src/components/ui.jsx` (`Check` only), `src/index.css` (`.stp`, `.setrow`, `.sethead`, `.chk` blocks only)
 
-- [ ] `Check` accepts `label` as its accessible name.
-- [ ] Set controls are named with `Set {0}: {1}`, `Set {0}: lower {1}`, `Set {0}: raise {1}`, `Set {0} done`, where {1} is the column heading.
-- [ ] At 360px and 390px, buttons are at least 36px wide and 44px high, the checkbox 44x44, and "102.5" is not cut off. With the effort column on, effort moves to its own line in the set.
-- [ ] Back and Finish in the workout header are 44x44.
-- [ ] No plan yet: "Start without a plan" (sub-line "Pick exercises as you go") is the primary button, "Make a weekly plan" the secondary. People with a plan see today's order.
+- [x] `Check` accepts `label` as its accessible name.
+- [x] Set controls are named with `Set {0}: {1}`, `Set {0}: lower {1}`, `Set {0}: raise {1}`, `Set {0} done`, where {1} is the column heading.
+- [x] At 360px and 390px, buttons are at least 36px wide and 44px high, the checkbox 44x44, and "102.5" is not cut off. With the effort column on, effort moves to its own line in the set.
+- [x] Back and Finish in the workout header are 44x44.
+- [x] No plan yet: "Start without a plan" (sub-line "Pick exercises as you go") is the primary button, "Make a weekly plan" the secondary. People with a plan see today's order.
 
 ### Task 6: Coaching words, progress and fees (findings 12, 14)
 
 **Files:** `src/views/coaching/ClientHome.jsx`, `ClientWorkspace.jsx`, `Progress.jsx`, `Fees.jsx`, `fees.css`, `src/components/coaching/TodayWorkoutCard.jsx`, `SessionReport.jsx`, `WorkoutDetails.jsx`
 
-- [ ] Dates, zones, check-in answers and fee history through `words.js`. No raw ISO date or timestamp is visible on these screens.
-- [ ] Client's own page is titled "Your coaching", not their own name. "Open workspace" becomes "Diet, check-ins and fees".
-- [ ] Workspace order for clients: today, check-in, diet, fees, schedule, progress, then contact and End coaching.
-- [ ] Beside each Pay now: "Already paid? Your trainer will mark it paid once they see it."
-- [ ] `Audit history` becomes `Payment history`; `Personal history summary` says who can see what; `Server sync` becomes `Last updated`.
+- [x] Dates, zones, check-in answers and fee history through `words.js`. No raw ISO date or timestamp is visible on these screens.
+- [x] Client's own page is titled "Your coaching", not their own name. "Open workspace" becomes "Diet, check-ins and fees".
+- [x] Workspace order for clients: today, check-in, diet, fees, schedule, progress, then contact and End coaching.
+- [x] Beside each Pay now: "Already paid? Your trainer will mark it paid once they see it."
+- [x] `Audit history` becomes `Payment history`; `Personal history summary` says who can see what; `Server sync` becomes `Last updated`.
 
 ### Task 7: Bring together (sequential, last)
 
-- [ ] Merge, run frontend tests, build, locale check and API tests.
-- [ ] Repeat every measurement in Findings against the built branch, at all four sizes.
-- [ ] Update `e2e/*.mjs` for the new wording and run all three scripts.
-- [ ] Independent whole-branch review, then fix.
+- [x] Merge, run frontend tests, build, locale check and API tests.
+- [x] Repeat every measurement in Findings against the built branch, at all four sizes.
+- [x] Update `e2e/*.mjs` for the new wording and run all three scripts.
+- [x] Independent whole-branch review, then fix.

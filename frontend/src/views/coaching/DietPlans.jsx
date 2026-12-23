@@ -6,6 +6,7 @@ import { newDiet, normalizeDiet } from '../../lib/coaching/diet.js'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { coachingMutation } from '../../lib/coaching/api.js'
 import { saveProblem, useDraft } from '../../lib/coaching/check-in-form.js'
+import { loadProblem } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
 import { Button, ConflictBanner } from '../../components/ui.jsx'
 import { confirmSheet } from '../../sheets.jsx'
@@ -24,7 +25,7 @@ function ClientDietEditor({ relationshipId }) {
   const [sending, setSending] = useState(false)
   const [loadError, setLoadError] = useState('')
   const fullName = workspace?.client?.name || 'your client'
-  const clientName = fullName.split(' ')[0]
+  const clientName = workspace ? fullName.split(' ')[0] : fullName
   const sentStatus = `Sent to ${clientName}`
   const draft = useDraft(
     workspace ? `${workspace.diet?.id || 'new'}:${workspace.diet?.version || 0}` : null,
@@ -34,7 +35,7 @@ function ClientDietEditor({ relationshipId }) {
 
   const load = useCallback(() => {
     setLoadError('')
-    return loadTrainerWorkspace(relationshipId).catch(error => { setLoadError(error.message) })
+    return loadTrainerWorkspace(relationshipId).catch(error => { setLoadError(loadProblem(error)) })
   }, [relationshipId, loadTrainerWorkspace])
   useEffect(() => { load() }, [load])
 

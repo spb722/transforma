@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { mondayInZone } from '../../lib/coaching/dates.js'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import ClientHome from './ClientHome.jsx'
@@ -29,7 +30,7 @@ const workspace = {
   workout: null,
   occurrences: [{ id: 'o1', scheduledDate: '2026-12-21', originalDate: '2026-12-20', overrideDate: '2026-12-21', state: 'completed', prescription: { dayName: 'Legs' } }],
   diet: { publishedAt: '2026-12-10T06:00:00Z', content: { name: 'Cut' } },
-  checkIn: { adherence: 'mostly', needsReview: true }, fees: [fee], personalSummary: { workouts: 4, weighIns: 2 }
+  checkIn: { adherence: 'mostly', weekStart: mondayInZone(new Date(), 'Asia/Kolkata'), needsReview: true }, fees: [fee], personalSummary: { workouts: 4, weighIns: 2 }
 }
 
 const visible = html => html.replace(/<[^>]*>/g, ' ').replaceAll('&#x27;', '\'').replace(/\s+/g, ' ')
