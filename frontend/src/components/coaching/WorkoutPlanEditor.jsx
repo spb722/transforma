@@ -4,7 +4,7 @@ import { Button } from '../ui.jsx'
 import Icon from '../Icon.jsx'
 import ExerciseCatalogPicker from '../ExerciseCatalogPicker.jsx'
 import { isCardio } from '../../lib/exercises.js'
-import { exerciseSummary, resizeSets } from '../../lib/coaching/plan-edit.js'
+import { exerciseSummary, freeWeekday, resizeSets } from '../../lib/coaching/plan-edit.js'
 import { confirmSheet } from '../../sheets.jsx'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -13,9 +13,9 @@ const columnsFor = (mode, unit) => mode === 'cardio' ? [{ field: 'minutes', titl
   : [mode === 'time' ? { field: 'seconds', title: 'Seconds' } : { field: 'reps', title: 'Reps' }, { field: 'weight', title: `Weight (${unit})`, step: '0.5' }]
 const newExercise = () => ({ entryId: crypto.randomUUID(), exerciseId: crypto.randomUUID(), name: 'New exercise', mode: 'reps', sets: [targetFor('reps')], restSec: 90, notes: '', custom: { muscle: '', equipment: '' } })
 const catalogExercise = exercise => ({ entryId: crypto.randomUUID(), exerciseId: exercise.id, name: exercise.n, mode: isCardio(exercise) ? 'cardio' : 'reps', sets: [targetFor(isCardio(exercise) ? 'cardio' : 'reps')], restSec: 90, notes: '' })
-const newDay = index => ({ id: crypto.randomUUID(), name: `Day ${index + 1}`, weekdays: [Math.min(7, index + 1)], exercises: [] })
+const newDay = days => ({ id: crypto.randomUUID(), name: `Day ${days.length + 1}`, weekdays: freeWeekday(days), exercises: [] })
 
-export const emptyWorkout = () => ({ name: 'Weekly strength plan', unit: 'kg', days: [newDay(0)] })
+export const emptyWorkout = () => ({ name: 'Weekly strength plan', unit: 'kg', days: [newDay([])] })
 
 // Exercise ids are only unique within a day.
 const keyOf = (dayId, entryId) => `${dayId}:${entryId}`
@@ -142,6 +142,6 @@ export default function WorkoutPlanEditor({ value, onChange, onNotice = () => {}
         {addingDay === dayIndex ? <div className="coaching-catalog"><div className="row between"><h3>Choose an exercise</h3><Button type="button" onClick={() => setAddingDay(null)}>Close</Button></div><ExerciseCatalogPicker onPick={exercise => addExercise(dayIndex, catalogExercise(exercise))} onManual={() => addExercise(dayIndex, newExercise())} /></div> : <Button type="button" icon="plus" onClick={() => setAddingDay(dayIndex)}>Add exercise</Button>}
       </section>
     })}
-    {!singleDay && <Button type="button" icon="plus" onClick={() => update(['days'], [...value.days, newDay(value.days.length)])}>Add training day</Button>}
+    {!singleDay && <Button type="button" icon="plus" onClick={() => update(['days'], [...value.days, newDay(value.days)])}>Add training day</Button>}
   </div>
 }

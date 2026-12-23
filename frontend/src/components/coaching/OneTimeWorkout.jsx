@@ -84,7 +84,7 @@ export default function OneTimeWorkout({ workspace, initialDate, onPublished, on
   return <section className="one-time-workout" aria-label="Assign workout for a date">
     <div className="one-time-heading"><div><span className="one-time-eyebrow">One date only</span><h2 tabIndex={-1} ref={heading}>{saved ? 'Workout published' : stage === 'review' ? 'Review this workout' : 'Assign workout for a date'}</h2></div><Button type="button" disabled={busy} onClick={close}>{saved ? 'Done' : 'Close'}</Button></div>
     {saved ? <p role="status"><strong>{saved.prescription.dayName}</strong> is assigned for {saved.scheduledDate}. The client can start it on that date. Future weeks stay the same.</p> : <>
-      <p className="one-time-hint">Give {workspace.client.name} a workout for one date. Their recurring plan and source template stay the same.</p>
+      <p className="one-time-hint">Give {workspace.client.name} a workout for one date. Their weekly plan stays the same.</p>
       <fieldset disabled={busy}>
         {stage !== 'review' && <label className="one-time-date"><span>Workout date · {workspace.relationship.timeZone}</span><input type="date" min={today} value={date} onChange={event => { setDate(event.target.value); request.current = null; setError('') }} /></label>}
         {conflict && stage !== 'review' && <p className="coaching-error" role="status">{conflict.prescription?.dayName || 'Another workout'} already occupies this date. Choose an empty date.</p>}

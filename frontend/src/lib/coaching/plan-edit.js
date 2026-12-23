@@ -43,3 +43,6 @@ export function planProblem(plan) {
   }
   return null
 }
+
+// Each weekday can hold one workout, so a new training day starts on the first free one.
+export const freeWeekday = days => [1, 2, 3, 4, 5, 6, 7].filter(weekday => !days.some(day => day.weekdays.includes(weekday))).slice(0, 1)

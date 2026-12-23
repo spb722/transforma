@@ -279,7 +279,7 @@ function ClientWorkoutPlans({ relationshipId }) {
   }
 
   const changeOccurrence = async (occurrence, action) => {
-    const labels = { move: 'Rescheduling', reset: 'Returning to the original date', cancel: 'Saving day off', restore: 'Restoring', customize: 'Returning to the recurring workout' }
+    const labels = { move: 'Rescheduling', reset: 'Returning to the original date', cancel: 'Saving day off', restore: 'Restoring', customize: 'Returning to the weekly plan' }
     setSavingOccurrenceId(occurrence.id)
     setOccurrenceErrors(current => ({ ...current, [occurrence.id]: '' }))
     setOccurrenceConflicts(current => ({ ...current, [occurrence.id]: false }))
@@ -291,7 +291,7 @@ function ClientWorkoutPlans({ relationshipId }) {
       if (!verifiedOccurrence(workspace, saved)) throw unverifiedChange()
       setMoves(current => { const next = { ...current }; delete next[occurrence.id]; return next })
       setManagedOccurrenceId(null)
-      notify(action === 'move' ? 'Workout rescheduled' : action === 'reset' ? 'Workout returned to its original date' : action === 'cancel' ? 'Day off saved' : action === 'customize' ? 'Workout returned to the recurring plan' : 'Workout restored')
+      notify(action === 'move' ? 'Workout rescheduled' : action === 'reset' ? 'Workout returned to its original date' : action === 'cancel' ? 'Day off saved' : action === 'customize' ? 'Workout returned to the weekly plan' : 'Workout restored')
     } catch (error) {
       if (error.status === 409) { await loadTrainerWorkspace(relationshipId).catch(() => {}); setOccurrenceConflicts(current => ({ ...current, [occurrence.id]: true })) }
       const message = error.status === 409 ? `${error.message}. Schedule reloaded.` : error.message
@@ -523,7 +523,7 @@ function OccurrenceGroup({ title, empty, rows, today, moves, setMoves, onAction,
           <label><span>Reschedule date</span><input aria-label={`Reschedule ${item.prescription.dayName}`} type="date" min={today} value={targetDate} onChange={event => setMoves(current => ({ ...current, [item.id]: event.target.value }))} /></label>
           <Button disabled={busy || targetDate === item.scheduledDate} onClick={() => onAction(item, 'move')}>Save new date</Button>
           {item.overrideDate && <Button disabled={busy} onClick={() => onAction(item, 'reset')}>Return to original date</Button>}
-          {item.customized && !item.oneTime && <Button disabled={busy} onClick={() => confirmSheet({ title: 'Return to the recurring workout?', message: 'This one-day customization will be removed and the current recurring workout will be used.', confirmText: 'Return to plan', onConfirm: () => onAction(item, 'customize') })}>Return workout to plan</Button>}
+          {item.customized && !item.oneTime && <Button disabled={busy} onClick={() => confirmSheet({ title: 'Return to the weekly plan?', message: 'This one-day change is removed and the workout from the weekly plan is used.', confirmText: 'Return to plan', onConfirm: () => onAction(item, 'customize') })}>Return workout to plan</Button>}
           <Button disabled={busy} onClick={() => confirmSheet({ title: 'Give this client a day off?', message: `${item.prescription.dayName} on ${niceDate(item.scheduledDate)} will become a day off. You can bring it back later.`, confirmText: 'Give day off', danger: true, onConfirm: () => onAction(item, 'cancel') })}>Give day off</Button>
         </>}
         {canceled && explicit && <>

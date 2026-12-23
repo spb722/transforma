@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exerciseSummary, planProblem, resizeSets } from './plan-edit.js'
+import { exerciseSummary, planProblem, resizeSets, freeWeekday } from './plan-edit.js'
 
 const weights = (...values) => values.map(weight => ({ reps: 8, weight }))
 const bench = (changes = {}) => ({ entryId: 'e1', name: 'Bench', mode: 'reps', sets: weights(50), ...changes })
@@ -66,4 +66,13 @@ describe('planProblem', () => {
     expect(planProblem({ ...plan({}), name: ' ' })).toEqual({ message: 'The plan needs a name.' })
     expect(planProblem({ ...plan({}), name: 'x'.repeat(101) })).toEqual({ message: 'The plan name is too long. Use up to 100 characters.' })
   })
+})
+
+describe('freeWeekday', () => {
+  const day = (...weekdays) => ({ weekdays })
+  it('gives a new training day the first weekday no other workout uses', () => {
+    expect(freeWeekday([])).toEqual([1])
+    expect(freeWeekday([day(1, 3), day(2)])).toEqual([4])
+  })
+  it('gives none when the week is full', () => expect(freeWeekday([day(1, 2, 3, 4, 5, 6, 7)])).toEqual([]))
 })
