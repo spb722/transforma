@@ -46,6 +46,7 @@ import './components/coaching/diet.css'
 import './components/coaching/checkin.css'
 import './components/coaching/fees.css'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
+import { landingPath } from './lib/coaching/doors.js'
 
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
@@ -163,7 +164,8 @@ function Shell() {
               <Route path="/coaching/:relationshipId/check-in" element={user ? <WeeklyCheckIn mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/progress" element={user ? <Progress mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/fees" element={user ? <Fees mode="client" /> : <Navigate to="/home" replace />} />
-              <Route path="*" element={<Navigate to="/home" replace />} />
+              {/* Opening the app names no screen, so trainers get their client list. */}
+              <Route path="*" element={<Navigate to={landingPath(user)} replace />} />
             </Routes>
           )}
         </ErrorBoundary>

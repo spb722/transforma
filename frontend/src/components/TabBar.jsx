@@ -6,6 +6,7 @@ import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
+import { coachingDoor } from '../lib/coaching/doors.js'
 
 export default function TabBar({ onStart }) {
   const nav = useNavigate()
@@ -14,6 +15,7 @@ export default function TabBar({ onStart }) {
   const user = useStore(s => s.user)
   const isGuest = useStore(s => s.isGuest())
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
+  const bootstrap = useCoachingStore(s => s.bootstrap)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   if (!user && !isGuest) return null
   const cur = loc.pathname.split('/')[1] || 'home'
@@ -42,6 +44,7 @@ export default function TabBar({ onStart }) {
       </button>
       <Tab k="stats" icon="chart" to="/stats" label={t('Stats')} />
       <Tab k="library" icon="list" to="/library" label={t('Exercises')} />
+      {coachingDoor(ownWorkspace, bootstrap).active && <Tab k="coaching" icon="clipboard" to="/coaching" label={t('Coaching')} />}
     </nav>
   )
 }

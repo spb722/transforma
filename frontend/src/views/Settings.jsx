@@ -17,6 +17,7 @@ import Icon from '../components/Icon.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button, TextField } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
+import { coachingDoor } from '../lib/coaching/doors.js'
 
 export default function Settings() {
   const nav = useNavigate()
@@ -24,6 +25,7 @@ export default function Settings() {
   const user = useStore(s => s.user)
   const config = useStore(s => s.config)
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
+  const bootstrap = useCoachingStore(s => s.bootstrap)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   const { update, replaceState, setUser, pullState, pushState, signOut, signOutAll, resetDemo } = useStore()
   const toast = useUI(s => s.toast)
@@ -61,14 +63,14 @@ export default function Settings() {
   }
   const registerHere = () => useUI.getState().openSheet(close => <RegisterInline close={close} setUser={setUser} pushState={pushState} pullState={pullState} toast={toast} />)
   // Ends the profile's sessions on every device — this one included, so on success it lands in
-  // the same place as the plain sign-out above (home, local data cleared). On failure nothing
+  // the same place as the plain sign-out above (sign-in screen, local data cleared). On failure nothing
   // local is touched: still signed in here, and say so rather than leaving a half-signed-out app.
   const signOutEverywhere = () => confirmSheet({
     title: t('Sign out everywhere?'),
     message: t('Signs this profile out on every device, including this one. Your passkeys keep working — sign in with them again anytime.'),
     confirmText: t('Sign out everywhere'), danger: true,
     onConfirm: async () => {
-      try { await signOutAll(); nav('/home'); toast(t('Signed out on all devices')) }
+      try { await signOutAll(); nav('/'); toast(t('Signed out on all devices')) }
       catch (e) { toast(t('Could not sign out everywhere — you are still signed in.')) }
     },
   })
@@ -96,8 +98,10 @@ export default function Settings() {
       </> : user ? <>
         <Row icon="personCircle" iconTint="var(--grey)" title={user.name} subtitle={t('Signed in with passkey — data syncs to this profile.')} />
         {user.capabilities?.trainer && <Row icon="clipboard" iconTint="var(--acc)" title={t('Trainer Studio')} subtitle={t('Clients, plans, progress and fees')} accessory="chevron" onClick={() => nav('/studio')} />}
+        {/* Also the way back to old records after coaching has ended. */}
+        {coachingDoor(ownWorkspace, bootstrap).any && <Row icon="clipboard" iconTint="var(--teal)" title={t('Coaching')} subtitle={t('Diet, check-ins, fees and progress')} accessory="chevron" onClick={() => nav('/coaching')} />}
         {user.admin && <Row icon="wrench" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
-        <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: () => { signOut(); nav('/home') } })} />
+        <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: async () => { await signOut(); nav('/') } })} />
         <Row icon="shield" iconTint="var(--red)" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
       </> : webauthnOK() ? <>
         <Row icon="sparkles" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />

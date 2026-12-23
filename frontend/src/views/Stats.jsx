@@ -5,6 +5,7 @@ import { EXIDX } from '../lib/exercises.js'
 import { lastBW, streakWeeks, setLabel, modeOf, effortOf } from '../lib/history.js'
 import { fmtNum, fmtDate, fmtVol, todayISO, weekKey } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
+import { useSyncBadge } from '../lib/sync-badge.js'
 import { bwSheet, goalSheet, calendarSheet, workoutDetailSheet, WorkoutRow, bwDeltaColor } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Heatmap from '../components/Heatmap.jsx'
@@ -132,6 +133,7 @@ function EffortCard({ S }) {
 
 // Stats = the analytics hub: all charts, progress and history live here.
 export default function Stats() {
+  const syncLabel = useSyncBadge()
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const [range, setRange] = useState(90)
@@ -200,7 +202,7 @@ export default function Stats() {
     <ScreenHeader
       title={t('Stats')}
       subtitle={t('Progress & history')}
-      onDeviceLabel={t('On device')}
+      syncLabel={syncLabel}
       action={<button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button>}
     />
 

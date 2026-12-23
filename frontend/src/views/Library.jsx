@@ -4,12 +4,14 @@ import { EXDB, BODYPARTS, allExercises, equipmentOf } from '../lib/exercises.js'
 import { bestWeightFor } from '../lib/history.js'
 import { fmtNum } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
+import { useSyncBadge } from '../lib/sync-badge.js'
 import { Thumb } from '../components/Media.jsx'
 import { exerciseDetailSheet, addToRoutineSheet, customExSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, SearchField, EmptyState, ScreenHeader } from '../components/ui.jsx'
 
 export default function Library() {
+  const syncLabel = useSyncBadge()
   const S = useStore(s => s.S)
   const [q, setQ] = useState('')
   const [bp, setBp] = useState('')
@@ -23,7 +25,7 @@ export default function Library() {
   const f = eqOn ? base.filter(e => e.eq === eqOn) : base
 
   return <div className="narrow">
-    <ScreenHeader title={t('Exercises')} subtitle={t('{0} exercises with animations', EXDB.length)} onDeviceLabel={t('On device')} />
+    <ScreenHeader title={t('Exercises')} subtitle={t('{0} exercises with animations', EXDB.length)} syncLabel={syncLabel} />
     {/* was a one-off <svg>+<input> pair; the shared SearchField also gets a clear
         button for free, which this search bar previously had no way to trigger. */}
     <div style={{ margin: '22px 0 10px' }}>
