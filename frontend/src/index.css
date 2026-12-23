@@ -452,11 +452,10 @@ h4.sec{
 .daycell .num{font-size:18px;font-weight:700;color:var(--label);margin:1px 0;font-variant-numeric:tabular-nums}
 .daycell .daylabel{font-size:9px;letter-spacing:.06em;font-weight:800;text-transform:uppercase;color:var(--label-3)}
 .daycell.today{background:var(--label);color:var(--bg)}
-.daycell.today .lbl{color:rgba(127,127,127,.7)}
 .daycell.today .num{color:var(--bg);font-weight:800}
-.daycell.today .daylabel{color:var(--trainer-fill)}
 .daycell.has-plan .daylabel,.daycell.has-done .daylabel{color:var(--trainer-text)}
 .daycell.has-ovr .daylabel{color:var(--orange)}
+.daycell.today .lbl,.daycell.today .daylabel{color:var(--bg)}   /* inverted cell: only the page colour reads on it */
 .daycell.selected:not(.today){background:var(--surface-2)}
 .daycell.selected:not(.today) .num{color:var(--acc)}
 
@@ -856,6 +855,8 @@ h4.sec{
 .center{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:min(84vw,300px);background:var(--bg-el);border-radius:var(--r-lg);padding:20px;
+  /* the workout summary is taller than a phone, and it is locked: without this its button is unreachable */
+  max-height:calc(100dvh - 32px - var(--sat,0px) - var(--sab,0px));overflow-y:auto;overscroll-behavior:contain;
   box-shadow:0 20px 60px -12px rgba(0,0,0,.5);
   animation:pop .28s var(--ease);
 }
