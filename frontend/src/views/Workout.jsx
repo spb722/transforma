@@ -66,8 +66,16 @@ function StartChooser() {
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
         <span className="tag acc">{t('Start')}</span></div>)}</div></>}
     <div style={{ height: 14 }} />
-    <Button icon="shuffle" onClick={() => startFlow(null)}>{t('Freestyle workout (pick as you go)')}</Button>
-    {!S.routines.length && <><div style={{ height: 10 }} /><Button variant="primary" onClick={() => nav('/plan')}>{t('Build a plan first')}</Button></>}
+    {S.routines.length
+      ? <Button icon="shuffle" onClick={() => startFlow(null)}>{t('Freestyle workout (pick as you go)')}</Button>
+      : <>
+        <Button variant={assignedToday ? 'plain' : 'primary'} icon="play" onClick={() => startFlow(null)}>
+          {t('Start without a plan')}
+          <span style={{ display: 'block', fontSize: 13, fontWeight: 400 }}>{t('Pick exercises as you go')}</span>
+        </Button>
+        <div style={{ height: 10 }} />
+        <Button variant="secondary" icon="calendar" onClick={() => nav('/plan')}>{t('Make a weekly plan')}</Button>
+      </>}
   </div>
 }
 
@@ -116,15 +124,22 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
     if (col.eff) return onField(i, col.f, stepEffort(col.eff, s[col.f], dir))
     onField(i, col.f, Math.max(0, Math.round(((s[col.f] || 0) + dir * col.step) * 100) / 100))
   }
+  // Two steppers with 36px buttons are all a phone-width row holds next to the checkbox, so a
+  // third value gets a line of its own. A timed row also carries the start button, which makes
+  // its weight the one that moves down.
+  const second = timed ? null : col2
+  const below = timed ? col2 : col3
+  // Weight needs more room than reps ("102.5" against "12"); cardio's two values are alike.
+  const firstCls = cardio ? 'r' : 'w'
   // Uses the shared stepper markup so a set row picks up the same control styling
   // as every other +/- field in the app.
   const cell = (s, i, col, cls) => (
     <div className={'stp ' + cls}>
-      <button aria-label="Decrease" onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>
+      <button aria-label={t('Set {0}: lower {1}', i + 1, col.hd)} onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>
       {/* a typed effort is capped — there is no RPE 12, and 12 reps in reserve is a warm-up */}
-      <span className="val"><NumberField decimal={col.dec} nullable={col.opt} value={s[col.f] ?? ''}
+      <span className="val"><NumberField aria-label={t('Set {0}: {1}', i + 1, col.hd)} decimal={col.dec} nullable={col.opt} value={s[col.f] ?? ''}
         onChange={v => onField(i, col.f, col.eff ? capEffort(col.eff, v) : v)} /></span>
-      <button aria-label="Increase" onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>
+      <button aria-label={t('Set {0}: raise {1}', i + 1, col.hd)} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>
     </div>
   )
   return <>
@@ -150,19 +165,19 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
       {(entry.target?.sets || []).map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(entry.target, set, displayUnit)}</div>)}
       <div className="muted">{entry.target?.restSec || 0}s {t('rest')} · {t('Record your actual performance below.')}</div>
     </div>}
-    <div className="card" style={{ marginTop: 10, marginBottom: 0 }}>
-      {/* the header carries the same eff3 sizing as the rows, or the labels drift off their columns */}
-      <div className={'sethead' + (col3 ? ' eff3' : '')}><span className="n-sp" /><span className="w-sp">{col1.hd}</span><span className="r-sp">{col2.hd}</span>{col3 && <span className="eff-sp">{col3.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp" /></div>
-      {entry.sets.map((s, i) => <div key={i} className={'setrow' + (s.done ? ' done' : '') + (col3 ? ' eff3' : '')}>
+    {/* a superset shows two of these, so the group says which exercise "Set 1" belongs to */}
+    <div className="card setcard" role="group" aria-label={locked ? entry.name || ex.n : ex.n} style={{ marginTop: 10, marginBottom: 0 }}>
+      <div className="sethead"><span className="n-sp" /><span className={firstCls + '-sp'}>{col1.hd}</span>{second && <span className="r-sp">{second.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp" /></div>
+      {entry.sets.map((s, i) => <div key={i} className={'setrow' + (s.done ? ' done' : '')}>
         <div className="n">{i + 1}</div>
-        {cell(s, i, col1, 'w')}
-        {cell(s, i, col2, 'r')}
-        {col3 && cell(s, i, col3, 'eff')}
+        {cell(s, i, col1, firstCls)}
+        {second && cell(s, i, second, 'r')}
         {/* A timed set is started, not typed: the timer counts the hold down and checks the
             set off itself. The checkbox stays for anyone who timed it on their own watch. */}
-        {timed && <button className="setgo" aria-label={t('Start set')} disabled={s.done || !!working}
+        {timed && <button className="setgo" aria-label={t('Set {0}: {1}', i + 1, t('Start set'))} disabled={s.done || !!working}
           onClick={() => onStartTimed(i)}><Icon name="play" /></button>}
-        <Check checked={s.done} onChange={() => onToggle(i)} />
+        <Check label={t('Set {0} done', i + 1)} checked={s.done} onChange={() => onToggle(i)} />
+        {below && <div className="setsub"><span className="w">{below.hd}</span>{cell(s, i, below, timed ? 'w' : 'r')}</div>}
       </div>)}
       <div style={{ height: 8 }} />
       {!locked && <div className="row">
@@ -286,9 +301,9 @@ function ActiveWorkout() {
 
   return <div className="narrow">
     <div className="row between" style={{ alignItems: 'center' }}>
-      <button className="iconbtn" style={{ width: 32, height: 32 }} aria-label={assignedSession ? t('Back') : t('Discard')} onClick={assignedSession ? () => nav('/home') : () => confirmSheet({ title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true, onConfirm: () => { update(s => { s.active = null }); stopRest(); nav('/home') } })}><Icon name={assignedSession ? 'chevronLeft' : 'xmark'} /></button>
+      <button className="iconbtn" aria-label={assignedSession ? t('Back') : t('Discard')} onClick={assignedSession ? () => nav('/home') : () => confirmSheet({ title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true, onConfirm: () => { update(s => { s.active = null }); stopRest(); nav('/home') } })}><Icon name={assignedSession ? 'chevronLeft' : 'xmark'} /></button>
       <div className="eyebrow eyebrow-trainer"><Icon name="dot" />{A.name}{assignedSession ? ' · ' + t('Coach assigned') : ''}</div>
-      <button className="iconbtn" style={{ width: 32, height: 32, color: 'var(--acc)' }} aria-label={t('Finish')} onClick={finishWorkout}><Icon name="check" /></button>
+      <button className="iconbtn" style={{ color: 'var(--acc)' }} aria-label={t('Finish')} onClick={finishWorkout}><Icon name="check" /></button>
     </div>
     <hr className="rule2" style={{ margin: '10px 0 8px' }} />
     <div className="row between" style={{ marginBottom: 6 }}>
