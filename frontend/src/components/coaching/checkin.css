@@ -1,11 +1,16 @@
 /* Weekly check-in (client submission + trainer review) — migrated onto the
    shared tokens; see coaching.css's header comment for why. */
 .coaching-form textarea{border:var(--hair) solid var(--coach-border);border-radius:var(--r);padding:10px;background:var(--surface-2);color:var(--label);resize:vertical}
+.coaching-question{display:grid;gap:9px;min-width:0}
+.coaching-question>span{font-size:15px;font-weight:700}
+.coaching-question>small{font-size:14px;font-weight:600;color:var(--coach-danger-text)}
 .coaching-adherence{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .coaching-adherence button{min-height:44px;border:var(--hair) solid var(--coach-border);border-radius:var(--r)}
 .coaching-adherence button.on{background:var(--trainer-fill);color:var(--trainer-on-fill)}
 .coaching-inline{display:grid;grid-template-columns:1fr 100px;gap:8px}
 .coaching-response,.coaching-report{padding:16px;border-radius:var(--r);background:color-mix(in srgb, var(--trainer-text) 12%, var(--surface))}
+.coaching-report+.coaching-form{margin-top:20px}
+h3+.coaching-report{margin-top:10px}
 .coaching-response small{color:var(--label-2)}
 .coaching-checkin-history{display:grid;gap:12px}
 .coaching-report p,.coaching-response p{overflow-wrap:anywhere}

@@ -1,2 +1,28 @@
-import{useEffect}from'react';import{useNavigate,useParams}from'react-router-dom';import CoachingShell from'../../components/coaching/CoachingShell.jsx';import ContactTrainer from'../../components/coaching/ContactTrainer.jsx';import{useCoachingStore}from'../../store/useCoachingStore.js';import{Button}from'../../components/ui.jsx';
-export default function MyDiet(){const{relationshipId}=useParams(),nav=useNavigate(),{ownViewedWorkspace,loadOwnWorkspace,error}=useCoachingStore();useEffect(()=>{loadOwnWorkspace(relationshipId).catch(()=>{})},[relationshipId,loadOwnWorkspace]);const ownWorkspace=ownViewedWorkspace?.relationship?.id===relationshipId?ownViewedWorkspace:null;const d=ownWorkspace?.diet;return <CoachingShell mode="client" title="My diet" eyebrow="Coaching" action={<Button onClick={()=>nav(`/coaching/${relationshipId}`)}>Back</Button>}>{!ownWorkspace?<section className="coaching-panel"><p role={error?'alert':'status'}>{error?.message||'Loading diet…'}</p></section>:!d?<section className="coaching-panel coaching-empty"><h2>No diet assigned</h2><p>Contact your trainer if you expected one.</p><ContactTrainer number={ownWorkspace?.trainer?.whatsAppNumber}/></section>:<><section className="coaching-panel"><h2>{d.content.name}</h2><p>Updated {new Date(d.publishedAt).toLocaleDateString()}</p>{d.content.notes&&<p>{d.content.notes}</p>}</section>{d.content.meals.map(meal=><section className="coaching-panel" key={meal.id}><h2>{meal.name}</h2>{meal.notes&&<p>{meal.notes}</p>}{meal.items.map((item,i)=><div className="coaching-food" key={i}><div><strong>{item.name}</strong>{item.notes&&<p className="coaching-muted">{item.notes}</p>}</div><span>{item.portion}</span></div>)}</section>)}<p className="coaching-muted">Viewing this diet does not record adherence. Use your weekly check-in to report how it went.</p></>}</CoachingShell>}
+import { useEffect } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import CoachingShell from '../../components/coaching/CoachingShell.jsx'
+import ContactTrainer from '../../components/coaching/ContactTrainer.jsx'
+import { useCoachingStore } from '../../store/useCoachingStore.js'
+import { niceTime } from '../../lib/coaching/words.js'
+import { Button } from '../../components/ui.jsx'
+
+export default function MyDiet() {
+  const { relationshipId } = useParams(), nav = useNavigate()
+  const { ownViewedWorkspace, loadOwnWorkspace, error } = useCoachingStore()
+  useEffect(() => { loadOwnWorkspace(relationshipId).catch(() => {}) }, [relationshipId, loadOwnWorkspace])
+  const ownWorkspace = ownViewedWorkspace?.relationship?.id === relationshipId ? ownViewedWorkspace : null
+  const diet = ownWorkspace?.diet
+
+  return <CoachingShell mode="client" title="My diet" eyebrow="Coaching" action={<Button onClick={() => nav(`/coaching/${relationshipId}`)}>Back</Button>}>
+    {!ownWorkspace ? <section className="coaching-panel"><p role={error ? 'alert' : 'status'}>{error?.message || 'Loading diet…'}</p></section>
+      : !diet ? <section className="coaching-panel coaching-empty"><h2>No diet assigned</h2><p>Contact your trainer if you expected one.</p><ContactTrainer number={ownWorkspace?.trainer?.whatsAppNumber} /></section>
+        : <>
+          <section className="coaching-panel"><h2>{diet.content.name}</h2><p>Updated {niceTime(diet.publishedAt)}</p>{diet.content.notes && <p>{diet.content.notes}</p>}</section>
+          {diet.content.meals.map(meal => <section className="coaching-panel" key={meal.id}>
+            <h2>{meal.name}</h2>{meal.notes && <p>{meal.notes}</p>}
+            {meal.items.map((item, i) => <div className="coaching-food" key={i}><div><strong>{item.name}</strong>{item.notes && <p className="coaching-muted">{item.notes}</p>}</div><span>{item.portion}</span></div>)}
+          </section>)}
+          <p className="coaching-muted">Reading this page does not tell your trainer what you ate. Use your weekly check-in to say how it went.</p>
+        </>}
+  </CoachingShell>
+}

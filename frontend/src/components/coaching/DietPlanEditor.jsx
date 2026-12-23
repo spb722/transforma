@@ -1,2 +1,32 @@
-import {Button} from '../ui.jsx';
-export default function DietPlanEditor({value,onChange}){const set=(path,next)=>{const copy=structuredClone(value);let at=copy;for(let i=0;i<path.length-1;i++)at=at[path[i]];at[path.at(-1)]=next;onChange(copy)};const addMeal=()=>onChange({...value,meals:[...value.meals,{id:crypto.randomUUID(),name:'New meal',notes:'',items:[]}]});const addItem=mi=>{const c=structuredClone(value);c.meals[mi].items.push({name:'',portion:'',notes:''});onChange(c)};return <div className="coaching-editor"><label><span>Diet name</span><input value={value.name} onChange={e=>set(['name'],e.target.value)}/></label><label><span>General notes</span><textarea value={value.notes} onChange={e=>set(['notes'],e.target.value)}/></label>{value.meals.map((meal,mi)=><section className="coaching-editor-day" key={meal.id}><input value={meal.name} aria-label="Meal name" onChange={e=>set(['meals',mi,'name'],e.target.value)}/>{meal.items.map((item,ii)=><div className="coaching-diet-item" key={ii}><input placeholder="Food" value={item.name} onChange={e=>set(['meals',mi,'items',ii,'name'],e.target.value)}/><input placeholder="Portion, e.g. 60 g" value={item.portion} onChange={e=>set(['meals',mi,'items',ii,'portion'],e.target.value)}/></div>)}<Button type="button" icon="plus" onClick={()=>addItem(mi)}>Add food</Button></section>)}<Button type="button" icon="plus" onClick={addMeal}>Add meal</Button></div>}
+import { Button } from '../ui.jsx'
+import { confirmSheet } from '../../sheets.jsx'
+
+const NEW_MEAL = 'New meal'
+const foodHasText = item => [item.name, item.portion, item.notes].some(text => text?.trim())
+const mealHasText = meal => !!(meal.notes?.trim() || meal.items.some(foodHasText) || ![NEW_MEAL, ''].includes(meal.name.trim()))
+
+export default function DietPlanEditor({ value, onChange }) {
+  const change = edit => { const copy = structuredClone(value); edit(copy); onChange(copy) }
+  const remove = (hasText, name, message, edit) => {
+    if (!hasText) change(edit)
+    else confirmSheet({ title: `Remove ${name}?`, message, confirmText: 'Remove', cancelText: 'Keep it', danger: true, onConfirm: () => change(edit) })
+  }
+
+  return <div className="coaching-editor">
+    <label><span>Diet name</span><input value={value.name} onChange={event => change(diet => { diet.name = event.target.value })} /></label>
+    <label><span>General notes</span><textarea value={value.notes} onChange={event => change(diet => { diet.notes = event.target.value })} /></label>
+    {value.meals.map((meal, mi) => <section className="coaching-meal" key={meal.id} aria-label={meal.name || `Meal ${mi + 1}`}>
+      <div className="coaching-meal-head">
+        <label><span>Meal</span><input value={meal.name} onChange={event => change(diet => { diet.meals[mi].name = event.target.value })} /></label>
+        <Button type="button" icon="trash" aria-label={`Remove meal: ${meal.name.trim() || mi + 1}`} onClick={() => remove(mealHasText(meal), meal.name.trim() || 'this meal', 'The meal and every food in it will be taken out.', diet => { diet.meals.splice(mi, 1) })} />
+      </div>
+      {meal.items.map((item, ii) => <div className="coaching-diet-item" key={ii}>
+        <label><span>Food</span><input value={item.name} onChange={event => change(diet => { diet.meals[mi].items[ii].name = event.target.value })} /></label>
+        <label><span>Portion</span><input placeholder="e.g. 60 g" value={item.portion} onChange={event => change(diet => { diet.meals[mi].items[ii].portion = event.target.value })} /></label>
+        <Button type="button" icon="trash" aria-label={`Remove ${item.name.trim() || `food ${ii + 1}`}`} onClick={() => remove(foodHasText(item), item.name.trim() || 'this food', `It will be taken out of ${meal.name.trim() || 'this meal'}.`, diet => { diet.meals[mi].items.splice(ii, 1) })} />
+      </div>)}
+      <Button type="button" icon="plus" onClick={() => change(diet => { diet.meals[mi].items.push({ name: '', portion: '', notes: '' }) })}>Add food</Button>
+    </section>)}
+    <Button type="button" icon="plus" onClick={() => change(diet => { diet.meals.push({ id: crypto.randomUUID(), name: NEW_MEAL, notes: '', items: [] }) })}>Add meal</Button>
+  </div>
+}
