@@ -12,6 +12,7 @@ import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { zoneNote } from '../lib/coaching/words.js'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
 
 export default function Plan() {
@@ -135,14 +136,14 @@ function CoachAssignedPlan({ workspace, assigned }) {
         : item.customized ? 'customized'
           : item.overrideDate ? 'rescheduled' : 'scheduled'
       return <div className="row between" key={item.id}>
-        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)} · {workspace.relationship.timeZone}</div></div>
+        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone}</div></div>
         <StatusBadge status={statusKey} label={label} />
       </div>
     })}</div> : <div className="bcell"><EmptyState icon="calendar" description={t('No upcoming workouts are scheduled.')} /></div>}
     {assigned.canceled.length > 0 && <>
       <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Days off')}</h4>
       <div className="blocklist">{assigned.canceled.slice(0, 12).map(item => <div className="row between" key={item.id}>
-        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)} · {workspace.relationship.timeZone}</div></div>
+        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone}</div></div>
         <StatusBadge status="day-off" label={t('Day off')} />
       </div>)}</div>
     </>}

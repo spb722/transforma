@@ -16,6 +16,7 @@ import { nextPrescription, applyPrescription } from '../lib/progression.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { zoneNote } from '../lib/coaching/words.js'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
 
 /* ---------- start chooser (no active workout) ---------- */
@@ -36,11 +37,11 @@ function StartChooser() {
     {ownWorkspace.cachedAt && <p className="small dim">{t('Last refreshed')}: {new Date(ownWorkspace.cachedAt).toLocaleString()}</p>}
     {assignedToday ? <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
       <h2 className="accent">{assignedToday.state === 'started' ? t('Coach workout in progress') : t("Today's coach assignment")}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {assignedToday.scheduledDate} · {ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       <Button variant="primary" icon="play" onClick={async () => { setAssignedError(''); try { await beginAssignedWorkout(assignedToday) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{assignedError}</div>}
     </div> : <div className="card">
-      <EmptyState icon="moon" description={todayStatus?.state === 'canceled' ? t('Your trainer has given you a day off today.') : t('No coach workout is scheduled for today.')} />
+      <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} description={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Your trainer has given you a day off today.') : t('No coach workout is scheduled for today.')} />
       <Button onClick={() => nav('/plan')}>{t('View coach schedule')}</Button>
     </div>}
   </div>
@@ -48,7 +49,7 @@ function StartChooser() {
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} — {todayR ? t('today is {0}', todayR.name) : t('rest day, but no one’s stopping you')}</div></div></div>
     {assignedToday && <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
       <h2 className="accent">{t("Today's coach assignment")}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {assignedToday.scheduledDate} · {ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       <Button variant="primary" icon="play" onClick={async () => { setAssignedError(''); try { await beginAssignedWorkout(assignedToday) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }}>{t('Start coach assignment')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
