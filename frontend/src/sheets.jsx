@@ -46,7 +46,7 @@ function ConfirmDialog({ title, message, confirmText, cancelText, danger, onConf
 }
 // Themed replacement for window.confirm — callback-based (no blocking).
 export function confirmSheet(opts) {
-  ui().openSheet(close => <ConfirmDialog {...opts} close={close} />, { kind: 'center' })
+  return ui().openSheet(close => <ConfirmDialog {...opts} close={close} />, { kind: 'center' })
 }
 
 /* ============================ starter plan ============================ */

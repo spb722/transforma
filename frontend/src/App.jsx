@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { createHashRouter, RouterProvider, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from './store/useStore.js'
 import { useCoachingStore } from './store/useCoachingStore.js'
 import { useUI } from './store/useUI.js'
@@ -176,8 +176,11 @@ function Shell() {
   )
 }
 
+// A data router, because only those can hold a navigation back (see lib/leave-guard.js).
+const router = createHashRouter([{ path: '*', element: <Shell /> }])
+
 export default function App() {
   const boot = useStore(s => s.boot)
   useEffect(() => { boot() }, [boot])
-  return <HashRouter><Shell /></HashRouter>
+  return <RouterProvider router={router} />
 }

@@ -55,8 +55,8 @@
 
   /* text */
   --label:     #ffffff;
-  --label-2:   rgba(235,235,245,.60);
-  --label-3:   rgba(235,235,245,.32);
+  --label-2:   rgba(235,235,245,.72);
+  --label-3:   rgba(235,235,245,.60);   /* smallest text still needs 4.5:1 on --surface */
   --label-4:   rgba(235,235,245,.18);
 
   /* lines — "2px rules", not hairlines, in this direction */
@@ -113,8 +113,8 @@
   --surface-3: color-mix(in srgb, var(--label) 11%, var(--surface));
 
   --label:     #000000;
-  --label-2:   rgba(60,60,67,.60);
-  --label-3:   rgba(60,60,67,.30);
+  --label-2:   rgba(60,60,67,.88);
+  --label-3:   rgba(60,60,67,.78);
   --label-4:   rgba(60,60,67,.16);
 
   --sep:       rgba(60,60,67,.29);
@@ -433,7 +433,7 @@ h4.sec{
 }
 .daycell .lbl{font-size:10px;letter-spacing:.08em;font-weight:700;text-transform:uppercase}
 .daycell .num{font-size:18px;font-weight:700;color:var(--label);margin:1px 0;font-variant-numeric:tabular-nums}
-.daycell .daylabel{font-size:9px;letter-spacing:.06em;font-weight:800;text-transform:uppercase;color:var(--label-4)}
+.daycell .daylabel{font-size:9px;letter-spacing:.06em;font-weight:800;text-transform:uppercase;color:var(--label-3)}
 .daycell.today{background:var(--label);color:var(--bg)}
 .daycell.today .lbl{color:rgba(127,127,127,.7)}
 .daycell.today .num{color:var(--bg);font-weight:800}
