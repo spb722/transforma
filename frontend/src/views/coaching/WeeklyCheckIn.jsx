@@ -9,6 +9,7 @@ import { mondayInZone } from '../../lib/coaching/dates.js'
 import { checkInForm, saveProblem, useDraft } from '../../lib/coaching/check-in-form.js'
 import { followed, loadProblem, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
+import { useSeen } from '../../lib/coaching/use-seen.js'
 
 const CHOICES = [['all', 'All of it'], ['mostly', 'Most of it'], ['some', 'Some of it'], ['none', 'None of it']]
 const endOfWeek = monday => {
@@ -36,6 +37,7 @@ function CheckInView({ mode }) {
   const loaded = mode === 'trainer' ? store.trainerWorkspace : store.ownViewedWorkspace
   const workspace = loaded?.relationship?.id === relationshipId ? loaded : null
   const load = mode === 'trainer' ? store.loadTrainerWorkspace : store.loadOwnWorkspace
+  useSeen(mode === 'client' ? workspace : null, 'reply')
   const [status, setStatus] = useState(''), [fields, setFields] = useState({}), [saving, setSaving] = useState(false)
   const choices = useRef(null)
   const [reports, setReports] = useState([]), [historyError, setHistoryError] = useState('')

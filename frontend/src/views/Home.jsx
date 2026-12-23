@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
+import { doneOn, effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, bwDeltaColor, workoutDetailSheet } from '../sheets.jsx'
@@ -14,7 +14,9 @@ import { useCoachStatus } from '../lib/coach-api.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
-import { hasActiveCoachPlan, occurrenceOnDate, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { LATE_DAYS, canCatchUp, hasActiveCoachPlan, occurrenceOnDate, ownAssignmentSchedule, shiftDay } from '../lib/coaching/schedule.js'
+import { clientNews } from '../lib/coaching/news.js'
+import { enablePush, pushPermission } from '../lib/push.js'
 import { coachingDoor } from '../lib/coaching/doors.js'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { beginAssignedWorkout } from '../sheets.jsx'
@@ -74,11 +76,17 @@ export default function Home() {
   const withLocalState = occurrence => occurrence && finishedHere(occurrence) && occurrence.state !== 'canceled' ? { ...occurrence, state: 'completed' } : occurrence
   const selectedOccurrence = coachPlanActive ? withLocalState(occurrenceOnDate(ownWorkspace, coachDate)) : null
   const selectedIsToday = coachDate === assigned.relationshipDate
+  const selectedIsLate = canCatchUp(selectedOccurrence, assigned.relationshipDate)
+  const news = clientNews(ownWorkspace, S.coachSeen)
+  const hasNews = news.plan || news.diet || news.reply
+  // Asked only where it is useful, and only until the phone has an answer.
+  const [canAlert, setCanAlert] = useState(() => pushPermission() === 'default')
+  const turnOnAlerts = () => enablePush().then(() => useUI.getState().toast(t('Alerts are on')), error => useUI.getState().toast(error.message)).finally(() => setCanAlert(pushPermission() === 'default'))
 
   const today = new Date()
   const routine = coachPlanActive ? null : effectiveRoutine(S, todayISO())
-  // Trained today without a plan for today: that is not a rest day.
-  const doneToday = !coachPlanActive && !routine && !S.active ? S.workouts.filter(w => w.d === todayISO()).pop() : null
+  // Today's planned workout is finished, or there was no plan and something was trained anyway.
+  const doneToday = !coachPlanActive && !S.active ? doneOn(S, todayISO(), routine) : null
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const bw = lastBW(S)
   const prevBW = S.bodyweight.length > 1 ? S.bodyweight[S.bodyweight.length - 2] : null
@@ -124,12 +132,12 @@ export default function Home() {
     if (coachPlanActive) setSelectedCoachDate(value => shiftIso(value || assigned.relationshipDate || todayISO(), amount * 7))
   }
 
-  // In coached mode the card follows the selected calendar date. Only today's row can start.
+  // In coached mode the card follows the selected calendar date. Today's workout can start, and one missed in the last week.
   const onPrimary = async () => {
     if (S.active) { nav('/workout'); return }
     if (coachPlanActive && doneWorkout) { workoutDetailSheet(doneWorkout); return }
     if (coachPlanActive) {
-      if (selectedIsToday && selectedOccurrence && ['scheduled', 'started'].includes(selectedOccurrence.state)) {
+      if (selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state))) {
         try { await beginAssignedWorkout(selectedOccurrence) } catch (error) { useUI.getState().toast(error.message || 'Reconnect and try again') }
       } else if (selectedOccurrence) nav('/plan')
       return
@@ -156,14 +164,15 @@ export default function Home() {
   // reserved for the primary action and for anything the trainer authored); a
   // self-directed day is plain surface, with the primary action itself carrying green.
   const primaryLabel = S.active ? t('Continue workout')
-    : coachPlanActive && selectedIsToday && selectedOccurrence?.state === 'started' ? t('Continue workout')
+    : coachPlanActive && (selectedIsToday || selectedIsLate) && selectedOccurrence?.state === 'started' ? t('Continue workout')
+      : selectedIsLate ? t('Do it today')
       : coachPlanActive && selectedIsToday && selectedOccurrence?.state === 'scheduled' ? t('Start workout')
         : coachPlanActive && doneWorkout ? t('See what you did')
           : coachPlanActive && selectedOccurrence ? t('See the full plan')
           : coachPlanActive ? null
-            : routine ? t('Start') : doneToday ? t('See what you did') : null
-  const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : routine ? routine.name : doneToday ? t('Done today') : t('Rest day')
-  const todayMeta = coachPlanActive ? '' : todayOvr && routine ? ' · ' + t('rescheduled') : ''
+            : doneToday ? t('See what you did') : routine ? t('Start') : null
+  const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done today') : routine ? routine.name : t('Rest day')
+  const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine ? ' · ' + t('rescheduled') : ''
   const coachMeta = S.active ? t('In progress. Tap below to carry on.')
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? (exerciseCount === 1 ? t('1 exercise') : t('{0} exercises', exerciseCount)) : null].filter(Boolean).join(' · ')
 
@@ -188,6 +197,7 @@ export default function Home() {
         <div className="eyebrow"><Icon name="personCircle" />{selectedIsToday ? t('Today · given by your trainer') : fmtDate(coachDate, true)}</div>
         <h2>{todayTitle}</h2>
         {coachMeta && <div className="meta">{coachMeta}</div>}
+        {selectedIsLate && selectedOccurrence.state === 'scheduled' && <div className="meta">{t('Missed. You can still do it until {0}.', fmtDate(shiftDay(selectedOccurrence.scheduledDate, LATE_DAYS), true))}</div>}
         {selectedOccurrence?.state === 'completed' && nextOccurrence && <div className="meta">{t('Next: {0}', `${fmtDate(nextOccurrence.scheduledDate, true)} · ${nextOccurrence.prescription?.dayName || ''}`)}</div>}
         {primaryLabel && (
           <button className="trainer-cta" onClick={onPrimary}>
@@ -202,8 +212,9 @@ export default function Home() {
       <button className="bcell" style={{ marginTop: 18, width: '100%', textAlign: 'left' }} onClick={onPrimary}>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div style={{ minWidth: 0 }}>
-            <div className="eyebrow"><Icon name={S.active ? 'timer' : routine ? glyphOf(routine.emoji) : 'moon'} />{t('Today')}</div>
+            <div className="eyebrow"><Icon name={S.active ? 'timer' : doneToday ? 'checkCircle' : routine ? glyphOf(routine.emoji) : 'moon'} />{t('Today')}</div>
             <h2 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-.02em', margin: '6px 0 0' }}>{todayTitle}{todayMeta}</h2>
+            {doneToday && <div className="muted small" style={{ marginTop: 2 }}>{doneToday.name}</div>}
           </div>
           {primaryLabel ? <span className="tag acc" style={{ flex: 'none' }}>{primaryLabel}</span> : <Icon name="plus" className="chev" />}
         </div>
@@ -213,11 +224,13 @@ export default function Home() {
     {coaching.active && (
       <section className="home-coaching">
         <h2 className="eyebrow">{t('From your trainer')}</h2>
+        {news.plan && <button className="bcell home-news" onClick={() => nav('/plan')}><span className="tag acc">{t('New')}</span><strong>{t('Workout plan')}</strong><Icon name="chevronRight" className="chev" /></button>}
         <div className="bgrid bgrid-3">
-          {[['diet', 'list', 'Diet'], ['check-in', 'checkCircle', 'Weekly check-in'], ['fees', 'clipboard', 'Fees']].map(([page, icon, label]) => (
-            <button key={page} className="bcell" onClick={() => nav(`/coaching/${coaching.relationshipId}/${page}`)}><Icon name={icon} />{t(label)}</button>
+          {[['diet', 'list', 'Diet', news.diet && t('New')], ['check-in', 'checkCircle', 'Weekly check-in', news.reply && t('New reply')], ['fees', 'clipboard', 'Fees', news.fee && (news.fee === 'overdue' ? t('Overdue') : t('To pay'))]].map(([page, icon, label, note]) => (
+            <button key={page} className="bcell" onClick={() => nav(`/coaching/${coaching.relationshipId}/${page}`)}><Icon name={icon} />{t(label)}{note && <span className={'tag ' + (page === 'fees' && news.fee === 'overdue' ? 'bad' : 'acc')}>{note}</span>}</button>
           ))}
         </div>
+        {hasNews && canAlert && user && <button className="home-alerts" onClick={turnOnAlerts}><Icon name="bell" />{t('Get an alert when your trainer sends something')}</button>}
       </section>
     )}
 

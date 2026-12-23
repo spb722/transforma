@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore, DEF } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { ACCENTS, todayISO, localTZ } from '../lib/format.js'
+import { ACCENTS, fmtNum, todayISO, localTZ } from '../lib/format.js'
 import { effortOf } from '../lib/history.js'
+import { convertState, hasWeights } from '../lib/units.js'
 import { webauthnOK, passkeyLogin, IS_ANDROID } from '../lib/api.js'
 import { pushSupported, enablePush, disablePush, sendTestPush } from '../lib/push.js'
 import { wakeLockSupported } from '../lib/wakelock.js'
@@ -28,6 +29,16 @@ export default function Settings() {
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
   const bootstrap = useCoachingStore(s => s.bootstrap)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
+  const switchUnit = to => {
+    if (to === S.unit) return
+    if (!hasWeights(S)) { update(s => { s.unit = to }); return }
+    const [from, becomes] = to === 'lb' ? ['100 kg', fmtNum(220.5) + ' lb'] : ['100 lb', fmtNum(45.4) + ' kg']
+    confirmSheet({
+      title: t('Switch to {0}?', to), message: t('Convert the weights you logged too? For example, {0} becomes {1}.', from, becomes),
+      confirmText: t('Convert my weights'), onConfirm: () => update(s => convertState(s, to)),
+      cancelText: t('Only change the label'), onCancel: () => update(s => { s.unit = to })
+    })
+  }
   const { update, replaceState, setUser, pullState, signOut, signOutAll, resetDemo } = useStore()
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
@@ -114,7 +125,7 @@ export default function Settings() {
     {!user && !DEMO && !MOBILE && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode — data lives only in this browser.')}</p>}
 
     {/* ---------- general ---------- */}
-    <Section title={t('General')} footer={t('Note: switching units only changes the label — logged numbers are not converted.')}>
+    <Section title={t('General')} footer={t('When you switch units, the app offers to convert the weights you already logged.')}>
       <SelectRow
         icon="globe" iconTint="var(--blue)" title={t('Language')}
         value={S.lang || 'en'} onChange={v => update(s => { s.lang = v })}
@@ -126,7 +137,7 @@ export default function Settings() {
       <Row icon="scale" iconTint="var(--teal)" title={t('Weight unit')}>
         <Segmented className="seg-inline"
           options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]}
-          value={S.unit} onChange={v => update(s => { s.unit = v })} />
+          value={S.unit} onChange={switchUnit} />
       </Row>
     </Section>
 
@@ -299,6 +310,7 @@ function MobileReminderCard({ S, update, toast }) {
 }
 
 function PushCard({ S, update, toast }) {
+  const coached = useCoachingStore(s => s.ownWorkspace?.relationship?.status === 'active')
   const [on, setOn] = useState(false)
   const [busy, setBusy] = useState(false)
   const supported = pushSupported()
@@ -335,7 +347,7 @@ function PushCard({ S, update, toast }) {
           (S.reminder?.tz ? ' ' + t('Timezone: {0} (auto-detected, updates if you travel).', S.reminder.tz) : '')
         : null}
     >
-      <Row icon="bell" iconTint="var(--red)" title={t('Push notifications')} subtitle={t('Rest-timer alerts, even if transforma is closed.')}>
+      <Row icon="bell" iconTint="var(--red)" title={t('Push notifications')} subtitle={coached ? t('Rest timer and news from your trainer, even if transforma is closed.') : t('Rest-timer alerts, even if transforma is closed.')}>
         <Switch checked={on} disabled={busy} onChange={toggle} />
       </Row>
       {on && (

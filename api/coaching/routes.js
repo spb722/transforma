@@ -16,7 +16,7 @@ function limiter({ max, windowMs }) {
   };
 }
 
-export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, checkIns, progress, history, fees, config }) {
+export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, checkIns, progress, history, fees, config, notify = () => {} }) {
   const limitPreview = limiter({ max: 30, windowMs: 60_000 });
   const relationship = (user, relationshipId, permission) => authorizeRelationship(user, store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(relationshipId), permission);
   const occurrenceRelationship = (user, occurrenceId) => {
@@ -39,6 +39,12 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     return authorizeRelationship(user, row, 'write-trainer');
   };
   const mutate = (user, body, operation, effect, authorizeReplay = () => true) => withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation, request: body, authorizeReplay }, effect).data;
+  // Tells the client, once: a repeated request with the same ID is not news.
+  const announce = (user, body, operation, effect, authorizeReplay, clientOf, news) => {
+    const result = withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation, request: body, authorizeReplay }, effect);
+    if (!result.replay) notify(clientOf().client_id, news);
+    return result.data;
+  };
   return {
     'GET /api/coaching/bootstrap': ({ user }) => workspaces.bootstrap(requireUser(user)),
     'PUT /api/coaching/profile': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds); return mutate(user,body,'profile.save',()=>profiles.save(user.id,body),()=>config.trainerIds.has(user.id)); },
@@ -65,7 +71,7 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'GET /api/coaching/plan-sources': ({ user, url }) => plans.sources(requireTrainer(requireUser(user),config.trainerIds).id, { kind: url.searchParams.get('kind') || 'workout', limit: url.searchParams.get('limit') }),
     'POST /api/coaching/templates': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'template.create',()=>templates.create(user.id,body),receipt=>!!store.db.prepare('SELECT id FROM plan_templates WHERE id=? AND trainer_id=?').get(receipt.resource_id,user.id)); },
     'PUT /api/coaching/templates': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'template.update',()=>templates.update(user.id,body),()=>!!store.db.prepare('SELECT id FROM plan_templates WHERE id=? AND trainer_id=?').get(body.templateId,user.id)); },
-    'POST /api/coaching/plans/publish': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'plan.publish',()=>plans.publish(user.id,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
+    'POST /api/coaching/plans/publish': ({ user, body }) => { user=requireUser(user);const own=()=>relationship(user,body.relationshipId,'write-trainer');return announce(user,body,'plan.publish',()=>plans.publish(user.id,body),own,own,body.kind==='diet'?'diet':'plan'); },
     'POST /api/coaching/plans/remove': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'plan.remove',()=>plans.remove(user.id,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
     'POST /api/coaching/occurrences/create': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'occurrence.create',()=>occurrences.create(user,body),receipt=>currentOccurrenceReplay(user,receipt.resource_id)(receipt)); },
     'POST /api/coaching/occurrences/move': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'occurrence.move',()=>occurrences.move(user,body.occurrenceId,body.expectedVersion,body.scheduledDate),currentOccurrenceReplay(user,body.occurrenceId)); },
@@ -81,7 +87,7 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'GET /api/coaching/sessions': ({ user, url }) => sessions.list(requireUser(user),url.searchParams.get('relationshipId')),
     'GET /api/coaching/check-ins': ({ user, url }) => checkIns.list(requireUser(user), url.searchParams.get('relationshipId')),
     'PUT /api/coaching/check-ins': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'check-in.save',()=>checkIns.save(user,body),()=>relationship(user,body.relationshipId,'write-client')); },
-    'PUT /api/coaching/check-ins/response': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'check-in.respond',()=>checkIns.respond(user,body),()=>checkInRelationship(user,body.checkInId)); },
+    'PUT /api/coaching/check-ins/response': ({ user, body }) => { user=requireUser(user);const own=()=>checkInRelationship(user,body.checkInId);return announce(user,body,'check-in.respond',()=>checkIns.respond(user,body),own,own,'reply'); },
     'GET /api/coaching/progress': ({ user, url }) => {
       const weeks = url.searchParams.get('weeks');
       const range = weeks === null ? dateRange(url.searchParams.get('from'), url.searchParams.get('to')) : {};
@@ -89,7 +95,7 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     },
     'GET /api/coaching/history': ({ user, url }) => { const range=dateRange(url.searchParams.get('from'),url.searchParams.get('to')); return history.list(requireUser(user),url.searchParams.get('relationshipId'),range.from,range.to); },
     'GET /api/coaching/fees': ({ user, url }) => fees.list(requireUser(user),url.searchParams.get('relationshipId')),
-    'POST /api/coaching/fees': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'fee.create',()=>fees.create(user,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
+    'POST /api/coaching/fees': ({ user, body }) => { user=requireUser(user);const own=()=>relationship(user,body.relationshipId,'write-trainer');return announce(user,body,'fee.create',()=>fees.create(user,body),own,own,'fee'); },
     'POST /api/coaching/fees/confirm': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'fee.confirm',()=>fees.confirm(user,body),()=>feeRelationship(user,body.feeId)); },
     'POST /api/coaching/fees/correct': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'fee.correct',()=>fees.correct(user,body),()=>feeRelationship(user,body.feeId)); },
     'POST /api/coaching/fees/void': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'fee.void',()=>fees.void(user,body),()=>feeRelationship(user,body.feeId)); }

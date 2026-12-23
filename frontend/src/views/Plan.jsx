@@ -12,6 +12,7 @@ import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { useSeen } from '../lib/coaching/use-seen.js'
 import { zoneNote } from '../lib/coaching/words.js'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
 
@@ -76,6 +77,7 @@ export default function Plan() {
 }
 
 function CoachAssignedPlan({ workspace, assigned }) {
+  useSeen(workspace, 'plan')
   const plan = workspace.workout?.content || { name: 'One-time workouts', days: [] }
   return <>
     {/* Trainer-authored content carries the dedicated trainer-authority eyebrow

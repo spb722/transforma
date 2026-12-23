@@ -16,6 +16,7 @@
 //   · fewer sets than prescribed                       → miss
 // So a session that fell apart can never advance the load as though it had succeeded.
 
+import { loadable } from './units.js'
 import { modeOf } from './history.js'
 import { EXIDX } from './exercises.js'
 
@@ -177,7 +178,7 @@ export function nextPrescription(S, cfg, routine) {
     return { policy, kind: 'hold', sec: last.goal || cfg.sec, why: ['Last time came up short — same target again.'] }
   }
 
-  const w = last.weight
+  const w = loadable(last.weight)
   // Bodyweight work carries no external load, so there is nothing to add or take away —
   // "deload your push-ups to 2.5 kg" is not advice. Progress in reps instead. This runs
   // ahead of the individual policies because it is true for all of them; a rep range set on

@@ -5,6 +5,7 @@ import ContactTrainer from '../../components/coaching/ContactTrainer.jsx'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { loadProblem, niceTime } from '../../lib/coaching/words.js'
 import { Button } from '../../components/ui.jsx'
+import { useSeen } from '../../lib/coaching/use-seen.js'
 
 export default function MyDiet() {
   const { relationshipId } = useParams(), nav = useNavigate()
@@ -18,6 +19,7 @@ export default function MyDiet() {
   // Without a connection, the copy saved on this device still says what to eat.
   const ownWorkspace = [ownViewedWorkspace, error && savedWorkspace].find(item => item?.relationship?.id === relationshipId) || null
   const diet = ownWorkspace?.diet
+  useSeen(ownWorkspace, 'diet')
 
   return <CoachingShell mode="client" title="My diet" eyebrow="Coaching" action={<Button onClick={() => nav(`/coaching/${relationshipId}`)}>Back</Button>}>
     {error && <div className="coaching-error" role="alert"><p>{loadProblem(error)}</p>{ownWorkspace && <p>Showing the diet saved on this device. It may be out of date.</p>}<div className="coaching-actions"><Button onClick={load}>Try again</Button></div></div>}

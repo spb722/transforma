@@ -3,15 +3,16 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
-import { effectiveRoutine, lastEntryFor, bestWeightFor, buildSets, setsDoneActive, supersetUnits, unitOf, setLabel, modeOf, EFFORT, effortOf, stepEffort, capEffort } from '../lib/history.js'
+import { effectiveRoutine, lastEntryFor, bestWeightFor, buildSets, setsDoneActive, supersetUnits, unitOf, setLabel, modeOf, effortOf, newSet, doneOn } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
 import { beep, vibrate } from '../lib/sound.js'
 import { t } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
 import Media from '../components/Media.jsx'
+import SetCard from '../components/SetCard.jsx'
 import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, topWeightSheet, finishWorkout, workoutCompleteSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, Check, NumberField, EmptyState } from '../components/ui.jsx'
+import { Button, EmptyState } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription } from '../lib/progression.js'
 import { missingWeight, fillWeight } from '../lib/set-weight.js'
 import { glyphOf } from '../lib/glyphs.js'
@@ -28,39 +29,51 @@ function StartChooser() {
   const assignedSchedule = ownAssignmentSchedule(ownWorkspace)
   const assignedToday = assignedSchedule.today
   const todayStatus = assignedSchedule.todayStatus
+  // Finished on this phone but not sent yet: the server still lists it as missed.
+  const catchUp = assignedSchedule.catchUp.filter(item => !S.workouts.some(w => w.assignedSessionId && w.d === item.scheduledDate))
   const [assignedError, setAssignedError] = useState('')
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   const todayR = effectiveRoutine(S, todayISO())
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const others = S.routines.filter(r => r !== todayR)
+  const todayDone = todayR && doneOn(S, todayISO(), todayR)
+  const begin = async occurrence => { setAssignedError(''); try { await beginAssignedWorkout(occurrence) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }
   if (coachPlanActive) return <div className="narrow">
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Follow your coach-assigned schedule')}</div></div></div>
     {ownWorkspace.cachedAt && <p className="small dim">{t('Last refreshed')}: {new Date(ownWorkspace.cachedAt).toLocaleString()}</p>}
     {assignedToday ? <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
       <h2 className="accent">{assignedToday.state === 'started' ? t('Coach workout in progress') : t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
-      <Button variant="primary" icon="play" onClick={async () => { setAssignedError(''); try { await beginAssignedWorkout(assignedToday) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
-      {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
+      <Button variant="primary" icon="play" onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
     </div> : <div className="card">
       <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} description={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Your trainer has given you a day off today.') : t('No coach workout is scheduled for today.')} />
       <Button onClick={() => nav('/plan')}>{t('View coach schedule')}</Button>
     </div>}
+    {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
+    {catchUp.length > 0 && <>
+      <h4 className="sec">{t('Missed workouts')}</h4>
+      <div className="list">{catchUp.map(item => <div key={item.id} className="item" style={{ cursor: 'default' }}>
+        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtDate(item.scheduledDate, true)}</div></div>
+        <Button size="sm" variant="tinted" onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
+      </div>)}</div>
+      <p className="small dim">{t('A missed workout counts for its own day.')}</p>
+    </>}
   </div>
   return <div className="narrow">
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} — {todayR ? t('today is {0}', todayR.name) : t('rest day, but no one’s stopping you')}</div></div></div>
     {assignedToday && <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
       <h2 className="accent">{t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
-      <Button variant="primary" icon="play" onClick={async () => { setAssignedError(''); try { await beginAssignedWorkout(assignedToday) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }}>{t('Start coach assignment')}</Button>
+      <Button variant="primary" icon="play" onClick={() => begin(assignedToday)}>{t('Start coach assignment')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
     {todayR && <div className="card" style={{ borderColor: assignedToday ? undefined : 'var(--acc)' }}>
-      <h2 className="accent">{t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
+      <h2 className="accent">{todayDone ? t('Done today') : t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
       <div className="row between" style={{ marginBottom: 12 }}>
         <div><div className="big">{todayR.name}</div><div className="muted small">{exCount(todayR.ex.length)}</div></div>
         <span className="lrow-i" style={{ width: 38, height: 38, borderRadius: 9, fontSize: 22 }}><Icon name={glyphOf(todayR.emoji)} /></span>
       </div>
-      <Button variant="primary" icon="play" onClick={() => startFlow(todayR.id)}>{t('Start {0}', todayR.name)}</Button>
+      <Button variant={todayDone ? 'plain' : 'primary'} icon={todayDone ? 'reset' : 'play'} onClick={() => startFlow(todayR.id)}>{todayDone ? t('Do it again') : t('Start {0}', todayR.name)}</Button>
     </div>}
     {others.length > 0 && <><h4 className="sec">{t('Other routines')}</h4>
       <div className="list">{others.map(r => <div key={r.id} className="item" onClick={() => startFlow(r.id)}>
@@ -100,7 +113,6 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
   const displayUnit = S.active.unit || S.unit
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
-  const timed = mode === 'time'
   const last = lastEntryFor(S, entry.id)
   // The same number the "confirm your working weight" sheet calls your best, so the two
   // never disagree inside one session: heaviest logged set, or the working weight you kept.
@@ -108,42 +120,6 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
   // What the progression policy decided for this session, and why (issue #17). Computed when
   // the session was built so the reason matches the numbers already in the rows.
   const plan = entry.plan
-  const col1 = cardio ? { f: 'min', step: 1, dec: false, hd: t('Duration (min)') }
-    : timed ? { f: 'sec', step: 5, dec: false, hd: t('Seconds') }
-      : { f: 'w', step: 2.5, dec: true, hd: t('Weight ({0})', displayUnit) }
-  const col2 = cardio ? { f: 'speed', step: 0.5, dec: true, hd: t('Speed (km/h)') }
-    : timed ? { f: 'w', step: 2.5, dec: true, hd: t('Weight ({0})', displayUnit) }
-      : { f: 'r', step: 1, dec: false, hd: t('Reps') }
-  // Effort (RIR or RPE, whichever the profile logs) only makes sense for weighted rep sets,
-  // not cardio/timed holds, and is opt-in since it adds a third stepper to every row. `opt`
-  // because an unlogged effort is not the same as 0 — RIR 0 says the set went to failure.
-  const kind = effortOf(S)
-  const eff = EFFORT[kind]
-  const col3 = mode === 'reps' && eff ? { ...eff, eff: kind, dec: true, opt: true, hd: t(eff.hd) } : null
-  // The effort column walks its own scale — see stepEffort. Weight and reps step up from 0
-  // with no ceiling, as they always did.
-  const bump = (s, i, col, dir) => {
-    if (col.eff) return onField(i, col.f, stepEffort(col.eff, s[col.f], dir))
-    onField(i, col.f, Math.max(0, Math.round(((s[col.f] || 0) + dir * col.step) * 100) / 100))
-  }
-  // Two steppers with 36px buttons are all a phone-width row holds next to the checkbox, so a
-  // third value gets a line of its own. A timed row also carries the start button, which makes
-  // its weight the one that moves down.
-  const second = timed ? null : col2
-  const below = timed ? col2 : col3
-  // Weight needs more room than reps ("102.5" against "12"); cardio's two values are alike.
-  const firstCls = cardio ? 'r' : 'w'
-  // Uses the shared stepper markup so a set row picks up the same control styling
-  // as every other +/- field in the app.
-  const cell = (s, i, col, cls) => (
-    <div className={'stp ' + cls}>
-      <button aria-label={t('Set {0}: lower {1}', i + 1, col.hd)} onClick={() => bump(s, i, col, -1)}><Icon name="minus" /></button>
-      {/* a typed effort is capped — there is no RPE 12, and 12 reps in reserve is a warm-up */}
-      <span className="val"><NumberField aria-label={t('Set {0}: {1}', i + 1, col.hd)} decimal={col.dec} nullable={col.opt} value={s[col.f] ?? ''}
-        onChange={v => onField(i, col.f, col.eff ? capEffort(col.eff, v) : v)} /></span>
-      <button aria-label={t('Set {0}: raise {1}', i + 1, col.hd)} onClick={() => bump(s, i, col, 1)}><Icon name="plus" /></button>
-    </div>
-  )
   return <>
     <Media ex={ex} key={entry.id} compact={compact} minimizable />
     <div className="row between" style={{ marginBottom: 6 }}>
@@ -167,26 +143,8 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
       {(entry.target?.sets || []).map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(entry.target, set, displayUnit)}</div>)}
       <div className="muted">{entry.target?.restSec || 0}s {t('rest')} · {t('Record your actual performance below.')}</div>
     </div>}
-    {/* a superset shows two of these, so the group says which exercise "Set 1" belongs to */}
-    <div className="card setcard" role="group" aria-label={locked ? entry.name || ex.n : ex.n} style={{ marginTop: 10, marginBottom: 0 }}>
-      <div className="sethead"><span className="n-sp" /><span className={firstCls + '-sp'}>{col1.hd}</span>{second && <span className="r-sp">{second.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp" /></div>
-      {entry.sets.map((s, i) => <div key={i} data-set={entryIdx + '-' + i} className={'setrow' + (s.done ? ' done' : '')}>
-        <div className="n">{i + 1}</div>
-        {cell(s, i, col1, firstCls)}
-        {second && cell(s, i, second, 'r')}
-        {/* A timed set is started, not typed: the timer counts the hold down and checks the
-            set off itself. The checkbox stays for anyone who timed it on their own watch. */}
-        {timed && <button className="setgo" aria-label={t('Set {0}: {1}', i + 1, t('Start set'))} disabled={s.done || !!working}
-          onClick={() => onStartTimed(i)}><Icon name="play" /></button>}
-        <Check label={t('Set {0} done', i + 1)} checked={s.done} onChange={() => onToggle(i)} />
-        {below && <div className="setsub"><span className="w">{below.hd}</span>{cell(s, i, below, timed ? 'w' : 'r')}</div>}
-      </div>)}
-      <div style={{ height: 8 }} />
-      {!locked && <div className="row">
-        <Button size="sm" icon="minus" disabled={entry.sets.length <= 1} onClick={onRemoveSet}>{t('Remove set')}</Button>
-        <Button size="sm" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>
-      </div>}
-    </div>
+    <SetCard entry={entry} label={locked ? entry.name || ex.n : ex.n} unit={displayUnit} effort={effortOf(S)} rowKey={entryIdx}
+      locked={locked} timerBusy={!!working} onToggle={onToggle} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onStartTimed={onStartTimed} />
   </>
 }
 
@@ -214,13 +172,7 @@ function ActiveWorkout() {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
   })
   const modeAt = idx => modeOf({ ...(A.entries[idx].target || {}), id: A.entries[idx].id })
-  const addSet = idx => mutEntry(idx, e => {
-    const l = e.sets[e.sets.length - 1]
-    const m = modeOf({ ...(e.target || {}), id: e.id })
-    if (m === 'cardio') e.sets.push({ min: l ? l.min : (e.target.min || 20), speed: l ? l.speed : (e.target.speed || 8), done: false })
-    else if (m === 'time') e.sets.push({ sec: l ? l.sec : (e.target.sec || 45), w: l ? (l.w || 0) : (e.target.weight || 0), done: false })
-    else e.sets.push({ w: l ? l.w : 0, r: l ? l.r : e.target.reps, done: false })
-  })
+  const addSet = idx => mutEntry(idx, e => { e.sets.push(newSet(e)) })
   const removeSet = idx => mutEntry(idx, e => { if (e.sets.length > 1) e.sets.pop() })
 
   // A timed set is held, not typed. The work timer records what was actually held — an early
