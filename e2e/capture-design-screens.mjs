@@ -135,7 +135,7 @@ const trainerSteps = [
   {
     name: '09-schedule-manager',
     before: async page => {
-      const schedule = page.getByRole('heading', { name: 'Schedule manager' })
+      const schedule = page.getByRole('heading', { name: /upcoming workouts$/ })
       await schedule.scrollIntoViewIfNeeded()
       await page.waitForTimeout(250)
     }
@@ -143,7 +143,7 @@ const trainerSteps = [
   {
     name: '10-manage-one-workout',
     before: async page => {
-      const manage = page.getByRole('button', { name: 'Manage' }).first()
+      const manage = page.getByRole('button', { name: 'Change', exact: true }).first()
       if (await manage.count()) {
         await manage.click()
         await page.waitForTimeout(250)
@@ -154,11 +154,11 @@ const trainerSteps = [
   {
     name: '11-one-day-workout-editor',
     before: async page => {
-      const edit = page.getByRole('button', { name: 'Edit this workout' }).first()
+      const edit = page.getByRole('button', { name: 'Change exercises for this day' }).first()
       if (await edit.count()) {
         await edit.click()
         await page.waitForTimeout(300)
-        await page.getByRole('heading', { name: /^Edit / }).scrollIntoViewIfNeeded()
+        await page.locator('.coaching-occurrence-editor-panel h2').scrollIntoViewIfNeeded()
       }
     }
   },
@@ -188,7 +188,7 @@ const trainerWebSteps = [
   {
     name: '08-trainer-schedule-manager',
     before: async page => {
-      await page.getByRole('heading', { name: 'Schedule manager' }).scrollIntoViewIfNeeded()
+      await page.getByRole('heading', { name: /upcoming workouts$/ }).scrollIntoViewIfNeeded()
       await page.waitForTimeout(250)
     }
   }

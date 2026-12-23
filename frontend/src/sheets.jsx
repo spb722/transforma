@@ -14,8 +14,8 @@ import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
 import { Button, Slider, Switch, Segmented, SelectRow, TextArea } from './components/ui.jsx'
 import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
-import BodyMap from './components/BodyMap.jsx'
-import { loadOfWorkouts } from './lib/muscles.js'
+import BodyMap, { BodyMapLegend } from './components/BodyMap.jsx'
+import { loadOfWorkouts, rankOf, MUSCLE_NAME } from './lib/muscles.js'
 import { parseImport, mergeImport } from './lib/import-csv.js'
 import { buildPlanBundle, parsePlan, mergePlan, printPlan } from './lib/plan-share.js'
 import { estimate1RM, best1RM, is1RMRecord, REP_CAP } from './lib/onerm.js'
@@ -655,19 +655,33 @@ function DayAssign({ day, close }) {
 export const dayAssignSheet = day => ui().openSheet(close => <DayAssign day={day} close={close} />)
 
 /* ============================ workout detail ============================ */
+// "12.5 kg × 9" or, with no weight, "9 reps" — plainer than "0×9". Timed and cardio sets keep the usual label.
+const plainSet = (e, s, unit) => modeOf({ id: e.id, ...(e.target || {}) }) === 'reps'
+  ? `${s.w > 0 ? `${fmtNum(s.w)} ${unit} × ` : ''}${s.r || 0} ${s.w > 0 ? '' : t('reps')}`.trim()
+  : setLabel(e.id, s, e.target)
 function WorkoutDetail({ w, close }) {
   const st = useStore(s => s.S)
   const displayUnit = w.assignedPrescription?.unit || st.unit
+  const load = loadOfWorkouts([w])
+  const worked = rankOf(load).worked.slice(0, 5).map(m => t(MUSCLE_NAME[m] || m))
+  const vol = w.vol ?? workoutVolume(w)
   return <>
     <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), fmtVol(w.vol ?? workoutVolume(w), displayUnit), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [w.assignedSync === 'synced' ? t('Coach assigned · synced') : t('Coach assigned · waiting to sync')] : [])].join(' · ')}</div>
+    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), ...(vol > 0 ? [fmtVol(vol, displayUnit)] : []), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [w.assignedSync === 'synced' ? t('From your trainer · sent to them') : t('From your trainer · will send when online')] : [])].join(' · ')}</div>
     {w.assignedReceivedAt && <p className="small muted">{t('Server received')}: {new Date(w.assignedReceivedAt).toLocaleString()}</p>}
+    {worked.length > 0 && <>
+      <h4 className="sec">{t('What you trained')}</h4>
+      <BodyMap load={load} body={st.body} />
+      <BodyMapLegend />
+      <p className="small" style={{ margin: '8px 0 14px' }}>{t('Worked most: {0}', worked.join(', '))}</p>
+    </>}
+    <h4 className="sec">{t('Exercises')}</h4>
     {w.entries.map((e, i) => {
       const ex = EXIDX[e.id]
       return <div key={i} className="row" style={{ marginBottom: 12, alignItems: 'flex-start' }}>
         {ex && <Thumb ex={ex} />}
         <div className="grow"><div className="tt capitalize" style={{ fontWeight: 600 }}>{ex ? ex.n : (e.n || e.id)} {w.prs && w.prs.includes(e.id) && <span className="pr"><Icon name="trophy" />PR</span>}</div>
-          <div className="ss">{e.sets.filter(s => s.done).map(s => setLabel(e.id, s, e.target)).join('  ·  ') || t('no sets')}</div></div>
+          <div className="ss">{e.sets.filter(s => s.done).map(s => plainSet(e, s, displayUnit)).join('  ·  ') || t('no sets')}</div></div>
       </div>
     })}
     {w.assignedPrescription && <div className="card small">
@@ -679,7 +693,7 @@ function WorkoutDetail({ w, close }) {
       </div>)}
     </div>}
     {w.assignedSessionId && <SessionFeedback sessionId={w.assignedSessionId} />}
-    {w.assignedSessionId ? <div className="card small muted">{t('Assigned results are read-only after synchronization so the trainer and client keep the same record.')}</div> : <Button variant="danger" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.'), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => x.id !== w.id) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>}
+    {w.assignedSessionId ? <div className="card small muted">{t('This workout was sent to your trainer, so it can\'t be changed or deleted here. That way you both see the same thing.')}</div> : <Button variant="danger" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.'), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => x.id !== w.id) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>}
   </>
 }
 export const workoutDetailSheet = w => ui().openSheet(close => <WorkoutDetail w={w} close={close} />)
@@ -801,6 +815,8 @@ export async function beginAssignedWorkout(occurrence) {
     }
     s.active = { ...active, d: started.scheduledDate, start: Date.parse(started.startedAt), routineId: null, name: started.prescriptionSnapshot.dayName || 'Assigned workout', bw: null, cur: 0, relationshipId: started.relationshipId, occurrenceId: started.occurrenceId, assignedSync: 'started' }
   })
+  // Home reads the schedule from the server; refresh it so the day shows as started, not "Start workout".
+  useCoachingStore.getState().refreshOwnCoaching().catch(() => {})
   useUI.getState().stopRest()
   nav('/workout')
 }
@@ -982,7 +998,7 @@ function doFinishWorkout() {
   })
   useUI.getState().stopRest()
   if (A.assignedSessionId) assignedOutbox.flush(useStore.getState().user.id, item => coachingApi('/sessions/result', { method: 'PUT', body: { ...item, queuedAt: undefined } }))
-    .then(() => update(s => { const saved=s.workouts.find(item=>item.id===A.id); if(saved)saved.assignedSync='synced' }))
+    .then(() => { update(s => { const saved=s.workouts.find(item=>item.id===A.id); if(saved)saved.assignedSync='synced' }); return useCoachingStore.getState().refreshOwnCoaching() })
     .catch(() => {})
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
   ui().openSheet(close => <FinishSummary w={w} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', locked: true })

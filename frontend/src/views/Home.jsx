@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, bwDeltaColor } from '../sheets.jsx'
+import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, loadStarterPlan, bwDeltaColor, workoutDetailSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, EmptyState, ScreenHeader } from '../components/ui.jsx'
@@ -62,7 +62,12 @@ export default function Home() {
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   const [selectedCoachDate, setSelectedCoachDate] = useState(null)
   const coachDate = selectedCoachDate || assigned.relationshipDate || todayISO()
-  const selectedOccurrence = coachPlanActive ? occurrenceOnDate(ownWorkspace, coachDate) : null
+  // A coach workout finished on this phone counts as done straight away, even before the
+  // server's copy of the schedule catches up (or while the result is still waiting to sync).
+  // The saved copy keeps its session id and date but not the occurrence id, so match on those too.
+  const finishedHere = occurrence => occurrence && S.workouts.find(w => w.occurrenceId === occurrence.id || (w.assignedSessionId && w.d === occurrence.scheduledDate))
+  const withLocalState = occurrence => occurrence && finishedHere(occurrence) && occurrence.state !== 'canceled' ? { ...occurrence, state: 'completed' } : occurrence
+  const selectedOccurrence = coachPlanActive ? withLocalState(occurrenceOnDate(ownWorkspace, coachDate)) : null
   const selectedIsToday = coachDate === assigned.relationshipDate
 
   const today = new Date()
@@ -80,12 +85,18 @@ export default function Home() {
     const iso = isoOf(d)
     const eff = effectiveRoutineId(S, iso), ovr = S.dayPlan[iso] !== undefined, done = doneDays.has(iso)
     const routineHere = eff ? S.routines.find(r => r.id === eff) : null
-    const coachOccurrence = coachPlanActive ? occurrenceOnDate(ownWorkspace, iso) : null
+    const coachOccurrence = coachPlanActive ? withLocalState(occurrenceOnDate(ownWorkspace, iso)) : null
     const dot = done || coachOccurrence?.state === 'completed' ? ' done' : ['scheduled', 'started'].includes(coachOccurrence?.state) ? ' plan' : coachOccurrence?.state === 'canceled' ? ' ovr' : !coachPlanActive && ovr && eff ? ' ovr' : !coachPlanActive && eff ? ' plan' : ''
     // Same facts the dot colour above already encodes, spelled out as a short word
     // instead — the 2a direction reads a day's plan as text, not just a coloured mark.
-    const label = coachOccurrence
-      ? (coachOccurrence.state === 'canceled' ? t('Off') : (coachOccurrence.prescription?.dayName || t('Assigned')).split(' ')[0])
+    // With a trainer, every day says the same kind of thing (its status), never a mix of
+    // workout names and the client's old personal plan.
+    const label = coachPlanActive
+      ? (!coachOccurrence ? t('Rest')
+        : coachOccurrence.state === 'completed' ? t('Done')
+          : coachOccurrence.state === 'canceled' ? t('Off')
+            : coachOccurrence.state === 'started' ? t('Started')
+              : iso < (assigned.relationshipDate || todayISO()) ? t('Missed') : t('Train'))
       : ovr && !eff ? t('Off')
         : routineHere ? routineHere.name.split(' ')[0]
           : '—'
@@ -109,6 +120,7 @@ export default function Home() {
   // In coached mode the card follows the selected calendar date. Only today's row can start.
   const onPrimary = async () => {
     if (S.active) { nav('/workout'); return }
+    if (coachPlanActive && doneWorkout) { workoutDetailSheet(doneWorkout); return }
     if (coachPlanActive) {
       if (selectedIsToday && selectedOccurrence && ['scheduled', 'started'].includes(selectedOccurrence.state)) {
         try { await beginAssignedWorkout(selectedOccurrence) } catch (error) { useUI.getState().toast(error.message || 'Reconnect and try again') }
@@ -119,27 +131,33 @@ export default function Home() {
   }
 
   const coachTitle = selectedOccurrence?.state === 'canceled' ? t('Day off') : selectedOccurrence?.prescription?.dayName || t('No coach workout scheduled')
-  const coachResultLabel = ['started', 'completed'].includes(selectedOccurrence?.state)
-    ? selectedOccurrence.day?.label || selectedOccurrence.statusLabel : null
-  const coachStateLabel = coachResultLabel ? t(coachResultLabel) : selectedOccurrence?.state === 'started' ? t('In progress')
-    : selectedOccurrence?.state === 'completed' ? t('Completed')
-      : selectedOccurrence?.state === 'canceled' ? t('Given by your trainer')
-        : selectedOccurrence?.customized && selectedOccurrence?.overrideDate ? t('Customized · Rescheduled')
-          : selectedOccurrence?.customized ? t('Customized')
-            : selectedOccurrence?.overrideDate ? t('Rescheduled')
-              : selectedOccurrence?.state === 'scheduled' ? t('Coach assigned') : null
+  // Only notes the client needs; "given by your trainer" is already in the line above the title.
+  // A finished workout reads "Done ✓", unless the server knows it was partial or had no sets.
+  // (Not the server label in general: a workout finished here may still be "Scheduled" there.)
+  const coachStateLabel = selectedOccurrence?.state === 'completed'
+    ? (['partial', 'zero'].includes(selectedOccurrence.day?.state) && selectedOccurrence.day.label ? t(selectedOccurrence.day.label) : t('Done ✓'))
+    : selectedOccurrence?.state !== 'scheduled' ? null
+      : selectedOccurrence.customized && selectedOccurrence.overrideDate ? t('Changed and moved by your trainer')
+        : selectedOccurrence.customized ? t('Changed by your trainer')
+          : selectedOccurrence.overrideDate ? t('Moved by your trainer') : null
+  const doneWorkout = selectedOccurrence?.state === 'completed' ? finishedHere(selectedOccurrence) : null
+  const nextOccurrence = coachPlanActive ? (ownWorkspace.workout?.occurrences || []).filter(row => row.state === 'scheduled' && row.scheduledDate > coachDate && !finishedHere(row)).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))[0] : null
+  const exerciseCount = selectedOccurrence?.prescription?.exercises?.length || 0
 
   // Trainer-authored days get the full-bleed green block (research.md §1a: green is
   // reserved for the primary action and for anything the trainer authored); a
   // self-directed day is plain surface, with the primary action itself carrying green.
-  const primaryLabel = S.active ? t('Resume')
-    : coachPlanActive && selectedIsToday && selectedOccurrence?.state === 'started' ? t('Resume')
+  const primaryLabel = S.active ? t('Continue workout')
+    : coachPlanActive && selectedIsToday && selectedOccurrence?.state === 'started' ? t('Continue workout')
       : coachPlanActive && selectedIsToday && selectedOccurrence?.state === 'scheduled' ? t('Start workout')
-        : coachPlanActive && selectedOccurrence ? t('View coach schedule')
+        : coachPlanActive && doneWorkout ? t('See what you did')
+          : coachPlanActive && selectedOccurrence ? t('See the full plan')
           : coachPlanActive ? null
             : routine ? t('Start') : null
-  const todayTitle = S.active ? t('{0} — in progress', S.active.name) : coachPlanActive ? coachTitle : routine ? routine.name : t('Rest day')
-  const todayMeta = coachPlanActive && coachStateLabel ? ' · ' + coachStateLabel : todayOvr && routine ? ' · ' + t('rescheduled') : ''
+  const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : routine ? routine.name : t('Rest day')
+  const todayMeta = coachPlanActive ? '' : todayOvr && routine ? ' · ' + t('rescheduled') : ''
+  const coachMeta = S.active ? t('In progress. Tap below to carry on.')
+    : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? (exerciseCount === 1 ? t('1 exercise') : t('{0} exercises', exerciseCount)) : null].filter(Boolean).join(' · ')
 
   return <div className="narrow">
     <ScreenHeader
@@ -152,8 +170,9 @@ export default function Home() {
     {coachPlanActive ? (
       <div className="trainer-block" style={{ marginTop: 22 }}>
         <div className="eyebrow"><Icon name="personCircle" />{selectedIsToday ? t('Today · given by your trainer') : fmtDate(coachDate, true)}</div>
-        <h2>{todayTitle}{todayMeta}</h2>
-        {selectedOccurrence && <div className="meta">{selectedOccurrence.scheduledDate} · {ownWorkspace.relationship.timeZone}</div>}
+        <h2>{todayTitle}</h2>
+        {coachMeta && <div className="meta">{coachMeta}</div>}
+        {selectedOccurrence?.state === 'completed' && nextOccurrence && <div className="meta">{t('Next: {0}', `${fmtDate(nextOccurrence.scheduledDate, true)} · ${nextOccurrence.prescription?.dayName || ''}`)}</div>}
         {primaryLabel && (
           <button className="trainer-cta" onClick={onPrimary}>
             <span>{primaryLabel}</span><Icon name="arrowRight" />

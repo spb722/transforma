@@ -305,7 +305,11 @@ const STATUS_META = {
   pending: { icon: 'clock', tone: 'neutral' },
   accepted: { icon: 'checkCircle', tone: 'success' },
   expired: { icon: 'warning', tone: 'danger' },
-  revoked: { icon: 'xmark', tone: 'danger' }
+  revoked: { icon: 'xmark', tone: 'danger' },
+  // Plan import exercise matches (frontend/src/components/coaching/PlanImport.jsx)
+  'import-ok': { icon: 'checkCircle', tone: 'success' },
+  'import-check': { icon: 'warning', tone: 'warn' },
+  'import-missing': { icon: 'xmark', tone: 'danger' }
 }
 
 export function StatusBadge({ status, label, className = '' }) {

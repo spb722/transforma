@@ -3,6 +3,8 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import WorkoutDetails, { canEditWorkout, workoutStatus } from '../../components/coaching/WorkoutDetails.jsx'
 import WorkoutPlanEditor, { emptyWorkout } from '../../components/coaching/WorkoutPlanEditor.jsx'
+import PlanImport from '../../components/coaching/PlanImport.jsx'
+import PlanPicker, { daysLine, workoutsLine } from '../../components/coaching/PlanPicker.jsx'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { useUI } from '../../store/useUI.js'
 import { useStore } from '../../store/useStore.js'
@@ -12,7 +14,11 @@ import { normalizeWorkoutDraft, personalPlanSource, starterPlanSource } from '..
 import { confirmSheet } from '../../sheets.jsx'
 import { Button, StatusBadge, ConflictBanner } from '../../components/ui.jsx'
 
+// "2026-12-07" → "Mon 7 Dec". Dates are already in the client's time zone, so read them as plain calendar days.
+const niceDate = iso => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''
 const cloneDraft = value => normalizeWorkoutDraft(structuredClone(value))
+// Imported programs are saved as "<name> · Week n of N" templates.
+const weekOf = name => name?.match(/^(.*) · Week (\d+) of (\d+)$/)
 const occurrenceDraft = occurrence => ({
   name: occurrence.prescription.planName,
   unit: occurrence.prescription.unit,
@@ -53,12 +59,12 @@ function ClientWorkoutPlans({ relationshipId }) {
   const { trainerWorkspace: loadedWorkspace, loadTrainerWorkspace, save } = useCoachingStore()
   const trainerWorkspace = loadedWorkspace?.relationship?.id === relationshipId ? loadedWorkspace : null
   const initializedFor = useRef(null)
-  const composerRef = useRef(null)
   const [draft, setDraftState] = useState(emptyWorkout)
   const [dirty, setDirty] = useState(false)
+  const dirtyRef = useRef(false) // read by async import completion, which would otherwise see a stale value
+  dirtyRef.current = dirty
   const [templates, setTemplates] = useState([])
   const [recent, setRecent] = useState([])
-  const [selectedSource, setSelectedSource] = useState('blank')
   const [sourceTemplateId, setSourceTemplateId] = useState(null)
   const [selectedTemplateId, setSelectedTemplateId] = useState(null)
   const [templateName, setTemplateName] = useState('')
@@ -66,7 +72,12 @@ function ClientWorkoutPlans({ relationshipId }) {
   const [status, setStatus] = useState('')
   const [removingPlan, setRemovingPlan] = useState(false)
   const [loadError, setLoadError] = useState('')
-  const [composerOpen, setComposerOpen] = useState(false)
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false)
+  const [view, setView] = useState('overview') // overview: the client's plan · choose: pick a plan · edit: check it, then send
+  const [importOpen, setImportOpen] = useState(false)
+  const [savedStatus, setSavedStatus] = useState('')
+  const [newPlanKey, setNewPlanKey] = useState(null) // the card just saved by an import, highlighted once
+  const [deleting, setDeleting] = useState(null) // { key, text } shown on the card being deleted
   const [managedOccurrenceId, setManagedOccurrenceId] = useState(null)
   const [savingOccurrenceId, setSavingOccurrenceId] = useState(null)
   const [occurrenceErrors, setOccurrenceErrors] = useState({})
@@ -97,54 +108,75 @@ function ClientWorkoutPlans({ relationshipId }) {
     initializedFor.current = relationshipId
     if (trainerWorkspace.workout?.content) setDraftState(cloneDraft(trainerWorkspace.workout.content))
     else setDraftState(emptyWorkout())
-    setSelectedSource(trainerWorkspace.workout ? 'current' : 'blank')
     setSourceTemplateId(trainerWorkspace.workout?.sourceTemplateId || null)
-    setComposerOpen(!trainerWorkspace.workout && !searchParams.has('occurrence'))
+    // No recurring plan yet: start on "choose", unless there are one-time workouts to show or a link opened one.
+    const hasRows = (trainerWorkspace.occurrences || trainerWorkspace.workout?.occurrences || []).length > 0
+    setView(trainerWorkspace.workout || hasRows || searchParams.has('occurrence') ? 'overview' : 'choose')
     setDirty(false)
   }, [trainerWorkspace, relationshipId])
 
+  useEffect(() => {
+    if (!dirty) return
+    const warn = event => { event.preventDefault(); event.returnValue = '' }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
+
   const setDraft = next => { setDraftState(next); setDirty(true) }
-  const applySource = () => {
-    let next = null
-    let templateId = null
-    let chosenTemplate = null
-    if (selectedSource === 'blank') next = emptyWorkout()
-    else if (selectedSource === 'personal') next = personalPlanSource(personalState)
-    else if (selectedSource === 'starter') next = starterPlanSource(personalState)
-    else if (selectedSource === 'current') {
-      next = trainerWorkspace?.workout?.content
-      templateId = trainerWorkspace?.workout?.sourceTemplateId || null
-      chosenTemplate = templates.find(item => item.id === templateId) || null
+  const fullName = trainerWorkspace?.client?.name || 'your client'
+  const clientName = fullName.split(' ')[0]
+  // Every way of picking a plan ends here: copy it into the editor so the trainer can check it before sending.
+  const usePlan = ({ content, template = null }) => {
+    if (!content?.days?.length) { setStatus('That plan has no training days yet. Pick another one.'); return }
+    const apply = () => {
+      setDraftState(cloneDraft(content))
+      setSourceTemplateId(template?.id || null)
+      setSelectedTemplateId(template?.id || null)
+      setTemplateName(template?.name || content.name || '')
+      setDirty(true)
+      setStatus('')
+      setSavedStatus('')
+      setImportOpen(false)
+      setView('edit')
+      window.scrollTo({ top: 0 })
     }
-    else if (selectedSource.startsWith('template:')) {
-      chosenTemplate = templates.find(item => item.id === selectedSource.slice(9))
-      next = chosenTemplate?.content
-      templateId = chosenTemplate?.id || null
-    } else if (selectedSource.startsWith('recent:')) next = recent.find(item => item.id === selectedSource.slice(7))?.content
-    if (!next?.days?.length) { setStatus('That source has no scheduled training days yet.'); return }
-    setDraftState(cloneDraft(next))
-    setSourceTemplateId(templateId)
-    setSelectedTemplateId(chosenTemplate?.id || null)
-    setTemplateName(chosenTemplate?.name || next.name || '')
-    setDirty(true)
-    notify('Source loaded into an independent draft')
+    if (!dirtyRef.current) apply()
+    else confirmSheet({ title: 'Throw away your changes?', message: `You changed a plan but didn't send it to ${clientName}. Using another plan replaces those changes.`, confirmText: 'Use the other plan', onConfirm: apply })
   }
-  const loadSource = () => {
-    if (!dirty) { applySource(); return }
-    confirmSheet({ title: 'Replace this draft?', message: 'Unsaved changes in this client draft will be replaced.', confirmText: 'Load source', onConfirm: applySource })
+  const importDone = async (created, useFirst, { name, replaced } = {}) => {
+    setImportOpen(false)
+    await refreshSources()
+    const what = created.length > 1 ? `all ${created.length} weeks of "${name}"` : `"${name}"`
+    const saved = `Saved ${what} to My saved plans${replaced ? ', replacing the old copy' : ''}.`
+    if (useFirst) {
+      usePlan({ content: created[0].content, template: created[0] })
+      setSavedStatus(`${saved} Now check ${created.length > 1 ? 'Week 1' : 'it'} below, then tap Send to ${clientName}.`)
+    } else {
+      setSavedStatus(`${saved} You'll find it below.`)
+      setNewPlanKey(created[0].id)
+      window.scrollTo({ top: 0 })
+    }
+  }
+  // Archive every week of a saved plan. Used by Delete and by "Replace the old one" during an import.
+  const archiveGroup = async group => {
+    for (const item of group.items) await coachingMutation('/templates', { templateId: item.id, expectedVersion: item.version, name: item.name, content: item.content, archived: true }, { method: 'PUT' })
   }
 
   // Publishing replaces the recurring plan for every future unstarted occurrence —
   // explicitly a plan-replacing action, so FR-013 requires confirmation before it
   // applies, same as the schedule-manager's day-off/return-to-plan/archive actions below.
-  const publish = () => confirmSheet({
-    title: 'Publish this plan to the client?',
-    message: 'Future unstarted workouts will follow this recurring plan. Started and completed workouts are not affected.',
-    confirmText: 'Publish',
-    onConfirm: doPublish
-  })
+  const publish = () => {
+    const week = weekOf(templates.find(item => item.id === sourceTemplateId)?.name)
+    confirmSheet({
+      title: `Send "${draft.name}" to ${fullName}?`,
+      message: `${workoutsLine(draft)}${daysLine(draft) ? ` (${daysLine(draft)})` : ''}. It starts today: ${clientName}'s workouts from today on follow this plan${week ? `, and Week ${week[2]} repeats every week until you send another week` : ''}. Workouts already done or started stay as they are.`,
+      confirmText: `Send to ${clientName}`,
+      cancelText: 'Keep checking',
+      onConfirm: doPublish
+    })
+  }
   const doPublish = async () => {
-    setStatus('Publishing future unstarted sessions…')
+    setStatus('Sending…')
     setPublishConflict(false)
     try {
       const published = await save(() => retryableCoachingMutation('/plans/publish', { relationshipId, kind: 'workout', expectedVersion: trainerWorkspace?.workoutAssignmentVersion || 0, sourceTemplateId, content: draft }))
@@ -152,8 +184,8 @@ function ClientWorkoutPlans({ relationshipId }) {
       if (workspace?.workout?.revisionId !== published.revisionId || workspace.workoutAssignmentVersion !== published.version) throw unverifiedChange()
       await refreshSources()
       setDirty(false)
-      setComposerOpen(false)
-      notify('Published to client')
+      setView('overview')
+      notify(`Sent to ${clientName}. It's on their phone now.`)
     } catch (error) {
       if (error.status === 409) { await loadTrainerWorkspace(relationshipId).catch(() => {}); setPublishConflict(true) }
       setStatus(error.status === 409 ? `${error.message}. The latest schedule is shown; your draft is preserved.` : error.message)
@@ -161,8 +193,8 @@ function ClientWorkoutPlans({ relationshipId }) {
   }
 
   const removePlan = () => confirmSheet({
-    title: 'Delete this client workout plan?',
-    message: 'Future unstarted workouts will be removed. Completed workout history stays available. You can assign a new plan later.',
+    title: `Delete ${clientName}'s workout plan?`,
+    message: `Future workouts that haven't started are removed. Finished workouts stay in ${clientName}'s history. You can give a new plan later.`,
     confirmText: 'Delete plan',
     danger: true,
     onConfirm: async () => {
@@ -173,12 +205,11 @@ function ClientWorkoutPlans({ relationshipId }) {
         const workspace = await loadTrainerWorkspace(relationshipId)
         if (!workspace || workspace.workout || workspace.workoutAssignmentVersion !== removed.version) throw unverifiedChange()
         setDraftState(emptyWorkout())
-        setSelectedSource('blank')
         setSourceTemplateId(null)
         setSelectedTemplateId(null)
         setTemplateName('')
         setDirty(false)
-        setComposerOpen(true)
+        setView('choose')
         notify('Workout plan deleted')
       } catch (error) {
         if (error.status === 409) await loadTrainerWorkspace(relationshipId).catch(() => {})
@@ -187,28 +218,52 @@ function ClientWorkoutPlans({ relationshipId }) {
     }
   })
 
-  const saveAsTemplate = async () => {
-    if (!templateName.trim()) { setStatus('Name the reusable template first.'); return }
-    setStatus('Saving template…')
+  const saveAsTemplate = () => {
+    if (!templateName.trim()) { setStatus('Give the plan a name first.'); return }
+    const twin = templates.find(item => item.name.trim().toLowerCase() === templateName.trim().toLowerCase())
+    if (twin) confirmSheet({ title: `You already have "${templateName.trim()}"`, message: 'Saving makes a second plan with the same name. To change the saved one instead, cancel and tap Update the saved plan, or pick a different name.', confirmText: 'Save a second copy', onConfirm: doSaveAsTemplate })
+    else doSaveAsTemplate()
+  }
+  const doSaveAsTemplate = async () => {
+    setStatus('Saving to your plans…')
     try {
       const created = await coachingMutation('/templates', { kind: 'workout', name: templateName, content: draft })
       await refreshSources()
       setSelectedTemplateId(created.id)
       setSourceTemplateId(created.id)
-      notify('Template saved')
+      notify(`Saved to your plans as "${templateName.trim()}"`)
     } catch (error) { setStatus(error.message) }
   }
 
   const updateTemplate = async (archived = false) => {
     const selected = templates.find(item => item.id === selectedTemplateId)
     if (!selected) return
-    setStatus(archived ? 'Archiving template…' : 'Updating template…')
+    setStatus('Saving…')
     try {
       await coachingMutation('/templates', { templateId: selected.id, expectedVersion: selected.version, name: templateName || selected.name, content: draft, archived }, { method: 'PUT' })
       await refreshSources()
       if (archived) { setSelectedTemplateId(null); setSourceTemplateId(null) }
-      notify(archived ? 'Template archived' : 'Template updated')
+      notify(`Updated "${templateName || selected.name}" in your plans`)
     } catch (error) { setStatus(error.message) }
+  }
+
+  // "Delete" hides the template from every list (the server archives it). Clients already
+  // following a plan made from it keep their copy, because assignments store their own content.
+  const deleteTemplates = async group => {
+    const say = text => setDeleting({ key: group.key, text })
+    say(group.items.length > 1 ? `Deleting ${group.items.length} weeks…` : 'Deleting…')
+    let done = 0
+    try {
+      for (const item of group.items) {
+        await coachingMutation('/templates', { templateId: item.id, expectedVersion: item.version, name: item.name, content: item.content, archived: true }, { method: 'PUT' })
+        done += 1
+      }
+      if (group.items.some(item => item.id === selectedTemplateId)) { setSelectedTemplateId(null); setSourceTemplateId(null) }
+      setDeleting(null)
+      setSavedStatus(`Deleted "${group.base || group.items[0].name}"`)
+    } catch (error) {
+      say(`Deleted ${done} of ${group.items.length}, then stopped: ${error.message}. Tap Delete again to remove the rest.`)
+    } finally { await refreshSources() }
   }
 
   const changeOccurrence = async (occurrence, action) => {
@@ -235,10 +290,14 @@ function ClientWorkoutPlans({ relationshipId }) {
 
   const openOccurrenceEditor = occurrence => {
     if (!canEditWorkout(occurrence, dateInZone(new Date(), trainerWorkspace?.relationship?.timeZone || 'UTC'))) return
-    setEditingOccurrence(occurrence)
-    setOccurrenceEditDraft(occurrenceDraft(occurrence))
-    requestAnimationFrame(() => editorRef.current?.scrollIntoView({ block: 'start' }))
-    setOccurrenceErrors(current => ({ ...current, [occurrence.id]: '' }))
+    const open = () => {
+      setEditingOccurrence(occurrence)
+      setOccurrenceEditDraft(occurrenceDraft(occurrence))
+      setOccurrenceErrors(current => ({ ...current, [occurrence.id]: '' }))
+      requestAnimationFrame(() => editorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    }
+    if (editingOccurrence && editingOccurrence.id !== occurrence.id) confirmSheet({ title: 'Stop editing the other workout?', message: `Your changes to ${niceDate(editingOccurrence.scheduledDate)} haven't been saved.`, confirmText: 'Stop and lose them', danger: true, onConfirm: open })
+    else open()
   }
 
   const saveOccurrenceEdit = async () => {
@@ -285,85 +344,142 @@ function ClientWorkoutPlans({ relationshipId }) {
     queryHandled.current = key
     const occurrence = (trainerWorkspace.occurrences || trainerWorkspace.workout?.occurrences || []).find(item => item.id === id)
     if (!occurrence) { setStatus('This workout is no longer available. Choose a workout from the schedule.'); return }
+    setView('overview')
     setViewedOccurrenceId(id)
     if (searchParams.get('edit') === '1') openOccurrenceEditor(occurrence)
   }, [trainerWorkspace, searchParams])
 
-  const currentPlan = trainerWorkspace?.workout
-  const revealComposer = ({ reloadCurrent = false } = {}) => {
-    if (reloadCurrent && currentPlan?.content) {
-      setDraftState(cloneDraft(currentPlan.content))
-      setSelectedSource('current')
-      setSourceTemplateId(currentPlan.sourceTemplateId || null)
-      setSelectedTemplateId(currentPlan.sourceTemplateId || null)
-      setTemplateName(templates.find(item => item.id === currentPlan.sourceTemplateId)?.name || currentPlan.content.name || '')
-      setDirty(false)
+  // Weeks of one import are saved within seconds of each other; group them so they delete together.
+  const savedPlans = useMemo(() => {
+    const groups = []
+    for (const item of [...templates].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at))) {
+      const week = weekOf(item.name)
+      // shortcut: no program id is stored, so a second import with the same name saved within 2 minutes could still join; a repeated week number starts a new group.
+      const entry = week ? { ...item, week: Number(week[2]) } : item
+      const group = week && groups.find(g => g.base === week[1] && g.total === Number(week[3]) && Math.abs(Date.parse(item.created_at) - g.createdAt) < 120000 && !g.items.some(other => other.week === entry.week))
+      if (group) group.items.push(entry)
+      else groups.push(week ? { key: item.id, base: week[1], total: Number(week[3]), createdAt: Date.parse(item.created_at), items: [entry] } : { key: item.id, items: [entry] })
     }
-    setComposerOpen(true)
-    requestAnimationFrame(() => composerRef.current?.scrollIntoView({ block: 'start' }))
-  }
+    for (const g of groups) if (g.total) g.items.sort((a, b) => a.week - b.week)
+    return groups.map(g => ({ ...g, title: g.base || g.items[0].name })).reverse()
+  }, [templates])
 
-  if (!trainerWorkspace) return <CoachingShell mode="trainer" title="Workout plan" eyebrow="Client" action={<Button onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
+  const currentPlan = trainerWorkspace?.workout
+  const liveTemplate = templates.find(item => item.id === currentPlan?.sourceTemplateId)
+  const liveWeek = weekOf(liveTemplate?.name)
+  // Same-named imports can exist; the next week is the one saved alongside the live one.
+  // shortcut: matched by name, so renaming a week template hides the reminder; store a program id if trainers rename them.
+  const nextWeek = liveWeek && templates
+    .filter(item => item.name === `${liveWeek[1]} · Week ${Number(liveWeek[2]) + 1} of ${liveWeek[3]}`)
+    .sort((a, b) => Math.abs(Date.parse(a.created_at) - Date.parse(liveTemplate.created_at)) - Math.abs(Date.parse(b.created_at) - Date.parse(liveTemplate.created_at)))[0]
+  const editCurrent = () => {
+    setDraftState(cloneDraft(currentPlan.content))
+    setSourceTemplateId(currentPlan.sourceTemplateId || null)
+    setSelectedTemplateId(currentPlan.sourceTemplateId || null)
+    setTemplateName(liveTemplate?.name || currentPlan.content.name || '')
+    setDirty(false)
+    setStatus('')
+    setView('edit')
+    window.scrollTo({ top: 0 })
+  }
+  // With no recurring plan but one-time workouts on the schedule, "overview" still has something to show.
+  const hasOverview = !!currentPlan || rows.length > 0
+  const leaveEditor = () => {
+    const go = () => { setDirty(false); setView(hasOverview ? 'overview' : 'choose') }
+    if (!dirty) go()
+    else confirmSheet({ title: 'Throw away your changes?', message: `Nothing has been sent to ${clientName} yet.`, confirmText: 'Throw away', danger: true, onConfirm: go })
+  }
+  const readyMade = [
+    { key: 'starter', title: '3-day starter plan', subtitle: 'Push, Pull and Legs on Mon, Wed and Fri. Good for most beginners.', content: starterPlanSource(personalState) },
+    ...(personalState?.routines?.length ? [{ key: 'personal', title: 'Copy my own plan', subtitle: 'The weekly plan you follow yourself in transforma.', content: personalPlanSource(personalState) }] : []),
+    { key: 'blank', title: 'Start from empty', subtitle: 'Add every exercise yourself.', content: emptyWorkout() }
+  ]
+  const otherClients = recent.filter(item => item.content?.days?.length && item.clientName !== trainerWorkspace?.client?.name).slice(0, 5)
+  const backButton = view === 'overview' || (view === 'choose' && !hasOverview)
+    ? <Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>
+    : view === 'choose' ? <Button icon="chevronLeft" onClick={() => { setImportOpen(false); setSavedStatus(''); setView('overview') }}>Back</Button>
+      : <Button icon="chevronLeft" onClick={leaveEditor}>Back</Button>
+
+  if (!trainerWorkspace) return <CoachingShell mode="trainer" title="Workout plan" eyebrow="Client" action={<Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
     <section className="coaching-panel"><p role={loadError ? 'alert' : 'status'}>{loadError || 'Loading client workout…'}</p></section>
   </CoachingShell>
 
-  return <CoachingShell mode="trainer" title="Workout plan" eyebrow={trainerWorkspace?.client?.name || 'Client'} action={<Button onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
-    {currentPlan && <section className="coaching-panel coaching-current-plan">
-      <div><span className="coaching-kicker">Current plan</span><h2>{currentPlan.content.name}</h2><p>{currentPlan.content.days.length} training {currentPlan.content.days.length === 1 ? 'day' : 'days'} · future unstarted workouts follow this recurring plan.</p></div>
-      <div className="coaching-actions"><Button onClick={() => revealComposer({ reloadCurrent: true })}>Edit recurring plan</Button><Button onClick={() => revealComposer()}>Use another plan</Button><Button variant="danger" disabled={removingPlan} onClick={removePlan}>{removingPlan ? 'Deleting…' : 'Delete workout plan'}</Button></div>
+  return <CoachingShell mode="trainer" title={view === 'choose' ? 'Choose a plan' : view === 'edit' ? 'Check the plan' : 'Workout plan'} eyebrow={trainerWorkspace?.client?.name || 'Client'} action={backButton}>
+    {view === 'overview' && currentPlan && <section className="coaching-panel coaching-current-plan">
+      <div>
+        <span className="coaching-kicker">{clientName}'s plan right now</span>
+        <h2>{currentPlan.content.name}</h2>
+        <p>{workoutsLine(currentPlan.content)}{daysLine(currentPlan.content) ? ` · ${daysLine(currentPlan.content)}` : ''}</p>
+        {liveWeek && <p className="coaching-week-reminder">This is Week {liveWeek[2]} of {liveWeek[3]}. {clientName} repeats it every week until you send the next one.</p>}
+      </div>
+      <div className="plan-overview-actions">
+        {nextWeek && <Button variant="primary" icon="arrowRight" onClick={() => usePlan({ content: nextWeek.content, template: nextWeek })}>Check Week {Number(liveWeek[2]) + 1}, then send</Button>}
+        <Button icon="pencil" onClick={editCurrent}>Edit the weekly plan</Button>
+        <Button icon="list" onClick={() => setView('choose')}>Give a different plan</Button>
+        <Button variant="danger" disabled={removingPlan} onClick={removePlan}>{removingPlan ? 'Deleting…' : 'Delete workout plan'}</Button>
+      </div>
     </section>}
 
-    {viewedOccurrence && <div ref={detailsRef}><WorkoutDetails occurrence={viewedOccurrence} timeZone={zone} today={today} onEdit={trainerWorkspace.relationship.status === 'active' ? openOccurrenceEditor : undefined} onClose={() => {
+    {view === 'overview' && !currentPlan && <section className="coaching-panel"><h2>No weekly plan yet</h2><p>One-time workouts are listed below.</p><Button icon="list" onClick={() => setView('choose')}>Give {clientName} a weekly plan</Button></section>}
+
+    {view === 'overview' && status && <p className="coaching-save-status plan-sent" role="status">{status}</p>}
+
+    {view === 'overview' && viewedOccurrence && <div ref={detailsRef}><WorkoutDetails occurrence={viewedOccurrence} timeZone={zone} today={today} onEdit={trainerWorkspace.relationship.status === 'active' ? openOccurrenceEditor : undefined} onClose={() => {
       setViewedOccurrenceId(null)
       if (searchParams.has('occurrence')) { const next = new URLSearchParams(searchParams); next.delete('occurrence'); next.delete('edit'); setSearchParams(next, { replace: true }) }
     }} /></div>}
 
-    {!currentPlan && !composerOpen && <section className="coaching-panel"><h2>No recurring plan</h2><p>One-time workouts are listed in the schedule below.</p><Button onClick={() => revealComposer()}>Assign recurring plan</Button></section>}
+    {view === 'choose' && <>
+      <p className="plan-step">{currentPlan ? `Pick a new plan for ${clientName}. You can check and change it before ${clientName} sees anything.` : `${clientName} has no plan yet. Pick one to start. You can check and change it before ${clientName} sees anything.`}</p>
+      {importOpen
+        ? <PlanImport unit={draft.unit} clientName={clientName} savedPlans={savedPlans} onReplace={async group => { await archiveGroup(group); await refreshSources() }} onClose={() => setImportOpen(false)} onDone={importDone} />
+        : <>
+          {(savedStatus || status) && <p className="coaching-save-status plan-sent" role="status">{savedStatus || status}</p>}
+          <PlanPicker clientName={clientName} savedPlans={savedPlans} readyMade={readyMade} otherClients={otherClients} liveTemplateId={currentPlan?.sourceTemplateId} newKey={newPlanKey} busyKey={deleting?.text?.endsWith('…') ? deleting.key : null} cardStatus={deleting} onUse={usePlan} onImport={() => { setSavedStatus(''); setImportOpen(true) }} onDelete={deleteTemplates} />
+        </>}
+    </>}
 
-    {composerOpen && <div ref={composerRef} className="coaching-composer">
-      <section className="coaching-panel coaching-template-bar">
-        <div><h2>Start from a plan</h2><p>Load a copy from templates, your personal plan, Starter PPL, or a recent assignment.</p></div>
-        <div className="coaching-actions">
-          <select aria-label="Plan source" value={selectedSource} onChange={event => setSelectedSource(event.target.value)}>
-            <option value="blank">Blank plan</option>
-            {currentPlan && <option value="current">Current client assignment</option>}
-            <option value="personal">My personal plan</option>
-            <option value="starter">Starter PPL</option>
-            {templates.map(item => <option key={item.id} value={`template:${item.id}`}>Template: {item.name}</option>)}
-            {recent.map(item => <option key={item.id} value={`recent:${item.id}`}>Recent: {item.planName} · {item.clientName}</option>)}
-          </select>
-          <Button onClick={loadSource}>Load source</Button>
-          {(currentPlan || rows.length > 0) && <Button onClick={() => setComposerOpen(false)}>Close editor</Button>}
-        </div>
-        <div className="coaching-actions"><input aria-label="Template name" placeholder="Reusable template name" value={templateName} onChange={event => setTemplateName(event.target.value)} /><Button onClick={saveAsTemplate}>Save as new</Button>{selectedTemplateId && <><Button onClick={() => updateTemplate(false)}>Update template</Button><Button onClick={() => confirmSheet({ title: 'Archive template?', message: 'Existing client assignments stay unchanged.', confirmText: 'Archive', danger: true, onConfirm: () => updateTemplate(true) })}>Archive</Button></>}</div>
-      </section>
+    {view === 'edit' && <div className="coaching-composer">
+      {savedStatus && <p className="coaching-save-status plan-sent" role="status">{savedStatus}</p>}
+      <p className="plan-step">Change anything you need. Nothing reaches {clientName} until you tap <strong>Send to {clientName}</strong>.</p>
       <section className="coaching-panel">
         <WorkoutPlanEditor value={draft} onChange={setDraft} onNotice={notify} />
-        {publishConflict && <ConflictBanner message="Someone changed this client's schedule while you were editing. The latest schedule is shown; your draft is preserved." />}
-        <div className="coaching-actions coaching-publish"><Button variant="primary" onClick={publish}>Publish to client</Button><span role="status">{status}{dirty ? ' · Draft has unpublished changes' : ''}</span></div>
       </section>
+      <details className="coaching-panel plan-save-copy">
+        <summary>Save this plan for other clients too</summary>
+        <label><span>Plan name</span><input aria-label="Plan name for your saved plans" value={templateName} onChange={event => setTemplateName(event.target.value)} placeholder="e.g. Beginner 3-day" /></label>
+        <div className="coaching-actions">
+          <Button onClick={saveAsTemplate}>Save as a new plan</Button>
+          {selectedTemplateId && templates.some(item => item.id === selectedTemplateId) && <Button onClick={() => updateTemplate(false)}>Update the saved plan</Button>}
+        </div>
+      </details>
+      {publishConflict && <ConflictBanner message={`Someone changed ${clientName}'s schedule while you were editing. The latest schedule is shown; your changes are kept.`} />}
+      <div className="plan-send-bar">
+        <span role="status">{status || (dirty ? `Not sent to ${clientName} yet` : '')}</span>
+        <Button variant="primary" icon="arrowRight" onClick={publish}>Send to {clientName}</Button>
+      </div>
     </div>}
 
-    {(currentPlan || rows.length > 0) && <section className="coaching-panel"><h2>Schedule manager</h2><p>Select a workout name to read its targets, or Manage to adjust one day. Started and completed workouts stay locked.</p>
-      <OccurrenceGroup title="Upcoming" empty="No upcoming workouts." onView={viewOccurrence} rows={groups.upcoming} zone={zone} today={today} moves={moves} setMoves={setMoves} onAction={changeOccurrence} onEdit={openOccurrenceEditor} managedId={managedOccurrenceId} setManagedId={setManagedOccurrenceId} savingId={savingOccurrenceId} errors={occurrenceErrors} conflicts={occurrenceConflicts} />
-      <OccurrenceGroup title="Days off" empty="No upcoming days off." onView={viewOccurrence} rows={groups.canceled} zone={zone} today={today} moves={moves} setMoves={setMoves} onAction={changeOccurrence} managedId={managedOccurrenceId} setManagedId={setManagedOccurrenceId} savingId={savingOccurrenceId} errors={occurrenceErrors} conflicts={occurrenceConflicts} />
-      <OccurrenceGroup title="Past / locked" empty="No past workouts yet." onView={viewOccurrence} rows={groups.past} zone={zone} today={today} moves={moves} setMoves={setMoves} onAction={changeOccurrence} managedId={managedOccurrenceId} setManagedId={setManagedOccurrenceId} savingId={savingOccurrenceId} errors={occurrenceErrors} conflicts={occurrenceConflicts} />
+    {view === 'overview' && hasOverview && <section className="coaching-panel"><h2>{clientName}'s upcoming workouts</h2><p>Tap a workout's name to see its exercises, or Change to move, edit or skip one workout. Finished workouts can't be changed.</p>
+      <OccurrenceGroup title="Upcoming" empty="No upcoming workouts." onView={viewOccurrence} rows={showAllUpcoming ? groups.upcoming : groups.upcoming.slice(0, 6)} today={today} moves={moves} setMoves={setMoves} onAction={changeOccurrence} onEdit={openOccurrenceEditor} managedId={managedOccurrenceId} setManagedId={setManagedOccurrenceId} savingId={savingOccurrenceId} errors={occurrenceErrors} conflicts={occurrenceConflicts} />
+      {groups.upcoming.length > 6 && <Button onClick={() => setShowAllUpcoming(!showAllUpcoming)}>{showAllUpcoming ? 'Show fewer' : `Show all ${groups.upcoming.length} upcoming workouts`}</Button>}
+      <OccurrenceGroup title="Days off" empty="No upcoming days off." onView={viewOccurrence} rows={groups.canceled} today={today} moves={moves} setMoves={setMoves} onAction={changeOccurrence} managedId={managedOccurrenceId} setManagedId={setManagedOccurrenceId} savingId={savingOccurrenceId} errors={occurrenceErrors} conflicts={occurrenceConflicts} />
+      <OccurrenceGroup title="Past workouts" empty="No past workouts yet." onView={viewOccurrence} rows={groups.past} today={today} moves={moves} setMoves={setMoves} onAction={changeOccurrence} managedId={managedOccurrenceId} setManagedId={setManagedOccurrenceId} savingId={savingOccurrenceId} errors={occurrenceErrors} conflicts={occurrenceConflicts} />
     </section>}
 
     {editingOccurrence && occurrenceEditDraft && <section ref={editorRef} className="coaching-panel coaching-occurrence-editor-panel">
-      <div className="coaching-panel-head"><div><span className="coaching-kicker">One-day change</span><h2>Edit {editingOccurrence.scheduledDate}</h2><p>Only this workout changes. The recurring plan and template stay unchanged.</p></div><Button onClick={() => { setEditingOccurrence(null); setOccurrenceEditDraft(null) }}>Close</Button></div>
+      <div className="coaching-panel-head"><div><span className="coaching-kicker">Change one workout</span><h2>{editingOccurrence.prescription.dayName} · {niceDate(editingOccurrence.scheduledDate)}</h2><p>Only {niceDate(editingOccurrence.scheduledDate)} changes. {clientName}'s other workouts stay the same. {clientName} sees the change as soon as you save.</p></div><Button onClick={() => { setEditingOccurrence(null); setOccurrenceEditDraft(null) }}>Cancel</Button></div>
       <WorkoutPlanEditor value={occurrenceEditDraft} onChange={setOccurrenceEditDraft} onNotice={notify} singleDay />
       {occurrenceErrors[editingOccurrence.id] && (occurrenceConflicts[editingOccurrence.id]
         ? <ConflictBanner message={occurrenceErrors[editingOccurrence.id]} />
         : <p className="coaching-error" role="alert">{occurrenceErrors[editingOccurrence.id]}</p>)}
-      <div className="coaching-actions coaching-publish"><Button variant="primary" disabled={savingOccurrenceId === editingOccurrence.id} onClick={saveOccurrenceEdit}>{savingOccurrenceId === editingOccurrence.id ? 'Saving…' : 'Save this workout only'}</Button></div>
+      <div className="coaching-actions coaching-publish"><Button variant="primary" disabled={savingOccurrenceId === editingOccurrence.id} onClick={saveOccurrenceEdit}>{savingOccurrenceId === editingOccurrence.id ? 'Saving…' : `Save change for ${niceDate(editingOccurrence.scheduledDate)}`}</Button></div>
     </section>}
 
-    {!composerOpen && status && <p className="coaching-save-status" role="status">{status}</p>}
   </CoachingShell>
 }
 
-function OccurrenceGroup({ title, empty, rows, zone, today, moves, setMoves, onAction, onEdit, onView, managedId, setManagedId, savingId, errors, conflicts }) {
+function OccurrenceGroup({ title, empty, rows, today, moves, setMoves, onAction, onEdit, onView, managedId, setManagedId, savingId, errors, conflicts }) {
   return <div className="coaching-schedule-group"><h3>{title}</h3>{!rows.length ? <p className="coaching-empty-inline">{empty}</p> : <div className="coaching-occurrence-list">{rows.map(item => {
     const mutable = item.scheduledDate >= today
     const status = workoutStatus(item, today)
@@ -373,16 +489,16 @@ function OccurrenceGroup({ title, empty, rows, zone, today, moves, setMoves, onA
     const busy = savingId === item.id
     const targetDate = moves[item.id] || item.scheduledDate
     return <div key={item.id} className={managed ? 'managed' : ''}>
-      <div className="coaching-occurrence-summary"><span><button type="button" className="workout-details-link" onClick={() => onView(item)}>{item.prescription.dayName}</button><small>{item.scheduledDate} · {zone}{item.overrideDate ? ` · moved from ${item.originalDate}` : ''}</small></span><StatusBadge status={status.key} label={status.label} /></div>
-      {mutable && (item.state === 'scheduled' || explicit) && <Button aria-expanded={managed} onClick={() => setManagedId(managed ? null : item.id)}>{managed ? 'Done' : 'Manage'}</Button>}
+      <div className="coaching-occurrence-summary"><span><button type="button" className="workout-details-link" onClick={() => onView(item)}>{item.prescription.dayName}</button><small>{niceDate(item.scheduledDate)}{item.overrideDate ? ` · moved from ${niceDate(item.originalDate)}` : ''}</small></span><StatusBadge status={status.key} label={status.label} /></div>
+      {mutable && (item.state === 'scheduled' || explicit) && <Button aria-expanded={managed} onClick={() => setManagedId(managed ? null : item.id)}>{managed ? 'Done' : 'Change'}</Button>}
       {managed && <div className="coaching-occurrence-controls">
         {item.state === 'scheduled' && <>
-          <Button disabled={busy} onClick={() => onEdit(item)}>Edit this workout</Button>
+          <Button disabled={busy} onClick={() => onEdit(item)}>Change exercises for this day</Button>
           <label><span>Reschedule date</span><input aria-label={`Reschedule ${item.prescription.dayName}`} type="date" min={today} value={targetDate} onChange={event => setMoves(current => ({ ...current, [item.id]: event.target.value }))} /></label>
           <Button disabled={busy || targetDate === item.scheduledDate} onClick={() => onAction(item, 'move')}>Save new date</Button>
           {item.overrideDate && <Button disabled={busy} onClick={() => onAction(item, 'reset')}>Return to original date</Button>}
           {item.customized && !item.oneTime && <Button disabled={busy} onClick={() => confirmSheet({ title: 'Return to the recurring workout?', message: 'This one-day customization will be removed and the current recurring workout will be used.', confirmText: 'Return to plan', onConfirm: () => onAction(item, 'customize') })}>Return workout to plan</Button>}
-          <Button disabled={busy} onClick={() => confirmSheet({ title: 'Give this client a day off?', message: `${item.prescription.dayName} on ${item.scheduledDate} will become a day off and can be restored later.`, confirmText: 'Give day off', danger: true, onConfirm: () => onAction(item, 'cancel') })}>Give day off</Button>
+          <Button disabled={busy} onClick={() => confirmSheet({ title: 'Give this client a day off?', message: `${item.prescription.dayName} on ${niceDate(item.scheduledDate)} will become a day off. You can bring it back later.`, confirmText: 'Give day off', danger: true, onConfirm: () => onAction(item, 'cancel') })}>Give day off</Button>
         </>}
         {canceled && explicit && <>
           <label><span>Restore date</span><input aria-label={`Restore ${item.prescription.dayName}`} type="date" min={today} value={targetDate} onChange={event => setMoves(current => ({ ...current, [item.id]: event.target.value }))} /></label>

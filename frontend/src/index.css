@@ -538,6 +538,7 @@ h4.sec{
 .badge-trainer{color:var(--trainer-text)}
 .badge-acc{color:var(--acc)}
 .badge-success{color:var(--green)}
+.badge-warn{color:var(--orange)}
 .badge-danger{color:var(--red)}
 
 /* ------------------------------------------------------------ empty state -- */
