@@ -33,3 +33,6 @@ graphify-out/
 # Local backups and test evidence — never commit
 data.bak-*/
 e2e/.relationship.json
+
+# Server-side record of the deployed version (scripts/deploy.sh)
+.deployed-tag

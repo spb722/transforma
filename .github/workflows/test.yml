@@ -1,29 +1,18 @@
-# Runs on pull requests too — the other two workflows only fire on push to main, so
-# contributed changes used to reach main without anything ever having been run.
+# Checks every pull request. `main` is protected: a PR can only be merged when these jobs pass.
+# The deploy workflow (docker-publish.yml) also calls this file, so nothing reaches the server
+# untested, even a direct push to main.
+#
+# No `paths:` filter on purpose: these are required checks, and a filtered-out workflow never
+# reports, which would leave a PR that only touches, say, docker-compose.yml unmergeable.
 name: Tests
 
 on:
   pull_request:
-    paths:
-      - 'frontend/**'
-      - 'api/**'
-      - 'scripts/build-coach-library.mjs'
-      - '.github/workflows/test.yml'
-  push:
-    branches: [main]
-    paths:
-      - 'frontend/**'
-      - 'api/**'
-      - 'scripts/build-coach-library.mjs'
-      - '.github/workflows/test.yml'
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: test-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   test:
@@ -35,9 +24,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            api/package-lock.json
       - run: npm ci
         working-directory: frontend
+      # src/lib/coach.test.js imports the API's Coach code, which needs the API's packages.
+      - run: npm ci
+        working-directory: api
       - run: npm test
         working-directory: frontend
       # A broken import or bad JSX fails the build long before any test covers it.
@@ -53,8 +47,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      # No dependencies to install: the Coach tests run on node:test and drive the in-repo
-      # fixture provider, so the whole job graph works without an AI account or a network.
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      # The coaching tests open a real SQLite database through better-sqlite3, so the API's
+      # dependencies must be installed. (Without this every coaching test failed with
+      # "Cannot find package 'better-sqlite3'".) The Coach tests still use the in-repo
+      # fixture provider, so no AI account or network access is needed.
+      - run: npm ci
+        working-directory: api
       - run: npm test
         working-directory: api
       # The API's copy of the exercise catalogue is generated and committed. A dataset change
@@ -64,15 +64,17 @@ jobs:
 
   # Building the api image is the only place that proves the bundled Claude CLI actually
   # installs and starts on alpine — the Dockerfile runs `claude --version` as a build step.
+  # Skipped when the deploy workflow calls this file: it builds and pushes the real images
+  # right after, which proves the same thing.
   api-image:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
         with:
           context: ./api
           push: false
           load: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=api
