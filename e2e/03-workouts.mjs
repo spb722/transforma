@@ -32,7 +32,7 @@ try {
   ok('active assignments lead with the current plan and schedule', await trainer.page.getByText(/plan right now$/i).isVisible());
   await trainer.page.getByRole('button', { name: 'Edit the weekly plan' }).click();
   await trainer.page.getByRole('heading', { name: 'Check the plan' }).waitFor();
-  ok('Edit the weekly plan opens the current plan in the editor', await trainer.page.getByLabel('Plan name').inputValue() === 'E2E Coach Plan');
+  ok('Edit the weekly plan opens the current plan in the editor', await trainer.page.getByLabel('Plan name', { exact: true }).inputValue() === 'E2E Coach Plan');
   await trainer.page.getByRole('button', { name: 'Back' }).click();
   await trainer.page.getByRole('button', { name: 'Give a different plan' }).click();
   await trainer.page.getByRole('heading', { name: 'Choose a plan' }).waitFor();
@@ -89,6 +89,8 @@ try {
   await futureRow.getByRole('button', { name: 'Change', exact: true }).click();
   await futureRow.getByRole('button', { name: 'Change exercises for this day' }).click();
   await trainer.page.getByLabel('Workout name').fill('One-day Coach Squat');
+  // Exercises are folded to one line until tapped.
+  await trainer.page.getByRole('button', { name: /^Barbell squat/ }).click();
   await trainer.page.getByLabel('Set 1 weight').first().fill('50');
   await trainer.page.getByRole('button', { name: /^Save change for / }).click();
   await trainer.page.getByText('This workout was customized for one day', { exact: true }).waitFor();
@@ -128,13 +130,13 @@ try {
   await restoredRow.getByRole('button', { name: 'Change', exact: true }).click();
   await restoredRow.getByRole('button', { name: 'Return workout to plan' }).click();
   await trainer.page.getByRole('button', { name: 'Return to plan' }).click();
-  await trainer.page.getByText('Workout returned to the recurring plan', { exact: true }).waitFor();
+  await trainer.page.getByText('Workout returned to the weekly plan', { exact: true }).waitFor();
   const revertedRow = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Upcoming' }) }).locator('.coaching-occurrence-list > div').filter({ hasText: shownDate }).first();
   ok('one-day override resets to the recurring workout', (await revertedRow.textContent()).includes('Coach Squat Day') && !(await revertedRow.textContent()).includes('Customized'));
 
   await trainer.page.getByRole('button', { name: 'Give a different plan' }).click();
   await trainer.page.getByRole('button', { name: /^3-day starter plan/ }).click();
-  ok('Starter PPL loads as the named replacement draft', await trainer.page.getByLabel('Plan name').inputValue() === 'Starter PPL');
+  ok('Starter PPL loads as the named replacement draft', await trainer.page.getByLabel('Plan name', { exact: true }).inputValue() === 'Starter PPL');
   await trainer.page.locator('.plan-send-bar').getByRole('button', { name: /^Send to / }).click();
   // Sending a replacement recurring plan confirms first (FR-013); the dialog's button is the last "Send to …".
   await trainer.page.getByRole('button', { name: /^Send to / }).last().click();
