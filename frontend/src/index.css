@@ -408,21 +408,38 @@ h4.sec{
    instead, same idea as the design's own `border-top:4px solid` treatment. */
 #tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:50;
-  display:grid;grid-template-columns:repeat(5,1fr);
+  /* five tabs, six with a trainer: equal widths, but a long word (Russian) may take more */
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
   padding:0 0 var(--sab);
   background:var(--bg);color:var(--label);
   border-top:var(--hair) solid var(--sep);
 }
 #tabbar button{
   display:flex;flex-direction:column;align-items:center;gap:4px;
-  color:var(--label-3);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-  padding:12px 0 10px;border-top:4px solid transparent;margin-top:-4px;
+  color:var(--label-3);font-size:10px;font-weight:600;white-space:nowrap;
+  padding:12px 3px 10px;border-top:4px solid transparent;margin-top:-4px;
   transition:color var(--fast),border-color var(--fast);
 }
 #tabbar button .icn{font-size:20px;--icon-stroke:1.65;color:inherit}
 #tabbar button.on{color:var(--acc);font-weight:800;border-top-color:var(--acc)}
 #tabbar button.on .icn{--icon-stroke:2;opacity:1}
+#tabbar button.on span{color:var(--label)}   /* the accent is too pale to read on the light theme */
 #tabbar button.start.rec{color:var(--orange);border-top-color:var(--orange)}
+
+/* ------------------------------------------------ Home: ways into coaching -- */
+.home-clients{width:100%;margin-top:18px;display:flex;align-items:center;gap:14px;text-align:left}
+.home-clients>.icn:first-child{font-size:24px;color:var(--trainer-text)}
+.home-clients span{flex:1;min-width:0}
+.home-clients strong,.home-clients small{display:block}
+.home-clients strong{font-size:17px}
+.home-clients small{font-size:13px;color:var(--label-3);margin-top:2px}
+.home-coaching{margin-top:22px}
+.home-coaching h2{margin-bottom:10px}
+.home-coaching .bcell{
+  min-width:0;min-height:76px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-size:13px;font-weight:600;line-height:1.25;text-align:center;overflow-wrap:break-word;text-wrap:balance;
+}
+.home-coaching .bcell .icn{font-size:22px;color:var(--trainer-text)}
 
 /* ----------------------------------------------------- day strip (2a) -- */
 /* One `.bgrid.bgrid-7` of these — a day's plan reads as a short word

@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { DAYN, uid, exCount } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
+import { useSyncBadge } from '../lib/sync-badge.js'
 import { dayAssignSheet, loadStarterPlan, planToolsSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, StatusBadge, EmptyState, ScreenHeader } from '../components/ui.jsx'
@@ -14,6 +15,7 @@ import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/sched
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
 
 export default function Plan() {
+  const syncLabel = useSyncBadge()
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -34,7 +36,7 @@ export default function Plan() {
     <ScreenHeader
       title={t('Plan')}
       subtitle={coachPlanActive ? t('Your coach-assigned schedule') : t('Your weekly routine')}
-      onDeviceLabel={t('On device')}
+      syncLabel={syncLabel}
       action={<div className="row" style={{ gap: 14 }}>
         {!coachPlanActive && coachOn && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
         {!coachPlanActive && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>}

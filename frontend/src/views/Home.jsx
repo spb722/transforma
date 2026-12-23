@@ -15,6 +15,8 @@ import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, occurrenceOnDate, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { coachingDoor } from '../lib/coaching/doors.js'
+import { useSyncBadge } from '../lib/sync-badge.js'
 import { beginAssignedWorkout } from '../sheets.jsx'
 import { useUI } from '../store/useUI.js'
 
@@ -56,6 +58,9 @@ export default function Home() {
   const user = useStore(s => s.user)
   const config = useStore(s => s.config)
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
+  const bootstrap = useCoachingStore(s => s.bootstrap)
+  const coaching = coachingDoor(ownWorkspace, bootstrap)
+  const syncLabel = useSyncBadge()
   const [weekOffset, setWeekOffset] = useState(0)
   const coachOn = coachAvailable(config, user, { demo: DEMO, mobile: MOBILE })
   const assigned = ownAssignmentSchedule(ownWorkspace)
@@ -163,9 +168,17 @@ export default function Home() {
     <ScreenHeader
       title={user ? t('Hi {0}', user.name) : 'transforma'}
       subtitle={today.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' })}
-      onDeviceLabel={t('On device')}
+      syncLabel={syncLabel}
       action={<button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="gear" /></button>}
     />
+
+    {user?.capabilities?.trainer && (
+      <button className="bcell home-clients" onClick={() => nav('/studio')}>
+        <Icon name="person" />
+        <span><strong>{t('Your clients')}</strong><small>{t('See who needs help today')}</small></span>
+        <Icon name="chevronRight" className="chev" />
+      </button>
+    )}
 
     {coachPlanActive ? (
       <div className="trainer-block" style={{ marginTop: 22 }}>
@@ -192,6 +205,17 @@ export default function Home() {
           {primaryLabel ? <span className="tag acc" style={{ flex: 'none' }}>{primaryLabel}</span> : <Icon name="plus" className="chev" />}
         </div>
       </button>
+    )}
+
+    {coaching.active && (
+      <section className="home-coaching">
+        <h2 className="eyebrow">{t('From your trainer')}</h2>
+        <div className="bgrid bgrid-3">
+          {[['diet', 'list', 'Diet'], ['check-in', 'checkCircle', 'Weekly check-in'], ['fees', 'clipboard', 'Fees']].map(([page, icon, label]) => (
+            <button key={page} className="bcell" onClick={() => nav(`/coaching/${coaching.relationshipId}/${page}`)}><Icon name={icon} />{t(label)}</button>
+          ))}
+        </div>
+      </section>
     )}
 
     <div className="row between" style={{ margin: '22px 0 10px' }}>
