@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
@@ -6,6 +7,7 @@ import { Button, StatusBadge, EmptyState, SkeletonRow } from '../../components/u
 import { confirmSheet } from '../../sheets.jsx'
 
 export default function Invitations() {
+  const nav = useNavigate()
   const bootstrap = useCoachingStore(s => s.bootstrap)
   const userId = useCoachingStore(s => s.userId)
   const loadBootstrap = useCoachingStore(s => s.loadBootstrap)
@@ -91,8 +93,12 @@ export default function Invitations() {
       if (accountGeneration === generation.current && request === copySequence.current) setCopyState('manual')
     }
   }
-  return <CoachingShell mode="trainer" title="Invitations" eyebrow="Trainer Studio" action={<Button variant="primary" icon="plus" disabled={!bootstrap?.trainerProfile || creating} onClick={create}>{creating ? 'Creating…' : 'New invitation'}</Button>}>
-    {bootstrap && !bootstrap.trainerProfile && <div className="coaching-banner"><div><strong>Studio profile required</strong><p>Save your trainer name and time zone before creating invitations.</p></div></div>}
+  const needsSetup = bootstrap && !bootstrap.trainerProfile
+  const action = needsSetup
+    ? <Button variant="primary" icon="plus" onClick={() => nav('/studio/settings?next=invite')}>Set up and invite</Button>
+    : <Button variant="primary" icon="plus" disabled={!bootstrap?.trainerProfile || creating} onClick={create}>{creating ? 'Creating…' : 'New invitation'}</Button>
+  return <CoachingShell mode="trainer" title="Invitations" eyebrow="Trainer Studio" action={action}>
+    {needsSetup && <div className="coaching-banner"><div><strong>Studio profile required</strong><p>Save your trainer name and time zone before creating invitations.</p></div></div>}
     {profileError && <div className="coaching-error" role="alert"><p>{profileError}</p><div className="coaching-actions"><Button onClick={refreshProfile}>Try again</Button></div></div>}
     {error && <div className="coaching-error" role="alert">{error}</div>}
     {share && <section className="coaching-panel coaching-share"><div><span>One-time invitation link</span><strong>{share.shareUrl}</strong><small>Expires {new Date(share.expiresAt).toLocaleString()}. This link is shown only now.</small>
