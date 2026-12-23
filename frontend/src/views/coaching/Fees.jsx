@@ -5,9 +5,11 @@ import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { coachingMutation } from '../../lib/coaching/api.js'
 import { canPay, money, openCheckout } from '../../lib/coaching/fees.js'
+import { feeEvent, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import { Button, StatusBadge, EmptyState } from '../../components/ui.jsx'
 
 const iso = () => new Date().toISOString().slice(0, 10)
+const statusNames = { overdue: 'Overdue', unpaid: 'Unpaid', paid: 'Paid', void: 'Cancelled' }
 
 export default function Fees({ mode }) {
   const { relationshipId } = useParams()
@@ -36,7 +38,7 @@ function FeeView({ mode }) {
       ? workspace.trainer.displayName
       : id === workspace?.client?.id
         ? workspace.client.name
-        : id || 'Trainer'
+        : 'Trainer'
   const create = async () => {
     if (!workspace || workspace.relationship.status !== 'active') return
     setStatus('Saving…')
@@ -52,7 +54,7 @@ function FeeView({ mode }) {
         paymentUrl: form.paymentUrl
       })
       await load(relationshipId)
-      setStatus('Fee published')
+      setStatus('Fee added')
     } catch (e) {
       setStatus(e.message)
     }
@@ -63,7 +65,7 @@ function FeeView({ mode }) {
       if (kind === 'confirm') Object.assign(body, { paidDate: iso(), receiptVerified: true })
       else
         Object.assign(body, {
-          reason: prompt(kind === 'correct' ? 'Why is this confirmation being reversed?' : 'Why is this fee being voided?') || ''
+          reason: prompt(kind === 'correct' ? 'Why are you undoing this payment?' : 'Why are you cancelling this fee?') || ''
         })
       await coachingMutation(`/fees/${kind}`, body)
       await load(relationshipId)
@@ -71,11 +73,13 @@ function FeeView({ mode }) {
       setStatus(e.message)
     }
   }
+  const timeZone = workspace?.relationship.timeZone
+  const when = instant => niceTime(instant, timeZone)
   return (
     <CoachingShell
       mode={mode}
       title="Fees"
-      eyebrow={workspace?.client?.name || 'Coaching'}
+      eyebrow={(mode === 'trainer' && workspace?.client?.name) || 'Coaching'}
       action={
         <Button onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>
       }
@@ -87,9 +91,9 @@ function FeeView({ mode }) {
       )}
       {workspace && mode === 'trainer' && (
         <section className="coaching-panel coaching-form">
-          <h2>Publish a fee</h2>
+          <h2>Add a fee</h2>
           {store.bootstrap && !store.bootstrap.feeSetupReady ? (
-            <div className="coaching-error">Payment hosts and currencies are not configured on this server.</div>
+            <div className="coaching-error">Fees are not set up on this server yet, so you cannot add one.</div>
           ) : (
             <>
               <label>
@@ -119,7 +123,7 @@ function FeeView({ mode }) {
                 ))}
               </div>
               <label>
-                <span>External payment link</span>
+                <span>Payment link</span>
                 <input
                   type="url"
                   placeholder="https://approved-provider.example/order"
@@ -129,7 +133,7 @@ function FeeView({ mode }) {
               </label>
               <div className="coaching-actions">
                 <Button variant="primary" onClick={create}>
-                  Publish fee
+                  Add fee
                 </Button>
                 <span role="status">{status}</span>
               </div>
@@ -140,6 +144,7 @@ function FeeView({ mode }) {
       {workspace && (
         <section className="coaching-panel">
           <h2>Fee history</h2>
+          {mode === 'trainer' && workspace.fees?.some(fee => fee.status === 'unpaid') && <p>Mark a fee as paid only after the money has reached you.</p>}
           {!workspace?.fees?.length ? (
             <EmptyState icon="clock" description="No fee records yet." />
           ) : (
@@ -147,49 +152,53 @@ function FeeView({ mode }) {
               {workspace.fees.map(fee => (
                 <article key={fee.id}>
                   <div>
-                    <StatusBadge status={fee.overdue ? 'overdue' : fee.status} label={fee.overdue ? 'overdue' : fee.status} />
+                    <StatusBadge status={fee.overdue ? 'overdue' : fee.status} label={statusNames[fee.overdue ? 'overdue' : fee.status] || fee.status} />
                     <h3>{money(fee)}</h3>
                     <p>
-                      {fee.currency} · {workspace.relationship.timeZone}
+                      {fee.currency}
+                      {zoneNote(timeZone)}
                     </p>
-                    {fee.paidDate && <p>Paid {fee.paidDate}</p>}
+                    {fee.paidDate && <p>Paid {niceDay(fee.paidDate)}</p>}
                     {fee.status === 'paid' &&
                       fee.events
                         ?.filter(event => event.type === 'confirmed')
                         .slice(-1)
                         .map(event => (
                           <p key={event.createdAt}>
-                            Confirmed by {actorName(event.actorId)} · {new Date(event.createdAt).toLocaleString()}
+                            Confirmed by {actorName(event.actorId)} · {when(event.createdAt)}
                           </p>
                         ))}
                     <p>
-                      {fee.periodStart} to {fee.periodEnd} · due {fee.dueDate}
+                      {niceDay(fee.periodStart)} to {niceDay(fee.periodEnd)} · due {niceDay(fee.dueDate)}
                     </p>
-                    {fee.paymentHost && <small>Checkout: {fee.paymentHost}</small>}
+                    {fee.paymentHost && <small>Payment page: {fee.paymentHost}</small>}
                   </div>
                   <div className="coaching-actions">
                     {mode === 'client' && canPay(fee) && (
-                      <Button variant="primary" onClick={() => openCheckout(fee)}>
-                        Pay now
-                      </Button>
+                      <>
+                        <Button variant="primary" onClick={() => openCheckout(fee)}>
+                          Pay now
+                        </Button>
+                        <span className="coaching-fee-note">Already paid? Your trainer will mark it paid once they see it.</span>
+                      </>
                     )}
                     {mode === 'trainer' && fee.status === 'unpaid' && (
                       <>
                         <Button variant="primary" onClick={() => action('confirm', fee)}>
-                          Confirm receipt
+                          Mark as paid
                         </Button>
-                        <Button onClick={() => action('void', fee)}>Void</Button>
+                        <Button onClick={() => action('void', fee)}>Cancel fee</Button>
                       </>
                     )}
-                    {mode === 'trainer' && fee.status === 'paid' && <Button onClick={() => action('correct', fee)}>Correct</Button>}
+                    {mode === 'trainer' && fee.status === 'paid' && <Button onClick={() => action('correct', fee)}>Undo payment</Button>}
                   </div>
                   {fee.events?.length > 0 && (
                     <details>
-                      <summary>Audit history</summary>
+                      <summary>Payment history</summary>
                       {fee.events.map((e, i) => (
                         <p key={i}>
-                          {e.type} · {actorName(e.actorId)} · {new Date(e.createdAt).toLocaleString()}
-                          {e.paidDate ? ` · paid ${e.paidDate}` : ''}
+                          {feeEvent(e.type)} · {actorName(e.actorId)} · {when(e.createdAt)}
+                          {e.paidDate ? ` · paid ${niceDay(e.paidDate)}` : ''}
                           {e.reason ? ` · ${e.reason}` : ''}
                         </p>
                       ))}
@@ -209,8 +218,8 @@ function FeeView({ mode }) {
       )}
       {mode === 'client' && (
         <p className="coaching-muted">
-          The fee stays unpaid after checkout until your trainer verifies the external receipt. Training remains available regardless of
-          payment status.
+          A fee stays unpaid here after you pay, until your trainer checks that the money arrived. You can keep training whether or not a fee
+          is paid.
         </p>
       )}
     </CoachingShell>

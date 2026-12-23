@@ -14,10 +14,11 @@ const occurrence = {
 
 describe('workout details', () => {
   it('shows ordered frozen exercises, different per-set targets, exact unit, zero rest and coach notes', () => {
-    const html = renderToStaticMarkup(<WorkoutDetails occurrence={occurrence} today={today} timeZone="Asia/Kolkata" />)
+    const html = renderToStaticMarkup(<WorkoutDetails occurrence={occurrence} today={today} timeZone="Pacific/Kiritimati" />)
     expect(html.indexOf('Goblet Squat')).toBeLessThan(html.indexOf('Plank'))
     expect(html.indexOf('Plank')).toBeLessThan(html.indexOf('Treadmill'))
-    for (const text of ['8 reps · 20 lb', '6 reps · 25 lb', '45 sec · 0 lb', '12.5 min · 4.8 km/h', 'Rest: 0 sec', 'Keep heels grounded\nStop if painful', '2026-10-01', 'Asia/Kolkata']) expect(html).toContain(text)
+    for (const text of ['8 reps · 20 lb', '6 reps · 25 lb', '45 sec · 0 lb', '12.5 min · 4.8 km/h', 'Rest: 0 sec', 'Keep heels grounded\nStop if painful', 'Thu, 1 Oct', 'Pacific/Kiritimati time']) expect(html).toContain(text)
+    expect(html).not.toContain('2026-10-01')
     expect(html).not.toContain('<input')
     expect(html).not.toContain('<textarea')
   })
