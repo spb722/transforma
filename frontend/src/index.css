@@ -740,39 +740,36 @@ h4.sec{
 .exmedia.mini img{height:84px}
 
 .sethead{
-  display:flex;align-items:center;gap:8px;padding:0 0 6px;
+  display:flex;align-items:center;gap:4px;padding:0 0 6px;
   font-size:11px;color:var(--label-3);font-weight:500;text-transform:uppercase;letter-spacing:.045em;
 }
 .sethead .n-sp{width:24px;flex:none}
-.sethead .w-sp{flex:1.4;text-align:center}
+.sethead .w-sp{flex:1.2;text-align:center}
 .sethead .r-sp{flex:1;text-align:center}
-.sethead .eff-sp{text-align:center}
-.sethead .ck-sp{width:30px;flex:none}
-.setrow{display:flex;align-items:center;gap:8px;padding:7px 0;position:relative}
+.sethead .ck-sp{width:44px;flex:none}
+/* every pixel here goes to the buttons: at 360px a row is a number, two 36px pairs with
+   "102.5" between them, and the checkbox */
+.setcard{padding:12px}
+.ss-card .setcard{padding:0;margin:0 -4px}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
 .setrow+.setrow::before{
-  content:'';position:absolute;left:32px;right:0;top:0;height:var(--hair);background:var(--sep);
+  content:'';position:absolute;left:28px;right:0;top:0;height:var(--hair);background:var(--sep);
 }
 .setrow .n{
   width:24px;height:24px;border-radius:50%;background:var(--surface-2);color:var(--label-2);
   display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex:none;
   transition:background var(--fast),color var(--fast);
 }
-.setrow .stp.w{flex:1.4;min-width:0}
+.setrow .stp.w{flex:1.2;min-width:0}
 .setrow .stp.r{flex:1;min-width:0}
-.setrow .stp.eff{flex:1.1;min-width:0}
-.setrow .stp button{width:32px;height:40px}
-/* a 3rd stepper (RIR) needs narrower buttons and a tighter row gap to fit next to weight+reps
-   on narrow phones, same technique as the exercise-config sheet's three-steppers-in-a-row
-   (.cfgrow below) — RIR's own value is short ("1.5") so its buttons shrink the most, weight/reps
-   just enough to make room since their values ("82.5", "12") need more of what's left.
-   The header shares the numbers so its labels stay centred over the steppers they name. */
-.setrow.eff3,.sethead.eff3{gap:6px}
-.setrow.eff3 .stp.w,.sethead.eff3 .w-sp{flex:1.2}
-.setrow.eff3 .stp.r,.sethead.eff3 .r-sp{flex:1}
-.setrow.eff3 .stp.eff,.sethead.eff3 .eff-sp{flex:.85}
-.setrow.eff3 .stp button{width:23px}
-.setrow.eff3 .stp.eff button{width:20px}
-.setrow.eff3 .stp .num{font-size:14px}
+.setrow .stp button{width:36px}
+.setrow .stp .val{padding:0}
+.setrow .stp .num{font-size:16px;height:44px}
+.setrow .chk{width:44px;height:44px}
+/* the value that does not fit on the first line; the insets keep it under the columns above */
+.setsub{flex:0 0 100%;display:flex;align-items:center;gap:4px;padding:0 48px 0 28px}
+.setsub>.w{flex:1.2;min-width:0;text-align:center;font-size:13px;color:var(--label-2)}
+.setsub .stp.w{flex:1.6}
 .setrow.done .n{background:var(--acc);color:var(--on-acc)}
 .setrow.done{opacity:.45}
 /* why the next target is what it is (issue #17) */
@@ -785,7 +782,7 @@ h4.sec{
 
 /* start a timed set (issue #16) — sits where you'd otherwise reach for the checkbox */
 .setrow .setgo{
-  width:30px;height:30px;border-radius:50%;flex:none;
+  width:44px;height:44px;border-radius:50%;flex:none;
   display:flex;align-items:center;justify-content:center;
   background:var(--surface-2);color:var(--acc);font-size:14px;
   transition:background var(--fast),opacity var(--fast);
