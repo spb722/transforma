@@ -127,7 +127,7 @@ const trainerSteps = [
   {
     name: '07-recurring-plan-editor-source',
     before: async page => {
-      await page.getByRole('button', { name: 'Edit recurring plan' }).click()
+      await page.getByRole('button', { name: 'Edit weekly plan' }).click()
       await page.waitForTimeout(300)
     }
   },
@@ -181,7 +181,7 @@ const trainerWebSteps = [
   {
     name: '07-trainer-recurring-plan-editor',
     before: async page => {
-      await page.getByRole('button', { name: 'Edit recurring plan' }).click()
+      await page.getByRole('button', { name: 'Edit weekly plan' }).click()
       await page.waitForTimeout(300)
     }
   },

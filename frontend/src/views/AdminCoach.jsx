@@ -77,15 +77,15 @@ export default function AdminCoach() {
     {d.enabled && <>
       <div className="tiles" style={{ textAlign: 'left', marginBottom: 10 }}>
         <div className="tile"><div className="l">Runtime</div>
-          <div className="v" style={{ fontSize: '.9rem', color: d.runtime.ok ? 'var(--green)' : 'var(--red)' }}>{d.runtime.ok ? 'ready' : 'missing'}</div></div>
+          <div className="v" style={{ fontSize: '.9rem', color: d.runtime.ok ? 'var(--green-text)' : 'var(--red-text)' }}>{d.runtime.ok ? 'ready' : 'missing'}</div></div>
         <div className="tile"><div className="l">Credential</div>
-          <div className="v" style={{ fontSize: '.9rem', color: authed ? 'var(--green)' : 'var(--red)' }}>{authLabel(d.auth)}</div></div>
+          <div className="v" style={{ fontSize: '.9rem', color: authed ? 'var(--green-text)' : 'var(--red-text)' }}>{authLabel(d.auth)}</div></div>
         <div className="tile"><div className="l">Jobs today</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.jobsToday}</div></div>
         <div className="tile"><div className="l">Last run</div><div className="v" style={{ fontSize: '.85rem' }}>{rel(d.lastSuccess?.at)}</div></div>
       </div>
 
       {d.runtime.version && <div className="dim small" style={{ marginBottom: 8 }}>{meta.runtime || meta.label} · {d.runtime.version}</div>}
-      {!d.runtime.ok && d.runtime.error && <div className="small" style={{ color: 'var(--red)', marginBottom: 8 }}>{d.runtime.error}</div>}
+      {!d.runtime.ok && d.runtime.error && <div className="small" style={{ color: 'var(--red-text)', marginBottom: 8 }}>{d.runtime.error}</div>}
 
       {/* provider */}
       <h4 className="sec" style={{ marginTop: 4 }}>Provider</h4>
@@ -106,11 +106,11 @@ export default function AdminCoach() {
             <Button size="sm" danger disabled={busy} onClick={disconnect}>Disconnect</Button>
           </div>
         </> : <>
-          {d.auth?.state === 'expired' && <div className="small" style={{ color: 'var(--red)', marginBottom: 8 }}>The stored credential expired — connect again.</div>}
-          {d.auth?.state === 'replace-required' && <div className="small" style={{ color: 'var(--red)', marginBottom: 8 }}>
+          {d.auth?.state === 'expired' && <div className="small" style={{ color: 'var(--red-text)', marginBottom: 8 }}>The stored credential expired — connect again.</div>}
+          {d.auth?.state === 'replace-required' && <div className="small" style={{ color: 'var(--red-text)', marginBottom: 8 }}>
             The old Claude credential is no longer used. Add a Claude Code setup token instead.
           </div>}
-          {d.auth?.state === 'unreadable' && <div className="small" style={{ color: 'var(--red)', marginBottom: 8 }}>
+          {d.auth?.state === 'unreadable' && <div className="small" style={{ color: 'var(--red-text)', marginBottom: 8 }}>
             The stored credential can't be decrypted — this usually means ./data was restored without its <code>secret</code> file. Connect again.
           </div>}
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -142,7 +142,7 @@ export default function AdminCoach() {
 
       {d.lastError && <>
         <h4 className="sec">Last failure</h4>
-        <div className="small" style={{ color: 'var(--red)' }}>{d.lastError.errorClass}{d.lastError.detail ? ' — ' + d.lastError.detail : ''}</div>
+        <div className="small" style={{ color: 'var(--red-text)' }}>{d.lastError.errorClass}{d.lastError.detail ? ' — ' + d.lastError.detail : ''}</div>
         <div className="dim" style={{ fontSize: '.72rem' }}>{rel(d.lastError.at)}</div>
       </>}
 
@@ -151,7 +151,7 @@ export default function AdminCoach() {
         {d.recent.slice(0, 8).map((e, i) => <div key={i} className="row between" style={{ padding: '5px 2px', borderBottom: '1px solid var(--sep)' }}>
           <span className="small">{e.kind}{e.trigger === 'scheduled' ? ' · scheduled' : ''}</span>
           <span className="dim" style={{ fontSize: '.72rem' }}>
-            <span style={{ color: e.outcome === 'failed' ? 'var(--red)' : e.outcome === 'ready' ? 'var(--acc)' : undefined }}>{e.outcome}</span>
+            <span style={{ color: e.outcome === 'failed' ? 'var(--red-text)' : e.outcome === 'ready' ? 'var(--acc-text)' : undefined }}>{e.outcome}</span>
             {e.ms ? ' · ' + Math.round(e.ms / 1000) + 's' : ''} · {rel(e.at)}
           </span>
         </div>)}
@@ -243,7 +243,7 @@ function ChatGPTLoginSheet({ close, onDone, label }) {
     {!waiting && login?.state !== 'connected' && <Button variant="primary" disabled={busy} onClick={start}>Start device sign-in</Button>}
     {waiting && <div className="small muted" style={{ marginBottom: 8 }}>Waiting for ChatGPT sign-in…</div>}
     {login?.instructions && <pre className="small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', padding: 10, margin: '10px 0', border: '1px solid var(--sep)', borderRadius: 8, background: 'var(--bg)' }}>{login.instructions}</pre>}
-    {login?.state === 'failed' && <div className="small" style={{ color: 'var(--red)', marginTop: 10 }}>{login.error || 'ChatGPT sign-in did not complete. Start it again.'}</div>}
+    {login?.state === 'failed' && <div className="small" style={{ color: 'var(--red-text)', marginTop: 10 }}>{login.error || 'ChatGPT sign-in did not complete. Start it again.'}</div>}
     <div className="dim small" style={{ marginTop: 12, lineHeight: 1.5 }}>
       Codex stores its refreshable CLI login cache in this server&apos;s private Coach volume. It is treated like a password and is never shown in this app.
     </div>

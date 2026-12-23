@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Button, StatusBadge } from '../ui.jsx'
 import { dateInZone } from '../../lib/coaching/dates.js'
+import { niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import './workout-details.css'
 
 const number = value => value == null || !Number.isFinite(Number(value)) ? 'Not specified' : String(Number(value))
@@ -25,11 +26,6 @@ export function workoutStatus(occurrence, today, daySummary) {
   return { label: 'Scheduled', key: 'scheduled' }
 }
 
-function timeLabel(value, timeZone) {
-  if (!value || !Number.isFinite(Date.parse(value))) return null
-  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(new Date(value))
-}
-
 export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = dateInZone(new Date(), timeZone), daySummary, onEdit, onClose }) {
   const heading = useRef(null)
   useEffect(() => {
@@ -42,18 +38,18 @@ export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = d
   const unit = prescription.unit || 'kg'
   const day = daySummary || occurrence.day
   const status = workoutStatus(occurrence, today, day)
-  const started = timeLabel(day?.startedAt || occurrence.startedAt, timeZone)
-  const finished = timeLabel(day?.finishedAt || occurrence.finishedAt, timeZone)
+  const started = niceTime(day?.startedAt || occurrence.startedAt, timeZone)
+  const finished = niceTime(day?.finishedAt || occurrence.finishedAt, timeZone)
 
   return <section className="workout-details coaching-panel" aria-label="Workout details">
     <div className="workout-details-heading">
-      <div><span className="coaching-kicker">Workout details</span><h2 ref={heading} tabIndex={-1}>{prescription.dayName || 'Workout'}</h2><p>{occurrence.scheduledDate} · {timeZone}</p></div>
+      <div><span className="coaching-kicker">Workout details</span><h2 ref={heading} tabIndex={-1}>{prescription.dayName || 'Workout'}</h2><p>{niceDay(occurrence.scheduledDate)}{zoneNote(timeZone)}</p></div>
       {onClose && <Button onClick={onClose}>Close details</Button>}
     </div>
     <div className="workout-details-meta"><StatusBadge status={status.key} label={status.label} /><span>{exercises.length} {exercises.length === 1 ? 'exercise' : 'exercises'} · {unit}</span>{occurrence.oneTime && <span>One-time workout</span>}{occurrence.customized && <span>Customized for this date</span>}</div>
-    {occurrence.overrideDate && <p>Moved from {occurrence.originalDate}</p>}
+    {occurrence.overrideDate && <p>Moved from {niceDay(occurrence.originalDate)}</p>}
     {(started || finished) && <dl className="workout-details-times">{started && <div><dt>Started</dt><dd>{started}</dd></div>}{finished && <div><dt>Finished</dt><dd>{finished}</dd></div>}</dl>}
-    {day?.syncStatus === 'awaiting_result' && <p className="workout-details-notice">The start has reached the server. The client may still be training or waiting for their result to sync.</p>}
+    {day?.syncStatus === 'awaiting_result' && <p className="workout-details-notice">This workout was started, but no finished result has reached the server yet. Training may still be going on, or the phone has not synced.</p>}
     <ol className="workout-details-exercises">{exercises.map((exercise, index) => <li key={exercise.entryId || `${exercise.exerciseId}-${index}`}>
       <h3><span aria-hidden="true">{index + 1}.</span> {exercise.name}</h3>
       <p className="workout-details-rest">{exercise.sets?.length || 0} sets · Rest: {number(exercise.restSec)} sec</p>

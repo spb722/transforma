@@ -27,14 +27,15 @@ function Sheet({ sheet, isTop }) {
     const el = ref.current
     if (!el) return
     const items = focusablesIn(el)
-    ;(items[0] || el).focus()
+    // Not a text field in a dialog: that would scroll past its title and open the phone keyboard.
+    ;(sheet.kind === 'center' && items[0]?.matches('textarea, input') ? el : items[0] || el).focus()
     const onKeyDown = e => {
       if (e.key === 'Escape') { if (!sheet.locked) closeSheet(sheet.id); return }
       if (e.key !== 'Tab') return
       const cur = focusablesIn(el)
       if (!cur.length) { e.preventDefault(); return }
       const first = cur[0], last = cur[cur.length - 1]
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === el)) { e.preventDefault(); last.focus() }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
     }
     el.addEventListener('keydown', onKeyDown)

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { createHashRouter, RouterProvider, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { useStore } from './store/useStore.js'
 import { useCoachingStore } from './store/useCoachingStore.js'
 import { useUI } from './store/useUI.js'
@@ -22,6 +22,7 @@ import RoutineEdit from './views/RoutineEdit.jsx'
 import Workout from './views/Workout.jsx'
 import Stats from './views/Stats.jsx'
 import History from './views/History.jsx'
+import WorkoutEdit from './views/WorkoutEdit.jsx'
 import Library from './views/Library.jsx'
 import Settings from './views/Settings.jsx'
 import Admin from './views/Admin.jsx'
@@ -46,6 +47,7 @@ import './components/coaching/diet.css'
 import './components/coaching/checkin.css'
 import './components/coaching/fees.css'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
+import { landingPath } from './lib/coaching/doors.js'
 
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
@@ -139,6 +141,8 @@ function Shell() {
               <Route path="/workout" element={<Workout />} />
               <Route path="/stats" element={<Stats />} />
               <Route path="/history" element={<History />} />
+              <Route path="/history/new" element={<WorkoutEdit />} />
+              <Route path="/history/edit/:id" element={<WorkoutEdit />} />
               <Route path="/library" element={<Library />} />
               <Route path="/settings" element={<Settings />} />
               {/* The Coach screens gate themselves on the instance config; the routes exist
@@ -163,7 +167,8 @@ function Shell() {
               <Route path="/coaching/:relationshipId/check-in" element={user ? <WeeklyCheckIn mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/progress" element={user ? <Progress mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/fees" element={user ? <Fees mode="client" /> : <Navigate to="/home" replace />} />
-              <Route path="*" element={<Navigate to="/home" replace />} />
+              {/* Opening the app names no screen, so trainers get their client list. */}
+              <Route path="*" element={<Navigate to={landingPath(user, !!S.active)} replace />} />
             </Routes>
           )}
         </ErrorBoundary>
@@ -176,8 +181,11 @@ function Shell() {
   )
 }
 
+// A data router, because only those can hold a navigation back (see lib/leave-guard.js).
+const router = createHashRouter([{ path: '*', element: <Shell /> }])
+
 export default function App() {
   const boot = useStore(s => s.boot)
   useEffect(() => { boot() }, [boot])
-  return <HashRouter><Shell /></HashRouter>
+  return <RouterProvider router={router} />
 }

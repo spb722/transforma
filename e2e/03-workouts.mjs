@@ -32,12 +32,13 @@ try {
   ok('active assignments lead with the current plan and schedule', await trainer.page.getByText(/plan right now$/i).isVisible());
   await trainer.page.getByRole('button', { name: 'Edit the weekly plan' }).click();
   await trainer.page.getByRole('heading', { name: 'Check the plan' }).waitFor();
-  ok('Edit the weekly plan opens the current plan in the editor', await trainer.page.getByLabel('Plan name').inputValue() === 'E2E Coach Plan');
+  ok('Edit the weekly plan opens the current plan in the editor', await trainer.page.getByLabel('Plan name', { exact: true }).inputValue() === 'E2E Coach Plan');
   await trainer.page.getByRole('button', { name: 'Back' }).click();
   await trainer.page.getByRole('button', { name: 'Give a different plan' }).click();
   await trainer.page.getByRole('heading', { name: 'Choose a plan' }).waitFor();
   const cards = await trainer.page.locator('.plan-card strong').allTextContents();
-  ok('plan chooser offers reusable starting points', ['Get a plan from ChatGPT or Claude', '3-day starter plan', 'Copy my own plan', 'Start from empty'].every(name => cards.includes(name)), cards.join(' | '));
+  // "Copy my own plan" is only offered to a trainer who has one, and this new account does not.
+  ok('plan chooser offers reusable starting points', ['Get a plan from ChatGPT or Claude', '3-day starter plan', 'Start from empty'].every(name => cards.includes(name)), cards.join(' | '));
   await trainer.page.getByRole('button', { name: /^Start from empty/ }).click();
   await trainer.page.getByRole('button', { name: 'Add exercise' }).click();
   await trainer.page.getByLabel('Search exercises').fill('squat');
@@ -62,7 +63,7 @@ try {
   ok('Personal Plan shows only the detailed read-only coach plan', await client.page.getByText('Read only', { exact: true }).isVisible() && await client.page.getByRole('heading', { name: 'Training plan' }).isVisible() && await client.page.getByRole('button', { name: 'New' }).count() === 0 && await client.page.getByText('Week schedule', { exact: true }).count() === 0);
   await client.page.goto('/#/workout');
   await client.page.getByText("Today's coach assignment", { exact: true }).waitFor({ timeout: 15000 });
-  ok('Start shows only the coach assignment', await client.page.getByText('Freestyle workout (pick as you go)', { exact: true }).count() === 0 && await client.page.getByText("Today's plan", { exact: false }).count() === 0);
+  ok('Start shows only the coach assignment', await client.page.getByText('Start without a plan', { exact: false }).count() === 0 && await client.page.getByText("Today's plan", { exact: false }).count() === 0);
   await client.page.getByRole('button', { name: 'Start coach assignment' }).click();
   await client.page.getByText('Keep your knees tracking over your toes.').waitFor({ timeout: 15000 });
   ok('existing logger shows coach notes and assignment units while locking structure', await client.page.getByText('Weight (lb)', { exact: true }).isVisible() && await client.page.getByRole('button', { name: 'Add exercise' }).count() === 0 && await client.page.getByRole('button', { name: 'Add set' }).count() === 0 && await client.page.getByRole('button', { name: 'Remove set' }).count() === 0);
@@ -89,11 +90,14 @@ try {
   await futureRow.getByRole('button', { name: 'Change', exact: true }).click();
   await futureRow.getByRole('button', { name: 'Change exercises for this day' }).click();
   await trainer.page.getByLabel('Workout name').fill('One-day Coach Squat');
+  // Exercises are folded to one line until tapped.
+  await trainer.page.getByRole('button', { name: /^Barbell squat/ }).click();
   await trainer.page.getByLabel('Set 1 weight').first().fill('50');
   await trainer.page.getByRole('button', { name: /^Save change for / }).click();
-  await trainer.page.getByText('This workout was customized for one day', { exact: true }).waitFor();
+  await trainer.page.getByText('This workout was customized for one day', { exact: true }).first().waitFor();
   futureRow = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Upcoming' }) }).locator('.coaching-occurrence-list > div').filter({ hasText: 'One-day Coach Squat' }).first();
-  ok('trainer edits only one upcoming workout', await futureRow.getByText('Customized', { exact: true }).isVisible());
+  await futureRow.waitFor();
+  ok('trainer edits only one upcoming workout', await trainer.page.locator('.coaching-occurrence-list > div').filter({ hasText: 'One-day Coach Squat' }).count() === 1);
   await client.page.reload();
   await client.page.goto('/#/plan');
   await client.page.getByText('One-day Coach Squat', { exact: true }).waitFor({ timeout: 15000 });
@@ -103,16 +107,16 @@ try {
   const originalDate = await futureRow.locator('input[type=date]').inputValue();
   await futureRow.locator('input[type=date]').fill((() => { const date = new Date(`${originalDate}T12:00:00Z`); date.setUTCDate(date.getUTCDate() + 2); return date.toISOString().slice(0, 10); })());
   await futureRow.getByRole('button', { name: 'Save new date' }).click();
-  await trainer.page.getByText('Workout rescheduled', { exact: true }).waitFor();
+  await trainer.page.getByText('Workout rescheduled', { exact: true }).first().waitFor();
   const movedRow = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Upcoming' }) }).locator('.coaching-occurrence-list > div').filter({ hasText: 'moved from' }).first();
   await movedRow.getByRole('button', { name: 'Change', exact: true }).click();
   await movedRow.getByRole('button', { name: 'Return to original date' }).click();
-  await trainer.page.getByText('Workout returned to its original date', { exact: true }).waitFor();
+  await trainer.page.getByText('Workout returned to its original date', { exact: true }).first().waitFor();
   const resetRow = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Upcoming' }) }).locator('.coaching-occurrence-list > div').first();
   await resetRow.getByRole('button', { name: 'Change', exact: true }).click();
   await resetRow.getByRole('button', { name: 'Give day off' }).click();
   await trainer.page.getByRole('button', { name: 'Give day off' }).last().click();
-  await trainer.page.getByText('Day off saved', { exact: true }).waitFor();
+  await trainer.page.getByText('Day off saved', { exact: true }).first().waitFor();
   await client.page.reload();
   await client.page.goto('/#/plan');
   await client.page.getByRole('heading', { name: 'Days off' }).waitFor({ timeout: 15000 });
@@ -120,25 +124,25 @@ try {
   const canceledRow = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Days off' }) }).locator('.coaching-occurrence-list > div').first();
   await canceledRow.getByRole('button', { name: 'Change', exact: true }).click();
   await canceledRow.getByRole('button', { name: 'Restore on this date' }).click();
-  await trainer.page.getByText('Workout restored', { exact: true }).waitFor();
+  await trainer.page.getByText('Workout restored', { exact: true }).first().waitFor();
   // The schedule shows friendly dates ("Tue, Dec 15"), formatted the same way the app does.
   const shownDate = await trainer.page.evaluate(iso => new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }), originalDate);
   const restoredRow = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Upcoming' }) }).locator('.coaching-occurrence-list > div').filter({ hasText: shownDate }).first();
-  ok('trainer rescheduled, reset, gave a day off, and restored through Manage', await restoredRow.isVisible() && (await restoredRow.textContent()).includes('Customized') && !(await restoredRow.textContent()).includes('moved from'));
+  ok('trainer rescheduled, reset, gave a day off, and restored through Manage', await restoredRow.isVisible() && (await restoredRow.textContent()).includes('One-day Coach Squat') && !(await restoredRow.textContent()).includes('moved from'));
   await restoredRow.getByRole('button', { name: 'Change', exact: true }).click();
   await restoredRow.getByRole('button', { name: 'Return workout to plan' }).click();
   await trainer.page.getByRole('button', { name: 'Return to plan' }).click();
-  await trainer.page.getByText('Workout returned to the recurring plan', { exact: true }).waitFor();
+  await trainer.page.getByText('Workout returned to the weekly plan', { exact: true }).first().waitFor();
   const revertedRow = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Upcoming' }) }).locator('.coaching-occurrence-list > div').filter({ hasText: shownDate }).first();
-  ok('one-day override resets to the recurring workout', (await revertedRow.textContent()).includes('Coach Squat Day') && !(await revertedRow.textContent()).includes('Customized'));
+  ok('one-day override resets to the recurring workout', (await revertedRow.textContent()).includes('Coach Squat Day') && !(await revertedRow.textContent()).includes('One-day'));
 
   await trainer.page.getByRole('button', { name: 'Give a different plan' }).click();
   await trainer.page.getByRole('button', { name: /^3-day starter plan/ }).click();
-  ok('Starter PPL loads as the named replacement draft', await trainer.page.getByLabel('Plan name').inputValue() === 'Starter PPL');
+  ok('Starter PPL loads as the named replacement draft', await trainer.page.getByLabel('Plan name', { exact: true }).inputValue() === 'Starter PPL');
   await trainer.page.locator('.plan-send-bar').getByRole('button', { name: /^Send to / }).click();
   // Sending a replacement recurring plan confirms first (FR-013); the dialog's button is the last "Send to …".
   await trainer.page.getByRole('button', { name: /^Send to / }).last().click();
-  await trainer.page.getByText(/^Sent to .*on their phone now\.$/).waitFor();
+  await trainer.page.getByText(/^Sent to .*on their phone now\.$/).first().waitFor();
   const replacementSchedule = trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Upcoming' }) });
   const replacementText = await replacementSchedule.textContent();
   ok('publishing another plan replaces the old future schedule', !replacementText.includes('Coach Squat Day') && replacementText.includes('Push Day') && replacementText.includes('Pull Day') && replacementText.includes('Leg Day'));

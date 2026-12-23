@@ -12,5 +12,4 @@
 .one-time-review > ol > li { margin-bottom: 16px; }
 .one-time-review ul { padding-left: 20px; }
 .one-time-review p { white-space: pre-wrap; }
-.one-time-error { color: var(--red, #d75a54); line-height: 1.5; }
 @media (max-width: 480px) { .one-time-workout { padding: 14px; } .one-time-actions > button { flex: 1 1 auto; } }

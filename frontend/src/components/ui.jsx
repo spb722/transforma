@@ -197,11 +197,12 @@ export function Slider({ value, min = 0, max = 100, step = 1, onChange, classNam
 
 /* ============================ checkbox ============================ */
 
-export function Check({ checked, onChange, className = '', size }) {
+export function Check({ checked, onChange, className = '', size, label }) {
   return (
     <button
       role="checkbox"
       aria-checked={!!checked}
+      aria-label={label}
       className={'chk' + (checked ? ' on' : '') + ' ' + className}
       style={size ? { width: size, height: size } : null}
       onClick={() => onChange(!checked)}
@@ -216,17 +217,18 @@ export function Check({ checked, onChange, className = '', size }) {
 // The inset-grouped list is the app's main structural primitive: a titled
 // section holding rows separated by hairlines that stop short of the leading
 // edge, so the icon column reads as a continuous rail.
-// The brand row + "on device" badge + rule + big title that opens every
+// The brand row + sync badge + rule + big title that opens every
 // top-level screen in the 2a Blackprint Green direction (Home, Plan, Stats,
-// Exercises, ...). `onDeviceLabel` is passed already-translated so this stays
+// Exercises, ...). `syncLabel` is passed already-translated so this stays
 // a plain layout component like the others here.
-export function ScreenHeader({ title, subtitle, onDeviceLabel, brand = 'transforma', action, className = '' }) {
+export function ScreenHeader({ title, subtitle, syncLabel, brand = 'transforma', action, className = '' }) {
   return (
     <div className={className}>
       <div className="appbar">
         <div>{brand}</div>
         <div className="row" style={{ gap: 14 }}>
-          {onDeviceLabel && <div className="ondevice"><Icon name="shieldCheck" />{onDeviceLabel}</div>}
+          {/* sentence case, or the longer languages push the buttons off a 360px screen */}
+          {syncLabel && <div className="ondevice" style={{ textTransform: 'none', letterSpacing: 0 }}><Icon name="shieldCheck" />{syncLabel}</div>}
           {action}
         </div>
       </div>

@@ -190,7 +190,7 @@ function ChangeSet({ p, S, update, toast, nav }) {
               <span className="tag acc">{vals.after}</span>
             </div>}
             <div className="dim small" style={{ lineHeight: 1.45 }}>{c.why}</div>
-            {stale && <div className="small" style={{ color: 'var(--yellow)', marginTop: 6 }}>
+            {stale && <div className="small" style={{ color: 'var(--yellow-text)', marginTop: 6 }}>
               {t('Doesn’t match your plan any more — can’t be applied.')}
             </div>}
           </div>

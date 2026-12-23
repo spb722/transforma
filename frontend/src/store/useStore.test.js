@@ -103,3 +103,29 @@ it('keeps an unsynced empty reset instead of restoring stale server history', as
   expect(JSON.parse(api.mock.calls.find(([, options]) => options?.method === 'PUT')[1].body).state.workouts).toEqual([])
   expect(values.has('gym_dirty')).toBe(false)
 })
+
+it('claims to be synced only while the server is known to hold this data', async () => {
+  const synced = () => useStore.getState().synced
+  const store = useStore.getState()
+  store.setUser({ id: 'a' })
+  expect(synced()).toBe(false)
+  api.mockRejectedValue(Object.assign(new Error('down'), { status: 500 }))
+  await store.pullState()
+  expect(synced()).toBe(false)
+  api.mockResolvedValue({ state: { ...DEF, ...privateState, _ts: 5 } })
+  await store.pullState()
+  expect(synced()).toBe(true)
+  store.update(s => { s.unit = 'lb' })
+  expect(synced()).toBe(false)            // waiting to be sent
+  let answer
+  api.mockReturnValue(new Promise(done => { answer = done }))
+  const sending = store.pushState()
+  store.update(s => { s.unit = 'kg' })    // changed while the older copy was on its way
+  answer({}); await sending
+  expect(synced()).toBe(false)
+  api.mockResolvedValue({})
+  await store.pushState()
+  expect(synced()).toBe(true)
+  store.setUser({ id: 'b' })
+  expect(synced()).toBe(false)
+})

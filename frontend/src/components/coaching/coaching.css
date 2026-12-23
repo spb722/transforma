@@ -94,7 +94,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
   width:min(270px,44%);height:44px;border-radius:var(--r);
   display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--label-2);background:var(--surface-2);
 }
-.coaching-search input{width:100%;min-width:0;border:0;background:transparent;color:var(--label);outline:0;font-size:16px}
+.coaching-search input{width:100%;height:44px;min-width:0;border:0;background:transparent;color:var(--label);outline:0;font-size:16px}
 .coaching-client-list{display:flex;flex-direction:column;gap:2px}
 .coaching-client-list>button,.coaching-invite-row{
   width:100%;min-height:68px;display:flex;align-items:center;gap:12px;text-align:left;
@@ -130,7 +130,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 /* superseded by <StatusBadge status="error"> / ConflictBanner once the views that
    render this class (coaching/*.jsx) are restyled in Phases 5–6 — colors retinted
    now so it reads consistently with the rest of the system meanwhile */
-.coaching-error{padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb, var(--red) 14%, var(--surface));color:var(--red);margin-bottom:16px}
+.coaching-error{padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb, var(--red) 14%, var(--surface));color:var(--red-text);margin-bottom:16px}
 .coaching-main .coaching-error,.coaching-main .coaching-error p{color:var(--coach-danger-text)}
 .coaching-share{display:flex;justify-content:space-between;gap:20px;align-items:center}
 .coaching-share strong{display:block;max-width:650px;margin:7px 0;overflow-wrap:anywhere}

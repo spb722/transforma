@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { coachingApi, coachingMutation, mutationId } from '../../lib/coaching/api.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
+import { niceDay, niceTime } from '../../lib/coaching/words.js'
 import { Button } from '../ui.jsx'
 import { useStore } from '../../store/useStore.js'
 import './contact-client.css'
@@ -108,10 +109,10 @@ export default function ContactClient({ workspace, mode }) {
       <p>Open a draft in WhatsApp, review it and send it yourself. Opening WhatsApp does not send a message.</p>
       <label className="contact-client-field">Workout date<input disabled={busy} type="date" value={date} onChange={e => { setDate(e.target.value); setOccurrenceId('') }} /></label>
       <label className="contact-client-field">Workout context<select disabled={busy} value={occurrenceId} onChange={e => setOccurrenceId(e.target.value)}><option value="">General workout follow-up</option>{rows.map(row => <option key={row.id} value={row.id}>{row.prescription?.dayName || 'Workout'}</option>)}</select></label>
-      {last && <p role="status"><strong>Already marked contacted for this context:</strong> {new Date(last.confirmedAt).toLocaleString()}. Check before sending another message.</p>}
+      {last && <p role="status"><strong>Already marked contacted for this context:</strong> {niceTime(last.confirmedAt)}. Check before sending another message.</p>}
       <Button disabled={busy || !date || !active} onClick={open}>Open WhatsApp draft</Button>
       {opened && <><label className="contact-client-consent"><input disabled={busy} type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> I sent the message myself in WhatsApp.</label><Button disabled={busy || !confirmed} onClick={mark}>Mark contacted</Button></>}
     </>}
-    {!!data?.contacts.length && <><h3>Contact history</h3><p className="coaching-muted">Manually confirmed by the trainer. Delivery is not verified.</p>{data.contacts.slice(0, 5).map(row => <p key={row.id}>{row.scheduledDate} · {row.workoutName || 'Workout follow-up'} · Marked contacted {new Date(row.confirmedAt).toLocaleString()}</p>)}</>}
+    {!!data?.contacts.length && <><h3>Contact history</h3><p className="coaching-muted">Manually confirmed by the trainer. Delivery is not verified.</p>{data.contacts.slice(0, 5).map(row => <p key={row.id}>{niceDay(row.scheduledDate)} · {row.workoutName || 'Workout follow-up'} · Marked contacted {niceTime(row.confirmedAt)}</p>)}</>}
   </section>
 }

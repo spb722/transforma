@@ -1,3 +1,4 @@
+import { loadable } from './units.js'
 // Estimated one-rep max (issue #18).
 //
 // Deliberately knows nothing about the exercise database: an estimate needs a weight AND a
@@ -78,5 +79,7 @@ export function is1RMRecord(S, exId, entry, formula = DEFAULT_FORMULA) {
   const now = bestSetOf(entry, formula)
   if (!now) return null
   const prev = best1RM(S, exId, formula)
+  // Switching units leaves odd weights (165.347) that come back as loadable ones (165.5).
+  if (prev && now.r <= prev.r && now.w <= loadable(prev.w)) return null
   return !prev || now.est > prev.est ? { ...now, prev: prev ? prev.est : 0 } : null
 }

@@ -4,6 +4,10 @@ import { useCoachingStore } from '../../store/useCoachingStore.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import TodayWorkoutCard from '../../components/coaching/TodayWorkoutCard.jsx'
 import { Button, EmptyState, Skeleton } from '../../components/ui.jsx'
+import { dateInZone } from '../../lib/coaching/dates.js'
+import { niceDay } from '../../lib/coaching/words.js'
+
+const endedOn = relationship => relationship.endedAt ? niceDay(dateInZone(new Date(relationship.endedAt), relationship.timeZone)) : ''
 
 export default function ClientHome() {
   const nav = useNavigate()
@@ -50,13 +54,13 @@ export default function ClientHome() {
         icon="personCircle"
         title="No active trainer"
         description="Open an invitation link from your trainer to connect. Your personal workouts remain available."
-        action={<Button onClick={() => nav('/home')}>Open personal workouts</Button>}
+        action={<Button onClick={() => nav('/home')}>Open my workouts</Button>}
       />
     ) : <>
       {activeWorkspace ? <TodayWorkoutCard key={`${userId}:${active.id}`} workspace={activeWorkspace} onProgress={() => nav(`/coaching/${active.id}/progress`)} /> : <section className="coaching-panel"><p role="status">{homeError ? 'Today’s workout is unavailable. Try loading your coaching again.' : 'Loading today’s workout…'}</p>{!homeError && <Skeleton style={{ height: 24, width: '65%' }} />}</section>}
-      <section className="coaching-hero"><div><span>Active coaching</span><h2>{activeWorkspace?.workout?.content?.name || 'Your plan and progress are ready'}</h2><p>Open your workspace for assigned workouts, diet, check-ins, progress and fees.</p></div><Button variant="primary" onClick={() => nav(`/coaching/${active.id}`)}>Open workspace</Button></section>
-      <div className="coaching-stat-grid"><article><span>Relationship</span><strong>Active</strong></article><article><span>Outstanding fees</span><strong>{activeWorkspace ? activeWorkspace.fees?.filter(item=>item.status==='unpaid').length || 0 : '—'}</strong></article><article><span>Time zone</span><strong className="coaching-small-value">{active.timeZone}</strong></article></div>
+      <section className="coaching-hero"><div><span>With your trainer</span><h2>{activeWorkspace?.workout?.content?.name || 'Your plan and progress'}</h2><p>See your diet, send your weekly check-in, look at your fees and follow your progress.</p></div><Button variant="primary" onClick={() => nav(`/coaching/${active.id}`)}>Diet, check-ins and fees</Button></section>
+      <div className="coaching-stat-grid"><article><span>Coaching</span><strong>Active</strong></article><article><span>Unpaid fees</span><strong>{activeWorkspace ? activeWorkspace.fees?.filter(item=>item.status==='unpaid').length || 0 : '—'}</strong></article><article><span>Coaching time zone</span><strong className="coaching-small-value">{active.timeZone.replaceAll('_', ' ')}</strong></article></div>
     </>}
-    {archived.length > 0 && <section className="coaching-panel"><h2>Archived coaching</h2><p>Your received plans, check-ins and fees remain available after coaching ends.</p>{archived.map(relationship => <div className="coaching-actions" key={relationship.id}><span>Ended {new Date(relationship.endedAt).toLocaleDateString()}</span><Button onClick={() => nav(`/coaching/${relationship.id}`)}>Open archived workspace</Button></div>)}</section>}
+    {archived.length > 0 && <section className="coaching-panel"><h2>Past coaching</h2><p>You can still see the plans, check-ins and fees from coaching that has ended.</p>{archived.map(relationship => <div className="coaching-actions" key={relationship.id}><span>Ended {endedOn(relationship)}</span><Button onClick={() => nav(`/coaching/${relationship.id}`)}>See past records</Button></div>)}</section>}
   </CoachingShell>
 }

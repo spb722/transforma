@@ -1,7 +1,15 @@
 /* Diet assignment/editor — migrated onto the shared tokens; see coaching.css's
    header comment for why. */
 .coaching-editor textarea{min-height:90px;border:var(--hair) solid var(--coach-border);border-radius:var(--r);padding:10px;background:var(--surface-2);color:var(--label);resize:vertical}
-.coaching-diet-item{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.coaching-meal{padding:18px;border-radius:var(--r-lg);background:var(--surface-2);display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.coaching-meal label{display:grid;gap:5px;min-width:0}
+.coaching-editor .coaching-meal input{background:var(--surface);min-height:44px}
+.coaching-meal-head{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:8px}
+.coaching-diet-item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;align-items:end;gap:8px}
+.coaching-meal-head>.btn,.coaching-diet-item>.btn{width:44px;height:44px;min-height:44px;padding:0;color:var(--label-2)}
+/* Also used by the check-in and the trainer's reply. */
+.coaching-draft-notice>.btn{min-height:44px}
+.coaching-editor+.coaching-draft-notice{margin-top:18px}
 .coaching-food{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:var(--hair) solid var(--coach-border)}
 .coaching-food span{color:var(--label-2)}
 .coaching-food>div{min-width:0;overflow-wrap:anywhere}
@@ -9,5 +17,8 @@
 .coaching-food p{margin-top:5px}
 
 @media(max-width:520px){
-  .coaching-diet-item{grid-template-columns:1fr}
+  .coaching-draft-notice{flex-wrap:wrap}
+  .coaching-draft-notice>.inline-banner-m{flex-basis:calc(100% - 40px)}
+  .coaching-diet-item{grid-template-columns:minmax(0,1fr) 44px;padding-bottom:14px;border-bottom:var(--hair) solid var(--coach-border)}
+  .coaching-diet-item>label:first-child{grid-column:1/-1}
 }

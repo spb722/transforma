@@ -1,0 +1,48 @@
+// Rules for editing a workout plan, kept apart from the screen so they can be tested.
+const MAX_SETS = 20
+const MAX_NAME = 100
+
+// Sets already typed in are never touched: a new set copies the last one, a removed set comes off the end.
+export function resizeSets(sets, count, fallback) {
+  const size = Math.max(1, Math.min(MAX_SETS, Math.round(Number(count)) || 1))
+  return Array.from({ length: size }, (_, index) => index < sets.length ? sets[index] : structuredClone(sets.at(-1) ?? fallback))
+}
+
+const span = (sets, field) => {
+  const values = sets.map(set => Number(set[field]) || 0)
+  const low = Math.min(...values), high = Math.max(...values)
+  return { high, text: low === high ? `${high}` : `${low}–${high}` }
+}
+
+// One line that says what a folded exercise holds, e.g. "3 sets · 8 reps · 50–60 kg".
+export function exerciseSummary(exercise, unit) {
+  const sets = exercise.sets
+  const part = (field, word, one = word) => { const { high, text } = span(sets, field); return `${text} ${high === 1 ? one : word}` }
+  const extra = (field, word) => span(sets, field).high ? part(field, word) : ''
+  const targets = exercise.mode === 'cardio' ? [part('minutes', 'min'), extra('speed', 'km/h')]
+    : exercise.mode === 'time' ? [part('seconds', 'sec'), extra('weight', unit)]
+      : [part('reps', 'reps', 'rep'), extra('weight', unit)]
+  return [`${sets.length} set${sets.length === 1 ? '' : 's'}`, ...targets].filter(Boolean).join(' · ')
+}
+
+// The first thing the server would refuse, and where it is, so the screen can take the trainer to it.
+export function planProblem(plan) {
+  if (!plan.name?.trim()) return { message: 'The plan needs a name.' }
+  if (plan.name.trim().length > MAX_NAME) return { message: `The plan name is too long. Use up to ${MAX_NAME} characters.` }
+  const claimed = new Set()
+  for (const [index, day] of plan.days.entries()) {
+    const problem = message => ({ dayId: day.id, message })
+    if (!day.name?.trim()) return problem(`Workout ${index + 1} needs a name.`)
+    if (day.name.trim().length > MAX_NAME) return problem(`The name of workout ${index + 1} is too long. Use up to ${MAX_NAME} characters.`)
+    if (!day.weekdays.length) return problem(`Pick a weekday for ${day.name}.`)
+    if (day.weekdays.some(weekday => claimed.has(weekday))) return problem(`${day.name} shares a weekday with another workout. Each weekday can have one workout.`)
+    day.weekdays.forEach(weekday => claimed.add(weekday))
+    if (!day.exercises.length) return problem(`Add at least one exercise to ${day.name}.`)
+    const unnamed = day.exercises.findIndex(exercise => !exercise.name?.trim())
+    if (unnamed >= 0) return { ...problem(`Exercise ${unnamed + 1} in ${day.name} needs a name.`), entryId: day.exercises[unnamed].entryId }
+  }
+  return null
+}
+
+// Each weekday can hold one workout, so a new training day starts on the first free one.
+export const freeWeekday = days => [1, 2, 3, 4, 5, 6, 7].filter(weekday => !days.some(day => day.weekdays.includes(weekday))).slice(0, 1)

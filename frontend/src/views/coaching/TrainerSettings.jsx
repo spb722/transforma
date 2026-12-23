@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { coachingMutation } from '../../lib/coaching/api.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
@@ -7,6 +8,8 @@ import { Button, SkeletonRow } from '../../components/ui.jsx'
 const emptyForm = () => ({ displayName: '', businessTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, whatsAppNumber: '' })
 
 export default function TrainerSettings() {
+  const nav = useNavigate()
+  const [params] = useSearchParams()
   const { userId, bootstrap, loadBootstrap, save } = useCoachingStore()
   const [form, setForm] = useState(emptyForm)
   const [message, setMessage] = useState('')
@@ -50,11 +53,14 @@ export default function TrainerSettings() {
     const accountGeneration = generation.current
     const current = () => accountGeneration === generation.current && useCoachingStore.getState().userId === userId
     savingRef.current = true; setSaving(true); setMessage(''); setSaveError('')
+    // Only the first save moves on to invitations. A trainer who already has a profile stays here.
+    const continueToInvite = params.get('next') === 'invite' && !bootstrap?.trainerProfile
     try {
       await save(() => coachingMutation('/profile', { expectedVersion: bootstrap?.trainerProfile?.version || 0, ...form }, { method: 'PUT' }))
       if (!current()) return
       const refreshed = await loadProfile()
-      if (current()) setMessage(refreshed ? 'Saved' : 'Settings saved. Reload the profile to confirm the latest details.')
+      if (current() && refreshed && continueToInvite) nav('/studio/invitations', { replace: true })
+      else if (current()) setMessage(refreshed ? 'Saved' : 'Settings saved. Reload the profile to confirm the latest details.')
     } catch (error) { if (current()) setSaveError(error.message) }
     finally { if (current()) { savingRef.current = false; setSaving(false) } }
   }
