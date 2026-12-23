@@ -126,3 +126,17 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o ConnectTimeout=20 "$SSH_USER@$SSH_HOST" \
             'bash -s' -- "${{ steps.version.outputs.sha }}" < scripts/deploy.sh
+
+      # Trust the result, not the exit code alone: the script records the version only after
+      # the new release passed its health check.
+      - name: Check the server is running ${{ steps.version.outputs.sha }}
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          WANT: ${{ steps.version.outputs.sha }}
+        run: |
+          live=$(ssh -i ~/.ssh/deploy_key -o BatchMode=yes "$SSH_USER@$SSH_HOST" 'cat ~/transforma/.deployed-tag 2>/dev/null' </dev/null)
+          if [ "$live" != "$WANT" ]; then
+            echo "::error::The server reports version '${live:-none}', expected $WANT"; exit 1
+          fi
+          echo "Live: $live"

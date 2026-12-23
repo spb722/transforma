@@ -38,8 +38,10 @@ backups in `~/transforma-backups` by hand.
   GitHub checks it is talking to the right machine).
 - The deploy user can run `docker` and has password-free `sudo` (the backup needs it, because
   the data files belong to root).
-- About 1 GB of free disk. The script refuses to start below 700 MB, and in that case it changes
-  nothing.
+- Room for two versions of the images: the API image alone is about 2 GB, and the previous
+  version stays on disk for a quick rollback. Plan for at least 3 GB free. The script downloads
+  the new images before it changes anything, so a full disk stops the deploy and leaves the
+  running version untouched.
 
 ## Running it by hand on the server
 
