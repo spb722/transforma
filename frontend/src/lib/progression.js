@@ -160,7 +160,7 @@ export function nextPrescription(S, cfg, routine) {
 
   const sessions = sessionsFor(S, cfg.id, cfg).filter(s => s.mode === mode)
   const last = sessions[sessions.length - 1]
-  if (!last) return { policy, kind: 'first', why: ['Nothing logged yet — this session sets the baseline.'] }
+  if (!last) return { policy, kind: 'first', why: ['First time doing this one. Next time the app builds on what you log today.'] }
 
   const stalls = stallCount(sessions)
   const deloadAt = DELOAD_AFTER[policy] || 3

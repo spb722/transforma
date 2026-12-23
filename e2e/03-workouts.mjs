@@ -63,7 +63,7 @@ try {
   ok('Personal Plan shows only the detailed read-only coach plan', await client.page.getByText('Read only', { exact: true }).isVisible() && await client.page.getByRole('heading', { name: 'Training plan' }).isVisible() && await client.page.getByRole('button', { name: 'New' }).count() === 0 && await client.page.getByText('Week schedule', { exact: true }).count() === 0);
   await client.page.goto('/#/workout');
   await client.page.getByText("Today's coach assignment", { exact: true }).waitFor({ timeout: 15000 });
-  ok('Start shows only the coach assignment', await client.page.getByText('Freestyle workout (pick as you go)', { exact: true }).count() === 0 && await client.page.getByText("Today's plan", { exact: false }).count() === 0);
+  ok('Start shows only the coach assignment', await client.page.getByText('Start without a plan', { exact: false }).count() === 0 && await client.page.getByText("Today's plan", { exact: false }).count() === 0);
   await client.page.getByRole('button', { name: 'Start coach assignment' }).click();
   await client.page.getByText('Keep your knees tracking over your toes.').waitFor({ timeout: 15000 });
   ok('existing logger shows coach notes and assignment units while locking structure', await client.page.getByText('Weight (lb)', { exact: true }).isVisible() && await client.page.getByRole('button', { name: 'Add exercise' }).count() === 0 && await client.page.getByRole('button', { name: 'Add set' }).count() === 0 && await client.page.getByRole('button', { name: 'Remove set' }).count() === 0);

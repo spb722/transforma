@@ -77,6 +77,8 @@ export default function Home() {
 
   const today = new Date()
   const routine = coachPlanActive ? null : effectiveRoutine(S, todayISO())
+  // Trained today without a plan for today: that is not a rest day.
+  const doneToday = !coachPlanActive && !routine && !S.active ? S.workouts.filter(w => w.d === todayISO()).pop() : null
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const bw = lastBW(S)
   const prevBW = S.bodyweight.length > 1 ? S.bodyweight[S.bodyweight.length - 2] : null
@@ -104,7 +106,7 @@ export default function Home() {
               : iso < (assigned.relationshipDate || todayISO()) ? t('Missed') : t('Train'))
       : ovr && !eff ? t('Off')
         : routineHere ? routineHere.name.split(' ')[0]
-          : '—'
+          : done && !coachPlanActive ? t('Done') : '—'
     strip.push(<button key={i} className={'daycell' + (iso === todayISO() ? ' today' : '') + (coachPlanActive && iso === coachDate ? ' selected' : '') + (dot ? ' has-' + dot.trim() : '')} onClick={coachPlanActive ? () => setSelectedCoachDate(iso) : () => dayOverrideSheet(iso)}>
       <div className="lbl">{t(DAYS[d.getDay()])}</div><div className="num">{d.getDate()}</div><div className="daylabel">{label}</div></button>)
   }
@@ -132,6 +134,7 @@ export default function Home() {
       } else if (selectedOccurrence) nav('/plan')
       return
     }
+    if (doneToday) { workoutDetailSheet(doneToday); return }
     if (routine) startFlow(routine.id); else dayOverrideSheet(todayISO())
   }
 
@@ -158,8 +161,8 @@ export default function Home() {
         : coachPlanActive && doneWorkout ? t('See what you did')
           : coachPlanActive && selectedOccurrence ? t('See the full plan')
           : coachPlanActive ? null
-            : routine ? t('Start') : null
-  const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : routine ? routine.name : t('Rest day')
+            : routine ? t('Start') : doneToday ? t('See what you did') : null
+  const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : routine ? routine.name : doneToday ? t('Done today') : t('Rest day')
   const todayMeta = coachPlanActive ? '' : todayOvr && routine ? ' · ' + t('rescheduled') : ''
   const coachMeta = S.active ? t('In progress. Tap below to carry on.')
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? (exerciseCount === 1 ? t('1 exercise') : t('{0} exercises', exerciseCount)) : null].filter(Boolean).join(' · ')
@@ -231,12 +234,12 @@ export default function Home() {
       <EmptyState
         className="card"
         icon="sparkles"
-        title={t('Welcome!')}
-        description={t('Set up your weekly routine to get going — or load a ready-made Push / Pull / Legs plan.')}
+        title={S.workouts.length ? t('Make a weekly plan') : t('Welcome!')}
+        description={t('Make a plan for your week, or start with our ready-made 3-day plan.')}
         action={
           <div style={{ width: '100%', display: 'grid', gap: 8, marginTop: 6 }}>
             {coachOn && <Button variant="primary" icon="sparkles" onClick={() => nav(hasConsent(S) ? '/coach/intake' : '/coach')}>{t('Let the Coach build it')}</Button>}
-            <Button variant={coachOn ? 'plain' : 'primary'} icon="sparkles" onClick={loadStarterPlan}>{t('Load starter plan (PPL)')}</Button>
+            <Button variant={coachOn ? 'plain' : 'primary'} icon="sparkles" onClick={loadStarterPlan}>{t('Load ready-made plan')}</Button>
             <Button onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
           </div>
         }

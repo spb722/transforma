@@ -9,49 +9,67 @@ import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 import { joinIntent } from '../lib/coaching/join.js'
 
-function RegisterSheet({ close }) {
+// The browser reports a cancelled, failed and missing passkey the same way, without saying which.
+export const passkeyStopped = e => e.name === 'NotAllowedError' || e.name === 'AbortError'
+
+export function RegisterSheet({ close }) {
   const { setUser, pushState, pullState } = useStore()
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [inviteOnly, setInviteOnly] = useState(false)
+  const [error, setError] = useState(null)   // { text, field? } — field is the box to correct
+  const [busy, setBusy] = useState(false)
   const coachingToken = joinIntent()
   const ref = useRef(null)
   useEffect(() => { setTimeout(() => ref.current?.focus(), 250) }, [])
   useEffect(() => { api('/api/config').then(c => setInviteOnly(!!c.invite_only)).catch(() => {}) }, [])
-  const go = async () => {
+  const fail = (text, field) => { setError({ text, field }); if (field) document.getElementById(field)?.focus() }
+  const go = async event => {
+    event.preventDefault()
+    if (busy) return
     const n = name.trim()
-    if (!n) { useUI.getState().toast(t('Enter a name')); return }
-    if (inviteOnly && !code.trim() && !coachingToken) { useUI.getState().toast(t('An invite code is required')); return }
+    if (!n) return fail(t('Enter a name'), 'reg-name')
+    if (inviteOnly && !code.trim() && !coachingToken) return fail(t('An invite code is required'), 'reg-code')
+    setError(null); setBusy(true)
     try {
       const u = await passkeyRegister(n, code.trim(), coachingToken)
       setUser(u); close()
       if (hasData(useStore.getState().S)) { await pushState(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
       else { await pullState(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
-    } catch (e) { if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') useUI.getState().toast(e.message || t('Registration failed')) }
+    } catch (e) { fail(passkeyStopped(e) ? t('The passkey was not created. Your name is still here, so you can try again.') : e.message || t('Registration failed')) }
+    setBusy(false)
   }
-  return <>
+  const errorAt = field => error?.field === field && <div id={field + '-error'} className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 6 }}>{error.text}</div>
+  const box = (id, label, set) => ({ id, className: 'input', placeholder: label, 'aria-label': label, maxLength: 40, enterKeyHint: 'go',
+    'aria-invalid': error?.field === id || undefined, 'aria-describedby': error?.field === id ? id + '-error' : undefined,
+    onChange: e => { set(e.target.value); setError(null) } })
+  return <form noValidate onSubmit={go}>
     <h3>{t('Create your profile')}</h3>
     <div className="muted small" style={{ marginBottom: 14 }}>{t('Pick a name, then confirm with {0}. The passkey is saved in your device — no password needed.', BIO)}</div>
-    <input ref={ref} className="input" placeholder={t('Your name')} maxLength={40} value={name} onChange={e => setName(e.target.value)} />
+    <input ref={ref} {...box('reg-name', t('Your name'), setName)} autoComplete="name" value={name} />
+    {errorAt('reg-name')}
     {inviteOnly && !coachingToken && <>
       <div style={{ height: 10 }} />
-      <input className="input" placeholder={t('Invite code')} maxLength={40} value={code}
-        onChange={e => setCode(e.target.value.toUpperCase())} style={{ letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }} />
+      <input {...box('reg-code', t('Invite code'), v => setCode(v.toUpperCase()))} autoComplete="off" value={code} style={{ letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }} />
+      {errorAt('reg-code')}
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only — enter the code you were given.')}</div>
     </>}
     {inviteOnly && coachingToken && <div className="card small muted" style={{ marginTop: 10, textAlign: 'left' }}>
       {t('This coaching invitation lets you create your account. You do not need a separate signup code.')}
     </div>}
     <div style={{ height: 12 }} />
-    <Button variant="primary" onClick={go}>{t('Create passkey')}</Button>
-  </>
+    <Button type="submit" variant="primary" disabled={busy}>{t('Create passkey')}</Button>
+    {error && !error.field && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 10 }}>{error.text}</div>}
+  </form>
 }
 
 export default function Login({ embedded = false, allowGuest = true }) {
   const { setUser, pullState, setGuest } = useStore()
+  const [error, setError] = useState('')
   const signIn = async () => {
+    setError('')
     try { const u = await passkeyLogin(); setUser(u); await pullState(); useUI.getState().toast(t('Welcome back, {0}', u.name)) }
-    catch (e) { if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') useUI.getState().toast(e.message || t('Sign-in failed')) }
+    catch (e) { setError(passkeyStopped(e) ? t('Not signed in. New here? Tap “{0}”. Already have a profile? Try again.', t('Create new profile')) : e.message || t('Sign-in failed')) }
   }
   const head = <>
     <div style={{ fontSize: 54, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name="dumbbell" /></div>
@@ -81,11 +99,12 @@ export default function Login({ embedded = false, allowGuest = true }) {
       {webauthnOK() ? <>
         <Button variant="primary" icon="person" onClick={signIn}>{t('Sign in with passkey')}</Button>
         <div style={{ height: 10 }} />
-        <Button icon="sparkles" onClick={() => useUI.getState().openSheet(close => <RegisterSheet close={close} />)}>{t('Create new profile')}</Button>
+        <Button variant="secondary" icon="sparkles" onClick={() => useUI.getState().openSheet(close => <RegisterSheet close={close} />)}>{t('Create new profile')}</Button>
+        {error && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 12, lineHeight: 1.5 }}>{error}</div>}
         <div style={{ height: 10 }} />
       </> : <div className="card small muted" style={{ textAlign: 'left' }}>{t("This browser doesn't support passkeys — you can still use transforma locally on this device.")}</div>}
       {allowGuest && <Button variant="ghost" className="dim" onClick={() => setGuest(true)}>{t('Continue without account')}</Button>}
-      <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>{t('Passkeys use {0} — no passwords.', BIO)}<br />{t('Each profile keeps its own plan, workouts & body weight.')}</div>
+      <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>{t('A passkey lets you sign in with {0} instead of a password.', BIO)}<br />{t('Each profile keeps its own plan, workouts & body weight.')}</div>
     </div>
   )
 }

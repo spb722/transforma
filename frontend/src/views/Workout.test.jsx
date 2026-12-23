@@ -65,7 +65,6 @@ describe('start screen', () => {
   it('keeps the plan first for people who have one', () => {
     state.S.routines = [{ id: 'r1', name: 'Push Day', ex: [] }]
     const html = render()
-    expect(html).toContain('Freestyle workout (pick as you go)')
-    expect(html).not.toContain('Start without a plan')
+    expect(button(html, 'Start without a plan')).not.toContain('primary')
   })
 })

@@ -378,10 +378,10 @@ h4.sec{
   display:flex;align-items:center;justify-content:center;
   background:var(--tint,var(--acc));color:#fff;
 }
-.lrow-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.lrow-m{flex:1;min-width:min-content;display:flex;flex-direction:column;gap:1px}
 .lrow-t{font-size:17px;letter-spacing:-.012em;line-height:1.25}
 .lrow-s{font-size:13px;color:var(--label-2);line-height:1.3}
-.lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:none}
+.lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:0 1 auto;min-width:0;text-align:end}
 .lrow-c{color:var(--label);font-size:15px;flex:none;--icon-stroke:2.4}
 .lrow-k{color:var(--acc-text);font-size:17px;flex:none;--icon-stroke:2.4}
 .lrow.danger,.lrow.danger .lrow-t{color:var(--red-text)}
@@ -766,7 +766,7 @@ h4.sec{
    "102.5" between them, and the checkbox */
 .setcard{padding:12px}
 .ss-card .setcard{padding:0;margin:0 -4px}
-.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
+.setrow{scroll-margin:80px 0 calc(212px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
 .setrow+.setrow::before{
   content:'';position:absolute;left:28px;right:0;top:0;height:var(--hair);background:var(--sep);
 }
@@ -862,6 +862,9 @@ h4.sec{
 }
 :root[data-theme="light"] .sheet{background:var(--bg)}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+/* the main button of a long sheet stays on screen while the options scroll behind it */
+/* (sticky stops at the sheet's own padding, so reach over it or the options peek out below) */
+.sheet-cta{position:sticky;bottom:calc(-20px - var(--sab));z-index:1;background:inherit;padding:10px 0 calc(20px + var(--sab))}
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 14px}
 .sheet h3{font-size:20px;font-weight:600;letter-spacing:-.021em;margin-bottom:14px}
 .center{
@@ -922,7 +925,13 @@ h4.sec{
 .bw-read{
   font-size:52px;font-weight:600;letter-spacing:-.035em;min-width:158px;text-align:center;
   font-variant-numeric:tabular-nums;line-height:1;
+  display:flex;align-items:baseline;justify-content:center;gap:6px;
 }
+.bw-read .num{
+  width:2.7em;padding:0;background:none;border:none;border-bottom:2px solid var(--label-3);outline:none;
+  text-align:center;font:inherit;letter-spacing:inherit;color:inherit;
+}
+.bw-read .num:focus{border-color:var(--acc)}
 .bw-read .u{font-size:19px;color:var(--label-2);font-weight:400;letter-spacing:-.01em}
 .bwin{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:16px 0}
 .bwin input{

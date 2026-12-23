@@ -13,6 +13,7 @@ import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exercis
 import Icon from '../components/Icon.jsx'
 import { Button, Check, NumberField, EmptyState } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription } from '../lib/progression.js'
+import { missingWeight, fillWeight } from '../lib/set-weight.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
@@ -68,7 +69,7 @@ function StartChooser() {
         <span className="tag acc">{t('Start')}</span></div>)}</div></>}
     <div style={{ height: 14 }} />
     {S.routines.length
-      ? <Button icon="shuffle" onClick={() => startFlow(null)}>{t('Freestyle workout (pick as you go)')}</Button>
+      ? <Button icon="play" onClick={() => startFlow(null)}>{t('Start without a plan')}</Button>
       : <>
         <Button variant={assignedToday ? 'plain' : 'primary'} icon="play" onClick={() => startFlow(null)}>
           {t('Start without a plan')}
@@ -169,7 +170,7 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
     {/* a superset shows two of these, so the group says which exercise "Set 1" belongs to */}
     <div className="card setcard" role="group" aria-label={locked ? entry.name || ex.n : ex.n} style={{ marginTop: 10, marginBottom: 0 }}>
       <div className="sethead"><span className="n-sp" /><span className={firstCls + '-sp'}>{col1.hd}</span>{second && <span className="r-sp">{second.hd}</span>}{timed && <span className="ck-sp" />}<span className="ck-sp" /></div>
-      {entry.sets.map((s, i) => <div key={i} className={'setrow' + (s.done ? ' done' : '')}>
+      {entry.sets.map((s, i) => <div key={i} data-set={entryIdx + '-' + i} className={'setrow' + (s.done ? ' done' : '')}>
         <div className="n">{i + 1}</div>
         {cell(s, i, col1, firstCls)}
         {second && cell(s, i, second, 'r')}
@@ -194,7 +195,7 @@ function ActiveWorkout() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  const { startRest, stopRest } = useUI()
+  const { startRest, stopRest, timer } = useUI()
   const A = S.active
   const assignedSession = Boolean(A.assignedSessionId)
   const units = supersetUnits(A.entries)
@@ -234,8 +235,18 @@ function ActiveWorkout() {
     })
   }
 
-  const toggle = (idx, i) => {
+  const toggle = (idx, i, zeroIsRight) => {
     const m = modeAt(idx)
+    const ex = exOr(A.entries[idx].id)
+    if (!zeroIsRight && missingWeight(ex, m, A.entries[idx].sets, i)) {
+      confirmSheet({
+        title: t('How much did you lift?'), message: t('The weight is still 0. Add it to see your progress later.'),
+        // after the dialog has closed and handed focus back
+        confirmText: t('Add the weight'), onConfirm: () => setTimeout(() => document.querySelector(`[data-set="${idx}-${i}"] input`)?.focus(), 50),
+        cancelText: t('Log it as 0 {0}', A.unit || S.unit), onCancel: () => toggle(idx, i, true)
+      })
+      return
+    }
     const cardioEntry = m === 'cardio'
     const isLastUnit = unitIdx >= units.length - 1
     let askTop = false, exJustDone = false, workoutDone = false
@@ -243,6 +254,7 @@ function ActiveWorkout() {
       e.sets[i].done = !e.sets[i].done
       if (e.sets[i].done) {
         beep(S.sound, 1040, 0.12); vibrate(30)
+        fillWeight(ex, m, e.sets, i)
         const isLastExInUnit = idx === unit[unit.length - 1]
         const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
         if (isLastExInUnit && !unitDone) startRest(e.target?.restSec ?? S.restSec)
@@ -260,6 +272,19 @@ function ActiveWorkout() {
     else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
   }
+
+  // The rest timer floats over the list, so bring the set that comes next out from under it.
+  const resting = !!timer
+  useEffect(() => {
+    if (!resting) return
+    const open = unit.flatMap(idx => A.entries[idx].sets.map((set, i) => ({ idx, i, done: set.done }))).filter(set => !set.done)
+    const next = open.sort((a, b) => a.i - b.i)[0]
+    if (!next) return
+    const frame = requestAnimationFrame(() => document.querySelector(`[data-set="${next.idx}-${next.i}"]`)?.scrollIntoView({
+      block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    }))
+    return () => cancelAnimationFrame(frame)
+  }, [resting, done])
 
   // Live-presence heartbeat so the admin dashboard can show who's training now. Signed-in only —
   // guests have no server session. Reads fresh state each tick so progress stays current.
@@ -327,7 +352,7 @@ function ActiveWorkout() {
       ) : (
         <ExerciseBlock entryIdx={cur} locked={assignedSession} onToggle={i => toggle(cur, i)} onField={(i, f, v) => setField(cur, i, f, v)} onAddSet={() => addSet(cur)} onRemoveSet={() => removeSet(cur)} onStartTimed={i => startTimed(cur, i)} />
       )}
-    </> : <EmptyState icon="shuffle" description={t('Freestyle workout — add your first exercise.')} />}
+    </> : <EmptyState icon="dumbbell" description={t('Add your first exercise to begin.')} />}
 
     <div style={{ height: 12 }} />
     <div className="row">
@@ -335,12 +360,18 @@ function ActiveWorkout() {
       <Button trailingIcon="chevronRight" disabled={unitIdx < 0 || unitIdx >= units.length - 1} onClick={() => update(s => { s.active.cur = units[unitIdx + 1][0] })}>{t('Next')}</Button>
     </div>
     <div style={{ height: 10 }} />
-    {!assignedSession && <Button onClick={() => exercisePicker(ex => exConfigSheet(ex, null, cfg => update(s => {
-      const full = { ...cfg, id: ex.id }
-      const plan = nextPrescription(s, full, s.routines.find(r => r.id === s.active.routineId))
-      s.active.entries.push({ id: ex.id, target: { ...cfg }, plan, sets: applyPrescription(buildSets(s, full), plan) })
-      s.active.cur = s.active.entries.length - 1
-    }), null, S.routines.find(r => r.id === A.routineId)))} icon="plus">{t('Add exercise')}</Button>}
+    {!assignedSession && <Button onClick={() => {
+      const routine = S.routines.find(r => r.id === A.routineId)
+      const picker = exercisePicker(ex => exConfigSheet(ex, null, cfg => {
+        update(s => {
+          const full = { ...cfg, id: ex.id }
+          const plan = nextPrescription(s, full, s.routines.find(r => r.id === s.active.routineId))
+          s.active.entries.push({ id: ex.id, target: { ...cfg }, plan, sets: applyPrescription(buildSets(s, full), plan) })
+          s.active.cur = s.active.entries.length - 1
+        })
+        picker.close()
+      }, null, routine, t('Add to workout')))
+    }} icon="plus">{t('Add exercise')}</Button>}
     <div style={{ height: 10 }} />
     {(() => {
       const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
