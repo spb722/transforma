@@ -39,7 +39,7 @@ function StartChooser() {
       <h2 className="accent">{assignedToday.state === 'started' ? t('Coach workout in progress') : t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       <Button variant="primary" icon="play" onClick={async () => { setAssignedError(''); try { await beginAssignedWorkout(assignedToday) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
-      {assignedError && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{assignedError}</div>}
+      {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div> : <div className="card">
       <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} description={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Your trainer has given you a day off today.') : t('No coach workout is scheduled for today.')} />
       <Button onClick={() => nav('/plan')}>{t('View coach schedule')}</Button>
@@ -51,7 +51,7 @@ function StartChooser() {
       <h2 className="accent">{t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       <Button variant="primary" icon="play" onClick={async () => { setAssignedError(''); try { await beginAssignedWorkout(assignedToday) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }}>{t('Start coach assignment')}</Button>
-      {assignedError && <div className="small" role="alert" style={{ color: 'var(--red)', marginTop: 8 }}>{assignedError}</div>}
+      {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
     {todayR && <div className="card" style={{ borderColor: assignedToday ? undefined : 'var(--acc)' }}>
       <h2 className="accent">{t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
@@ -304,7 +304,7 @@ function ActiveWorkout() {
     <div className="row between" style={{ alignItems: 'center' }}>
       <button className="iconbtn" aria-label={assignedSession ? t('Back') : t('Discard')} onClick={assignedSession ? () => nav('/home') : () => confirmSheet({ title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true, onConfirm: () => { update(s => { s.active = null }); stopRest(); nav('/home') } })}><Icon name={assignedSession ? 'chevronLeft' : 'xmark'} /></button>
       <div className="eyebrow eyebrow-trainer"><Icon name="dot" />{A.name}{assignedSession ? ' · ' + t('Coach assigned') : ''}</div>
-      <button className="iconbtn" style={{ color: 'var(--acc)' }} aria-label={t('Finish')} onClick={finishWorkout}><Icon name="check" /></button>
+      <button className="iconbtn" style={{ color: 'var(--acc-text)' }} aria-label={t('Finish')} onClick={finishWorkout}><Icon name="check" /></button>
     </div>
     <hr className="rule2" style={{ margin: '10px 0 8px' }} />
     <div className="row between" style={{ marginBottom: 6 }}>

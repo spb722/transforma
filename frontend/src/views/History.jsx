@@ -29,7 +29,7 @@ export default function History() {
     {pending.length > 0 && <section className="card" role="status">
       <strong>{t('Saved on this device, waiting to sync')}</strong>
       <p className="muted small">{pending.length} {t('assigned result(s) are waiting for a server receipt.')}</p>
-      {syncError && <p role="alert" style={{ color: 'var(--red)' }}>{syncError}</p>}
+      {syncError && <p role="alert" style={{ color: 'var(--red-text)' }}>{syncError}</p>}
       <Button onClick={retrySync} disabled={syncing}>{syncing ? t('Syncing…') : t('Retry sync')}</Button>
     </section>}
     {S.workouts.length ? <div className="list">{[...S.workouts].reverse().map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>

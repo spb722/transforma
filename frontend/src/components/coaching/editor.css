@@ -164,7 +164,7 @@ button.plan-card:active{background:var(--surface-2)}
 .plan-weeks>span{grid-column:1/-1;font-size:13px;color:var(--label-2)}
 .plan-weeks .btn{justify-content:center;min-height:48px}
 .plan-card-saved>.btn{flex:1;justify-content:center;min-height:48px}
-.plan-delete{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;color:var(--red);font:inherit;font-size:14px;cursor:pointer}
+.plan-delete{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;color:var(--red-text);font:inherit;font-size:14px;cursor:pointer}
 .plan-overview-actions{display:grid;gap:10px;margin-top:16px}
 .plan-overview-actions .btn{justify-content:center;min-height:48px}
 .plan-save-copy summary{cursor:pointer;font-weight:600;color:var(--label)}

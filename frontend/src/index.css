@@ -78,6 +78,14 @@
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
 
+  /* the same colours when they are the text itself: the pure ones are too dim to read on ink
+     (red) or too pale on paper (all of them) */
+  --acc-text:    var(--acc);
+  --red-text:    color-mix(in srgb, var(--red) 70%, #fff);
+  --orange-text: var(--orange);
+  --green-text:  var(--green);
+  --yellow-text: var(--yellow);
+
   /* trainer-authority accent — reserved for the primary action and for
      anything the trainer authored (research.md §1a). Deliberately separate
      from --acc so the signal reads the same regardless of the client's
@@ -126,6 +134,11 @@
   --acc-2:#248a3d;
   --on-acc:#ffffff;
 
+  --red-text:    color-mix(in srgb, var(--red) 50%, #000);
+  --orange-text: color-mix(in srgb, var(--orange) 50%, #000);
+  --green-text:  color-mix(in srgb, var(--green) 50%, #000);
+  --yellow-text: color-mix(in srgb, var(--yellow) 47%, #000);
+
   /* trainer-fill/on-fill/data are theme-invariant (research.md §1a);
      only the accent TEXT color changes on paper */
   --trainer-text: #0a6b43;
@@ -140,6 +153,8 @@
 :root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
 :root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
 :root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000 }
+:root:is([data-accent="sky"],[data-accent="violet"],[data-accent="pink"],[data-accent="red"]){ --acc-text:color-mix(in srgb, var(--acc) 70%, #fff) }
+:root:root[data-theme="light"]{ --acc-text:color-mix(in srgb, var(--acc) 50%, #000) }   /* doubled to beat the line above */
 /* Label colour on a filled accent button is picked per accent by measured contrast,
    not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). White on
    the light-theme green is 2.22:1 and on teal 2.57:1 — both fail, and green is the
@@ -171,7 +186,7 @@ body{
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;letter-spacing:inherit}
 input,select,textarea{font:inherit;color:var(--label);letter-spacing:inherit}
 img{max-width:100%}
-a{color:var(--acc);text-decoration:none}
+a{color:var(--acc-text);text-decoration:none}
 :focus{outline:none}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:var(--r-sm)}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
@@ -199,7 +214,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 
 .muted{color:var(--label-2)} .dim{color:var(--label-3)}
 .small{font-size:13px;line-height:1.38}
-.accent{color:var(--acc)}
+.accent{color:var(--acc-text)}
 .capitalize{text-transform:capitalize}
 /* exercise names and body-part/equipment terms arrive lowercase from the dataset,
    so tags and chips capitalise by default. Anything that is a unit or a sentence opts
@@ -233,7 +248,7 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
   transition:background var(--fast),transform var(--fast);
 }
 .iconbtn:active{background:var(--surface-2);transform:scale(.92)}
-.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc)}
+.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc-text)}
 
 h4.sec{
   font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
@@ -368,8 +383,8 @@ h4.sec{
 .lrow-s{font-size:13px;color:var(--label-2);line-height:1.3}
 .lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:none}
 .lrow-c{color:var(--label);font-size:15px;flex:none;--icon-stroke:2.4}
-.lrow-k{color:var(--acc);font-size:17px;flex:none;--icon-stroke:2.4}
-.lrow.danger,.lrow.danger .lrow-t{color:var(--red)}
+.lrow-k{color:var(--acc-text);font-size:17px;flex:none;--icon-stroke:2.4}
+.lrow.danger,.lrow.danger .lrow-t{color:var(--red-text)}
 .lrow.disabled{opacity:.5}
 .lrow.disabled .lrow-t{color:var(--label-2)}
 /* an (i) before a row's control: painted small and dim so the control stays the loud thing,
@@ -393,9 +408,9 @@ h4.sec{
 .btn:active{transform:scale(.975)}
 .btn.primary{background:var(--acc);color:var(--on-acc)}
 .btn.primary:active{background:var(--acc-2)}
-.btn.tinted{background:var(--acc-soft);color:var(--acc)}
-.btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
+.btn.tinted{background:var(--acc-soft);color:var(--acc-text)}
+.btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red-text)}
+.btn.ghost,.btn.plain{background:none;color:var(--acc-text);font-weight:400}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
@@ -421,10 +436,10 @@ h4.sec{
   transition:color var(--fast),border-color var(--fast);
 }
 #tabbar button .icn{font-size:20px;--icon-stroke:1.65;color:inherit}
-#tabbar button.on{color:var(--acc);font-weight:800;border-top-color:var(--acc)}
+#tabbar button.on{color:var(--acc-text);font-weight:800;border-top-color:var(--acc)}
 #tabbar button.on .icn{--icon-stroke:2;opacity:1}
 #tabbar button.on span{color:var(--label)}   /* the accent is too pale to read on the light theme */
-#tabbar button.start.rec{color:var(--orange);border-top-color:var(--orange)}
+#tabbar button.start.rec{color:var(--orange-text);border-top-color:var(--orange)}
 
 /* ------------------------------------------------ Home: ways into coaching -- */
 .home-clients{width:100%;margin-top:18px;display:flex;align-items:center;gap:14px;text-align:left}
@@ -454,10 +469,10 @@ h4.sec{
 .daycell.today{background:var(--label);color:var(--bg)}
 .daycell.today .num{color:var(--bg);font-weight:800}
 .daycell.has-plan .daylabel,.daycell.has-done .daylabel{color:var(--trainer-text)}
-.daycell.has-ovr .daylabel{color:var(--orange)}
+.daycell.has-ovr .daylabel{color:var(--orange-text)}
 .daycell.today .lbl,.daycell.today .daylabel{color:var(--bg)}   /* inverted cell: only the page colour reads on it */
 .daycell.selected:not(.today){background:var(--surface-2)}
-.daycell.selected:not(.today) .num{color:var(--acc)}
+.daycell.selected:not(.today) .num{color:var(--acc-text)}
 
 /* ------------------------------------------------------------ week strip -- */
 .week{display:flex;justify-content:space-between;gap:4px}
@@ -473,7 +488,7 @@ h4.sec{
 .wday .dot.done{background:var(--acc)}
 .wday:active{background:var(--surface-2)}
 .wday.selected:not(.today){background:var(--surface-3)}
-.wday.selected:not(.today) .num{font-weight:600;color:var(--acc)}
+.wday.selected:not(.today) .num{font-weight:600;color:var(--acc-text)}
 .wday.today .num{
   background:var(--acc);color:var(--on-acc);font-weight:600;
   width:31px;height:31px;border-radius:50%;display:flex;align-items:center;
@@ -502,7 +517,7 @@ h4.sec{
   color:var(--label-2);border-radius:var(--r-sm);padding:3px 7px;font-size:12px;
   font-weight:500;text-transform:capitalize;
 }
-.tag.acc{background:var(--acc-soft);color:var(--acc)}
+.tag.acc{background:var(--acc-soft);color:var(--acc-text)}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
@@ -552,10 +567,10 @@ h4.sec{
 .row:has(.badge),.today-row:has(.badge),.coaching-occurrence-summary:has(.badge){flex-wrap:wrap}
 .badge-neutral{color:var(--label-2)}
 .badge-trainer{color:var(--trainer-text)}
-.badge-acc{color:var(--acc)}
-.badge-success{color:var(--green)}
-.badge-warn{color:var(--orange)}
-.badge-danger{color:var(--red)}
+.badge-acc{color:var(--acc-text)}
+.badge-success{color:var(--green-text)}
+.badge-warn{color:var(--orange-text)}
+.badge-danger{color:var(--red-text)}
 
 /* ------------------------------------------------------------ empty state -- */
 .empty-state{
@@ -587,7 +602,7 @@ h4.sec{
 }
 .inline-banner>.icn{flex:none;margin-top:1px;font-size:17px}
 .inline-banner-m{flex:1;color:var(--label)}
-.banner-danger{color:var(--red)}
+.banner-danger{color:var(--red-text)}
 .banner-neutral{color:var(--label-2)}
 
 /* =========================== CONTROLS ==================================== */
@@ -775,16 +790,16 @@ h4.sec{
 /* why the next target is what it is (issue #17) */
 .progline{
   display:flex;align-items:flex-start;gap:7px;margin:6px 0 2px;
-  font-size:13px;line-height:1.38;color:var(--acc);
+  font-size:13px;line-height:1.38;color:var(--acc-text);
 }
-.progline.warn{color:var(--yellow)}
+.progline.warn{color:var(--yellow-text)}
 .progline svg{flex:none;margin-top:2px}
 
 /* start a timed set (issue #16) — sits where you'd otherwise reach for the checkbox */
 .setrow .setgo{
   width:44px;height:44px;border-radius:50%;flex:none;
   display:flex;align-items:center;justify-content:center;
-  background:var(--surface-2);color:var(--acc);font-size:14px;
+  background:var(--surface-2);color:var(--acc-text);font-size:14px;
   transition:background var(--fast),opacity var(--fast);
 }
 .setrow .setgo:disabled{opacity:.3;cursor:default}
@@ -822,7 +837,7 @@ h4.sec{
 /* work timer (issue #16): the same bar doing the opposite job — outlined and tinted so a
    glance tells "you are holding this" apart from "you are recovering". */
 #timer.working{border:var(--hair) solid var(--acc)}
-#timer.working .t{color:var(--acc)}
+#timer.working .t{color:var(--acc-text)}
 #timer.working .grow{flex:1;min-width:0}
 #timer.working .lbl{
   font-size:12px;color:var(--label-2);margin-bottom:5px;text-transform:capitalize;
@@ -883,7 +898,7 @@ h4.sec{
 }
 /* the row a working set usually lands on — the anchor the others are read against */
 .efftbl .r.on{background:var(--acc-soft)}
-.efftbl .r.on .n{color:var(--acc)}
+.efftbl .r.on .n{color:var(--acc-text)}
 .efftbl .r.on .f{color:var(--label)}
 
 /* --- glyph picker (replaces the emoji grid) --- */
@@ -987,7 +1002,7 @@ h4.sec{
 .stat-v{font-size:26px;font-weight:600;letter-spacing:-.026em;line-height:1.1}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .mchip{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--surface-2);color:var(--label-2)}
-.mchip.miss{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}
+.mchip.miss{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange-text)}
 
 /* --- stat tiles --- */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -1003,7 +1018,7 @@ h4.sec{
 /* --- PR badge --- */
 .pr{
   display:inline-flex;align-items:center;gap:4px;
-  background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow);
+  background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow-text);
   border-radius:6px;padding:3px 8px;font-size:12px;font-weight:500;
 }
 .pr .icn{font-size:13px}
@@ -1039,7 +1054,7 @@ h4.sec{
   font-weight:400;font-size:15px;color:var(--label);transition:background var(--fast);
 }
 .cal-d:active{background:var(--surface-2)}
-.cal-d.has{background:var(--acc-soft);color:var(--acc)}
+.cal-d.has{background:var(--acc-soft);color:var(--acc-text)}
 .cal-d.today{box-shadow:inset 0 0 0 1.8px var(--acc)}
 .cal-d i{width:5px;height:5px;border-radius:50%;background:transparent}
 .cal-d i.done{background:var(--acc)}
@@ -1057,7 +1072,7 @@ h4.sec{
 /* --- supersets --- */
 .ss-label{
   font-size:12px;font-weight:600;letter-spacing:-.004em;text-transform:none;
-  color:var(--acc);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
+  color:var(--acc-text);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
 }
 .ss-label .icn{font-size:13px}
 .item.in-ss{box-shadow:inset 3px 0 0 var(--acc)}
@@ -1066,11 +1081,11 @@ h4.sec{
   background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--acc-line);
 }
 .ss-hd{
-  font-size:12px;font-weight:600;color:var(--acc);margin-bottom:12px;
+  font-size:12px;font-weight:600;color:var(--acc-text);margin-bottom:12px;
   text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;
 }
 .ss-ex{position:relative}
-.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc);margin:14px 0 8px}
+.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc-text);margin:14px 0 8px}
 
 /* --- home: today's session row --- */
 .today-row{

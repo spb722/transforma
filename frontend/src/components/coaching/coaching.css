@@ -130,7 +130,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 /* superseded by <StatusBadge status="error"> / ConflictBanner once the views that
    render this class (coaching/*.jsx) are restyled in Phases 5–6 — colors retinted
    now so it reads consistently with the rest of the system meanwhile */
-.coaching-error{padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb, var(--red) 14%, var(--surface));color:var(--red);margin-bottom:16px}
+.coaching-error{padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb, var(--red) 14%, var(--surface));color:var(--red-text);margin-bottom:16px}
 .coaching-main .coaching-error,.coaching-main .coaching-error p{color:var(--coach-danger-text)}
 .coaching-share{display:flex;justify-content:space-between;gap:20px;align-items:center}
 .coaching-share strong{display:block;max-width:650px;margin:7px 0;overflow-wrap:anywhere}

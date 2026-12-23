@@ -9,7 +9,7 @@
 .trainer-today-workout{display:block;margin-top:7px;font-size:14px;font-weight:600;color:var(--label)}
 .trainer-today-status{display:inline-flex;font-size:11px;font-weight:700;padding:4px 8px;border-radius:var(--r);background:var(--surface-2);color:var(--label-2);line-height:1.4}
 .trainer-today-status-in_progress,.trainer-today-status-scheduled{background:color-mix(in srgb,var(--trainer-text) 12%,var(--surface));color:var(--trainer-text)}
-.trainer-today-status-completed{background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green)}
+.trainer-today-status-completed{background:color-mix(in srgb,var(--green) 12%,var(--surface));color:var(--green-text)}
 .trainer-today-reasons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .trainer-today-reasons>span{padding:3px 8px;border:1px solid var(--sep);border-radius:var(--r);font-size:12px;font-weight:650;line-height:1.4;color:var(--label)}
 .trainer-today-status-partial,.trainer-today-status-zero,.trainer-today-status-abandoned{color:var(--label);font-weight:650}
