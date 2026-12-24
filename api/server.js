@@ -40,6 +40,11 @@ const RP_NAME = process.env.RP_NAME || 'transforma';
 // Admin dashboard (issue): admins are matched by uid; INVITE_ONLY gates new signups behind a
 // code the admin generates. Both default off so a fresh self-hosted instance stays open.
 const ADMIN_UIDS = (process.env.ADMIN_UIDS || '').split(',').map(s => s.trim()).filter(Boolean);
+// Username/password sign-in for the admin page. Off unless both are set; there is no default.
+const ADMIN_USERNAME = (process.env.ADMIN_USERNAME || '').trim();
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const ADMIN_LOGIN = !!(ADMIN_USERNAME && ADMIN_PASSWORD);
+const ADMIN_SESSION_HOURS = 12;
 const INVITE_ONLY = /^(1|true|yes|on)$/i.test(process.env.INVITE_ONLY || '');
 // 90 days keeps someone who trains a few times a week permanently signed in without a stolen
 // cookie staying good for a year. Overridable because a family instance and one on the open
@@ -62,6 +67,8 @@ function fixedWindowLimiter(max, windowMs) {
 }
 const allowRegistrationIp = fixedWindowLimiter(10, 10 * 60_000);
 const allowRegistrationToken = fixedWindowLimiter(5, 10 * 60_000);
+// Behind the bundled nginx every visitor shares one address, so this is an instance-wide limit.
+const allowAdminLogin = fixedWindowLimiter(10, 10 * 60_000);
 // The direct socket is authoritative. Reverse proxies should enforce their own edge limits;
 // arbitrary forwarded headers are deliberately ignored here.
 const requestIp = req => req.socket?.remoteAddress || 'unknown';
@@ -98,6 +105,15 @@ function readState(uid) {
 
 /* ---------- trainer–client coaching ---------- */
 const coachingConfig = loadCoachingConfig(process.env);
+// Trainers are managed on the admin page and stored in db.json. TRAINER_UIDS only fills the list
+// until it has been saved once. Every coaching service checks this same Set, so a change made
+// here applies to the next request without a restart.
+const envTrainers = [...coachingConfig.trainerIds];
+if (!Array.isArray(db.trainers)) db.trainers = envTrainers;
+coachingConfig.trainerIds.clear();
+for (const id of db.trainers) coachingConfig.trainerIds.add(id);
+const ignoredTrainers = envTrainers.filter(id => !coachingConfig.trainerIds.has(id));
+if (ignoredTrainers.length) console.warn(`TRAINER_UIDS is no longer used for: ${ignoredTrainers.join(', ')}. Manage trainers on the admin page.`);
 const coachingStore = openCoachingDb({
   dataDir: DATA,
   identities: {
@@ -109,6 +125,7 @@ const coachingStore = openCoachingDb({
   }
 });
 const isTrainer = user => !!user && coachingConfig.trainerIds.has(user.id);
+const activeClients = uid => coachingStore.db.prepare("SELECT count(*) AS n FROM client_relationships WHERE trainer_id=? AND status='active'").get(uid).n;
 const coachingProfiles = profileService(coachingStore, { config: coachingConfig });
 const coachingInvitations = invitationService(coachingStore, { config: coachingConfig });
 const coachingOccurrences = occurrenceService(coachingStore);
@@ -284,11 +301,13 @@ function makeSession(user) {
   const exp = Date.now() + SESSION_DAYS * 86400000;
   return sign(user.id + ':' + exp + ':' + sessionVersion(user));
 }
-function readSession(req) {
-  const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map(c => {
+function readCookie(req, name) {
+  return Object.fromEntries((req.headers.cookie || '').split(';').map(c => {
     const i = c.indexOf('='); return i < 0 ? ['', ''] : [c.slice(0, i).trim(), c.slice(i + 1).trim()];
-  }));
-  const tok = cookies.gymsid;
+  }))[name];
+}
+function readSession(req) {
+  const tok = readCookie(req, 'gymsid');
   if (!tok) return null;
   const payload = verifySig(tok);
   if (!payload) return null;
@@ -303,8 +322,23 @@ function readSession(req) {
   if (!Number.isInteger(claimed) || claimed !== sessionVersion(user)) return null;
   return user;
 }
+// Username/password admin session: `admin-session:<expiry>:<credential fingerprint>`. It is not a
+// member account, and the fingerprint makes every session end when the login settings change.
+const mac = value => crypto.createHmac('sha256', SECRET).update(value).digest();
+const adminFingerprint = mac(`admin-login\0${ADMIN_USERNAME}\0${ADMIN_PASSWORD}`).toString('base64url');
+const sameText = (a, b) => crypto.timingSafeEqual(mac(a), mac(b));
+const adminCookie = (token, maxAge) => `gymadmin=${token}; Path=/api/admin; Max-Age=${maxAge}; HttpOnly;${SECURE} SameSite=Strict`;
+function hasAdminSession(req) {
+  const payload = ADMIN_LOGIN && verifySig(readCookie(req, 'gymadmin') || '');
+  if (!payload) return false;
+  const [kind, exp, fingerprint] = payload.split(':');
+  return kind === 'admin-session' && +exp > Date.now() && fingerprint === adminFingerprint;
+}
+if (ADMIN_LOGIN && SECURE && ADMIN_PASSWORD.length < 12) console.warn('ADMIN_PASSWORD is short. The admin page can read every member\'s data: use a long random password on a public site.');
+
 // Guard for /api/admin/* — resolves the caller and 401/403s if they aren't an admin.
 function requireAdmin(req, res) {
+  if (hasAdminSession(req)) return { id: 'admin' };
   const user = readSession(req);
   if (!user) { json(res, 401, { error: 'not signed in' }); return null; }
   if (!isAdmin(user)) { json(res, 403, { error: 'forbidden' }); return null; }
@@ -591,6 +625,23 @@ const routes = {
   },
 
   /* ---------- admin dashboard ---------- */
+  'GET /api/admin/session': async (req, res) =>
+    json(res, 200, { admin: hasAdminSession(req) || isAdmin(readSession(req)), passwordLogin: ADMIN_LOGIN }),
+
+  'POST /api/admin/login': async (req, res) => {
+    if (!ADMIN_LOGIN) return json(res, 403, { error: 'admin password login is not set up on this server' });
+    if (!allowAdminLogin(requestIp(req))) return json(res, 429, { error: 'too many attempts — try again in 10 minutes' }, { 'Retry-After': '600' });
+    const body = await readBody(req, 10_000);
+    // Both are always compared, so the reply never tells which one was wrong.
+    const nameOk = sameText(String(body.username || '').trim().toLowerCase(), ADMIN_USERNAME.toLowerCase());
+    const passwordOk = sameText(String(body.password || ''), ADMIN_PASSWORD);
+    if (!nameOk || !passwordOk) return json(res, 401, { error: 'wrong username or password' });
+    const seconds = ADMIN_SESSION_HOURS * 3600;
+    json(res, 200, { ok: true }, { 'Set-Cookie': adminCookie(sign(`admin-session:${Date.now() + seconds * 1000}:${adminFingerprint}`), seconds) });
+  },
+
+  'POST /api/admin/logout': async (req, res) => json(res, 200, { ok: true }, { 'Set-Cookie': adminCookie('', 0) }),
+
   // One row per user, cheap enough for a personal instance (reads each state file once).
   'GET /api/admin/users': async (req, res) => {
     if (!requireAdmin(req, res)) return;
@@ -601,6 +652,7 @@ const routes = {
       return {
         id: u.id, name: u.name, created: u.created || null,
         disabled: !!u.disabled, admin: isAdmin(u), invitedBy: u.invitedBy || null,
+        trainer: isTrainer(u), clients: activeClients(u.id),
         workouts: workouts.length,
         lastWorkout: last ? last.d : null,
         lastSync: S._ts || null,
@@ -619,7 +671,7 @@ const routes = {
     if (!u) return json(res, 404, { error: 'no such user' });
     const S = readState(u.id) || {};
     json(res, 200, {
-      user: { id: u.id, name: u.name, created: u.created || null, disabled: !!u.disabled, admin: isAdmin(u), invitedBy: u.invitedBy || null },
+      user: { id: u.id, name: u.name, created: u.created || null, disabled: !!u.disabled, admin: isAdmin(u), invitedBy: u.invitedBy || null, trainer: isTrainer(u), clients: activeClients(u.id) },
       unit: S.unit || 'kg',
       lastSync: S._ts || null,
       routines: (S.routines || []).map(r => ({ id: r.id, name: r.name, emoji: r.emoji, count: (r.ex || []).length })),
@@ -638,6 +690,21 @@ const routes = {
     if (u.disabled) presence.delete(u.id);   // drop them off "training now" at once
     saveDb();
     json(res, 200, { ok: true, id: u.id, disabled: u.disabled });
+  },
+
+  // Make a member a trainer, or a normal member again. Their profile, plans and coaching
+  // relationships are kept, so switching them back on restores everything.
+  'POST /api/admin/user/trainer': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const body = await readBody(req);
+    const u = db.users.find(x => x.id === body.id);
+    if (!u) return json(res, 404, { error: 'no such user' });
+    if (typeof body.trainer !== 'boolean') return json(res, 400, { error: 'trainer must be true or false' });
+    db.trainers = db.trainers.filter(id => id !== u.id);
+    if (body.trainer) db.trainers.push(u.id);
+    saveDb();
+    coachingConfig.trainerIds[body.trainer ? 'add' : 'delete'](u.id);
+    json(res, 200, { ok: true, id: u.id, trainer: body.trainer });
   },
 
   'GET /api/admin/invites': async (req, res) => {

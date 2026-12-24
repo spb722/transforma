@@ -23,7 +23,8 @@ export function authorizeRelationship(user, relationship, operation = 'read') {
   requireUser(user);
   if (!relationship) throw new HttpError(404, 'NOT_FOUND', 'Record not found');
   const client = relationship.client_id === user.id;
-  const activeTrainer = relationship.trainer_id === user.id && relationship.status === 'active';
+  // coachingRoutes sets user.trainer on every request; false means the admin removed the role.
+  const activeTrainer = relationship.trainer_id === user.id && relationship.status === 'active' && user.trainer !== false;
   const allowed = operation === 'write-trainer' ? activeTrainer
     : operation === 'write-client' ? client && relationship.status === 'active'
       : client || activeTrainer;

@@ -100,12 +100,23 @@ ADMIN_UIDS=youruserid      # comma-separated; these users get the admin dashboar
 INVITE_ONLY=1              # new profiles need an invite code
 ```
 
-Register your own passkey profile first, then find your id in `./data/db.json` under `users[].id`
+**Admin page with a username and password.** Set both in `.env`, run `docker compose up -d`, then
+open `https://your-site/#/admin`:
+
+```bash
+ADMIN_USERNAME=your-name
+ADMIN_PASSWORD=a-long-random-password    # e.g. from: openssl rand -base64 24
+```
+
+The admin page can read every member's data, so never use a short or guessable password on a
+public site.
+
+**Or use a passkey account.** Register your own passkey profile first, then find your id in `./data/db.json` under `users[].id`
 and put it in `ADMIN_UIDS`. You'll get an **Admin dashboard** link in Settings: who's training
 right now, each user's workout history and body weight, the ability to disable an account (signed
 out and locked out everywhere until you re-enable it), and — with `INVITE_ONLY=1` — generating and
-revoking invite codes. Existing accounts keep working when you switch invite-only on. Admin access
-is gated by your passkey and enforced server-side, so it needs no separate login.
+revoking invite codes. Existing accounts keep working when you switch invite-only on. Both ways
+open the same page and are enforced server-side.
 
 Prefer to keep the whole thing off the open internet? A VPN or an auth proxy (Authelia, Cloudflare
 Access…) in front still works, and composes with the above.
@@ -132,14 +143,15 @@ but they cannot restore relationships, assigned-plan authority, or fee audit his
 
 ## 6. Trainer Studio
 
-Trainer capability is provisioned separately from administrator access. First register each
-trainer normally, read their account id from `/api/me` or `data/db.json`, then set exact ids:
+Trainer capability is separate from administrator access. The trainer first creates a normal
+profile. On the admin page, search for them by name or account id and turn on **Trainer**. It
+applies at once; they reload the app to see Trainer Studio. Turning it off removes their access to
+client data and stops their open invitations, while clients keep their plans.
 
-```bash
-TRAINER_UIDS=trainer-account-id,another-trainer-id
-```
+The older `TRAINER_UIDS` setting only fills the trainer list until the first change is saved on the
+server. After that the list lives in `data/db.json` and the admin page decides.
 
-Restart with `docker compose up -d`. The trainer completes their display name, business timezone,
+The trainer completes their display name, business timezone,
 and optional WhatsApp number in **Settings → Trainer Studio**, then creates a seven-day client
 invitation. Clients retain their personal tools and history after joining. Either party may end
 the relationship, which immediately removes trainer access while keeping the client's archive.

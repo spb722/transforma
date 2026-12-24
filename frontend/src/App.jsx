@@ -8,6 +8,8 @@ import { ACCENTS } from './lib/format.js'
 import { setLang, useLang } from './lib/i18n.js'
 import { setNav } from './lib/nav.js'
 import { useWakeLock } from './lib/wakelock.js'
+import { DEMO } from './lib/demo.js'
+import { MOBILE } from './lib/mobile.js'
 import { startFlow } from './sheets.jsx'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
@@ -112,6 +114,7 @@ function Shell() {
 
   const authed = user || isGuest
   const joinRoute = loc.pathname.startsWith('/join/')
+  const adminRoute = loc.pathname === '/admin' && !DEMO && !MOBILE   // has its own sign-in
   const coachingRoute = /^\/(studio|coaching)(\/|$)/.test(loc.pathname)
   // Child requests need the account binding established by this shell's effect.
   const coachingBindingPending = user && coachingRoute && coachingUserId !== user.id
@@ -130,7 +133,7 @@ function Shell() {
       <div id="app" className="vfade" key={loc.pathname}>
         {!online && <OfflineBanner message="You're offline — showing what's already on this device. Actions that need the network will fail until you're back online." />}
         <ErrorBoundary>
-          {!authed && !joinRoute ? <Login /> : coachingBindingPending ? (
+          {!authed && !joinRoute && !adminRoute ? <Login /> : coachingBindingPending ? (
             <div role="status" aria-live="polite" style={{ padding: 24 }}>Loading coaching workspace…</div>
           ) : (
             <Routes>
@@ -151,7 +154,8 @@ function Shell() {
               <Route path="/coach" element={coachPlanActive ? <Navigate to="/plan" replace /> : <Coach />} />
               <Route path="/coach/intake" element={coachPlanActive ? <Navigate to="/plan" replace /> : <CoachIntake />} />
               <Route path="/coach/proposal" element={coachPlanActive ? <Navigate to="/plan" replace /> : <CoachProposal />} />
-              <Route path="/admin" element={user?.admin ? <Admin /> : <Navigate to="/home" replace />} />
+              {/* Asks for its own sign-in; demo and mobile builds have no server to administer. */}
+              <Route path="/admin" element={DEMO || MOBILE ? <Navigate to="/home" replace /> : <Admin />} />
               <Route path="/studio" element={user?.capabilities?.trainer ? <TrainerHome /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId" element={user?.capabilities?.trainer ? <ClientWorkspace mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/workout" element={user?.capabilities?.trainer ? <WorkoutPlans /> : <Navigate to="/home" replace />} />

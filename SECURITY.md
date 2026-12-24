@@ -105,6 +105,11 @@ Read this before hosting transforma for anyone other than yourself.
   whoever holds the backups, whoever gets into the host — can read every user's data, and with
   `secret` can mint a valid session cookie for any account. **If you host transforma for other
   people, they are trusting you exactly as much as they'd trust any server operator.**
+- **The admin password is as powerful as an admin account.** With `ADMIN_USERNAME` and
+  `ADMIN_PASSWORD` set, anyone who knows them can open `/#/admin`. Attempts are limited to 10 per
+  10 minutes, shared by everyone behind the bundled nginx, so someone guessing can also lock the
+  operator out of password sign-in for that time (passkey admins are unaffected). Sessions last 12
+  hours and end when either setting changes. Use a long random password on a public site.
 - **Admins can read everything.** A user listed in `ADMIN_UIDS` (or flagged `admin: true` in
   `db.json`) gets every user's full history and body weight, can disable accounts, and can create
   or revoke invite codes (`api/server.js:460-540`). Off by default — a fresh instance has no admin.
