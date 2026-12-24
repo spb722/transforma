@@ -40,6 +40,7 @@
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
+  color-scheme:dark;   /* the browser's own parts: date icons, scrollbars */
   /* surfaces — dark ("ink") is the default. Blackprint Green direction:
      one flat CARD fill (research.md §1a says "Neutral-900 is the only card
      fill on ink"). surface-2/surface-3 are NOT alternate card tones — per
@@ -113,6 +114,7 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme:light;
   /* "paper" — see research.md §1a */
   --bg:        #f3f2f2;
   --bg-el:     #f8f4f4;
@@ -236,6 +238,7 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
 
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
+.hdr:has(>.iconbtn){align-items:center}
 .hdr h1{font-size:34px;line-height:1.06;font-weight:700;letter-spacing:-.028em}
 .hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em;margin-top:4px}
 
@@ -252,7 +255,7 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
 
 h4.sec{
   font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
-  text-transform:none;margin:22px 0 8px;padding:0 4px;
+  text-transform:none;margin:22px 0 8px;
 }
 .card h2{
   font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
@@ -262,6 +265,12 @@ h4.sec{
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;align-items:center;gap:12px}
 .row.between{justify-content:space-between}
+/* The part of a row that fills it. Without this, what follows drifts with the length of the text. */
+.grow{flex:1;min-width:0}
+/* a row's title and the smaller line under it, in any list */
+.tt{font-size:16px;line-height:1.25;letter-spacing:-.009em}
+.ss{color:var(--label-2);font-size:13px;margin-top:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ----------------------------------------------------------------- card -- */
 .card{
@@ -288,6 +297,7 @@ h4.sec{
 .rule2{height:var(--hair);background:var(--sep);margin:12px 0 18px;border:0}
 
 .appbar{
+  min-height:32px;   /* as tall as its buttons, so titles sit at one height on every tab */
   display:flex;justify-content:space-between;align-items:center;
   font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
   color:var(--label-3);
@@ -349,7 +359,7 @@ h4.sec{
 .seg-block>button .icn{font-size:14px}
 .seg-block>button.on{background:var(--label);color:var(--bg);font-weight:800}
 /* sitting in a list row: shrink to content instead of filling the row */
-.seg-inline{flex:none;min-width:132px}
+.seg-inline{flex:none;min-width:120px}
 .seg-range{margin-bottom:10px}
 .seg-inline>button{padding:6px 10px;font-size:11px}
 
@@ -357,10 +367,10 @@ h4.sec{
 .sect{margin-bottom:22px}
 .sect-t{
   font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--label-3);padding:0 4px 8px;display:block;
+  color:var(--label-3);padding:0 0 8px;display:block;
 }
 .sect-b{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
-.sect-f{font-size:13px;color:var(--label-2);padding:7px 4px 0;line-height:1.38}
+.sect-f{font-size:13px;color:var(--label-2);padding:7px 0 0;line-height:1.38}
 
 .lrow{
   display:flex;align-items:center;gap:12px;width:100%;text-align:left;
@@ -378,6 +388,9 @@ h4.sec{
   display:flex;align-items:center;justify-content:center;
   background:var(--tint,var(--acc));color:#fff;
 }
+/* a choice too wide for the row in a longer language goes under the title instead of off the edge */
+.lrow:has(>.seg-inline){flex-wrap:wrap}
+.lrow>.seg-inline{margin-left:auto}
 .lrow-m{flex:1;min-width:min-content;display:flex;flex-direction:column;gap:1px}
 .lrow-t{font-size:17px;letter-spacing:-.012em;line-height:1.25}
 .lrow-s{font-size:13px;color:var(--label-2);line-height:1.3}
@@ -516,9 +529,6 @@ h4.sec{
   display:flex;align-items:center;justify-content:center;font-size:21px;
   background:var(--surface-2);color:var(--label-2);
 }
-.item .tt{font-size:16px;font-weight:400;line-height:1.25;letter-spacing:-.009em}
-.item .ss{color:var(--label-2);font-size:13px;margin-top:2px}
-.item .grow{flex:1;min-width:0}
 .chev{color:var(--label);flex:none;font-size:15px;--icon-stroke:2.4}
 .tag{
   display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);
@@ -682,8 +692,6 @@ h4.sec{
 /* outline:none above had no visible-focus replacement anywhere (FR-021 gap,
    found in the Phase 7 keyboard-navigation sweep) */
 .timef:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
-.timef::-webkit-calendar-picker-indicator{filter:invert(.5)}
-:root[data-theme="light"] .timef::-webkit-calendar-picker-indicator{filter:none}
 
 /* --- stepper --- */
 .stp-w{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -794,6 +802,9 @@ h4.sec{
 .setsub{flex:0 0 100%;display:flex;align-items:center;gap:4px;padding:0 48px 0 28px}
 .setsub>.w{flex:1.2;min-width:0;text-align:center;font-size:13px;color:var(--label-2)}
 .setsub .stp.w{flex:1.6}
+/* starts at the same edge as the weight column; a long language gets a second line, not a broken word */
+.setacts{display:flex;flex-wrap:wrap;gap:0 20px;padding:8px 0 0 28px}
+.setacts .btn{padding-inline:0;white-space:nowrap;min-height:44px}
 .setrow.done .n{background:var(--acc);color:var(--on-acc)}
 .setrow.done{opacity:.45}
 /* why the next target is what it is (issue #17) */
@@ -847,7 +858,6 @@ h4.sec{
    glance tells "you are holding this" apart from "you are recovering". */
 #timer.working{border:var(--hair) solid var(--acc)}
 #timer.working .t{color:var(--acc-text)}
-#timer.working .grow{flex:1;min-width:0}
 #timer.working .lbl{
   font-size:12px;color:var(--label-2);margin-bottom:5px;text-transform:capitalize;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -870,6 +880,13 @@ h4.sec{
   overscroll-behavior:contain;touch-action:pan-y;will-change:transform;
 }
 :root[data-theme="light"] .sheet{background:var(--bg)}
+/* In the dark theme a sheet has the same fill as the cards on it, which left cards, chips and
+   text boxes invisible and their contents looking indented. One step lighter shows their edges. */
+:root:not([data-theme="light"]) .sheet{
+  --surface:color-mix(in srgb, var(--label) 7%, var(--bg-el));
+  --surface-2:color-mix(in srgb, var(--label) 13%, var(--bg-el));
+  --surface-3:color-mix(in srgb, var(--label) 19%, var(--bg-el));
+}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
 /* the main button of a long sheet stays on screen while the options scroll behind it */
 /* (sticky stops at the sheet's own padding, so reach over it or the options peek out below) */
@@ -1014,7 +1031,7 @@ h4.sec{
 .mrow .nm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .bar{width:74px;height:5px;border-radius:3px;background:var(--surface-2);flex:none;overflow:hidden}
 .mrow .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
-.mrow .v{font-size:12px;color:var(--label-2);min-width:52px;text-align:right;flex:none}
+.mrow .v{font-size:12px;color:var(--label-2);min-width:84px;font-variant-numeric:tabular-nums;text-align:right;flex:none}
 /* A headline number inside a card — tile weight without a tile around it, for the pair of
    readings at the top of the effort card. */
 .stat-v{font-size:26px;font-weight:600;letter-spacing:-.026em;line-height:1.1}
@@ -1082,8 +1099,8 @@ h4.sec{
 .cal-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}
 
 /* --- accent swatches --- */
-.swatches{display:flex;gap:12px;flex-wrap:wrap}
-.swatch{width:32px;height:32px;flex:none;position:relative;transition:transform var(--fast)}
+.swatches{display:grid;grid-template-columns:repeat(8,minmax(0,32px));gap:12px}
+.swatch{aspect-ratio:1;position:relative;transition:transform var(--fast)}
 .swatch:active{transform:scale(.9)}
 .swatch.on::after{content:'';position:absolute;inset:-4px;box-shadow:0 0 0 2px var(--label)}
 

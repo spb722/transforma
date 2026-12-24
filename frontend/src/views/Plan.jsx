@@ -39,9 +39,9 @@ export default function Plan() {
       title={t('Plan')}
       subtitle={coachPlanActive ? t('Your coach-assigned schedule') : t('Your weekly routine')}
       syncLabel={syncLabel}
-      action={<div className="row" style={{ gap: 14 }}>
-        {!coachPlanActive && coachOn && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
-        {!coachPlanActive && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>}
+      action={!coachPlanActive && <div className="row" style={{ gap: 14 }}>
+        {coachOn && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
+        <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>
       </div>}
     />
     {coachPlanActive ? <CoachAssignedPlan workspace={ownWorkspace} assigned={assigned} /> : <>
@@ -93,7 +93,7 @@ function CoachAssignedPlan({ workspace, assigned }) {
         </div>
         <StatusBadge status="read-only" label={t('Read only')} />
       </div>
-      {workspace.cachedAt && <p className="small dim">{t('Last refreshed')}: {new Date(workspace.cachedAt).toLocaleString()}</p>}
+      {workspace.cachedAt && <p className="small dim" style={{ marginTop: 10 }}>{t('Last refreshed')}: {new Date(workspace.cachedAt).toLocaleString()}</p>}
     </div>
 
     <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Training plan')}</h4>

@@ -21,7 +21,7 @@ export default function MyDiet() {
   const diet = ownWorkspace?.diet
   useSeen(ownWorkspace, 'diet')
 
-  return <CoachingShell mode="client" title="My diet" eyebrow="Coaching" action={<Button onClick={() => nav(`/coaching/${relationshipId}`)}>Back</Button>}>
+  return <CoachingShell mode="client" title="My diet" eyebrow="Coaching" action={<Button icon="chevronLeft" onClick={() => nav(`/coaching/${relationshipId}`)}>Back</Button>}>
     {error && <div className="coaching-error" role="alert"><p>{loadProblem(error)}</p>{ownWorkspace && <p>Showing the diet saved on this device. It may be out of date.</p>}<div className="coaching-actions"><Button onClick={load}>Try again</Button></div></div>}
     {!ownWorkspace ? !error && <section className="coaching-panel"><p role="status">Loading diet…</p></section>
       : !diet ? <section className="coaching-panel coaching-empty"><h2>No diet assigned</h2><p>Contact your trainer if you expected one.</p><ContactTrainer number={ownWorkspace?.trainer?.whatsAppNumber} /></section>

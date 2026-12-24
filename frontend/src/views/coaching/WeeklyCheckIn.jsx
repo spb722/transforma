@@ -111,7 +111,7 @@ function CheckInView({ mode }) {
     } finally { if (active.current) setSaving(false) }
   }
   const history = archived ? reports : reports.filter(item => item.weekStart !== weekStart)
-  return <CoachingShell mode={mode} title="Weekly check-in" eyebrow={workspace?.client?.name || 'Coaching'} action={<Button onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>}>
+  return <CoachingShell mode={mode} title="Weekly check-in" eyebrow={workspace?.client?.name || 'Coaching'} action={<Button icon="chevronLeft" onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>}>
     <section className="coaching-panel">
       {loadError && <div className="coaching-error" role="alert"><p>{loadError}</p><div className="coaching-actions"><Button disabled={loading} onClick={() => loadWorkspace().catch(() => {})}>Try again</Button></div></div>}
       {!workspace ? loading && <p role="status">Loading check-in…</p> : mode === 'trainer' ? <>

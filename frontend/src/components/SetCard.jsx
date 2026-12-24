@@ -61,8 +61,7 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
       <Check label={t('Set {0} done', i + 1)} checked={s.done} onChange={() => onToggle(i)} />
       {below && <div className="setsub"><span className="w">{below.hd}</span>{cell(s, i, below, timed ? 'w' : 'r')}</div>}
     </div>)}
-    <div style={{ height: 8 }} />
-    {!locked && <div className="row">
+    {!locked && <div className="setacts">
       <Button size="sm" icon="minus" disabled={entry.sets.length <= 1} onClick={onRemoveSet}>{t('Remove set')}</Button>
       <Button size="sm" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>
     </div>}

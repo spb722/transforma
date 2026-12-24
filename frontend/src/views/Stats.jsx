@@ -211,7 +211,7 @@ export default function Stats() {
       <div className="bcell"><div className="eyebrow"><Icon name="calendar" />{t('This month')}</div><div className="big">{monthW}</div></div>
       <div className="bcell"><div className="eyebrow"><Icon name="flame" />{t('Week streak')}</div><div className="big">{streakWeeks(S)}</div></div>
       <div className="bcell"><div className="eyebrow"><Icon name="scale" />{t('Weight 30d')}</div>
-        <div className="big" style={{ fontSize: 26, color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div>
+        <div className="big" style={{ fontSize: 26, lineHeight: '44px', color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div>
       </div>
     </div>
 
@@ -251,7 +251,7 @@ export default function Stats() {
               : <LineChart points={onE1 ? e1Pts.map(p => ({ t: p.t, y: p.y, d: p.d })) : topPts} h={150} unit={exUnit} color="var(--blue)" />}
           </div>
           <div style={{ marginTop: 8 }}>{exList.map((p, i) => <div key={i} className="row between small" style={{ padding: '6px 0', borderBottom: 'var(--hair) solid var(--sep)' }}>
-            <span className="muted">{fmtDate(p.d, true)}</span><span>{p.sets.map(s => setLabel(curEx, s, p.target)).join('  ')}</span></div>)}</div>
+            <span className="muted" style={{ whiteSpace: 'nowrap' }}>{fmtDate(p.d, true)}</span><span style={{ textAlign: 'right' }}>{p.sets.map(s => setLabel(curEx, s, p.target).replaceAll(' ', '\u00a0')).join('  ')}</span></div>)}</div>
           <div className="small dim" style={{ marginTop: 8 }}>
             {onEff ? t('Average effort per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : t('Best set weight per workout')}
             {onEff ? '' : <> · {t('Best:')}{' '}<b className="accent">{fmtNum(onE1 ? e1Best.est : exBest)} {onE1 ? S.unit : exUnit}</b></>}

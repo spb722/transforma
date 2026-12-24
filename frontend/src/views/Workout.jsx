@@ -40,7 +40,7 @@ function StartChooser() {
   const begin = async occurrence => { setAssignedError(''); try { await beginAssignedWorkout(occurrence) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }
   if (coachPlanActive) return <div className="narrow">
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Follow your coach-assigned schedule')}</div></div></div>
-    {ownWorkspace.cachedAt && <p className="small dim">{t('Last refreshed')}: {new Date(ownWorkspace.cachedAt).toLocaleString()}</p>}
+    {ownWorkspace.cachedAt && <p className="small dim" style={{ marginBottom: 10 }}>{t('Last refreshed')}: {new Date(ownWorkspace.cachedAt).toLocaleString()}</p>}
     {assignedToday ? <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
       <h2 className="accent">{assignedToday.state === 'started' ? t('Coach workout in progress') : t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
@@ -56,7 +56,7 @@ function StartChooser() {
         <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtDate(item.scheduledDate, true)}</div></div>
         <Button size="sm" variant="tinted" onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
       </div>)}</div>
-      <p className="small dim">{t('A missed workout counts for its own day.')}</p>
+      <p className="small dim" style={{ marginTop: 8 }}>{t('A missed workout counts for its own day.')}</p>
     </>}
   </div>
   return <div className="narrow">
