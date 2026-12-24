@@ -178,7 +178,7 @@ function ConsentCard({ onDone }) {
       <div>{t('Your name, your sign-in details and everything else about your account stay here. Other people’s data is never included.')}</div>
       <div>{t('Nothing the Coach suggests is applied on its own — you review every change and can undo it afterwards.')}</div>
       <div>{t('You can turn this off at any time, which also discards anything the Coach is holding for you.')}</div>
-      <div style={{ color: 'var(--yellow)' }}>{t('The Coach is not a doctor or a physiotherapist. If something hurts, ask a professional.')}</div>
+      <div style={{ color: 'var(--yellow-text)' }}>{t('The Coach is not a doctor or a physiotherapist. If something hurts, ask a professional.')}</div>
     </div>
     <div style={{ height: 14 }} />
     <Button variant="primary" onClick={() => { close(); agree() }}>{t('I understand — turn the Coach on')}</Button>
@@ -287,7 +287,7 @@ function LogCard({ coach }) {
         <div className="small" style={{ fontWeight: 600 }}>{changeTitle(d)}</div>
         {d.why && <div className="dim" style={{ fontSize: '.72rem', lineHeight: 1.4 }}>{d.why}</div>}
       </div>
-      <span className="tag" style={d.status === 'accepted' ? { color: 'var(--acc)' } : { color: 'var(--label-3)' }}>
+      <span className="tag" style={d.status === 'accepted' ? { color: 'var(--acc-text)' } : { color: 'var(--label-3)' }}>
         {d.status === 'accepted' ? t('applied') : t('declined')}
       </span>
     </div>)}

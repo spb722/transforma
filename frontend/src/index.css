@@ -40,6 +40,7 @@
 
 /* ---------------------------------------------------------------- tokens -- */
 :root {
+  color-scheme:dark;   /* the browser's own parts: date icons, scrollbars */
   /* surfaces — dark ("ink") is the default. Blackprint Green direction:
      one flat CARD fill (research.md §1a says "Neutral-900 is the only card
      fill on ink"). surface-2/surface-3 are NOT alternate card tones — per
@@ -55,8 +56,8 @@
 
   /* text */
   --label:     #ffffff;
-  --label-2:   rgba(235,235,245,.60);
-  --label-3:   rgba(235,235,245,.32);
+  --label-2:   rgba(235,235,245,.72);
+  --label-3:   rgba(235,235,245,.60);   /* smallest text still needs 4.5:1 on --surface */
   --label-4:   rgba(235,235,245,.18);
 
   /* lines — "2px rules", not hairlines, in this direction */
@@ -77,6 +78,14 @@
   --on-acc:#000000;
   --acc-soft: color-mix(in srgb, var(--acc) 16%, transparent);
   --acc-line: color-mix(in srgb, var(--acc) 38%, transparent);
+
+  /* the same colours when they are the text itself: the pure ones are too dim to read on ink
+     (red) or too pale on paper (all of them) */
+  --acc-text:    var(--acc);
+  --red-text:    color-mix(in srgb, var(--red) 70%, #fff);
+  --orange-text: var(--orange);
+  --green-text:  var(--green);
+  --yellow-text: var(--yellow);
 
   /* trainer-authority accent — reserved for the primary action and for
      anything the trainer authored (research.md §1a). Deliberately separate
@@ -105,6 +114,7 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme:light;
   /* "paper" — see research.md §1a */
   --bg:        #f3f2f2;
   --bg-el:     #f8f4f4;
@@ -113,8 +123,8 @@
   --surface-3: color-mix(in srgb, var(--label) 11%, var(--surface));
 
   --label:     #000000;
-  --label-2:   rgba(60,60,67,.60);
-  --label-3:   rgba(60,60,67,.30);
+  --label-2:   rgba(60,60,67,.88);
+  --label-3:   rgba(60,60,67,.78);
   --label-4:   rgba(60,60,67,.16);
 
   --sep:       rgba(60,60,67,.29);
@@ -125,6 +135,11 @@
   --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
   --acc-2:#248a3d;
   --on-acc:#ffffff;
+
+  --red-text:    color-mix(in srgb, var(--red) 50%, #000);
+  --orange-text: color-mix(in srgb, var(--orange) 50%, #000);
+  --green-text:  color-mix(in srgb, var(--green) 50%, #000);
+  --yellow-text: color-mix(in srgb, var(--yellow) 47%, #000);
 
   /* trainer-fill/on-fill/data are theme-invariant (research.md §1a);
      only the accent TEXT color changes on paper */
@@ -140,6 +155,8 @@
 :root[data-accent="red"]   { --acc:var(--red);    --acc-2:#d70015; --on-acc:#fff }
 :root[data-accent="teal"]  { --acc:var(--teal);   --acc-2:#0071a4; --on-acc:#000 }
 :root[data-accent="gold"]  { --acc:var(--yellow); --acc-2:#b25000; --on-acc:#000 }
+:root:is([data-accent="sky"],[data-accent="violet"],[data-accent="pink"],[data-accent="red"]){ --acc-text:color-mix(in srgb, var(--acc) 70%, #fff) }
+:root:root[data-theme="light"]{ --acc-text:color-mix(in srgb, var(--acc) 50%, #000) }   /* doubled to beat the line above */
 /* Label colour on a filled accent button is picked per accent by measured contrast,
    not by taste. Button text is 17px/600, so the AA bar is 3:1 (large text). White on
    the light-theme green is 2.22:1 and on teal 2.57:1 — both fail, and green is the
@@ -171,7 +188,7 @@ body{
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;letter-spacing:inherit}
 input,select,textarea{font:inherit;color:var(--label);letter-spacing:inherit}
 img{max-width:100%}
-a{color:var(--acc);text-decoration:none}
+a{color:var(--acc-text);text-decoration:none}
 :focus{outline:none}
 :focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:var(--r-sm)}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
@@ -199,7 +216,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 
 .muted{color:var(--label-2)} .dim{color:var(--label-3)}
 .small{font-size:13px;line-height:1.38}
-.accent{color:var(--acc)}
+.accent{color:var(--acc-text)}
 .capitalize{text-transform:capitalize}
 /* exercise names and body-part/equipment terms arrive lowercase from the dataset,
    so tags and chips capitalise by default. Anything that is a unit or a sentence opts
@@ -221,6 +238,7 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
 
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
+.hdr:has(>.iconbtn){align-items:center}
 .hdr h1{font-size:34px;line-height:1.06;font-weight:700;letter-spacing:-.028em}
 .hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em;margin-top:4px}
 
@@ -233,11 +251,11 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
   transition:background var(--fast),transform var(--fast);
 }
 .iconbtn:active{background:var(--surface-2);transform:scale(.92)}
-.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc)}
+.iconbtn.on-ss{background:var(--acc-soft);color:var(--acc-text)}
 
 h4.sec{
   font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
-  text-transform:none;margin:22px 0 8px;padding:0 4px;
+  text-transform:none;margin:22px 0 8px;
 }
 .card h2{
   font-size:13px;font-weight:400;letter-spacing:-.004em;color:var(--label-2);
@@ -247,6 +265,12 @@ h4.sec{
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;align-items:center;gap:12px}
 .row.between{justify-content:space-between}
+/* The part of a row that fills it. Without this, what follows drifts with the length of the text. */
+.grow{flex:1;min-width:0}
+/* a row's title and the smaller line under it, in any list */
+.tt{font-size:16px;line-height:1.25;letter-spacing:-.009em}
+.ss{color:var(--label-2);font-size:13px;margin-top:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ----------------------------------------------------------------- card -- */
 .card{
@@ -273,6 +297,7 @@ h4.sec{
 .rule2{height:var(--hair);background:var(--sep);margin:12px 0 18px;border:0}
 
 .appbar{
+  min-height:32px;   /* as tall as its buttons, so titles sit at one height on every tab */
   display:flex;justify-content:space-between;align-items:center;
   font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
   color:var(--label-3);
@@ -334,7 +359,7 @@ h4.sec{
 .seg-block>button .icn{font-size:14px}
 .seg-block>button.on{background:var(--label);color:var(--bg);font-weight:800}
 /* sitting in a list row: shrink to content instead of filling the row */
-.seg-inline{flex:none;min-width:132px}
+.seg-inline{flex:none;min-width:120px}
 .seg-range{margin-bottom:10px}
 .seg-inline>button{padding:6px 10px;font-size:11px}
 
@@ -342,10 +367,10 @@ h4.sec{
 .sect{margin-bottom:22px}
 .sect-t{
   font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-  color:var(--label-3);padding:0 4px 8px;display:block;
+  color:var(--label-3);padding:0 0 8px;display:block;
 }
 .sect-b{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
-.sect-f{font-size:13px;color:var(--label-2);padding:7px 4px 0;line-height:1.38}
+.sect-f{font-size:13px;color:var(--label-2);padding:7px 0 0;line-height:1.38}
 
 .lrow{
   display:flex;align-items:center;gap:12px;width:100%;text-align:left;
@@ -363,13 +388,16 @@ h4.sec{
   display:flex;align-items:center;justify-content:center;
   background:var(--tint,var(--acc));color:#fff;
 }
-.lrow-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+/* a choice too wide for the row in a longer language goes under the title instead of off the edge */
+.lrow:has(>.seg-inline){flex-wrap:wrap}
+.lrow>.seg-inline{margin-left:auto}
+.lrow-m{flex:1;min-width:min-content;display:flex;flex-direction:column;gap:1px}
 .lrow-t{font-size:17px;letter-spacing:-.012em;line-height:1.25}
 .lrow-s{font-size:13px;color:var(--label-2);line-height:1.3}
-.lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:none}
+.lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:0 1 auto;min-width:0;text-align:end}
 .lrow-c{color:var(--label);font-size:15px;flex:none;--icon-stroke:2.4}
-.lrow-k{color:var(--acc);font-size:17px;flex:none;--icon-stroke:2.4}
-.lrow.danger,.lrow.danger .lrow-t{color:var(--red)}
+.lrow-k{color:var(--acc-text);font-size:17px;flex:none;--icon-stroke:2.4}
+.lrow.danger,.lrow.danger .lrow-t{color:var(--red-text)}
 .lrow.disabled{opacity:.5}
 .lrow.disabled .lrow-t{color:var(--label-2)}
 /* an (i) before a row's control: painted small and dim so the control stays the loud thing,
@@ -393,9 +421,9 @@ h4.sec{
 .btn:active{transform:scale(.975)}
 .btn.primary{background:var(--acc);color:var(--on-acc)}
 .btn.primary:active{background:var(--acc-2)}
-.btn.tinted{background:var(--acc-soft);color:var(--acc)}
-.btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
-.btn.ghost,.btn.plain{background:none;color:var(--acc);font-weight:400}
+.btn.tinted{background:var(--acc-soft);color:var(--acc-text)}
+.btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red-text)}
+.btn.ghost,.btn.plain{background:none;color:var(--acc-text);font-weight:400}
 .btn.ghost:active,.btn.plain:active{background:var(--surface-2)}
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
@@ -408,21 +436,46 @@ h4.sec{
    instead, same idea as the design's own `border-top:4px solid` treatment. */
 #tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:50;
-  display:grid;grid-template-columns:repeat(5,1fr);
+  /* five tabs, six with a trainer: equal widths, but a long word (Russian) may take more */
+  display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
   padding:0 0 var(--sab);
   background:var(--bg);color:var(--label);
   border-top:var(--hair) solid var(--sep);
 }
 #tabbar button{
   display:flex;flex-direction:column;align-items:center;gap:4px;
-  color:var(--label-3);font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
-  padding:12px 0 10px;border-top:4px solid transparent;margin-top:-4px;
+  color:var(--label-3);font-size:10px;font-weight:600;white-space:nowrap;
+  padding:12px 3px 10px;border-top:4px solid transparent;margin-top:-4px;
   transition:color var(--fast),border-color var(--fast);
 }
 #tabbar button .icn{font-size:20px;--icon-stroke:1.65;color:inherit}
-#tabbar button.on{color:var(--acc);font-weight:800;border-top-color:var(--acc)}
+#tabbar button.on{color:var(--acc-text);font-weight:800;border-top-color:var(--acc)}
 #tabbar button.on .icn{--icon-stroke:2;opacity:1}
-#tabbar button.start.rec{color:var(--orange);border-top-color:var(--orange)}
+#tabbar button.on span{color:var(--label)}   /* the accent is too pale to read on the light theme */
+#tabbar button.start.rec{color:var(--orange-text);border-top-color:var(--orange)}
+
+/* ------------------------------------------------ Home: ways into coaching -- */
+.home-clients{width:100%;margin-top:18px;display:flex;align-items:center;gap:14px;text-align:left}
+.home-clients>.icn:first-child{font-size:24px;color:var(--trainer-text)}
+.home-clients span{flex:1;min-width:0}
+.home-clients strong,.home-clients small{display:block}
+.home-clients strong{font-size:17px}
+.home-clients small{font-size:13px;color:var(--label-3);margin-top:2px}
+.home-coaching{margin-top:22px}
+.home-coaching h2{margin-bottom:10px}
+.home-coaching .bcell{
+  min-width:0;min-height:76px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font-size:13px;font-weight:600;line-height:1.25;text-align:center;overflow-wrap:break-word;text-wrap:balance;
+}
+.home-coaching .bcell .icn{font-size:22px;color:var(--trainer-text)}
+.home-coaching .bcell.home-news{width:100%;min-height:52px;flex-direction:row;gap:10px;padding:12px;margin-bottom:2px;font-size:15px;text-align:left}
+.home-coaching .bcell.home-news .chev{margin-left:auto;font-size:16px;color:var(--label-3)}
+.home-alerts{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;text-align:left;color:var(--trainer-text)}
+
+/* correcting a workout: a ticked set is what you came to read, so it is not dimmed */
+.wedit .setrow.done{opacity:1}
+.wedit .chips.wedit-routines{flex-wrap:wrap;overflow:visible}
+.wedit-min{width:76px;text-align:center}
 
 /* ----------------------------------------------------- day strip (2a) -- */
 /* One `.bgrid.bgrid-7` of these — a day's plan reads as a short word
@@ -433,15 +486,14 @@ h4.sec{
 }
 .daycell .lbl{font-size:10px;letter-spacing:.08em;font-weight:700;text-transform:uppercase}
 .daycell .num{font-size:18px;font-weight:700;color:var(--label);margin:1px 0;font-variant-numeric:tabular-nums}
-.daycell .daylabel{font-size:9px;letter-spacing:.06em;font-weight:800;text-transform:uppercase;color:var(--label-4)}
+.daycell .daylabel{font-size:9px;letter-spacing:.06em;font-weight:800;text-transform:uppercase;color:var(--label-3)}
 .daycell.today{background:var(--label);color:var(--bg)}
-.daycell.today .lbl{color:rgba(127,127,127,.7)}
 .daycell.today .num{color:var(--bg);font-weight:800}
-.daycell.today .daylabel{color:var(--trainer-fill)}
 .daycell.has-plan .daylabel,.daycell.has-done .daylabel{color:var(--trainer-text)}
-.daycell.has-ovr .daylabel{color:var(--orange)}
+.daycell.has-ovr .daylabel{color:var(--orange-text)}
+.daycell.today .lbl,.daycell.today .daylabel{color:var(--bg)}   /* inverted cell: only the page colour reads on it */
 .daycell.selected:not(.today){background:var(--surface-2)}
-.daycell.selected:not(.today) .num{color:var(--acc)}
+.daycell.selected:not(.today) .num{color:var(--acc-text)}
 
 /* ------------------------------------------------------------ week strip -- */
 .week{display:flex;justify-content:space-between;gap:4px}
@@ -457,7 +509,7 @@ h4.sec{
 .wday .dot.done{background:var(--acc)}
 .wday:active{background:var(--surface-2)}
 .wday.selected:not(.today){background:var(--surface-3)}
-.wday.selected:not(.today) .num{font-weight:600;color:var(--acc)}
+.wday.selected:not(.today) .num{font-weight:600;color:var(--acc-text)}
 .wday.today .num{
   background:var(--acc);color:var(--on-acc);font-weight:600;
   width:31px;height:31px;border-radius:50%;display:flex;align-items:center;
@@ -477,16 +529,14 @@ h4.sec{
   display:flex;align-items:center;justify-content:center;font-size:21px;
   background:var(--surface-2);color:var(--label-2);
 }
-.item .tt{font-size:16px;font-weight:400;line-height:1.25;letter-spacing:-.009em}
-.item .ss{color:var(--label-2);font-size:13px;margin-top:2px}
-.item .grow{flex:1;min-width:0}
 .chev{color:var(--label);flex:none;font-size:15px;--icon-stroke:2.4}
 .tag{
   display:inline-flex;align-items:center;gap:3px;background:var(--surface-2);
   color:var(--label-2);border-radius:var(--r-sm);padding:3px 7px;font-size:12px;
   font-weight:500;text-transform:capitalize;
 }
-.tag.acc{background:var(--acc-soft);color:var(--acc)}
+.tag.acc{background:var(--acc-soft);color:var(--acc-text)}
+.tag.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red-text)}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
@@ -536,10 +586,10 @@ h4.sec{
 .row:has(.badge),.today-row:has(.badge),.coaching-occurrence-summary:has(.badge){flex-wrap:wrap}
 .badge-neutral{color:var(--label-2)}
 .badge-trainer{color:var(--trainer-text)}
-.badge-acc{color:var(--acc)}
-.badge-success{color:var(--green)}
-.badge-warn{color:var(--orange)}
-.badge-danger{color:var(--red)}
+.badge-acc{color:var(--acc-text)}
+.badge-success{color:var(--green-text)}
+.badge-warn{color:var(--orange-text)}
+.badge-danger{color:var(--red-text)}
 
 /* ------------------------------------------------------------ empty state -- */
 .empty-state{
@@ -571,7 +621,7 @@ h4.sec{
 }
 .inline-banner>.icn{flex:none;margin-top:1px;font-size:17px}
 .inline-banner-m{flex:1;color:var(--label)}
-.banner-danger{color:var(--red)}
+.banner-danger{color:var(--red-text)}
 .banner-neutral{color:var(--label-2)}
 
 /* =========================== CONTROLS ==================================== */
@@ -642,8 +692,6 @@ h4.sec{
 /* outline:none above had no visible-focus replacement anywhere (FR-021 gap,
    found in the Phase 7 keyboard-navigation sweep) */
 .timef:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}
-.timef::-webkit-calendar-picker-indicator{filter:invert(.5)}
-:root[data-theme="light"] .timef::-webkit-calendar-picker-indicator{filter:none}
 
 /* --- stepper --- */
 .stp-w{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -724,54 +772,54 @@ h4.sec{
 .exmedia.mini img{height:84px}
 
 .sethead{
-  display:flex;align-items:center;gap:8px;padding:0 0 6px;
+  display:flex;align-items:center;gap:4px;padding:0 0 6px;
   font-size:11px;color:var(--label-3);font-weight:500;text-transform:uppercase;letter-spacing:.045em;
 }
 .sethead .n-sp{width:24px;flex:none}
-.sethead .w-sp{flex:1.4;text-align:center}
+.sethead .w-sp{flex:1.2;text-align:center}
 .sethead .r-sp{flex:1;text-align:center}
-.sethead .eff-sp{text-align:center}
-.sethead .ck-sp{width:30px;flex:none}
-.setrow{display:flex;align-items:center;gap:8px;padding:7px 0;position:relative}
+.sethead .ck-sp{width:44px;flex:none}
+/* every pixel here goes to the buttons: at 360px a row is a number, two 36px pairs with
+   "102.5" between them, and the checkbox */
+.setcard{padding:12px}
+.ss-card .setcard{padding:0;margin:0 -4px}
+.setrow{scroll-margin:80px 0 calc(212px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
 .setrow+.setrow::before{
-  content:'';position:absolute;left:32px;right:0;top:0;height:var(--hair);background:var(--sep);
+  content:'';position:absolute;left:28px;right:0;top:0;height:var(--hair);background:var(--sep);
 }
 .setrow .n{
   width:24px;height:24px;border-radius:50%;background:var(--surface-2);color:var(--label-2);
   display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex:none;
   transition:background var(--fast),color var(--fast);
 }
-.setrow .stp.w{flex:1.4;min-width:0}
+.setrow .stp.w{flex:1.2;min-width:0}
 .setrow .stp.r{flex:1;min-width:0}
-.setrow .stp.eff{flex:1.1;min-width:0}
-.setrow .stp button{width:32px;height:40px}
-/* a 3rd stepper (RIR) needs narrower buttons and a tighter row gap to fit next to weight+reps
-   on narrow phones, same technique as the exercise-config sheet's three-steppers-in-a-row
-   (.cfgrow below) — RIR's own value is short ("1.5") so its buttons shrink the most, weight/reps
-   just enough to make room since their values ("82.5", "12") need more of what's left.
-   The header shares the numbers so its labels stay centred over the steppers they name. */
-.setrow.eff3,.sethead.eff3{gap:6px}
-.setrow.eff3 .stp.w,.sethead.eff3 .w-sp{flex:1.2}
-.setrow.eff3 .stp.r,.sethead.eff3 .r-sp{flex:1}
-.setrow.eff3 .stp.eff,.sethead.eff3 .eff-sp{flex:.85}
-.setrow.eff3 .stp button{width:23px}
-.setrow.eff3 .stp.eff button{width:20px}
-.setrow.eff3 .stp .num{font-size:14px}
+.setrow .stp button{width:36px}
+.setrow .stp .val{padding:0}
+.setrow .stp .num{font-size:16px;height:44px}
+.setrow .chk{width:44px;height:44px}
+/* the value that does not fit on the first line; the insets keep it under the columns above */
+.setsub{flex:0 0 100%;display:flex;align-items:center;gap:4px;padding:0 48px 0 28px}
+.setsub>.w{flex:1.2;min-width:0;text-align:center;font-size:13px;color:var(--label-2)}
+.setsub .stp.w{flex:1.6}
+/* starts at the same edge as the weight column; a long language gets a second line, not a broken word */
+.setacts{display:flex;flex-wrap:wrap;gap:0 20px;padding:8px 0 0 28px}
+.setacts .btn{padding-inline:0;white-space:nowrap;min-height:44px}
 .setrow.done .n{background:var(--acc);color:var(--on-acc)}
 .setrow.done{opacity:.45}
 /* why the next target is what it is (issue #17) */
 .progline{
   display:flex;align-items:flex-start;gap:7px;margin:6px 0 2px;
-  font-size:13px;line-height:1.38;color:var(--acc);
+  font-size:13px;line-height:1.38;color:var(--acc-text);
 }
-.progline.warn{color:var(--yellow)}
+.progline.warn{color:var(--yellow-text)}
 .progline svg{flex:none;margin-top:2px}
 
 /* start a timed set (issue #16) — sits where you'd otherwise reach for the checkbox */
 .setrow .setgo{
-  width:30px;height:30px;border-radius:50%;flex:none;
+  width:44px;height:44px;border-radius:50%;flex:none;
   display:flex;align-items:center;justify-content:center;
-  background:var(--surface-2);color:var(--acc);font-size:14px;
+  background:var(--surface-2);color:var(--acc-text);font-size:14px;
   transition:background var(--fast),opacity var(--fast);
 }
 .setrow .setgo:disabled{opacity:.3;cursor:default}
@@ -809,8 +857,7 @@ h4.sec{
 /* work timer (issue #16): the same bar doing the opposite job — outlined and tinted so a
    glance tells "you are holding this" apart from "you are recovering". */
 #timer.working{border:var(--hair) solid var(--acc)}
-#timer.working .t{color:var(--acc)}
-#timer.working .grow{flex:1;min-width:0}
+#timer.working .t{color:var(--acc-text)}
 #timer.working .lbl{
   font-size:12px;color:var(--label-2);margin-bottom:5px;text-transform:capitalize;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -833,12 +880,24 @@ h4.sec{
   overscroll-behavior:contain;touch-action:pan-y;will-change:transform;
 }
 :root[data-theme="light"] .sheet{background:var(--bg)}
+/* In the dark theme a sheet has the same fill as the cards on it, which left cards, chips and
+   text boxes invisible and their contents looking indented. One step lighter shows their edges. */
+:root:not([data-theme="light"]) .sheet{
+  --surface:color-mix(in srgb, var(--label) 7%, var(--bg-el));
+  --surface-2:color-mix(in srgb, var(--label) 13%, var(--bg-el));
+  --surface-3:color-mix(in srgb, var(--label) 19%, var(--bg-el));
+}
 @keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}
+/* the main button of a long sheet stays on screen while the options scroll behind it */
+/* (sticky stops at the sheet's own padding, so reach over it or the options peek out below) */
+.sheet-cta{position:sticky;bottom:calc(-20px - var(--sab));z-index:1;background:inherit;padding:10px 0 calc(20px + var(--sab))}
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 14px}
 .sheet h3{font-size:20px;font-weight:600;letter-spacing:-.021em;margin-bottom:14px}
 .center{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   width:min(84vw,300px);background:var(--bg-el);border-radius:var(--r-lg);padding:20px;
+  /* the workout summary is taller than a phone, and it is locked: without this its button is unreachable */
+  max-height:calc(100dvh - 32px - var(--sat,0px) - var(--sab,0px));overflow-y:auto;overscroll-behavior:contain;
   box-shadow:0 20px 60px -12px rgba(0,0,0,.5);
   animation:pop .28s var(--ease);
 }
@@ -868,7 +927,7 @@ h4.sec{
 }
 /* the row a working set usually lands on — the anchor the others are read against */
 .efftbl .r.on{background:var(--acc-soft)}
-.efftbl .r.on .n{color:var(--acc)}
+.efftbl .r.on .n{color:var(--acc-text)}
 .efftbl .r.on .f{color:var(--label)}
 
 /* --- glyph picker (replaces the emoji grid) --- */
@@ -892,7 +951,13 @@ h4.sec{
 .bw-read{
   font-size:52px;font-weight:600;letter-spacing:-.035em;min-width:158px;text-align:center;
   font-variant-numeric:tabular-nums;line-height:1;
+  display:flex;align-items:baseline;justify-content:center;gap:6px;
 }
+.bw-read .num{
+  width:2.7em;padding:0;background:none;border:none;border-bottom:2px solid var(--label-3);outline:none;
+  text-align:center;font:inherit;letter-spacing:inherit;color:inherit;
+}
+.bw-read .num:focus{border-color:var(--acc)}
 .bw-read .u{font-size:19px;color:var(--label-2);font-weight:400;letter-spacing:-.01em}
 .bwin{display:flex;align-items:baseline;justify-content:center;gap:7px;margin:16px 0}
 .bwin input{
@@ -966,13 +1031,13 @@ h4.sec{
 .mrow .nm{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mrow .bar{width:74px;height:5px;border-radius:3px;background:var(--surface-2);flex:none;overflow:hidden}
 .mrow .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
-.mrow .v{font-size:12px;color:var(--label-2);min-width:52px;text-align:right;flex:none}
+.mrow .v{font-size:12px;color:var(--label-2);min-width:84px;font-variant-numeric:tabular-nums;text-align:right;flex:none}
 /* A headline number inside a card — tile weight without a tile around it, for the pair of
    readings at the top of the effort card. */
 .stat-v{font-size:26px;font-weight:600;letter-spacing:-.026em;line-height:1.1}
 .mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .mchip{font-size:12px;padding:4px 9px;border-radius:99px;background:var(--surface-2);color:var(--label-2)}
-.mchip.miss{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange)}
+.mchip.miss{background:color-mix(in srgb,var(--orange) 16%,transparent);color:var(--orange-text)}
 
 /* --- stat tiles --- */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -988,7 +1053,7 @@ h4.sec{
 /* --- PR badge --- */
 .pr{
   display:inline-flex;align-items:center;gap:4px;
-  background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow);
+  background:color-mix(in srgb,var(--yellow) 18%,transparent);color:var(--yellow-text);
   border-radius:6px;padding:3px 8px;font-size:12px;font-weight:500;
 }
 .pr .icn{font-size:13px}
@@ -1024,7 +1089,7 @@ h4.sec{
   font-weight:400;font-size:15px;color:var(--label);transition:background var(--fast);
 }
 .cal-d:active{background:var(--surface-2)}
-.cal-d.has{background:var(--acc-soft);color:var(--acc)}
+.cal-d.has{background:var(--acc-soft);color:var(--acc-text)}
 .cal-d.today{box-shadow:inset 0 0 0 1.8px var(--acc)}
 .cal-d i{width:5px;height:5px;border-radius:50%;background:transparent}
 .cal-d i.done{background:var(--acc)}
@@ -1034,15 +1099,15 @@ h4.sec{
 .cal-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}
 
 /* --- accent swatches --- */
-.swatches{display:flex;gap:12px;flex-wrap:wrap}
-.swatch{width:32px;height:32px;flex:none;position:relative;transition:transform var(--fast)}
+.swatches{display:grid;grid-template-columns:repeat(8,minmax(0,32px));gap:12px}
+.swatch{aspect-ratio:1;position:relative;transition:transform var(--fast)}
 .swatch:active{transform:scale(.9)}
 .swatch.on::after{content:'';position:absolute;inset:-4px;box-shadow:0 0 0 2px var(--label)}
 
 /* --- supersets --- */
 .ss-label{
   font-size:12px;font-weight:600;letter-spacing:-.004em;text-transform:none;
-  color:var(--acc);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
+  color:var(--acc-text);margin:8px 0 5px 4px;display:flex;align-items:center;gap:5px;
 }
 .ss-label .icn{font-size:13px}
 .item.in-ss{box-shadow:inset 3px 0 0 var(--acc)}
@@ -1051,11 +1116,11 @@ h4.sec{
   background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--acc-line);
 }
 .ss-hd{
-  font-size:12px;font-weight:600;color:var(--acc);margin-bottom:12px;
+  font-size:12px;font-weight:600;color:var(--acc-text);margin-bottom:12px;
   text-align:center;display:flex;align-items:center;justify-content:center;gap:5px;
 }
 .ss-ex{position:relative}
-.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc);margin:14px 0 8px}
+.ss-amp{text-align:center;font-size:15px;font-weight:600;color:var(--acc-text);margin:14px 0 8px}
 
 /* --- home: today's session row --- */
 .today-row{

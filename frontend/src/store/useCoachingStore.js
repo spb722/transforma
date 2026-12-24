@@ -191,7 +191,8 @@ export const useCoachingStore = create((set, get) => {
       return trainerWorkspace
     } catch (error) {
       if (!current(request)) throw error
-      set({ trainerWorkspace: null, error })
+      // A dropped connection keeps the client on screen, and with it whatever is being typed there.
+      set([401, 403, 404].includes(error.status) ? { trainerWorkspace: null, error } : { error })
       throw error
     }
   },

@@ -10,3 +10,18 @@ test('session start freezes targets and repeated completion is idempotent',()=>{
 test('session start freezes the effective one-day prescription',()=>{ const fx=fixture(); const base=JSON.parse(fx.occurrence.prescription_json); base.dayName='Recovery Monday'; base.exercises[0].sets=[{reps:12,weight:30}]; const changed=fx.occurrences.customize(testUsers.trainerA,fx.occurrence.id,fx.occurrence.version,base); const started=fx.sessions.start(testUsers.clientA,{sessionId:'33333333-3333-4333-8333-333333333333',occurrenceId:fx.occurrence.id,expectedOccurrenceVersion:changed.version}); assert.equal(started.prescriptionSnapshot.dayName,'Recovery Monday'); assert.deepEqual(started.prescriptionSnapshot.exercises[0].sets,[{reps:12,weight:30}]); fx.store.close(); });
 
 test('a started owner session can upload after unlink while trainer access ends',()=>{ const fx=fixture(); const id='22222222-2222-4222-8222-222222222222'; fx.sessions.start(testUsers.clientA,{sessionId:id,occurrenceId:fx.occurrence.id,expectedOccurrenceVersion:fx.occurrence.version}); fx.relationships.end(testUsers.clientA,fx.rel.id,fx.rel.version); const done=fx.sessions.finish(testUsers.clientA,{sessionId:id,state:'finished',actualWorkout:{id,unit:'kg',entries:[]}}); assert.equal(done.summary.classification,'zero'); assert.throws(()=>fx.sessions.list(testUsers.trainerA,fx.rel.id),e=>e.status===404); assert.equal(fx.sessions.list(testUsers.clientA,fx.rel.id).items.length,1); fx.store.close(); });
+
+test('a missed workout can be done up to a week later, and still counts for its own day', () => {
+  const fx = fixture();
+  const on = date => sessionService(fx.store, { now: () => new Date(`${date}T06:30:00.000Z`) });
+  const input = id => ({ sessionId: id, occurrenceId: fx.occurrence.id, expectedOccurrenceVersion: fx.occurrence.version });
+  assert.throws(() => on('2026-09-06').start(testUsers.clientA, input('44444444-4444-4444-8444-444444444444')), error => error.code === 'SESSION_UNAVAILABLE');
+  assert.throws(() => on('2026-09-15').start(testUsers.clientA, input('44444444-4444-4444-8444-444444444444')), error => error.code === 'SESSION_UNAVAILABLE');
+  const started = on('2026-09-14').start(testUsers.clientA, input('55555555-5555-4555-8555-555555555555'));
+  assert.equal(started.state, 'started');
+  assert.equal(started.scheduledDate, '2026-09-07');
+  const done = on('2026-09-14').finish(testUsers.clientA, { sessionId: started.sessionId, state: 'finished', actualWorkout: { id: started.sessionId, unit: 'kg', entries: [{ id: 'squat', sets: [{ w: 60, r: 5, done: true }, { w: 60, r: 5, done: true }] }] } });
+  assert.equal(done.summary.classification, 'completed');
+  assert.equal(fx.store.db.prepare('SELECT state FROM workout_occurrences WHERE id=?').get(fx.occurrence.id).state, 'completed');
+  fx.store.close();
+});

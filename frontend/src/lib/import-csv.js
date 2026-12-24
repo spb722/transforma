@@ -382,8 +382,8 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
     sets++
   }
 
-  // lb -> kg only where a row disagrees with the profile. The app never converts units on
-  // its own, so importing unconverted would silently rewrite someone's numbers.
+  // lb -> kg only where a row disagrees with the profile. Weights are stored in the
+  // profile's unit, so importing unconverted would silently rewrite someone's numbers.
   // Converting PER ROW matters: apps like FitNotes write the unit next to every set, and a
   // history recorded partly in lb and partly in kg used to be taken over as-is, turning
   // "185 lb" into 185 kg.

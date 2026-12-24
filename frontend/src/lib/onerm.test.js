@@ -146,3 +146,9 @@ describe('is1RMRecord', () => {
     expect(is1RMRecord(S, 'bench', { id: 'bench', sets: [{ w: 200, r: 5, done: false }] })).toBeNull()
   })
 })
+
+it('does not call a rounded converted weight a new best', () => {
+  const S = { workouts: [{ d: '2026-12-14', start: 1, entries: [{ id: '0025', sets: [{ w: 165.347, r: 8, done: true }] }] }] }
+  expect(is1RMRecord(S, '0025', { id: '0025', sets: [{ w: 165.5, r: 8, done: true }] })).toBeNull()
+  expect(is1RMRecord(S, '0025', { id: '0025', sets: [{ w: 165.5, r: 9, done: true }] })).not.toBeNull()
+})

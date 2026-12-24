@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { allExercises, BODYPARTS, equipmentOf } from '../lib/exercises.js'
+import { exerciseUse, searchExercises } from '../lib/exercise-search.js'
 import { Thumb } from './Media.jsx'
 import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
@@ -11,17 +12,9 @@ export default function ExerciseCatalogPicker({ onPick, onManual }) {
   const [bodyPart, setBodyPart] = useState('')
   const [equipment, setEquipment] = useState('')
   const [shown, setShown] = useState(40)
-  const usage = useMemo(() => {
-    const counts = {}
-    ;(state.routines || []).forEach(routine => (routine.ex || []).forEach(exercise => { counts[exercise.id] = (counts[exercise.id] || 0) + 1 }))
-    ;(state.workouts || []).forEach(workout => (workout.entries || []).forEach(exercise => { counts[exercise.id] = (counts[exercise.id] || 0) + 1 }))
-    return counts
-  }, [state.routines, state.workouts])
+  const usage = useMemo(() => exerciseUse(state), [state.routines, state.workouts])
   const exercises = allExercises(state)
-  const filteredBySearch = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    return exercises.filter(exercise => (bodyPart === '★' ? usage[exercise.id] : !bodyPart || exercise.bp === bodyPart) && (!term || [exercise.n, exercise.tg, exercise.eq, exercise.desc].some(value => String(value || '').toLowerCase().includes(term))))
-  }, [exercises, query, bodyPart, usage])
+  const filteredBySearch = useMemo(() => searchExercises(exercises.filter(exercise => bodyPart === '★' ? usage[exercise.id] : !bodyPart || exercise.bp === bodyPart), query, usage), [exercises, query, bodyPart, usage])
   const equipmentOptions = equipmentOf(filteredBySearch)
   const activeEquipment = equipmentOptions.includes(equipment) ? equipment : ''
   const filtered = activeEquipment ? filteredBySearch.filter(exercise => exercise.eq === activeEquipment) : filteredBySearch

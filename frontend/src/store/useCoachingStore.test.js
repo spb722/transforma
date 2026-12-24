@@ -156,6 +156,20 @@ describe('coaching response ownership', () => {
     expect(values.has('coaching_v1_trainer-a')).toBe(false)
   })
 
+  it('keeps the open client through a dropped connection, but not once access is refused', async () => {
+    const open = { relationship: { id: 'rel', status: 'active' } }
+    useCoachingStore.setState({ trainerWorkspace: open })
+    globalThis.fetch = vi.fn(() => response({ code: 'DOWN' }, 503))
+    await expect(useCoachingStore.getState().loadTrainerWorkspace('rel')).rejects.toThrow()
+    expect(useCoachingStore.getState().trainerWorkspace).toBe(open)
+    globalThis.fetch = vi.fn(() => Promise.reject(new TypeError('Failed to fetch')))
+    await expect(useCoachingStore.getState().loadTrainerWorkspace('rel')).rejects.toThrow()
+    expect(useCoachingStore.getState().trainerWorkspace).toBe(open)
+    globalThis.fetch = vi.fn(() => response({ code: 'NOT_FOUND' }, 404))
+    await expect(useCoachingStore.getState().loadTrainerWorkspace('rel')).rejects.toThrow()
+    expect(useCoachingStore.getState().trainerWorkspace).toBeNull()
+  })
+
   it('uploads queued assigned results when reconnect sync runs and refreshes the receipt', async () => {
     const outbox = createOutbox(globalThis.localStorage)
     vi.spyOn(assignedOutbox, 'pending').mockImplementation(outbox.pending)

@@ -6,23 +6,18 @@
 .coaching-schedule strong{display:block;font-size:14px;margin:5px 0}
 
 .coaching-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-.coaching-editor>label,.coaching-exercise label,.coaching-editor-heading>label{display:grid;gap:5px;min-width:0}
+.coaching-editor>label,.coaching-editor-heading>label{display:grid;gap:5px;min-width:0}
 .coaching-editor input,.coaching-editor select,.coaching-editor textarea{width:100%;min-width:0}
-.coaching-editor label>span,.coaching-exercise label>span,.coaching-occurrence-controls label>span{font-size:11px;font-weight:700;color:var(--label-2)}
+.coaching-editor label>span,.coaching-occurrence-controls label>span{font-size:11px;font-weight:700;color:var(--label-2)}
 .coaching-editor input,.coaching-editor select,.coaching-editor textarea,
 .coaching-template-bar input,.coaching-template-bar select,.coaching-occurrence-list input{
   min-height:42px;border:var(--hair) solid var(--coach-border);border-radius:var(--r);padding:8px 11px;
   background:var(--surface-2);color:var(--label);
 }
 .coaching-editor-day{padding:18px;border-radius:var(--r-lg);background:var(--surface-2);display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
-.coaching-editor-heading,.coaching-exercise-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.coaching-editor-heading{display:flex;align-items:end;gap:10px}
 .coaching-editor-heading>label{flex:1;min-width:0}
-.coaching-editor-heading>.btn{width:auto;flex:none}
-.coaching-exercise-title>div{display:flex;gap:4px}
-.coaching-exercise-title>div:first-child{display:grid;gap:2px;min-width:0}
-.coaching-exercise-title>div:last-child{flex-shrink:0}
-.coaching-exercise-title small{display:block;color:var(--label-2)}
-.coaching-exercise-title button{min-width:36px;min-height:36px;border:var(--hair) solid var(--coach-border);border-radius:var(--r-sm);background:var(--surface-3);padding:0 8px}
+.coaching-editor-heading>.btn{width:auto;flex:none;min-height:44px;padding:6px 12px;font-size:14px}
 
 .coaching-weekdays{display:flex;gap:5px;flex-wrap:wrap}
 .coaching-weekdays button{width:38px;height:38px;border-radius:var(--r-sm);background:var(--surface);border:var(--hair) solid var(--coach-border);font-size:11px}
@@ -31,8 +26,30 @@
 .coaching-weekdays button.on{background:var(--trainer-fill);color:var(--trainer-on-fill);border-color:var(--trainer-fill)}
 .coaching-weekdays button:disabled{opacity:.35}
 
-.coaching-exercise{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:12px;background:var(--surface);border-radius:var(--r)}
-.coaching-exercise-title,.coaching-exercise-notes{grid-column:1/-1}
+/* An exercise is one summary line until it is opened. Classes start with plan- because the
+   diet editor shares .coaching-editor and must not pick these up. */
+.plan-exercise{background:var(--surface);border-radius:var(--r);min-width:0}
+.plan-exercise-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:9px 12px;border-radius:var(--r);text-align:left;color:var(--label)}
+.plan-exercise-row>span{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.plan-exercise-row small{color:var(--label-2);font-size:13px}
+.plan-exercise-row .plan-exercise-problem{color:var(--coach-danger-text);font-weight:600}
+.plan-exercise-row>.icn{flex:none;color:var(--label-2)}
+.plan-exercise-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 12px 12px}
+.plan-exercise-fields label{display:grid;gap:5px;min-width:0;align-content:end}
+.plan-exercise-fields>.wide{grid-column:1/-1}
+.plan-exercise-fields textarea{min-height:64px}
+.plan-exercise-fields [aria-invalid=true]{border-color:var(--red)}
+.plan-sets{display:grid;gap:6px;max-width:460px}
+.plan-sets-count{display:flex;align-items:center;gap:4px}
+.plan-sets-count>span{flex:1;font-size:14px;font-weight:700}
+.plan-sets-count>strong{min-width:36px;text-align:center;font-size:17px}
+.plan-sets-count button,.plan-exercise-tools button{display:grid;place-items:center;min-width:44px;min-height:44px;border:var(--hair) solid var(--coach-border);border-radius:var(--r-sm);background:var(--surface-3);color:var(--label)}
+.plan-sets-count button:disabled,.plan-exercise-tools button:disabled{opacity:.35}
+.plan-set{display:grid;grid-template-columns:46px repeat(2,minmax(0,1fr));align-items:center;gap:8px}
+.plan-set>strong{font-size:13px;color:var(--label-2)}
+.plan-set-titles{font-size:11px;font-weight:700;color:var(--label-2)}
+.plan-exercise-tools{display:flex;gap:6px}
+.plan-exercise-tools button:last-child{margin-left:auto;padding:0 12px;font-size:14px;white-space:nowrap;color:var(--coach-danger-text)}
 .coaching-publish{margin-top:24px}
 .coaching-composer{scroll-margin-top:16px}
 .coaching-template-bar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(260px,2fr);align-items:center;gap:16px 20px}
@@ -46,7 +63,7 @@
 .coaching-occurrence-list>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-top:var(--hair) solid var(--coach-border)}
 /* a occurrence pulled out for one-off editing (rescheduled/day-off/customized/
    restored) gets its own bordered panel so it visually separates from the
-   recurring-plan list above it — never the same shared tokens as .coaching-exercise
+   recurring-plan list above it — never the same shared tokens as .plan-exercise
    so "this diverges from the recurring plan" stays legible at a glance (FR-011). */
 .coaching-occurrence-list>div.managed{padding:14px;border:var(--hair) solid var(--trainer-text);border-radius:var(--r);background:var(--surface-2)}
 .coaching-occurrence-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:240px;flex:1}
@@ -73,38 +90,27 @@
 
 @media(max-width:1024px),(any-pointer:coarse){
   .coaching-weekdays button{width:44px;height:44px;flex:0 0 44px;font-size:12px}
-  .coaching-exercise-title button{min-width:44px;min-height:44px}
   .coaching-catalog-picker .chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
   .coaching-editor input,.coaching-editor select,.coaching-editor textarea,
   .coaching-template-bar input,.coaching-template-bar select,.coaching-occurrence-list input{min-height:44px}
 }
 
 @media(max-width:900px){
-  .coaching-exercise{grid-template-columns:repeat(2,minmax(0,1fr))}
   .coaching-template-bar{display:block}
   .coaching-template-bar .coaching-actions{margin-top:14px}
   .coaching-current-plan{align-items:flex-start;flex-direction:column}
   .coaching-occurrence-summary{width:100%}
 }
 @media(max-width:480px){
-  .coaching-editor-heading{align-items:stretch;flex-direction:column}
-  .coaching-editor-heading>.btn{align-self:flex-start}
-  .coaching-exercise{grid-template-columns:minmax(0,1fr)}
-  .coaching-exercise-title,.coaching-exercise-notes{grid-column:auto}
-  .coaching-exercise-title{align-items:stretch;flex-direction:column}
+  .workout-editor .coaching-editor-day{padding:12px}
   .coaching-template-bar select,.coaching-template-bar input{max-width:none;width:100%}
   .coaching-occurrence-summary{align-items:flex-start;flex-direction:column}
   .coaching-occurrence-controls{display:grid;grid-template-columns:1fr}
   .coaching-occurrence-controls .btn,.coaching-occurrence-controls label,.coaching-occurrence-controls input{width:100%}
 }
 
-/* Tablet / desktop — let the template bar and exercise grid use the extra
-   width instead of staying phone-narrow (FR-016). */
-@media(min-width:768px){
-  .coaching-exercise{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
+/* Desktop: let the template bar use the extra width (FR-016). */
 @media(min-width:1440px){
-  .coaching-exercise{grid-template-columns:repeat(6,minmax(0,1fr))}
   .coaching-template-bar{grid-template-columns:minmax(220px,1fr) minmax(320px,2fr)}
 }
 
@@ -135,10 +141,6 @@
 .coaching-import-candidate small{color:var(--label-2)}
 .coaching-import-unmapped{padding:14px 16px;border-radius:var(--r);background:var(--surface-2);display:grid;gap:8px}
 .coaching-import-unmapped h3{font-size:14px;margin:0}
-.coaching-sets{grid-column:1/-1;display:grid;gap:6px}
-.coaching-set-row{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
-.coaching-set-row>strong{min-width:48px;padding-bottom:12px;font-size:12px;color:var(--label-2)}
-.coaching-set-row input{max-width:110px}
 .coaching-week-reminder{margin-top:6px;color:var(--trainer-text)}
 
 /* Plan picker: step 1 of giving a client a plan. Big tap targets, one job per card. */
@@ -162,9 +164,10 @@ button.plan-card:active{background:var(--surface-2)}
 .plan-weeks>span{grid-column:1/-1;font-size:13px;color:var(--label-2)}
 .plan-weeks .btn{justify-content:center;min-height:48px}
 .plan-card-saved>.btn{flex:1;justify-content:center;min-height:48px}
-.plan-delete{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;color:var(--red);font:inherit;font-size:14px;cursor:pointer}
+.plan-delete{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;color:var(--red-text);font:inherit;font-size:14px;cursor:pointer}
 .plan-overview-actions{display:grid;gap:10px;margin-top:16px}
 .plan-overview-actions .btn{justify-content:center;min-height:48px}
+@media(max-width:480px){.plan-overview-actions{width:100%;margin-top:0}}
 .plan-save-copy summary{cursor:pointer;font-weight:600;color:var(--label)}
 .plan-save-copy[open] summary{margin-bottom:12px}
 .plan-save-copy label{display:grid;gap:6px;margin-bottom:12px}
@@ -188,8 +191,6 @@ button.plan-card:active{background:var(--surface-2)}
 .plan-preview small{color:var(--label-2)}
 .plan-card-saved .plan-status{flex-basis:100%}
 .plan-delete:disabled{opacity:.4}
-@media(max-width:520px){.coaching-editor-heading{flex-wrap:wrap}.coaching-editor-heading>label{flex-basis:100%}}
-.coaching-editor-heading>.btn{width:auto;flex:0 0 auto;margin-left:auto;min-height:36px;padding:6px 12px;font-size:14px}
 .coaching-weekdays{flex-wrap:nowrap}
 .coaching-weekdays button{flex:1 1 0;min-width:0;width:auto;max-width:48px}
 /* Import: clear progress, rows that turn green when done, a save bar that stays on screen */

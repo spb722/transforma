@@ -17,8 +17,8 @@ export function todayWorkout(workspace, now = new Date()) {
 }
 
 export function emptyWorkoutReason(reason, mode) {
-  if (reason === 'planned_rest_day') return 'This is a planned rest day in the recurring schedule.'
-  if (reason === 'no_plan') return mode === 'trainer' ? 'No recurring workout plan has been assigned. Assign a plan or add a workout for one date.' : 'Your trainer has not assigned a recurring workout plan yet.'
+  if (reason === 'planned_rest_day') return 'This is a planned rest day in the weekly plan.'
+  if (reason === 'no_plan') return mode === 'trainer' ? 'No weekly plan has been sent. Send a plan or add a workout for one date.' : 'Your trainer has not sent a weekly plan yet.'
   if (reason === 'explicit') return 'Your trainer has marked this date as a day off.'
   return 'No workout is scheduled for this date.'
 }

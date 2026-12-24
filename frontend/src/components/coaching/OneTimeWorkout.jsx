@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import WorkoutPlanEditor from './WorkoutPlanEditor.jsx'
 import { Button } from '../ui.jsx'
 import { coachingApi, mutationId, retryableCoachingMutation } from '../../lib/coaching/api.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { assignedTargetLabel } from '../../lib/coaching/logger.js'
+import { planProblem } from '../../lib/coaching/plan-edit.js'
 import { normalizeWorkoutDraft } from '../../lib/coaching/plan-sources.js'
+import { useLeaveGuard } from '../../lib/leave-guard.js'
+import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { confirmSheet } from '../../sheets.jsx'
 import './editor.css'
 import './one-time-workout.css'
@@ -24,6 +28,13 @@ export default function OneTimeWorkout({ workspace, initialDate, onPublished, on
   const [saved, setSaved] = useState(null)
   const request = useRef(null)
   const heading = useRef(null)
+  const editor = useRef(null)
+  const unsaved = !saved && (draft.days[0].exercises.length > 0 || draft.days[0].name !== blank().days[0].name)
+  const [clientGone, setClientGone] = useState(false)
+  // Ending coaching clears the client and leaves the page in one step. Drop the guard before that
+  // step finishes, or it would hold the page on a client that is no longer there.
+  useEffect(() => useCoachingStore.subscribe(state => { if (!state.trainerWorkspace) flushSync(() => setClientGone(true)) }), [])
+  useLeaveGuard(unsaved && !clientGone, { message: `This one-time workout has not been sent to ${workspace.client.name}. It will be lost.` })
   const occurrences = workspace.occurrences || workspace.workout?.occurrences || []
   const conflict = occurrences.find(item => item.scheduledDate === date && item.state !== 'canceled')
   const sources = useMemo(() => [
@@ -49,7 +60,8 @@ export default function OneTimeWorkout({ workspace, initialDate, onPublished, on
   const review = () => {
     if (!date || date < today) { setError('Choose today or a future date.'); return }
     if (conflict) { setError('That date already has a workout. Choose an empty date or manage the existing workout.'); return }
-    if (!draft.days[0].name.trim() || draft.days[0].name.trim().length > 100 || !draft.days[0].exercises.length) { setError('Give this workout a name of up to 100 characters and add at least one exercise.'); return }
+    const problem = planProblem(draft)
+    if (problem) { setError(problem.message); editor.current?.reveal(problem); return }
     setError(''); setStage('review')
   }
   const publish = async () => {
@@ -65,25 +77,25 @@ export default function OneTimeWorkout({ workspace, initialDate, onPublished, on
     } finally { setBusy(false) }
   }
   const close = () => {
-    if (saved || !draft.days[0].exercises.length) { onClose?.(); return }
+    if (!unsaved) { onClose?.(); return }
     confirmSheet({ title: 'Discard this workout draft?', message: 'This one-time workout has not been published.', confirmText: 'Discard draft', onConfirm: onClose })
   }
 
   return <section className="one-time-workout" aria-label="Assign workout for a date">
     <div className="one-time-heading"><div><span className="one-time-eyebrow">One date only</span><h2 tabIndex={-1} ref={heading}>{saved ? 'Workout published' : stage === 'review' ? 'Review this workout' : 'Assign workout for a date'}</h2></div><Button type="button" disabled={busy} onClick={close}>{saved ? 'Done' : 'Close'}</Button></div>
     {saved ? <p role="status"><strong>{saved.prescription.dayName}</strong> is assigned for {saved.scheduledDate}. The client can start it on that date. Future weeks stay the same.</p> : <>
-      <p className="one-time-hint">Give {workspace.client.name} a workout for one date. Their recurring plan and source template stay the same.</p>
+      <p className="one-time-hint">Give {workspace.client.name} a workout for one date. Their weekly plan stays the same.</p>
       <fieldset disabled={busy}>
         {stage !== 'review' && <label className="one-time-date"><span>Workout date · {workspace.relationship.timeZone}</span><input type="date" min={today} value={date} onChange={event => { setDate(event.target.value); request.current = null; setError('') }} /></label>}
-        {conflict && stage !== 'review' && <p className="one-time-error" role="status">{conflict.prescription?.dayName || 'Another workout'} already occupies this date. Choose an empty date.</p>}
+        {conflict && stage !== 'review' && <p className="coaching-error" role="status">{conflict.prescription?.dayName || 'Another workout'} already occupies this date. Choose an empty date.</p>}
         {stage === 'source' && <>
           <label className="one-time-source"><span>Start from</span><select value={source} onChange={event => setSource(event.target.value)}><option value="blank">Blank workout</option>{sources.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
           {sourceError && <p role="status">{sourceError}</p>}
-          <Button type="button" variant="primary" onClick={() => draft.days[0].exercises.length ? confirmSheet({ title: 'Replace this draft?', message: 'Loading a source replaces the exercises in your current draft.', confirmText: 'Load workout', onConfirm: loadSource }) : loadSource()}>Continue to workout</Button>
-          {!!draft.days[0].exercises.length && <Button type="button" onClick={() => setStage('edit')}>Keep current draft</Button>}
+          <Button type="button" variant="primary" onClick={() => unsaved ? confirmSheet({ title: 'Replace this draft?', message: 'Loading a source replaces the exercises in your current draft.', confirmText: 'Load workout', onConfirm: loadSource }) : loadSource()}>Continue to workout</Button>
+          {unsaved && <Button type="button" onClick={() => setStage('edit')}>Keep current draft</Button>}
         </>}
         {stage === 'edit' && <>
-          <WorkoutPlanEditor value={draft} onChange={changeDraft} singleDay />
+          <WorkoutPlanEditor ref={editor} value={draft} onChange={changeDraft} singleDay />
           <div className="one-time-actions"><Button type="button" onClick={() => setStage('source')}>Change source</Button><Button type="button" variant="primary" disabled={!!conflict} onClick={review}>Review workout</Button></div>
         </>}
         {stage === 'review' && <>
@@ -92,6 +104,6 @@ export default function OneTimeWorkout({ workspace, initialDate, onPublished, on
         </>}
       </fieldset>
     </>}
-    {error && <p className="one-time-error" role="alert">{error}</p>}
+    {error && <p className="coaching-error" role="alert">{error}</p>}
   </section>
 }

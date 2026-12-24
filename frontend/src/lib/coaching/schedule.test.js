@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeOwnRelationship, hasActiveCoachPlan, occurrenceOnDate, ownAssignmentSchedule } from './schedule.js'
+import { activeOwnRelationship, canCatchUp, hasActiveCoachPlan, occurrenceOnDate, ownAssignmentSchedule } from './schedule.js'
 
 describe('own coaching schedule projection', () => {
   it('uses the relationship date and keeps moved and canceled rows distinct', () => {
@@ -88,4 +88,15 @@ it('releases personal mode after standalone work ends while retaining history an
   expect(ownAssignmentSchedule(workspace, now).canceled.map(row => row.id)).toEqual(['off'])
   workspace.occurrences.push({ id: 'pending', state: 'started', scheduledDate: '2026-10-01' })
   expect(hasActiveCoachPlan(workspace, now)).toBe(true)
+})
+
+it('offers a missed workout for a week, newest first', () => {
+  const row = (id, scheduledDate, state = 'scheduled', extra = {}) => ({ id, scheduledDate, state, ...extra })
+  const workspace = { relationship: { status: 'active', timeZone: 'UTC' }, occurrences: [
+    row('too-old', '2026-10-01'), row('week-ago', '2026-10-02'), row('done', '2026-10-05', 'completed'), row('off', '2026-10-06', 'canceled', { cancellationReason: 'explicit' }),
+    row('given-up', '2026-10-07', 'started', { displayState: 'abandoned' }), row('opened', '2026-10-08', 'started'), row('today', '2026-10-09'), row('later', '2026-10-10')
+  ] }
+  const now = new Date('2026-10-09T12:00:00Z')
+  expect(ownAssignmentSchedule(workspace, now).catchUp.map(item => item.id)).toEqual(['opened', 'week-ago'])
+  expect(canCatchUp(null, '2026-10-09')).toBe(false)
 })

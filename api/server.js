@@ -146,6 +146,8 @@ const coachingWorkspaces = workspaceService(coachingStore, {
   readPersonalState: readState,
   occurrences: coachingOccurrences
 });
+// Shown on a locked phone, so it says what changed and nothing about it.
+const COACHING_NEWS = { plan: 'You have a new workout plan.', diet: 'You have a new diet plan.', reply: 'Your trainer answered your weekly check-in.', fee: 'A new fee was added.' };
 const coachingHandlers = relationshipHandlers({
   store: coachingStore,
   profiles: coachingProfiles,
@@ -162,6 +164,7 @@ const coachingHandlers = relationshipHandlers({
   progress: coachingProgress,
   history: coachingHistory,
   fees: coachingFees,
+  notify: (userId, news) => { sendPush(userId, { title: 'From your trainer', body: COACHING_NEWS[news], tag: `coaching-${news}` }).catch(error => console.error('coaching push failed', error.message)); },
   config: coachingConfig
 });
 const readCoachingSession = req => {

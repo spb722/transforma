@@ -6,6 +6,7 @@ import { WorkoutRow, workoutDetailSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
+import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { assignedOutbox } from '../lib/coaching/outbox.js'
 
 export default function History() {
@@ -14,6 +15,7 @@ export default function History() {
   const userId = useStore(s => s.user?.id)
   const [syncing, setSyncing] = useState(false)
   const [syncError, setSyncError] = useState('')
+  const coached = hasActiveCoachPlan(useCoachingStore(s => s.ownWorkspace))
   const pending = userId ? assignedOutbox.pending(userId) : []
   const retrySync = async () => {
     setSyncing(true); setSyncError('')
@@ -29,9 +31,10 @@ export default function History() {
     {pending.length > 0 && <section className="card" role="status">
       <strong>{t('Saved on this device, waiting to sync')}</strong>
       <p className="muted small">{pending.length} {t('assigned result(s) are waiting for a server receipt.')}</p>
-      {syncError && <p role="alert" style={{ color: 'var(--red)' }}>{syncError}</p>}
+      {syncError && <p role="alert" style={{ color: 'var(--red-text)' }}>{syncError}</p>}
       <Button onClick={retrySync} disabled={syncing}>{syncing ? t('Syncing…') : t('Retry sync')}</Button>
     </section>}
+    {!coached && <Button icon="plus" style={{ marginBottom: 14 }} onClick={() => nav('/history/new')}>{t('Add past workout')}</Button>}
     {S.workouts.length ? <div className="list">{[...S.workouts].reverse().map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>
       : <div className="empty"><div className="ico"><Icon name="history" /></div>{t('No workouts yet.')}</div>}
   </>

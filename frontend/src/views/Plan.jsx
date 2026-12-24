@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { DAYN, uid, exCount } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
+import { useSyncBadge } from '../lib/sync-badge.js'
 import { dayAssignSheet, loadStarterPlan, planToolsSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, StatusBadge, EmptyState, ScreenHeader } from '../components/ui.jsx'
@@ -11,9 +12,12 @@ import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { useSeen } from '../lib/coaching/use-seen.js'
+import { zoneNote } from '../lib/coaching/words.js'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
 
 export default function Plan() {
+  const syncLabel = useSyncBadge()
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
@@ -34,10 +38,10 @@ export default function Plan() {
     <ScreenHeader
       title={t('Plan')}
       subtitle={coachPlanActive ? t('Your coach-assigned schedule') : t('Your weekly routine')}
-      onDeviceLabel={t('On device')}
-      action={<div className="row" style={{ gap: 14 }}>
-        {!coachPlanActive && coachOn && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
-        {!coachPlanActive && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>}
+      syncLabel={syncLabel}
+      action={!coachPlanActive && <div className="row" style={{ gap: 14 }}>
+        {coachOn && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
+        <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>
       </div>}
     />
     {coachPlanActive ? <CoachAssignedPlan workspace={ownWorkspace} assigned={assigned} /> : <>
@@ -73,6 +77,7 @@ export default function Plan() {
 }
 
 function CoachAssignedPlan({ workspace, assigned }) {
+  useSeen(workspace, 'plan')
   const plan = workspace.workout?.content || { name: 'One-time workouts', days: [] }
   return <>
     {/* Trainer-authored content carries the dedicated trainer-authority eyebrow
@@ -88,7 +93,7 @@ function CoachAssignedPlan({ workspace, assigned }) {
         </div>
         <StatusBadge status="read-only" label={t('Read only')} />
       </div>
-      {workspace.cachedAt && <p className="small dim">{t('Last refreshed')}: {new Date(workspace.cachedAt).toLocaleString()}</p>}
+      {workspace.cachedAt && <p className="small dim" style={{ marginTop: 10 }}>{t('Last refreshed')}: {new Date(workspace.cachedAt).toLocaleString()}</p>}
     </div>
 
     <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Training plan')}</h4>
@@ -133,14 +138,14 @@ function CoachAssignedPlan({ workspace, assigned }) {
         : item.customized ? 'customized'
           : item.overrideDate ? 'rescheduled' : 'scheduled'
       return <div className="row between" key={item.id}>
-        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)} · {workspace.relationship.timeZone}</div></div>
+        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone}</div></div>
         <StatusBadge status={statusKey} label={label} />
       </div>
     })}</div> : <div className="bcell"><EmptyState icon="calendar" description={t('No upcoming workouts are scheduled.')} /></div>}
     {assigned.canceled.length > 0 && <>
       <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Days off')}</h4>
       <div className="blocklist">{assigned.canceled.slice(0, 12).map(item => <div className="row between" key={item.id}>
-        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)} · {workspace.relationship.timeZone}</div></div>
+        <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone}</div></div>
         <StatusBadge status="day-off" label={t('Day off')} />
       </div>)}</div>
     </>}

@@ -1,6 +1,7 @@
 // Pure helpers over the state object S (ported 1:1 from the vanilla app).
 import { todayISO, isoOf, weekKey, fmtNum } from './format.js'
 import { isCardio } from './exercises.js'
+import { loadable } from './units.js'
 
 // How an exercise is logged (issue #16). This used to be derived from the body part alone,
 // which meant a plank or a farmer's carry could only be timed by filing it under cardio.
@@ -160,10 +161,19 @@ export function buildSets(S, cfg) {
     const prev = prevAt(i)
     const usable = prev && prev.r > 0 ? prev : null
     const w = conf && conf.w > 0 ? conf.w : (usable ? usable.w : cfg.weight)
-    sets.push({ w, r: usable ? usable.r : cfg.reps, done: false })
+    sets.push({ w: loadable(w || 0), r: usable ? usable.r : cfg.reps, done: false })
   }
   return sets
 }
+// One more set, repeating the one before it.
+export function newSet(entry) {
+  const last = entry.sets[entry.sets.length - 1], target = entry.target || {}, mode = modeOf({ ...target, id: entry.id })
+  if (mode === 'cardio') return { min: last ? last.min : (target.min || 20), speed: last ? last.speed : (target.speed || 8), done: false }
+  if (mode === 'time') return { sec: last ? last.sec : (target.sec || 45), w: last ? (last.w || 0) : (target.weight || 0), done: false }
+  return { w: last ? last.w : 0, r: last ? last.r : (target.reps || 10), done: false }
+}
+// The workout finished on this day: the planned one if there is a plan, otherwise any.
+export const doneOn = (S, iso, routine) => S.workouts.filter(w => w.d === iso && (!routine || w.routineId === routine.id)).pop() || null
 export function workoutVolume(w) {
   let v = 0
   w.entries.forEach(e => e.sets.forEach(s => { if (s.done) v += (s.w || 0) * (s.r || 0) }))

@@ -5,7 +5,8 @@ import Icon from '../Icon.jsx'
 const trainerNav = [
   ['/studio', 'house', 'Overview'],
   ['/studio/invitations', 'link', 'Invitations'],
-  ['/studio/settings', 'gear', 'Studio settings']
+  ['/home', 'dumbbell', 'My workouts'],
+  ['/studio/settings', 'gear', 'Settings']
 ]
 
 export default function CoachingShell({ mode, title, eyebrow, action, children }) {
@@ -13,7 +14,7 @@ export default function CoachingShell({ mode, title, eyebrow, action, children }
   const user = useStore(s => s.user)
   const links = mode === 'trainer' ? trainerNav : [
     ['/coaching', 'house', 'Today'],
-    ['/home', 'dumbbell', 'Personal'],
+    ['/home', 'dumbbell', 'My workouts'],
     ['/settings', 'gear', 'Settings']
   ]
   return <div className="coaching-app">

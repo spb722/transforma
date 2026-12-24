@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
+import { niceTime } from '../../lib/coaching/words.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { Button, StatusBadge, EmptyState, SkeletonRow } from '../../components/ui.jsx'
 import { confirmSheet } from '../../sheets.jsx'
 
 export default function Invitations() {
+  const nav = useNavigate()
   const bootstrap = useCoachingStore(s => s.bootstrap)
   const userId = useCoachingStore(s => s.userId)
   const loadBootstrap = useCoachingStore(s => s.loadBootstrap)
@@ -91,17 +94,21 @@ export default function Invitations() {
       if (accountGeneration === generation.current && request === copySequence.current) setCopyState('manual')
     }
   }
-  return <CoachingShell mode="trainer" title="Invitations" eyebrow="Trainer Studio" action={<Button variant="primary" icon="plus" disabled={!bootstrap?.trainerProfile || creating} onClick={create}>{creating ? 'Creating…' : 'New invitation'}</Button>}>
-    {bootstrap && !bootstrap.trainerProfile && <div className="coaching-banner"><div><strong>Studio profile required</strong><p>Save your trainer name and time zone before creating invitations.</p></div></div>}
+  const needsSetup = bootstrap && !bootstrap.trainerProfile
+  const action = needsSetup
+    ? <Button variant="primary" icon="plus" onClick={() => nav('/studio/settings?next=invite')}>Set up and invite</Button>
+    : <Button variant="primary" icon="plus" disabled={!bootstrap?.trainerProfile || creating} onClick={create}>{creating ? 'Creating…' : 'New invitation'}</Button>
+  return <CoachingShell mode="trainer" title="Invitations" eyebrow="Trainer Studio" action={action}>
+    {needsSetup && <div className="coaching-banner"><div><strong>Studio profile required</strong><p>Save your trainer name and time zone before creating invitations.</p></div></div>}
     {profileError && <div className="coaching-error" role="alert"><p>{profileError}</p><div className="coaching-actions"><Button onClick={refreshProfile}>Try again</Button></div></div>}
     {error && <div className="coaching-error" role="alert">{error}</div>}
-    {share && <section className="coaching-panel coaching-share"><div><span>One-time invitation link</span><strong>{share.shareUrl}</strong><small>Expires {new Date(share.expiresAt).toLocaleString()}. This link is shown only now.</small>
+    {share && <section className="coaching-panel coaching-share"><div><span>One-time invitation link</span><strong>{share.shareUrl}</strong><small>Expires {niceTime(share.expiresAt)}. This link is shown only now.</small>
       {copyState === 'copied' && <p role="status">Link copied.</p>}
       {copyState === 'manual' && <div className="coaching-form"><p role="status">Copying is unavailable. Select the link below and copy it manually.</p><label><span>Invitation link</span><input readOnly value={share.shareUrl} onFocus={event => event.target.select()} /></label></div>}
     </div><div className="coaching-actions"><Button variant="primary" onClick={copy}>Copy link</Button><Button onClick={() => revoke(share.id)}>Revoke</Button></div></section>}
     <section className="coaching-panel"><div className="coaching-panel-head"><div><h2>Invitation history</h2><p>Lost links cannot be recovered. Revoke the old invitation and create a replacement.</p></div></div>
       {loadError && <div className="coaching-error" role="alert"><p>{loadError}</p>{items && <p>Showing the last loaded invitations. They may be out of date.</p>}<div className="coaching-actions"><Button disabled={loading} onClick={load}>Try again</Button></div></div>}
-      {items === null ? loading ? <div className="coaching-client-list" role="status" aria-label="Loading invitations"><SkeletonRow /><SkeletonRow /></div> : <p>Invitation history is unavailable.</p> : !items.length ? <EmptyState icon="link" description="No invitations yet." /> : <div className="coaching-client-list">{items.map(item => <div className="coaching-invite-row" key={item.id}><span><StatusBadge status={item.state} label={item.state} /><small>Expires {new Date(item.expiresAt).toLocaleDateString()}</small></span>{item.state === 'pending' && <Button onClick={() => revoke(item.id)}>Revoke</Button>}</div>)}</div>}
+      {items === null ? loading ? <div className="coaching-client-list" role="status" aria-label="Loading invitations"><SkeletonRow /><SkeletonRow /></div> : <p>Invitation history is unavailable.</p> : !items.length ? <EmptyState icon="link" description="No invitations yet." /> : <div className="coaching-client-list">{items.map(item => <div className="coaching-invite-row" key={item.id}><span><StatusBadge status={item.state} label={item.state} /><small>Expires {niceTime(item.expiresAt)}</small></span>{item.state === 'pending' && <Button onClick={() => revoke(item.id)}>Revoke</Button>}</div>)}</div>}
     </section>
   </CoachingShell>
 }
