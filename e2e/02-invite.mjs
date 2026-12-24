@@ -57,6 +57,8 @@ try {
   console.log('\n== trainer: create the invitation ==');
   await trainer.page.goto('/#/studio/invitations');
   await trainer.page.getByRole('button', { name: 'New invitation' }).click();
+  await trainer.page.getByLabel('Who is this invitation for?').fill('E2E Client');
+  await trainer.page.getByRole('button', { name: 'Create link' }).click();
   const shareBlock = trainer.page.locator('.coaching-share strong');
   await shareBlock.waitFor({ timeout: 15000 });
   const shareUrl = (await shareBlock.textContent()).trim();
@@ -114,7 +116,7 @@ try {
     `HTTP ${steal.status} ${steal.payload?.error?.code || ''}`);
 
   // One active trainer per client: a second, still-pending invitation must be refused.
-  const second = await apiCall(trainer, '/api/coaching/invitations', { method: 'POST', body: { mutationId: uuid() } });
+  const second = await apiCall(trainer, '/api/coaching/invitations', { method: 'POST', body: { mutationId: uuid(), clientName: 'E2E Second' } });
   const secondToken = second.payload?.data?.token;
   ok('trainer can issue a second invitation', !!secondToken, `state=${second.status}`);
   const doubleLink = await apiCall(client, '/api/coaching/invitations/accept', {

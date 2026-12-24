@@ -217,6 +217,8 @@ export const useCoachingStore = create((set, get) => {
     refreshTimer = window.setInterval(refresh, 30_000)
     focusListener = refresh
     window.addEventListener('focus', focusListener)
+    // An app opened from an iPhone home screen has no reload button; this fires when it comes back.
+    document.addEventListener('visibilitychange', focusListener)
   },
 
   startOwnRevalidation() {
@@ -238,7 +240,10 @@ export const useCoachingStore = create((set, get) => {
 
   stopRevalidation() {
     if (refreshTimer && typeof window !== 'undefined') window.clearInterval(refreshTimer)
-    if (focusListener && typeof window !== 'undefined') window.removeEventListener('focus', focusListener)
+    if (focusListener && typeof window !== 'undefined') {
+      window.removeEventListener('focus', focusListener)
+      document.removeEventListener('visibilitychange', focusListener)
+    }
     refreshTimer = null
     focusListener = null
   },

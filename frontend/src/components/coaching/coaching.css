@@ -110,9 +110,10 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-invite-row{flex-wrap:wrap}
 .coaching-invite-row>span{flex:1 1 140px}
 .coaching-invite-row>.btn{width:auto;flex:0 0 auto;max-width:100%;min-height:44px}
-.coaching-invite-row .badge{white-space:nowrap;flex-shrink:0}
+.coaching-invite-row>.badge{white-space:nowrap;flex:0 0 auto}
 .coaching-client-list>button>.icn{flex-shrink:0}
-.coaching-client-list strong,.coaching-invite-row strong{display:block;text-transform:capitalize}
+.coaching-client-list strong{display:block;text-transform:capitalize}
+.coaching-client-list .coaching-invite-row strong{text-transform:none}
 .coaching-client-list small,.coaching-invite-row small{display:block;color:var(--label-2);font-size:12px;margin-top:4px}
 .coaching-avatar{
   width:40px;height:40px;flex-shrink:0;border-radius:var(--r);display:grid;place-items:center;

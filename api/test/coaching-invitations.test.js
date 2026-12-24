@@ -26,7 +26,7 @@ function fixture(now = '2026-09-07T06:30:00.000Z') {
 
 test('a seven-day invitation is secret-hashed, revocable, and single-use under concurrent acceptance', () => {
   const fx = fixture();
-  const issued = fx.invitations.create(testUsers.trainerA.id);
+  const issued = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
   assert.match(issued.token, /^[A-Za-z0-9_-]{43}$/);
   assert.equal(fx.store.db.prepare('SELECT token_hash FROM invitations WHERE id = ?').get(issued.id).token_hash.includes(issued.token), false);
   assert.equal(Date.parse(issued.expiresAt) - Date.parse(issued.createdAt), 7 * 86_400_000);
@@ -38,7 +38,7 @@ test('a seven-day invitation is secret-hashed, revocable, and single-use under c
   assert.throws(() => fx.invitations.accept(issued.token, testUsers.clientB.id, { consentVersion: CONSENT_VERSION, confirmSharing: true }), error => error.status === 404);
   assert.equal(fx.store.db.prepare('SELECT count(*) AS n FROM client_relationships').get().n, 1);
 
-  const revoked = fx.invitations.create(testUsers.trainerA.id);
+  const revoked = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
   fx.invitations.revoke(testUsers.trainerA.id, revoked.id);
   assert.throws(() => fx.invitations.preview(revoked.token), error => error.status === 404);
   fx.store.close();
@@ -46,14 +46,14 @@ test('a seven-day invitation is secret-hashed, revocable, and single-use under c
 
 test('acceptance validates consent, expiry, self-linking, and one active trainer', () => {
   const fx = fixture();
-  const invite = fx.invitations.create(testUsers.trainerA.id);
+  const invite = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
   assert.throws(() => fx.invitations.accept(invite.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: false }), error => error.status === 422);
   assert.throws(() => fx.invitations.accept(invite.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION + 1, confirmSharing: true }), error => error.code === 'CONSENT_CHANGED');
-  const selfInvite = fx.invitations.create(testUsers.trainerA.id);
+  const selfInvite = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
   assert.throws(() => fx.invitations.accept(selfInvite.token, testUsers.trainerA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true }), error => error.status === 422);
 
   fx.invitations.accept(invite.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
-  const second = fx.invitations.create(testUsers.trainerB.id);
+  const second = fx.invitations.create(testUsers.trainerB.id, { clientName: 'Rahul' });
   assert.throws(() => fx.invitations.accept(second.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true }), error => error.code === 'ALREADY_LINKED');
   fx.store.close();
 
@@ -67,7 +67,7 @@ test('acceptance validates consent, expiry, self-linking, and one active trainer
 
 test('ending immediately removes trainer access while preserving the client archive and requires a fresh invite to rejoin', () => {
   const fx = fixture();
-  const invite = fx.invitations.create(testUsers.trainerA.id);
+  const invite = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
   const relationship = fx.invitations.accept(invite.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
   assert.equal(fx.workspaces.get(testUsers.trainerA, relationship.id).relationship.status, 'active');
   const ended = fx.relationships.end(testUsers.clientA, relationship.id, relationship.version);
@@ -76,7 +76,7 @@ test('ending immediately removes trainer access while preserving the client arch
   assert.equal(fx.workspaces.get(testUsers.clientA, relationship.id).relationship.status, 'ended');
   assert.equal(fx.invitations.accept(invite.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true }).status, 'ended');
 
-  const fresh = fx.invitations.create(testUsers.trainerA.id);
+  const fresh = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
   const rejoined = fx.invitations.accept(fresh.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
   assert.notEqual(rejoined.id, relationship.id);
   assert.equal(rejoined.status, 'active');
@@ -98,9 +98,9 @@ test('trainer capability is independent of administration and bootstrap exposes 
 test('disabled trainers invalidate pending invitations and invitation retries never reveal the token', () => {
   const fx = fixture();
   const mutationId = '44444444-4444-4444-8444-444444444444';
-  const issued = fx.invitations.create(testUsers.trainerA.id, mutationId);
+  const issued = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul', mutationId });
   assert.ok(issued.token);
-  const replay = fx.invitations.create(testUsers.trainerA.id, mutationId);
+  const replay = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul', mutationId });
   assert.equal(replay.linkUnavailable, true);
   assert.equal('token' in replay, false);
   fx.identities.users.get(testUsers.trainerA.id).disabled = true;
@@ -111,7 +111,7 @@ test('disabled trainers invalidate pending invitations and invitation retries ne
 
 test('used invitation preview opens only the authenticated recipient’s existing relationship', () => {
   const fx = fixture();
-  const invite = fx.invitations.create(testUsers.trainerA.id);
+  const invite = fx.invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
   const accepted = fx.invitations.accept(invite.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
   assert.deepEqual(fx.invitations.preview(invite.token, testUsers.clientA.id), { relationshipId: accepted.id });
   for (const recipient of [undefined, testUsers.clientB.id, testUsers.trainerA.id, testUsers.trainerB.id]) {
@@ -119,5 +119,38 @@ test('used invitation preview opens only the authenticated recipient’s existin
   }
   fx.relationships.end(testUsers.clientA, accepted.id, accepted.version);
   assert.deepEqual(fx.invitations.preview(invite.token, testUsers.clientA.id), { relationshipId: accepted.id });
+  fx.store.close();
+});
+
+test('the trainer names each invitation and sees who really joined, only while coaching is active', () => {
+  const fx = fixture();
+  const trainer = testUsers.trainerA.id;
+  for (const clientName of [undefined, '', '   ', 42, 'x'.repeat(61)]) {
+    assert.throws(() => fx.invitations.create(trainer, { clientName }), error => error.status === 422 && 'clientName' in error.fields);
+  }
+  assert.equal(fx.invitations.list(trainer).length, 0);
+  const invite = fx.invitations.create(trainer, { clientName: '  Rahul   from gym ' });
+  assert.equal(invite.clientName, 'Rahul from gym');
+  const listed = () => fx.invitations.list(trainer).find(item => item.id === invite.id);
+  assert.deepEqual([listed().clientName, listed().state, listed().joinedName], ['Rahul from gym', 'pending', null]);
+  assert.equal(JSON.stringify(fx.invitations.preview(invite.token)).includes('Rahul'), false, 'the typed name is private to the trainer');
+
+  const joined = fx.invitations.accept(invite.token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
+  assert.equal(JSON.stringify(joined).includes('Rahul'), false);
+  assert.deepEqual([listed().clientName, listed().state, listed().joinedName], ['Rahul from gym', 'accepted', testUsers.clientA.name]);
+  fx.relationships.end(testUsers.clientA, joined.id, joined.version);
+  assert.deepEqual([listed().clientName, listed().joinedName], ['Rahul from gym', null]);
+  fx.store.close();
+});
+
+test('invitations made before names existed can be named, by their own trainer only', () => {
+  const fx = fixture();
+  fx.store.db.prepare("INSERT INTO invitations (id, trainer_id, token_hash, created_at, expires_at) VALUES ('old','trainer-a','h','2026-09-06T06:30:00.000Z','2026-09-13T06:30:00.000Z')").run();
+  assert.equal(fx.invitations.list(testUsers.trainerA.id)[0].clientName, null);
+  assert.throws(() => fx.invitations.rename(testUsers.trainerB.id, 'old', 'Priya'), error => error.status === 404);
+  assert.throws(() => fx.invitations.rename(testUsers.clientA.id, 'old', 'Priya'), error => error.status === 403);
+  assert.throws(() => fx.invitations.rename(testUsers.trainerA.id, 'old', ' '), error => error.status === 422);
+  assert.deepEqual(fx.invitations.rename(testUsers.trainerA.id, 'old', 'Priya'), { id: 'old', clientName: 'Priya' });
+  assert.equal(fx.invitations.list(testUsers.trainerA.id)[0].clientName, 'Priya');
   fx.store.close();
 });

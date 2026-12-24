@@ -10,6 +10,12 @@ export const CONSENT_TEXT = 'I agree to share my existing workout and weight his
 const hashToken = token => crypto.createHash('sha256').update(String(token || ''), 'utf8').digest('hex');
 const invitationState = (row, now) => row.accepted_by ? 'accepted' : row.revoked_at ? 'revoked' : Date.parse(row.expires_at) <= now.getTime() ? 'expired' : 'pending';
 
+function clientNameOf(value) {
+  const name = typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
+  if (!name || name.length > 60) throw new HttpError(422, 'VALIDATION_ERROR', 'Enter the client’s name, up to 60 characters', { clientName: 'must be 1–60 characters' });
+  return name;
+}
+
 function relationship(row) {
   if (!row) return null;
   return {
@@ -27,15 +33,17 @@ export function invitationService(store, { config, now = () => new Date() } = {}
       const row = store.db.prepare('SELECT * FROM invitations WHERE token_hash = ?').get(tokenHash);
       return !!row && invitationState(row, now()) === 'pending' && trainerActive(row.trainer_id);
     },
-    create(trainerId, mutationId = null) {
+    create(trainerId, { clientName, mutationId = null } = {}) {
       requireTrainer(store.assertAccount(trainerId), config.trainerIds);
       const profile = store.db.prepare('SELECT user_id FROM trainer_profiles WHERE user_id = ?').get(trainerId);
       if (!profile) throw new HttpError(409, 'PROFILE_REQUIRED', 'Complete trainer settings before inviting a client');
+      const name = clientNameOf(clientName);
+      const hash = requestHash({ clientName: name });
       if (mutationId) {
         uuid(mutationId, 'mutationId');
         const receipt = store.db.prepare('SELECT * FROM mutation_receipts WHERE actor_id = ? AND mutation_id = ?').get(trainerId, mutationId);
         if (receipt) {
-          if (receipt.operation !== 'invitation.create' || receipt.request_hash !== requestHash({})) throw new HttpError(409, 'IDEMPOTENCY_CONFLICT', 'This operation ID was already used with different data');
+          if (receipt.operation !== 'invitation.create' || receipt.request_hash !== hash) throw new HttpError(409, 'IDEMPOTENCY_CONFLICT', 'This operation ID was already used with different data');
           return JSON.parse(receipt.response_json);
         }
       }
@@ -44,15 +52,25 @@ export function invitationService(store, { config, now = () => new Date() } = {}
       const createdAt = now().toISOString();
       const expiresAt = new Date(now().getTime() + 7 * 86_400_000).toISOString();
       store.transaction(() => {
-        store.db.prepare('INSERT INTO invitations (id, trainer_id, token_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)').run(id, trainerId, hashToken(token), createdAt, expiresAt);
-        if (mutationId) store.db.prepare(`INSERT INTO mutation_receipts(actor_id,mutation_id,operation,resource_id,request_hash,response_json,created_at) VALUES (?,?,?,?,?,?,?)`).run(trainerId, mutationId, 'invitation.create', id, requestHash({}), JSON.stringify({ id, createdAt, expiresAt, linkUnavailable: true }), createdAt);
+        store.db.prepare('INSERT INTO invitations (id, trainer_id, token_hash, created_at, expires_at, client_name) VALUES (?, ?, ?, ?, ?, ?)').run(id, trainerId, hashToken(token), createdAt, expiresAt, name);
+        if (mutationId) store.db.prepare(`INSERT INTO mutation_receipts(actor_id,mutation_id,operation,resource_id,request_hash,response_json,created_at) VALUES (?,?,?,?,?,?,?)`).run(trainerId, mutationId, 'invitation.create', id, hash, JSON.stringify({ id, createdAt, expiresAt, linkUnavailable: true }), createdAt);
       })();
-      return { id, token, createdAt, expiresAt };
+      return { id, token, clientName: name, createdAt, expiresAt };
     },
     list(trainerId) {
       requireTrainer(store.assertAccount(trainerId), config.trainerIds);
-      return store.db.prepare('SELECT * FROM invitations WHERE trainer_id = ? ORDER BY created_at DESC').all(trainerId)
-        .map(row => ({ id: row.id, state: invitationState(row, now()), createdAt: row.created_at, expiresAt: row.expires_at, acceptedAt: row.accepted_at, acceptedBy: row.accepted_by }));
+      // A client's account name is shown only while they share with this trainer.
+      return store.db.prepare(`SELECT i.*, r.client_id AS active_client FROM invitations i
+        LEFT JOIN client_relationships r ON r.id = i.relationship_id AND r.status = 'active'
+        WHERE i.trainer_id = ? ORDER BY i.created_at DESC`).all(trainerId)
+        .map(row => ({ id: row.id, state: invitationState(row, now()), createdAt: row.created_at, expiresAt: row.expires_at, acceptedAt: row.accepted_at, acceptedBy: row.accepted_by, clientName: row.client_name, joinedName: (row.active_client && store.identities?.findUser?.(row.active_client)?.name) || null }));
+    },
+    rename(trainerId, invitationId, clientName) {
+      requireTrainer(store.assertAccount(trainerId), config.trainerIds);
+      const name = clientNameOf(clientName);
+      const changed = store.db.prepare('UPDATE invitations SET client_name = ? WHERE id = ? AND trainer_id = ?').run(name, String(invitationId || ''), trainerId).changes;
+      if (!changed) throw new HttpError(404, 'NOT_FOUND', 'Invitation not found');
+      return { id: invitationId, clientName: name };
     },
     preview(token, recipientId = null) {
       const row = store.db.prepare(`SELECT i.*, p.display_name, p.business_time_zone
@@ -68,6 +86,13 @@ export function invitationService(store, { config, now = () => new Date() } = {}
         consentVersion: CONSENT_VERSION,
         consentText: CONSENT_TEXT
       };
+    },
+    // What the trainer is told: the name they typed, and the account when it differs.
+    joinedMessage(relationshipId) {
+      const row = store.db.prepare('SELECT i.client_name, r.client_id FROM client_relationships r JOIN invitations i ON i.relationship_id = r.id WHERE r.id = ?').get(relationshipId);
+      const account = store.identities?.findUser?.(row.client_id)?.name || 'A new client';
+      const typed = row.client_name || account;
+      return `${typed} joined your coaching${typed.toLowerCase() === account.trim().toLowerCase() ? '' : ` as ${account}`}.`;
     },
     revoke(trainerId, invitationId) {
       requireTrainer(store.assertAccount(trainerId), config.trainerIds);

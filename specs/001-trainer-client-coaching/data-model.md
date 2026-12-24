@@ -18,7 +18,7 @@ Operational bounds: names 1–100 characters, notes/responses at most 4,000 char
 
 ## Invitation and SignupAdmission
 
-- Invitation: `id`, `trainerId`, unique `tokenHash`, `createdAt`, `expiresAt`, nullable `revokedAt`, `acceptedBy`, `acceptedAt`, `relationshipId`.
+- Invitation: `id`, `trainerId`, unique `tokenHash`, `createdAt`, `expiresAt`, nullable `revokedAt`, `acceptedBy`, `acceptedAt`, `relationshipId`, `clientName` (typed by the trainer, never shown to the client).
 - Expiry is creation plus seven 24-hour days. Store no reusable plaintext token. Return the share link once; if lost, create another invitation and optionally revoke the old one.
 - State is derived: pending, expired, revoked, or accepted. Pending can become revoked or accepted. An accepted invitation cannot be reused to create another relationship.
 - A repeat acceptance by `acceptedBy` returns the original relationship, including its ended status; it never reactivates it. Others receive a generic invalid-invite response.

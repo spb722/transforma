@@ -13,7 +13,7 @@ function fixture() {
   const identities = identityAuthority(); const store = openCoachingDb({ dataDir: tempCoachingData(), identities });
   const now = fixedClock(); const config = { trainerIds: new Set([testUsers.trainerA.id, testUsers.trainerB.id]) };
   profileService(store, { config, now }).save(testUsers.trainerA.id, { expectedVersion: 0, displayName: 'Coach', businessTimeZone: 'Asia/Kolkata' });
-  const invites = invitationService(store, { config, now }); const token = invites.create(testUsers.trainerA.id).token;
+  const invites = invitationService(store, { config, now }); const token = invites.create(testUsers.trainerA.id, { clientName: 'Rahul' }).token;
   const relationship = invites.accept(token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
   const occurrences = occurrenceService(store, { now });
   const plans = planService(store, { now, validateContent: (kind, value) => kind === 'workout' ? validateWorkoutContent(value) : value, afterPublish: occurrences.reconcile, afterRemove: occurrences.removeAssignment });
@@ -97,7 +97,7 @@ test('restart catch-up materializes downtime dates and restores a rolling 28-day
   const identities = identityAuthority(); const store = openCoachingDb({ dataDir: tempCoachingData(), identities });
   let instant = new Date('2026-09-07T06:30:00Z'); const now = () => new Date(instant); const config = { trainerIds: new Set([testUsers.trainerA.id]) };
   profileService(store, { config, now }).save(testUsers.trainerA.id, { expectedVersion: 0, displayName: 'Coach', businessTimeZone: 'Asia/Kolkata' });
-  const invitations = invitationService(store, { config, now }); const relationship = invitations.accept(invitations.create(testUsers.trainerA.id).token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
+  const invitations = invitationService(store, { config, now }); const relationship = invitations.accept(invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' }).token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true });
   const occurrences = occurrenceService(store, { now }); const plans = planService(store, { now, validateContent: (_kind, value) => validateWorkoutContent(value), afterPublish: occurrences.reconcile });
   const published = plans.publish(testUsers.trainerA.id, { relationshipId: relationship.id, kind: 'workout', expectedVersion: 0, content: workout });
   const toMove = store.db.prepare("SELECT * FROM workout_occurrences WHERE assignment_id=? AND scheduled_date='2026-09-09'").get(published.id);

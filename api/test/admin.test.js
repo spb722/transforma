@@ -140,10 +140,14 @@ test('a removed trainer loses client data and invitations at once; the client ke
   const admin = (await api.login()).cookie;
   const trainer = memberCookie(testUsers.trainerA), client = memberCookie(testUsers.clientA);
   const ok = async (route, options) => { const res = await api.call(route, options); assert.ok(res.status < 300, `${route}: ${JSON.stringify(res.data)}`); return res.data.data; };
-  const invite = async key => (await ok('/api/coaching/invitations', { cookie: trainer, body: { mutationId: testMutationId(key) } })).shareUrl.split('/').pop();
+  const invite = async key => (await ok('/api/coaching/invitations', { cookie: trainer, body: { mutationId: testMutationId(key), clientName: 'Rahul' } })).shareUrl.split('/').pop();
   await ok('/api/coaching/profile', { cookie: trainer, method: 'PUT', body: { mutationId: testMutationId('adm-profile'), expectedVersion: 0, displayName: 'Coach', businessTimeZone: 'UTC' } });
   const accepted = await ok('/api/coaching/invitations/accept', { cookie: client, body: { mutationId: testMutationId('adm-accept'), token: await invite('adm-inv-1'), consentVersion: 1, confirmSharing: true } });
   const pending = await invite('adm-inv-2');
+  const list = async () => (await ok('/api/coaching/invitations', { cookie: trainer })).items;
+  const open = (await list()).find(item => item.state === 'pending');
+  await ok('/api/coaching/invitations/name', { cookie: trainer, body: { mutationId: testMutationId('adm-name'), invitationId: open.id, clientName: 'Priya' } });
+  assert.equal((await list()).find(item => item.id === open.id).clientName, 'Priya');
   const workspace = `/api/coaching/workspace?relationshipId=${accepted.id}`;
   const publish = key => ({ cookie: trainer, body: { mutationId: testMutationId(key), relationshipId: accepted.id, kind: 'diet', expectedVersion: 0, content: { name: 'Diet', meals: [] } } });
   await ok(workspace, { cookie: trainer });

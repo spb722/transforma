@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { tempCoachingData, identityAuthority, testUsers, testMutationId } from './coaching-helpers.mjs';
 import { openCoachingDb } from '../coaching/db.js';
 import { relationshipHandlers } from '../coaching/routes.js';
+import { profileService } from '../coaching/profiles.js';
+import { invitationService, CONSENT_VERSION } from '../coaching/invitations.js';
 
 function fixture(overrides = {}) {
   const store = openCoachingDb({ dataDir: tempCoachingData(), identities: identityAuthority() });
@@ -10,11 +12,11 @@ function fixture(overrides = {}) {
   store.db.prepare("INSERT INTO weekly_check_ins VALUES ('check','rel','2026-09-07','all',NULL,NULL,'',1,'2026-09-07','2026-09-07')").run();
   const sent = [];
   const handlers = relationshipHandlers({
-    store, config: { trainerIds: new Set([testUsers.trainerA.id]) }, notify: (userId, news) => sent.push([userId, news]),
+    store, config: { trainerIds: new Set([testUsers.trainerA.id]) }, notify: (...news) => sent.push(news),
     plans: { publish: () => ({ id: 'plan' }) }, checkIns: { respond: () => ({ id: 'reply' }) }, fees: { create: () => ({ id: 'fee' }) }, ...overrides
   });
   const call = (route, body) => handlers[route]({ user: testUsers.trainerA, body: { mutationId: testMutationId(route + JSON.stringify(body)), ...body } });
-  return { store, sent, call };
+  return { store, sent, call, handlers };
 }
 
 test('the client hears about a new plan, diet, reply and fee', () => {
@@ -39,5 +41,29 @@ test('nothing is sent when saving fails', () => {
   const { store, sent, call } = fixture({ fees: { create: () => { throw new Error('no'); } } });
   assert.throws(() => call('POST /api/coaching/fees', { relationshipId: 'rel' }));
   assert.deepEqual(sent, []);
+  store.close();
+});
+
+test('the trainer hears once when a client joins, by the name they typed and the account that joined', () => {
+  const store = openCoachingDb({ dataDir: tempCoachingData(), identities: identityAuthority() });
+  const config = { trainerIds: new Set([testUsers.trainerA.id]) };
+  profileService(store, { config }).save(testUsers.trainerA.id, { expectedVersion: 0, displayName: 'Coach', businessTimeZone: 'UTC' });
+  const invitations = invitationService(store, { config });
+  const { sent, handlers } = fixture({ store, config, invitations });
+  const accept = (user, token, key, confirmSharing = true) => handlers['POST /api/coaching/invitations/accept']({ user, body: { mutationId: testMutationId(key), token, consentVersion: CONSENT_VERSION, confirmSharing } });
+  const { token } = invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' });
+  assert.throws(() => accept(testUsers.clientA, token, 'no-consent', false));
+  assert.deepEqual(sent, [], 'a refused join is not news');
+  accept(testUsers.clientA, token, 'join');
+  const expected = [[testUsers.trainerA.id, 'joined', 'Rahul joined your coaching as Client A.']];
+  assert.deepEqual(sent, expected);
+  accept(testUsers.clientA, token, 'join');        // the same request again
+  accept(testUsers.clientA, token, 'opened-again'); // the same person reopening the link
+  assert.throws(() => accept(testUsers.clientB, token, 'someone-else'));
+  assert.deepEqual(sent, expected);
+
+  const same = invitations.create(testUsers.trainerA.id, { clientName: 'client b' });
+  accept(testUsers.clientB, same.token, 'join-b');
+  assert.equal(sent[1][2], 'client b joined your coaching.');
   store.close();
 });
