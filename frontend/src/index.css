@@ -771,6 +771,46 @@ h4.sec{
 .exmedia.compact img{height:120px}
 .exmedia.mini img{height:84px}
 
+/* An exercise in 3D (Lift3D.jsx): the picture, then what to look at in it. The picture is always
+   square and on white, in both themes, because the coaching marks are drawn for that. */
+.lift3d{margin-bottom:12px;background:var(--surface)}
+.lift3d-view{background:#fff}
+.lift3d-stage{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto}
+.lift3d.brief .lift3d-stage{max-width:320px}
+.lift3d-stage>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lift3d-stage>img{object-fit:contain}
+/* sideways turns the model, up and down still scrolls the page */
+.lift3d-stage>canvas{touch-action:pan-y;cursor:grab}
+.lift3d-stage>canvas:active{cursor:grabbing}
+.lift3d-stage>.lift3d-ink{pointer-events:none}
+.lift3d-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.lift3d-steps button{
+  min-height:48px;min-width:0;padding:4px 3px;border:0;border-top:3px solid transparent;
+  background:var(--surface-2);color:var(--label-2);font-size:12px;font-weight:600;line-height:1.15;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow-wrap:anywhere;
+}
+.lift3d-steps button.on{background:var(--surface);color:var(--label);border-color:var(--acc)}
+.lift3d-steps button.on b{color:var(--acc-text)}
+.lift3d-cue{
+  min-height:52px;padding:8px 12px;display:flex;align-items:center;justify-content:center;
+  text-align:center;font-size:15px;font-weight:600;line-height:1.2;text-wrap:balance;
+}
+.lift3d-work{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 12px 14px;font-size:12px;line-height:1.15;color:var(--label-2)}
+.lift3d-work>div{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;min-width:0;overflow-wrap:anywhere}
+.lift3d-work i{height:5px;background:var(--surface-3)}
+.lift3d-work i b{display:block;height:100%;background:var(--red);transform-origin:left}
+.lift3d-acts{display:flex;gap:2px}
+.lift3d-acts .seg-block{flex:2;min-width:0}
+/* not in capitals: three words and a button have to fit on a phone in every language */
+.lift3d-acts button{min-height:44px;padding:6px 4px;letter-spacing:0;text-transform:none;font-size:13px;min-width:0}
+.lift3d-acts>button{
+  flex:1;border:0;background:var(--surface-2);color:var(--label);font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.lift3d-acts .seg-block>button:not(.on){background:var(--surface-2)}
+.lift3d-acts>.lift3d-min{flex:0 0 44px;padding:0}
+.lift3d button:disabled{opacity:1;cursor:default}
+
 .sethead{
   display:flex;align-items:center;gap:4px;padding:0 0 6px;
   font-size:11px;color:var(--label-3);font-weight:500;text-transform:uppercase;letter-spacing:.045em;
@@ -1158,5 +1198,6 @@ h4.sec{
   #timer.rest{flex-direction:row;align-items:center;gap:14px}
   #timer.rest .head{flex:1;min-width:0}
   .exmedia img{height:380px}
+  .lift3d.brief .lift3d-stage{max-width:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
 }
