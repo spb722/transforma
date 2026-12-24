@@ -9,7 +9,7 @@
 .workout-details-exercises h3 { margin: 0 0 8px; }
 .workout-details-rest { color: var(--label-2); margin: 0 0 12px; }
 .workout-details-sets { list-style: none; padding: 0; display: grid; gap: 4px; }
-.workout-details-sets li { display: flex; justify-content: space-between; gap: 20px; background: var(--surface-2); padding: 10px 12px; border-radius: 6px; }
+.workout-details-sets li { display: flex; justify-content: space-between; gap: 20px; background: var(--surface-2); padding: 10px 12px; border-radius:var(--r); }
 .workout-details-sets li > span { flex-shrink: 0; color: var(--label-2); }
 .workout-details-sets strong { text-align: right; overflow-wrap: anywhere; }
 .workout-details-notes { white-space: pre-wrap; line-height: 1.5; margin: 12px 0 0; }

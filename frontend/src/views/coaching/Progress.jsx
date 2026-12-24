@@ -73,7 +73,7 @@ export default function Progress({ mode }) {
       <option value="4">4 weeks</option><option value="12">12 weeks</option><option value="24">24 weeks</option>
     </select>
     <Button onClick={() => setRetry(value => value + 1)}>Refresh</Button>
-    <Button onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>
+    <Button icon="chevronLeft" onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>
   </div>}>
     {error && <div className="coaching-error" role="alert"><p>{error}</p><div className="coaching-actions"><Button onClick={() => setRetry(value => value + 1)}>Try again</Button></div></div>}
     {!data ? !error && <section className="coaching-panel" role="status" aria-label="Loading progress" style={{ display: 'grid', gap: 10 }}>

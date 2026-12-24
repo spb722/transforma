@@ -20,7 +20,7 @@
 }
 
 @media(max-width:600px){
-  .coaching-fee-dates{grid-template-columns:1fr}
+  .coaching-fee-dates{grid-template-columns:1fr;gap:20px}
 }
 @media(min-width:1440px){
   .coaching-fees{grid-template-columns:repeat(2,minmax(0,1fr))}

@@ -84,7 +84,7 @@ function FeeView({ mode }) {
       title="Fees"
       eyebrow={(mode === 'trainer' && workspace?.client?.name) || 'Coaching'}
       action={
-        <Button onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>
+        <Button icon="chevronLeft" onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>
       }
     >
       {loadError && (

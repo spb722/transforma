@@ -106,7 +106,7 @@ export default function ClientWorkspace({ mode }) {
   // A client's own page is not titled with their own name.
   const title = trainer ? workspace?.client?.name || 'Client workspace' : 'Your coaching'
   const eyebrow = trainer ? 'Client workspace' : workspace?.trainer?.displayName ? `With ${workspace.trainer.displayName}` : 'Coaching'
-  return <CoachingShell mode={mode} title={title} eyebrow={eyebrow} action={<Button onClick={() => nav(trainer ? '/studio' : '/coaching')}>Back</Button>}>
+  return <CoachingShell mode={mode} title={title} eyebrow={eyebrow} action={<Button icon="chevronLeft" onClick={() => nav(trainer ? '/studio' : '/coaching')}>Back</Button>}>
     {workspaceError && <section className="coaching-panel">
       <p className="coaching-error" role="alert">{loadProblem(workspaceError) || 'Could not load this page.'}</p>
       {workspace && <p className="coaching-muted">Showing what was last loaded. It may be out of date.</p>}

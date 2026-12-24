@@ -61,7 +61,7 @@ function ClientDietEditor({ relationshipId }) {
   })
   const unsent = draft.dirty && (!status || status === sentStatus)
 
-  return <CoachingShell mode="trainer" title="Diet plan" eyebrow={workspace?.client?.name || 'Client'} action={<Button onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
+  return <CoachingShell mode="trainer" title="Diet plan" eyebrow={workspace?.client?.name || 'Client'} action={<Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
     <section className="coaching-panel">
       {workspace ? <>
         <DietPlanEditor value={draft.value} onChange={draft.edit} />
