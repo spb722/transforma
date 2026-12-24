@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Exercises in 3D
+
+Eleven common exercises (bench press, squat, both deadlifts, row, overhead press, curl, lateral
+raise, pull-up, push-up, triceps pushdown) open as a 3D lifter you can turn. **Learn** stops at four
+steps and shows where, how far and at what angle; **Watch** plays normal speed. Working muscles turn
+red as a teaching guide, not a measurement. Everything else, and any browser without 3D, keeps its
+animation. How to add one: `docs/3d-exercises.md`.
+
 ### The AI Coach
 
 transforma could always progress a plan. It could never *write* one, and it never looked at the
