@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
+import JoinAlerts from '../../components/coaching/JoinAlerts.jsx'
 import Icon from '../../components/Icon.jsx'
 import { Button, EmptyState, SkeletonRow } from '../../components/ui.jsx'
 import { attentionReasons, sortClients } from '../../lib/coaching/attention.js'
@@ -68,6 +69,7 @@ export default function TrainerHome() {
   return <CoachingShell mode="trainer" title="Client overview" eyebrow="Trainer Studio" action={<Button variant="primary" icon="plus" onClick={() => nav(needsSetup ? '/studio/settings?next=invite' : '/studio/invitations')}>{needsSetup ? 'Set up and invite' : 'Invite client'}</Button>}>
     {error && <div className="coaching-error" role="alert"><p>{error}</p>{overview && <p>Showing the last loaded overview. It may be out of date.</p>}<div className="coaching-actions"><Button disabled={state.loading} onClick={() => setRetry(value => value + 1)}>Try again</Button></div></div>}
     {needsSetup && <div className="coaching-banner"><div><strong>Complete your studio profile</strong><p>Set your business name, time zone and optional WhatsApp number before inviting clients.</p></div></div>}
+    {bootstrap?.trainerProfile && <JoinAlerts />}
     <div className="coaching-stat-grid">
       <article><span>Active clients</span><strong>{overview?.items?.length ?? '—'}</strong></article>
       <article><span>Training today</span><strong>{overview ? count('training') : '—'}</strong></article>

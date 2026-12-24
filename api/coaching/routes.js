@@ -49,7 +49,7 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'GET /api/coaching/bootstrap': ({ user }) => workspaces.bootstrap(requireUser(user)),
     'PUT /api/coaching/profile': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds); return mutate(user,body,'profile.save',()=>profiles.save(user.id,body),()=>config.trainerIds.has(user.id)); },
     'POST /api/coaching/invitations': ({ user, body }) => {
-      const invitation = invitations.create(requireUser(user).id, body.mutationId);
+      const invitation = invitations.create(requireUser(user).id, body);
       if (invitation.linkUnavailable) return { created: false, data: invitation };
       return { created: true, data: { ...invitation, shareUrl: `${config.origin}/#/join/${invitation.token}` } };
     },
@@ -60,7 +60,15 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
       return invitations.preview(body.token, user?.id);
     },
     'POST /api/coaching/invitations/revoke': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'invitation.revoke',()=>invitations.revoke(user.id,body.invitationId),()=>!!store.db.prepare('SELECT id FROM invitations WHERE id=? AND trainer_id=?').get(body.invitationId,user.id)); },
-    'POST /api/coaching/invitations/accept': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'invitation.accept',()=>invitations.accept(body.token,user.id,body)); },
+    'POST /api/coaching/invitations/name': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'invitation.name',()=>invitations.rename(user.id,body.invitationId,body.clientName),()=>!!store.db.prepare('SELECT id FROM invitations WHERE id=? AND trainer_id=?').get(body.invitationId,user.id)); },
+    'POST /api/coaching/invitations/accept': ({ user, body }) => {
+      user = requireUser(user);
+      // Reopening a used link succeeds too, but only the first join is news to the trainer.
+      const firstJoin = invitations.canAdmitHash(invitations.hashToken(body.token));
+      const joined = mutate(user, body, 'invitation.accept', () => invitations.accept(body.token, user.id, body));
+      if (firstJoin) notify(joined.trainerId, 'joined', invitations.joinedMessage(joined.id));
+      return joined;
+    },
     'POST /api/coaching/relationships/end': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'relationship.end',()=>relationships.end(user,body.relationshipId,body.expectedVersion)); },
     'GET /api/coaching/overview': ({ user }) => workspaces.overview(requireUser(user)),
     'GET /api/coaching/contact': ({ user, url }) => contacts.get(requireUser(user),url.searchParams.get('relationshipId')),

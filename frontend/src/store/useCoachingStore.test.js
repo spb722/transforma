@@ -60,6 +60,35 @@ describe('own coaching refresh', () => {
   })
 })
 
+describe('page refresh', () => {
+  const store = () => useCoachingStore.getState()
+  beforeEach(() => {
+    vi.useFakeTimers()
+    globalThis.window = Object.assign(new EventTarget(), { setInterval, clearInterval })
+    globalThis.document = Object.assign(new EventTarget(), { visibilityState: 'visible' })
+  })
+  afterEach(() => { store().stopRevalidation(); vi.useRealTimers(); delete globalThis.window; delete globalThis.document })
+
+  it('checks every 30 seconds and on coming back, rests while hidden, and stops with the page', async () => {
+    const load = vi.fn(async () => {})
+    store().startRevalidation(load)
+    await vi.advanceTimersByTimeAsync(30_000)
+    expect(load).toHaveBeenCalledTimes(1)
+    document.visibilityState = 'hidden'
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(load).toHaveBeenCalledTimes(1)
+    document.visibilityState = 'visible'
+    document.dispatchEvent(new Event('visibilitychange'))
+    expect(load).toHaveBeenCalledTimes(2)
+    store().stopRevalidation()
+    document.dispatchEvent(new Event('visibilitychange'))
+    window.dispatchEvent(new Event('focus'))
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+})
+
 describe('coaching response ownership', () => {
   let values
   beforeEach(() => {

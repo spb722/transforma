@@ -180,8 +180,10 @@ reference and is not the application served by Compose.
 
 ## 7. Notifications
 
-transforma can push two kinds of alert to your phone/desktop, even when the app isn't open:
-rest-timer-over, and a reminder on days you have a workout planned but haven't logged one yet.
+transforma can push alerts to your phone/desktop, even when the app isn't open: rest-timer-over, a
+reminder on days you have a workout planned but haven't logged one yet, coaching updates for clients,
+and "a client joined" for trainers (this one shows the client's name on the lock screen). On an
+iPhone, alerts need iOS 16.4 or newer and the app added to the home screen.
 Turn it on per-profile in **Settings → Notifications** (requires a signed-in passkey profile and
 HTTPS — see section 3).
 

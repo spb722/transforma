@@ -13,7 +13,7 @@ function fixture() {
   const config = { trainerIds: new Set([testUsers.trainerA.id]) }
   profileService(store, { config, now }).save(testUsers.trainerA.id, { expectedVersion: 0, displayName: 'Care Studio', businessTimeZone: 'Asia/Kolkata' })
   const invitations = invitationService(store, { config, now })
-  const rel = invitations.accept(invitations.create(testUsers.trainerA.id).token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true })
+  const rel = invitations.accept(invitations.create(testUsers.trainerA.id, { clientName: 'Rahul' }).token, testUsers.clientA.id, { consentVersion: CONSENT_VERSION, confirmSharing: true })
   const checkIns = checkInService(store, { now }), handlers = relationshipHandlers({ checkIns })
   return { store, rel, checkIns, handlers, now }
 }
