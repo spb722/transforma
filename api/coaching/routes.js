@@ -65,8 +65,8 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'GET /api/coaching/plan-sources': ({ user, url }) => plans.sources(requireTrainer(requireUser(user),config.trainerIds).id, { kind: url.searchParams.get('kind') || 'workout', limit: url.searchParams.get('limit') }),
     'POST /api/coaching/templates': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'template.create',()=>templates.create(user.id,body),receipt=>!!store.db.prepare('SELECT id FROM plan_templates WHERE id=? AND trainer_id=?').get(receipt.resource_id,user.id)); },
     'PUT /api/coaching/templates': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'template.update',()=>templates.update(user.id,body),()=>!!store.db.prepare('SELECT id FROM plan_templates WHERE id=? AND trainer_id=?').get(body.templateId,user.id)); },
-    'POST /api/coaching/plans/publish': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'plan.publish',()=>plans.publish(user.id,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
-    'POST /api/coaching/plans/remove': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'plan.remove',()=>plans.remove(user.id,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
+    'POST /api/coaching/plans/publish': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'plan.publish',()=>plans.publish(user.id,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
+    'POST /api/coaching/plans/remove': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'plan.remove',()=>plans.remove(user.id,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
     'POST /api/coaching/occurrences/create': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'occurrence.create',()=>occurrences.create(user,body),receipt=>currentOccurrenceReplay(user,receipt.resource_id)(receipt)); },
     'POST /api/coaching/occurrences/move': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'occurrence.move',()=>occurrences.move(user,body.occurrenceId,body.expectedVersion,body.scheduledDate),currentOccurrenceReplay(user,body.occurrenceId)); },
     'POST /api/coaching/occurrences/reset': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'occurrence.reset',()=>occurrences.reset(user,body.occurrenceId,body.expectedVersion),currentOccurrenceReplay(user,body.occurrenceId)); },
@@ -102,7 +102,8 @@ export function coachingRoutes({ handlers = {}, json, readBody, readSession, con
     routes[key] = async (req, res) => {
       try {
         if (req.method !== 'GET') validateMutationRequest(req, { origin: config.origin, maxBytes: config.maxBodyBytes });
-        const user = readSession(req);
+        const session = readSession(req);
+        const user = session && { ...session, trainer: config.trainerIds.has(session.id) };
         const body = req.method === 'GET' ? {} : await readBody(req, config.maxBodyBytes);
         const data = await handler({ req, user, body, url: new URL(req.url, 'http://local') });
         json(res, data?.created ? 201 : 200, { data: data?.data ?? data, serverTime: new Date().toISOString() });

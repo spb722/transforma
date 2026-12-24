@@ -1,8 +1,7 @@
 /* Phase 1: register the two accounts with real passkeys, and prove sign-in works.
  *
- * Trainer capability comes from the TRAINER_UIDS environment variable, which the API reads at
- * boot — so this phase only creates the accounts and reports their uids. Granting the trainer
- * role and restarting the API is a separate, deliberate step.
+ * This phase only creates the accounts and reports their uids. Granting the trainer role is a
+ * separate, deliberate step: the Trainer switch on the admin page, or e2e/grant-trainer.sh.
  */
 import fs from 'node:fs';
 import { launch, newIdentity, register, signIn, apiCall, ok, exportCredentials } from './lib.mjs';

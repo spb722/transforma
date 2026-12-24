@@ -20,11 +20,12 @@ function relationship(row) {
 }
 
 export function invitationService(store, { config, now = () => new Date() } = {}) {
+  const trainerActive = id => !!store.identities?.isEnabled?.(id) && config.trainerIds.has(id);
   const service = {
     hashToken,
     canAdmitHash(tokenHash) {
       const row = store.db.prepare('SELECT * FROM invitations WHERE token_hash = ?').get(tokenHash);
-      return !!row && invitationState(row, now()) === 'pending' && !!store.identities?.isEnabled?.(row.trainer_id);
+      return !!row && invitationState(row, now()) === 'pending' && trainerActive(row.trainer_id);
     },
     create(trainerId, mutationId = null) {
       requireTrainer(store.assertAccount(trainerId), config.trainerIds);
@@ -60,7 +61,7 @@ export function invitationService(store, { config, now = () => new Date() } = {}
         const owned = store.db.prepare('SELECT id FROM client_relationships WHERE id = ? AND client_id = ?').get(row.relationship_id, recipientId);
         if (owned) return { relationshipId: owned.id };
       }
-      if (!row || invitationState(row, now()) !== 'pending' || !store.identities?.isEnabled?.(row.trainer_id)) throw new HttpError(404, 'INVITATION_UNAVAILABLE', 'This invitation is unavailable. Ask the trainer for a new link.');
+      if (!row || invitationState(row, now()) !== 'pending' || !trainerActive(row.trainer_id)) throw new HttpError(404, 'INVITATION_UNAVAILABLE', 'This invitation is unavailable. Ask the trainer for a new link.');
       return {
         trainer: { id: row.trainer_id, displayName: row.display_name, businessTimeZone: row.business_time_zone },
         expiresAt: row.expires_at,
@@ -82,7 +83,7 @@ export function invitationService(store, { config, now = () => new Date() } = {}
       return store.transaction(() => {
         const row = store.db.prepare('SELECT * FROM invitations WHERE token_hash = ?').get(tokenHash);
         if (row?.accepted_by === clientId && row.relationship_id) return relationship(store.db.prepare('SELECT * FROM client_relationships WHERE id = ?').get(row.relationship_id));
-        if (!row || invitationState(row, now()) !== 'pending' || !store.identities?.isEnabled?.(row.trainer_id)) throw new HttpError(404, 'INVITATION_UNAVAILABLE', 'This invitation is unavailable. Ask the trainer for a new link.');
+        if (!row || invitationState(row, now()) !== 'pending' || !trainerActive(row.trainer_id)) throw new HttpError(404, 'INVITATION_UNAVAILABLE', 'This invitation is unavailable. Ask the trainer for a new link.');
         if (input.consentVersion !== CONSENT_VERSION) throw new HttpError(409, 'CONSENT_CHANGED', 'The sharing terms changed. Review them before joining.');
         if (input.confirmSharing !== true) throw new HttpError(422, 'CONSENT_REQUIRED', 'Confirm sharing before joining');
         if (clientId === row.trainer_id) throw new HttpError(422, 'SELF_INVITATION', 'A trainer cannot invite their own account');

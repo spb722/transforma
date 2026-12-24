@@ -15,8 +15,10 @@ const require_ = createRequire(path.join(root, 'api', 'package.json'));
 const Database = require_('better-sqlite3');
 
 const db = JSON.parse(fs.readFileSync(path.join(root, 'data', 'db.json'), 'utf8'));
-const env = fs.readFileSync(path.join(root, '.env'), 'utf8');
-const trainerIds = new Set((env.match(/^TRAINER_UIDS=(.*)$/m)?.[1] || '').split(',').map(s => s.trim()).filter(Boolean));
+// The saved list wins; TRAINER_UIDS only counts until the server has saved one.
+const envFile = path.join(root, '.env');
+const env = fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '';
+const trainerIds = new Set(db.trainers || (env.match(/^TRAINER_UIDS=(.*)$/m)?.[1] || '').split(',').map(s => s.trim()).filter(Boolean));
 const name = id => db.users.find(u => u.id === id)?.name || id;
 
 const sql = new Database(path.join(root, 'data', 'coaching.sqlite'), { readonly: true });

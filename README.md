@@ -167,6 +167,7 @@ All via `.env` (see `.env.example`):
 | `ORIGIN`      | Full URL the app is served from                      | `http://localhost:8080` |
 | `WEB_PORT`    | Host port for the web UI                             | `8080`                  |
 | `RP_NAME`     | Name shown in the passkey prompt                     | `transforma`            |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Sign-in for the admin page at `/#/admin` (both needed) | *(off)* |
 | `ADMIN_UIDS`  | User ids that get the admin dashboard (comma-separated) | *(none)*             |
 | `INVITE_ONLY` | Require an invite code to create a profile           | *(off)*                 |
 | `COACH_DISABLED` | Force the AI Coach off, whatever the admin dashboard says | *(unset)*        |

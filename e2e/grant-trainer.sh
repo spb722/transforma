@@ -1,33 +1,28 @@
 #!/usr/bin/env bash
-# Give an account the trainer role. TRAINER_UIDS is read only at API boot, so this edits .env
-# and restarts the api container. Pass an account name or uid.
+# Give an account the trainer role through the admin API, the same call the admin page makes.
+# Needs ADMIN_USERNAME and ADMIN_PASSWORD in .env. Pass an account name or uid.
 #
 #   ./e2e/grant-trainer.sh "My Name"
 set -euo pipefail
 cd "$(dirname "$0")/.."
 [ $# -eq 1 ] || { echo "usage: $0 <account-name-or-uid>"; exit 1; }
 
-UID_FOUND=$(node -e '
-const d=require("./data/db.json");const q=process.argv[1];
-const u=d.users.find(x=>x.id===q)||d.users.find(x=>x.name===q)||d.users.filter(x=>x.name.toLowerCase().includes(q.toLowerCase()))[0];
-if(!u){console.error("no account matching: "+q);process.exit(1)}
-process.stdout.write(u.id+"\t"+u.name);
-' "$1")
-NEW_UID=${UID_FOUND%%$'\t'*}
-NEW_NAME=${UID_FOUND##*$'\t'}
-
-CURRENT=$(grep -E '^TRAINER_UIDS=' .env | cut -d= -f2- || true)
-case ",$CURRENT," in
-  *",$NEW_UID,"*) echo "$NEW_NAME ($NEW_UID) is already a trainer — nothing to do."; exit 0 ;;
-esac
-UPDATED=$([ -n "$CURRENT" ] && echo "$CURRENT,$NEW_UID" || echo "$NEW_UID")
-if grep -qE '^TRAINER_UIDS=' .env; then
-  sed -i '' "s|^TRAINER_UIDS=.*|TRAINER_UIDS=$UPDATED|" .env
-else
-  printf '\nTRAINER_UIDS=%s\n' "$UPDATED" >> .env
-fi
-echo "granted trainer to $NEW_NAME ($NEW_UID)"
-echo "TRAINER_UIDS=$UPDATED"
-docker compose up -d api >/dev/null 2>&1
-sleep 3
-echo "api restarted — sign out and back in for the new capability to appear."
+node --input-type=module - "$1" <<'JS'
+import fs from 'node:fs'
+const wanted = process.argv[2]
+const base = process.env.E2E_BASE || 'http://localhost:8080'
+const env = fs.readFileSync('.env', 'utf8')
+const setting = key => env.match(new RegExp(`^${key}=(.*)$`, 'm'))?.[1] || ''
+const call = async (path, { cookie, body } = {}) => {
+  const res = await fetch(base + path, { method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) } })
+  const data = await res.json()
+  if (!res.ok) { console.error(`${path}: ${data.error}`); process.exit(1) }
+  return { data, cookie: res.headers.get('set-cookie')?.split(';')[0] }
+}
+const { cookie } = await call('/api/admin/login', { body: { username: setting('ADMIN_USERNAME'), password: setting('ADMIN_PASSWORD') } })
+const { users } = (await call('/api/admin/users', { cookie })).data
+const user = users.find(u => u.id === wanted) || users.find(u => u.name === wanted) || users.find(u => u.name.toLowerCase().includes(wanted.toLowerCase()))
+if (!user) { console.error('no account matching: ' + wanted); process.exit(1) }
+await call('/api/admin/user/trainer', { cookie, body: { id: user.id, trainer: true } })
+console.log(`granted trainer to ${user.name} (${user.id}); they reload the app to see it.`)
+JS
