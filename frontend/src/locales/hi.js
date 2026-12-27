@@ -896,4 +896,5 @@ export default {
   'This was not sent.': 'यह भेजा नहीं गया।',
   'Sign in again to see whether this was saved.': 'यह सेव हुआ या नहीं, देखने के लिए फिर से साइन इन करें।',
   'Your answers for the Coach are private: they are not sent, and not kept on this device. Sign in again to go on.': 'Coach के लिए आपके जवाब निजी हैं: वे न भेजे जाते हैं, न इस डिवाइस पर रखे जाते हैं। आगे बढ़ने के लिए फिर से साइन इन करें।',
+  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': 'इस फ़ाइल में ट्रेनर का कोई वर्कआउट या नतीजा छोड़ दिया जाएगा: उसे सिर्फ़ वही प्रोफ़ाइल इस्तेमाल कर सकती है जिसे वह दिया गया था।'
 }

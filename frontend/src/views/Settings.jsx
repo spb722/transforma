@@ -16,6 +16,7 @@ import { coachAvailable, hasConsent } from '../lib/coach.js'
 import { forgetCoach } from '../lib/coach-api.js'
 import { RegisterSheet, signInAgain } from './Login.jsx'
 import { exportFile } from '../lib/export-file.js'
+import { partFor } from '../lib/backup.js'
 import { isBackup } from '../store/shape.js'
 import Icon from '../components/Icon.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button } from '../components/ui.jsx'
@@ -48,14 +49,14 @@ export default function Settings() {
       cancelText: t('Only change the label'), onCancel: () => update(s => { s.unit = to })
     })
   }
-  const { update, replaceAll, keepsCopies, signOut, signOutAll, resetDemo, guestKept } = useStore()
+  const { update, replaceAll, backup, keepsCopies, signOut, signOutAll, resetDemo, guestKept } = useStore()
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
   const importRef = useRef(null)
   const wakeOK = wakeLockSupported()
 
   const doExport = async () => {
-    if (await exportFile(S)) toast(t('Backup exported'))
+    if (await exportFile(backup())) toast(t('Backup exported'))
   }
   const doImport = ev => {
     const f = ev.target.files[0]; ev.target.value = ''; if (!f) return
@@ -64,11 +65,17 @@ export default function Settings() {
       try {
         const data = JSON.parse(rd.result)
         if (!isBackup(data)) return toast(t('This is not a complete transforma backup. Nothing was changed.'))
+        const { state, results, leftOut } = partFor(data, {
+          id: user?.id, relationships: [ownWorkspace?.relationship, ...(bootstrap?.relationships || [])].flatMap(one => one?.id || []),
+          finished: [...(backup()._backup?.results || []).map(one => one.sessionId), ...S.workouts.flatMap(w => (w.assignedReceivedAt && w.assignedSessionId) || [])]
+        })
         confirmSheet({
           title: t('Import backup?'), confirmText: t('Import'), danger: true,
-          message: t(user && keepsCopies ? 'This replaces everything in your profile, on all your devices, with the backup file. A copy of what you have now is kept for a while.' : 'This replaces all current data with the backup file.'),
+          message: [t(user && keepsCopies ? 'This replaces everything in your profile, on all your devices, with the backup file. A copy of what you have now is kept for a while.' : 'This replaces all current data with the backup file.'),
+            leftOut && t('A trainer’s workout or result in this file is left out: only the profile it was given to can use it.')].filter(Boolean).join(' '),
           onConfirm: async () => {
-            const done = await replaceAll(data)
+            if (useStore.getState().user?.id !== user?.id) return        // what is left out was decided for somebody else
+            const done = await replaceAll(state, results)
             if (done !== 'asking') toast(t(done === 'done' ? 'Backup imported' : REPLACED[done]))
           }
         })

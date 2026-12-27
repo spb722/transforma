@@ -6,14 +6,16 @@
      dirty   the server has not confirmed it
      base    what the server had when this was made from it: its version, or for an older server,
              which has none, a fingerprint of the data
-     before  everything was replaced and the server has not confirmed that: { active, merges }, the
-             workout in progress it took away, and the kind of server the person was asked about
+     before  everything was replaced and the server has not confirmed that: { active, merges, results },
+             the workout in progress it took away, the kind of server the person was asked about, and
+             the results for a trainer that came with it, which are sent once it is confirmed
      seen    which edits of which tab are in it: { tab: number of its last edit } */
 import { editOf, isEdit, withEdit } from './edits.js'
 import { hash, joinActive, mergeStates, print } from './join.js'
 import { clone, DEF, hasData, isMap, same } from '../lib/state.js'
 import { sameOnServer } from '../lib/merge-states.js'
 import { sound, tidy } from './shape.js'
+import { isResult } from '../lib/backup.js'
 
 export const GUEST = 'guest'
 // { user, traced, at } or { guest: true }; null: nobody. Not there: this browser has not used this version yet.
@@ -64,7 +66,7 @@ export const blank = () => ({ seen: {}, dirty: false, base: null, before: null, 
 const known = value => ({
   seen: isMap(value.seen) ? value.seen : {}, dirty: value.dirty !== false, state: tidy(value.state),
   base: typeof value.base === 'string' ? value.base : null,
-  before: isMap(value.before) ? { active: isMap(value.before.active) ? value.before.active : null, merges: !!value.before.merges } : null
+  before: isMap(value.before) ? { active: isMap(value.before.active) ? value.before.active : null, merges: !!value.before.merges, results: Array.isArray(value.before.results) ? value.before.results.filter(isResult) : [] } : null
 })
 // Null if it is not whole.
 export const recordOf = text => { const found = parse(text); return isMap(found) && sound(found.state) ? known(found) : null }
@@ -78,7 +80,7 @@ export function load(who) {
   const found = parse(raw), body = sendingBody(who), part = isMap(found?.state) ? tidy(found.state) : null
   const state = body && part ? tidy(mergeStates(null, part, body.state).state) : body ? tidy(body.state) : part
   if (!state) return { raw, damaged: raw, record: null }
-  return { raw, damaged: raw, record: { ...blank(), dirty: true, state, base: !part && typeof body.base === 'string' ? body.base : null, before: body?.replace ? { active: null, merges: true } : null } }
+  return { raw, damaged: raw, record: { ...blank(), dirty: true, state, base: !part && typeof body.base === 'string' ? body.base : null, before: body?.replace ? { active: null, merges: true, results: [] } : null } }
 }
 export function wipe(who) {
   drop(dataOf(who), sendingOf(who), clashOf(who), ...keys(damagedOf(who)), ...tabsOf(who).map(({ key }) => key))

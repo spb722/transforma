@@ -896,4 +896,5 @@ export default {
   'This was not sent.': '内容未发送。',
   'Sign in again to see whether this was saved.': '请重新登录，查看是否已保存。',
   'Your answers for the Coach are private: they are not sent, and not kept on this device. Sign in again to go on.': '你给教练的回答是私密的：不会发送，也不会保留在此设备上。请重新登录以继续。',
+  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': '此文件中教练安排的训练或结果不会导入：只有当初指定的档案才能使用。'
 }

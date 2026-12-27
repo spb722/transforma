@@ -896,4 +896,5 @@ export default {
   'This was not sent.': 'Это не было отправлено.',
   'Sign in again to see whether this was saved.': 'Войдите снова, чтобы проверить, сохранилось ли это.',
   'Your answers for the Coach are private: they are not sent, and not kept on this device. Sign in again to go on.': 'Ваши ответы для тренера личные: они не отправляются и не хранятся на этом устройстве. Войдите снова, чтобы продолжить.',
+  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': 'Тренировка или результат от тренера из этого файла не переносится: пользоваться ими может только тот профиль, для которого они были предназначены.'
 }

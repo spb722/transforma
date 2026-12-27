@@ -5,9 +5,10 @@ import { localTZ } from '../lib/format.js'
 import { registerCustom } from '../lib/exercises.js'
 import { DEMO, DEMO_SEEDED } from '../lib/demo.js'
 import { MOBILE, nativeLoad, nativeSave, syncReminder } from '../lib/mobile.js'
-import { mutationId } from '../lib/coaching/api.js'
+import { mutationId, sendResults } from '../lib/coaching/api.js'
 import { assignedOutbox } from '../lib/coaching/outbox.js'
 import { t } from '../lib/i18n.js'
+import { backupOf } from '../lib/backup.js'
 import { DEF, clone, hasData, isMap, same, withDefaults } from '../lib/state.js'
 import { addGuestWork, markEdits, mergeStates, sameOnServer } from '../lib/merge-states.js'
 import { joinActive, print, versionOf } from './join.js'
@@ -325,6 +326,13 @@ export const useStore = create((set, get) => {
     return body
   }
 
+  // The results of a trainer's workouts that are only on this device, those of a backup included.
+  const received = (S, { sessionId }) => S.workouts.some(w => w.assignedSessionId === sessionId && (w.assignedReceivedAt || w.assignedSync === 'synced'))
+  const ownResults = () => {
+    if (!get().user) return []
+    const pending = assignedOutbox.pending(who)
+    return [...pending, ...(record.before?.results || []).filter(one => !pending.some(({ sessionId }) => sessionId === one.sessionId))]
+  }
   /* Takes over what the server has. `from` is what it was given, or what was here when nothing was
      unsent; what is different here by now is newer and stays. Null: nobody knows, so nothing counts
      as deleted. `back`: the replacement is taken back. Says whether something is left to send. */
@@ -336,6 +344,11 @@ export const useStore = create((set, get) => {
     if (back && before) next.active = joinActive(from ? from.active ?? null : undefined, next.active, before.active, next.workouts, found)
     if (!keepClashes(found, moreClashes)) throw new Error('The person has to look at the clashes first')
     const left = edited && !sameOnServer(next, withDefaults(state))
+    // The server has the backup, so its results can go to the trainer. If there is no room for them, the
+    // save that has arrived makes some; until they are stored they stay where they are.
+    const results = back || !before ? [] : before.results.filter(one => !received(next, one))
+    const queue = () => { for (const one of results) assignedOutbox.enqueue(who, one) }
+    try { queue() } catch { answered(); queue() }
     const known = { base: rev ?? null, dirty: left, before: null }
     let kept = save(next, known)
     // The server has all of it but the workout in progress, so the copy it came from may make room.
@@ -345,6 +358,7 @@ export const useStore = create((set, get) => {
     wait = 30
     turned = false
     set({ synced: !left, refused: null })
+    if (results.length) sendResults(who).then(() => get().sync(), () => {})       // asked for again like all that wait
     return left
   }
 
@@ -398,7 +412,7 @@ export const useStore = create((set, get) => {
           const replace = choice === 'replace'
           choice = null
           if (!replace) return adopt(raw ? JSON.parse(raw).state : null, held, true)
-          if (!save(get().S, { base: held.rev, dirty: true, before: { active: record.before?.active || null, merges } })) loose = true
+          if (!save(get().S, { base: held.rev, dirty: true, before: { active: record.before?.active || null, merges, results: record.before?.results || [] } })) loose = true
           raw = compose(get().S, true)
         } else if (record.before && record.before.merges !== merges) return ask('SERVER')
         // Without a known base the owner may have restored an older backup: what is missing there is not
@@ -525,8 +539,9 @@ export const useStore = create((set, get) => {
     /* Everything becomes `state`: a reset, or a backup. With an account this first sends what is
        unsent, so the server's copy of what goes away is complete. The answer:
        done; unchanged; full: unchanged, there is no room for it; asking: see `asking`;
-       waiting: the server has not confirmed it, and is asked again until it does. */
-    async replaceAll(state) {
+       waiting: the server has not confirmed it, and is asked again until it does.
+       `results`: those of this person for a trainer, which a backup still had. */
+    async replaceAll(state, results = []) {
       const before = get().S, next = markEdits(before, tidy(state), Date.now())
       next._ts = Math.max(Date.now(), (before._ts || 0) + 1)
       // Only if there is room for it: what is here now must not be gone before it is replaced.
@@ -544,7 +559,7 @@ export const useStore = create((set, get) => {
       const { synced, keepsCopies } = get()
       if (!here() || !synced || (promised && !keepsCopies) || !refresh() || record.dirty) return 'unchanged'
       compose(next, true)
-      if (unstored || !replace({ dirty: true, before: { active: get().S.active, merges: keepsCopies } })) { answered(); return 'full' }
+      if (unstored || !replace({ dirty: true, before: { active: get().S.active, merges: keepsCopies, results: results.filter(one => !received(get().S, one)) } })) { answered(); return 'full' }
       bounced = false
       set({ synced: false })
       await get().sync()
@@ -659,13 +674,15 @@ export const useStore = create((set, get) => {
       while (await round()) if (++rounds === 10) return later(wait)      // whatever goes on there, not without a pause
     }),
 
+    // What goes into a backup file.
+    backup: () => backupOf(get().S, idOf(get().user), ownResults()),
     // What a sign-out now would take off this device for good, or null.
     unsent() {
       const { user, S } = get()
       if (!user) return null
       const left = {
         changes: record.dirty || loose, active: !!S.active,
-        results: assignedOutbox.pending(user.id).length > 0,
+        results: ownResults().length > 0,
         versions: !!clashOn(user.id)
       }
       return Object.values(left).some(Boolean) ? left : null
