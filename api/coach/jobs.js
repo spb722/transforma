@@ -162,6 +162,7 @@ function pump() {
     running++;
     execute(job)
       .catch(e => { console.error('coach job crashed', job.id, e); finish(job, { outcome: 'failed', errorClass: 'internal' }); })
+      .catch(e => console.error('coach job result not saved', job.id, e.code || e.name))
       .finally(() => { running--; inflight.delete(job.uid); pump(); });
   }
 }

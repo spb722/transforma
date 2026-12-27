@@ -106,6 +106,8 @@ label and nowhere else. Stats now answers the question the number was recorded f
 
 ### Fixes
 
+- One member's unreadable data, an alert that cannot be saved, or a calendar that cannot be extended
+  no longer stops the API or holds up everyone else. Reminders and alerts for others still go out.
 - A request with a malformed address (such as `//`) is answered with 400 instead of stopping the API.
 
 ## v1.2.3 — 2026-07-31
