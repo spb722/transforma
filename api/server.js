@@ -40,6 +40,22 @@ const DATA = process.env.DATA_DIR || '/data';
 const RP_ID = process.env.RP_ID || 'localhost';
 const ORIGIN = process.env.ORIGIN || 'http://localhost:8080';
 const RP_NAME = process.env.RP_NAME || 'transforma';
+// The phone app (docs/NATIVE_APP.md). All unset by default, which leaves the server website-only.
+// A typo here would only show up as "sign in fails on some phones", so refuse to start instead.
+function appSetting(name, pattern, example) {
+  const entries = (process.env[name] || '').split(',').map(s => s.trim()).filter(Boolean);
+  for (const entry of entries) if (!pattern.test(entry)) throw new Error(`Invalid ${name} entry: ${entry} (expected ${example})`);
+  return entries;
+}
+const APP_ORIGINS = appSetting('APP_ORIGINS', /^android:apk-key-hash:[A-Za-z0-9_-]{43}$/, 'android:apk-key-hash:<43 base64url characters>');
+const IOS_APP_IDS = appSetting('IOS_APP_IDS', /^[A-Z0-9]{10}(\.[A-Za-z0-9-]+)+$/, 'TEAMID1234.com.example.app');
+const ANDROID_PACKAGE = appSetting('ANDROID_PACKAGE', /^[A-Za-z]\w*(\.[A-Za-z]\w*)+$/, 'com.example.app');
+if (ANDROID_PACKAGE.length > 1) throw new Error('ANDROID_PACKAGE takes one package name');
+const ANDROID_CERTS = appSetting('ANDROID_CERT_SHA256', /^[0-9A-F]{2}(:[0-9A-F]{2}){31}$/i, '32 hex pairs separated by colons').map(s => s.toUpperCase());
+if (!ANDROID_PACKAGE.length !== !ANDROID_CERTS.length) console.warn('ANDROID_PACKAGE and ANDROID_CERT_SHA256 only work together: assetlinks.json stays off until both are set.');
+// Where a passkey may have been used. Only for passkeys: the origin check on coaching changes
+// (coaching/access.js) still accepts the website alone.
+const PASSKEY_ORIGINS = APP_ORIGINS.length ? [ORIGIN, ...APP_ORIGINS] : ORIGIN;
 // Admin dashboard (issue): admins are matched by uid; INVITE_ONLY gates new signups behind a
 // code the admin generates. Both default off so a fresh self-hosted instance stays open.
 const ADMIN_UIDS = (process.env.ADMIN_UIDS || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -429,6 +445,19 @@ setInterval(() => { for (const [k, v] of presence) if (Date.now() - v.updatedAt 
 const routes = {
   'GET /api/health': async (req, res) => json(res, 200, { ok: true, users: db.users.length }),
 
+  // Phones fetch these to check that the app and this domain belong together.
+  'GET /.well-known/apple-app-site-association': async (req, res) => {
+    if (!IOS_APP_IDS.length) return json(res, 404, { error: 'not found' });
+    json(res, 200, { webcredentials: { apps: IOS_APP_IDS } });
+  },
+  'GET /.well-known/assetlinks.json': async (req, res) => {
+    if (!ANDROID_PACKAGE.length || !ANDROID_CERTS.length) return json(res, 404, { error: 'not found' });
+    json(res, 200, [{
+      relation: ['delegate_permission/common.handle_all_urls', 'delegate_permission/common.get_login_creds'],
+      target: { namespace: 'android_app', package_name: ANDROID_PACKAGE[0], sha256_cert_fingerprints: ANDROID_CERTS }
+    }]);
+  },
+
   // Public config the login screen needs before anyone is signed in. `coach` is absent unless
   // the instance has both switched the Coach on and successfully connected a provider — the
   // single flag every piece of Coach UI hangs off, so an unconfigured instance is byte-for-byte
@@ -478,7 +507,7 @@ const routes = {
       verification = await verifyRegistrationResponse({
         response: body.credential,
         expectedChallenge: c.challenge,
-        expectedOrigin: ORIGIN,
+        expectedOrigin: PASSKEY_ORIGINS,
         expectedRPID: RP_ID,
         requireUserVerification: false
       });
@@ -529,7 +558,7 @@ const routes = {
       verification = await verifyAuthenticationResponse({
         response: body.credential,
         expectedChallenge: c.challenge,
-        expectedOrigin: ORIGIN,
+        expectedOrigin: PASSKEY_ORIGINS,
         expectedRPID: RP_ID,
         requireUserVerification: false,
         credential: {
