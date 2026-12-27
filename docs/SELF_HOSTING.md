@@ -68,6 +68,9 @@ gym.example.com {
 Route `gym.example.com` (HTTPS) → `web:80` (or `<docker-host>:8080`). Any reverse proxy works —
 transforma only needs the browser to reach it over `https://gym.example.com`.
 
+If that proxy is nginx, also set `client_max_body_size 6m;` for this site. Without it nginx refuses
+uploads over 1 MB, and saving fails once somebody has a long training history.
+
 Then set your domain in `.env` and restart:
 
 ```bash
