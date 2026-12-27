@@ -280,6 +280,7 @@ export default {
   'Notifications off': 'सूचनाएँ बंद',
   'Notifications on': 'सूचनाएँ चालू',
   'Could not change notification settings': 'सूचना सेटिंग नहीं बदल सके',
+  'Notifications from this app are not supported in this browser.': 'इस ब्राउज़र में इस ऐप की सूचनाएँ समर्थित नहीं हैं।',
   'tap to pause': 'रोकने के लिए टैप करें',
   'tap to play': 'चलाने के लिए टैप करें',
   'back': 'पीठ', 'cardio': 'कार्डियो', 'chest': 'छाती', 'lower arms': 'अग्रबाहु',

@@ -294,6 +294,7 @@ export default {
   'Notifications off': 'Benachrichtigungen aus',
   'Notifications on': 'Benachrichtigungen an',
   'Could not change notification settings': 'Benachrichtigungs-Einstellungen konnten nicht geändert werden',
+  'Notifications from this app are not supported in this browser.': 'Benachrichtigungen dieser App werden in diesem Browser nicht unterstützt.',
   // --- media ---
   'tap to pause': 'Tippen zum Pausieren',
   'tap to play': 'Tippen zum Abspielen',

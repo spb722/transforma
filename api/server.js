@@ -9,6 +9,7 @@ import {
   generateAuthenticationOptions, verifyAuthenticationResponse
 } from '@simplewebauthn/server';
 import webpush from 'web-push';
+import { pushAddress } from './push-services.js';
 import * as coachConfig from './coach/config.js';
 import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
@@ -192,18 +193,32 @@ catch { vapid = webpush.generateVAPIDKeys(); fs.writeFileSync(vapidFile, JSON.st
 const VAPID_SUBJECT = process.env.VAPID_SUBJECT || (SECURE ? ORIGIN : 'mailto:admin@localhost');
 webpush.setVapidDetails(VAPID_SUBJECT, vapid.publicKey, vapid.privateKey);
 
+const unknownSubs = db.subs.filter(s => !pushAddress(s?.endpoint)).length;
+if (unknownSubs) console.error(`push: stored addresses skipped, not of a known push service: ${unknownSubs}`);
+
+// web-push's own timeout only sees a silent connection: an answer that is cut off or never ends needs the second one.
+const PUSH_LIMIT_MS = 10_000;
+async function deliver(to, keys, body) {
+  let timer;
+  const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('no complete answer in time')), PUSH_LIMIT_MS); });
+  // urgency 'high' is the one lever we have over delivery speed — iOS/Android throttle
+  // low-urgency background push more aggressively under battery-saving modes. TTL is left
+  // at the library default (long) so a briefly-offline device still gets it once reconnected,
+  // rather than risking it being dropped for the sake of shaving off latency that TTL doesn't
+  // actually control anyway.
+  try { await Promise.race([webpush.sendNotification({ endpoint: to, keys }, body, { urgency: 'high', timeout: PUSH_LIMIT_MS }), limit]); }
+  finally { clearTimeout(timer); }
+}
+
 async function sendPush(userId, payload) {
   const subs = db.subs.filter(s => s.userId === userId);
   if (!subs.length) return;
   const body = JSON.stringify(payload);
   let dirty = false;
   await Promise.all(subs.map(async sub => {
-    // urgency 'high' is the one lever we have over delivery speed — iOS/Android throttle
-    // low-urgency background push more aggressively under battery-saving modes. TTL is left
-    // at the library default (long) so a briefly-offline device still gets it once reconnected,
-    // rather than risking it being dropped for the sake of shaving off latency that TTL doesn't
-    // actually control anyway.
-    try { await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, body, { urgency: 'high' }); }
+    const to = pushAddress(sub.endpoint);
+    if (!to) return;
+    try { await deliver(to, sub.keys, body); }
     catch (e) {
       console.error('push send failed', userId, e.statusCode, e.body || e.message);
       if (e.statusCode === 404 || e.statusCode === 410) {
@@ -576,6 +591,7 @@ const routes = {
     const body = await readBody(req);
     const sub = body.subscription;
     if (!sub?.endpoint || !sub?.keys?.p256dh || !sub?.keys?.auth) return json(res, 400, { error: 'invalid subscription' });
+    if (!pushAddress(sub.endpoint)) return json(res, 422, { error: 'push service not supported', code: 'PUSH_SERVICE_NOT_SUPPORTED' });
     db.subs = db.subs.filter(s => s.endpoint !== sub.endpoint);
     db.subs.push({ userId: user.id, endpoint: sub.endpoint, keys: sub.keys, created: new Date().toISOString() });
     saveDb();

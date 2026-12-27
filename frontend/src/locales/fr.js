@@ -280,6 +280,7 @@ export default {
   'Notifications off': 'Notifications désactivées',
   'Notifications on': 'Notifications activées',
   'Could not change notification settings': 'Impossible de modifier les réglages de notification',
+  'Notifications from this app are not supported in this browser.': 'Les notifications de cette app ne sont pas prises en charge par ce navigateur.',
   'tap to pause': 'toucher pour mettre en pause',
   'tap to play': 'toucher pour lire',
   'back': 'dos', 'cardio': 'cardio', 'chest': 'pectoraux', 'lower arms': 'avant-bras',
