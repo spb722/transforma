@@ -1,6 +1,6 @@
 /* A newcomer signs up and logs a first workout on a phone, without a plan or a trainer.
  * Stands alone: it makes its own account, so it needs nothing from the earlier phases. */
-import { launch, newIdentity, ok } from './lib.mjs';
+import { launch, newIdentity, ok, stored } from './lib.mjs';
 
 const browser = await launch();
 try {
@@ -10,7 +10,7 @@ try {
   await page.setViewportSize({ width: 390, height: 844 });
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const dialog = page.getByRole('dialog').last();
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1')));
+  const saved = () => stored(page);
   const shows = (locator, timeout = 4000) => locator.waitFor({ timeout }).then(() => true, () => false);
   const step = async (label, run) => { try { await run(); } catch (error) { ok(label, false, error.message.split('\n')[0]); } };
 
@@ -35,7 +35,7 @@ try {
   });
   await step('Enter submits the name', async () => {
     await name.press('Enter');
-    const signedIn = await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('gym_user') || 'null'), null, { timeout: 8000 }).then(() => true, () => false);
+    const signedIn = await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user, null, { timeout: 8000 }).then(() => true, () => false);
     ok('Enter submits the name', signedIn);
     if (!signedIn) await button('Create passkey', dialog).click();
   });

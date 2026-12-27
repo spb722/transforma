@@ -1,4 +1,4 @@
-// Copied from transforma_native a1d5d60 with records.js, state.js and units.js. Replace all four together.
+// Copied from transforma_native 9b0359d with records.js, state.js and units.js. Replace all four together.
 // Joining two copies of one person's data. The app and the server both run this file, so it is
 // pure, uses nothing but its neighbours here, and never throws on odd data.
 //
@@ -131,6 +131,7 @@ function settleRecords(out, rows, copies) {
   for (const { mine, theirs } of rows) {
     if (sameWorkout(mine, theirs)) continue
     for (const w of [mine, theirs]) for (const entry of records(w?.entries) || []) {
+      if (!text(entry.id)) continue
       if (!touched.has(entry.id) || text(w.d) < touched.get(entry.id)) touched.set(entry.id, text(w.d))
     }
   }
@@ -152,12 +153,15 @@ function settleRecords(out, rows, copies) {
 // A day of the week never points to a routine that is gone. If one side deleted it and the other
 // still plans it, the routine stays.
 function settleWeek(out, copies) {
+  const here = new Set((out.routines || []).map(r => r.id)), back = [], gone = new Set()
+  let known = null                                       // looked through once, not for every day
   for (const [day, id] of Object.entries(out.week || {})) {
-    if (!id || out.routines?.some(r => r.id === id)) continue
-    const routine = copies.flatMap(copy => records(copy.routines) || []).find(r => r.id === id)
-    if (routine) out.routines = [...(out.routines || []), routine]
-    else { const { [day]: gone, ...rest } = out.week; out.week = rest }
+    if (!id || here.has(id)) continue
+    known ||= new Map(copies.flatMap(copy => records(copy.routines) || []).reverse().map(r => [r.id, r]))
+    if (known.has(id)) { back.push(known.get(id)); here.add(id) } else gone.add(day)
   }
+  if (back.length) out.routines = [...(out.routines || []), ...back]
+  if (gone.size) out.week = Object.fromEntries(Object.entries(out.week).filter(([day]) => !gone.has(day)))
 }
 
 /* Gives { state, clashes }. A clash is a record both sides changed: { list, id, kept, other }, where
@@ -172,7 +176,8 @@ export function mergeStates(...copies) {
   const newer = number(local._ts) > number(remote._ts)
   const later = (a, b) => (newer ? a : b)
   const listed = (list, id) => (a, b) => {
-    if (MISSED.includes(list === 'settings' ? id : list)) clashes.push({ list, id, kept: later(a, b), other: later(b, a) })
+    // The reminder's time zone is where each phone happens to be; nobody chose it.
+    if (MISSED.includes(list === 'settings' ? id : list) && id !== 'tz') clashes.push({ list, id, kept: later(a, b), other: later(b, a) })
     return later(a, b)
   }
   const laterDay = (a, b) => (text(a?.d) !== text(b?.d) ? (text(a?.d) > text(b?.d) ? a : b) : later(a, b))
@@ -208,7 +213,7 @@ export function mergeStates(...copies) {
   // is over: finishing it here as well would count it twice. Other sets logged here are a clash.
   const active = isMap(L.active) ? L.active : null
   const session = active && (active.assignedSessionId || active.id)
-  const finished = session && out.workouts.find(w => w.assignedSessionId === session || w.id === session)
+  const finished = session && out.workouts?.find(w => w.assignedSessionId === session || w.id === session)
   if (finished && performed(active).length && !same(performed(active), performed(finished))) {
     clashes.push({ list: 'workouts', id: text(session), kept: finished, other: active })
   }

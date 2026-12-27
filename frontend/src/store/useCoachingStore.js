@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { coachingApi } from '../lib/coaching/api.js'
+import { coachingApi, sendResults } from '../lib/coaching/api.js'
 import { assignedOutbox } from '../lib/coaching/outbox.js'
 import { activeOwnRelationship } from '../lib/coaching/schedule.js'
 
@@ -8,7 +8,13 @@ const browserStorage = () => typeof localStorage === 'undefined' ? null : localS
 
 function readOwnCache(userId) {
   if (!userId) return null
-  try { return JSON.parse(browserStorage()?.getItem(ownCacheKey(userId)) || 'null') } catch { return null }
+  try {
+    const kept = JSON.parse(browserStorage()?.getItem(ownCacheKey(userId)) || 'null'), whose = kept?.relationship?.clientId
+    if (!whose || whose === userId) return kept
+    // Only what belongs to this person is shown.
+    writeOwnCache(userId, null)
+  } catch { /* the cache is optional */ }
+  return null
 }
 
 function writeOwnCache(userId, value) {
@@ -38,6 +44,10 @@ export const useCoachingStore = create((set, get) => {
   const requests = { bootstrap: 0, own: 0, ownView: 0, overview: 0, workspace: 0, save: 0 }
   const begin = kind => ({ kind, id: ++requests[kind], userId: get().userId, generation: userGeneration })
   const current = request => request.userId === get().userId && request.generation === userGeneration && requests[request.kind] === request.id
+  // It was for somebody who has left, so it is nobody's error.
+  const late = error => { if (error.away) return null; throw error }
+  // The page is not this person's any more. It locks by itself; what is on the screen may be being typed.
+  const forget = (request, { status }) => { if (status === 401) writeOwnCache(request.userId, null) }
   return ({
   userId: null,
   bootstrap: null,
@@ -75,10 +85,7 @@ export const useCoachingStore = create((set, get) => {
     const userId = get().userId
     const generation = userGeneration
     if (!userId || !assignedOutbox.pending(userId).length) return []
-    const pending = await assignedOutbox.flush(userId, item => {
-      if (get().userId !== userId || generation !== userGeneration) throw new Error('The signed-in profile changed')
-      return coachingApi('/sessions/result', { method: 'PUT', body: { ...item, queuedAt: undefined } })
-    })
+    const pending = await sendResults(userId)
     if (get().userId === userId && generation === userGeneration) await get().refreshOwnCoaching()
     return pending
   },
@@ -93,8 +100,8 @@ export const useCoachingStore = create((set, get) => {
       set({ bootstrap, loading: false, lastLoadedAt: Date.now() })
       return bootstrap
     } catch (error) {
-      if (!current(request)) throw error
-      if ([401, 403, 404].includes(error.status)) get().clearTrainerData()
+      if (!current(request)) return late(error)
+      if ([401, 403, 404].includes(error.status) && !error.away) get().clearTrainerData()
       set({ loading: false, error })
       throw error
     }
@@ -118,16 +125,10 @@ export const useCoachingStore = create((set, get) => {
       return data
     } catch (error) {
       if (current(request)) {
-        if ([401, 403, 404].includes(error.status)) {
-          set({ ownViewedWorkspace: null })
-          if (error.status === 401) {
-            requests.own += 1
-            writeOwnCache(request.userId, null)
-            set({ ownWorkspace: null, bootstrap: null })
-          }
-        }
+        if (error.away) forget(request, error)
+        else if ([403, 404].includes(error.status)) set({ ownViewedWorkspace: null })
         set({ error })
-      }
+      } else return late(error)
       throw error
     }
   },
@@ -152,8 +153,9 @@ export const useCoachingStore = create((set, get) => {
       set({ bootstrap, ownWorkspace: workspace, error: null, loading: false, lastLoadedAt: Date.now() })
       return { bootstrap, workspace }
     } catch (error) {
-      if (!current(request) || !current(bootstrapRequest)) throw error
-      if (error.status === 401 || error.status === 403 || error.status === 404) {
+      if (!current(request) || !current(bootstrapRequest)) return late(error)
+      if (error.away) forget(request, error)
+      else if (error.status === 403 || error.status === 404) {
         requests.ownView += 1
         writeOwnCache(request.userId, null)
         set({ bootstrap: null, ownWorkspace: null, ownViewedWorkspace: null })
@@ -172,8 +174,8 @@ export const useCoachingStore = create((set, get) => {
       set({ trainerOverview, error: null, lastLoadedAt: Date.now() })
       return trainerOverview
     } catch (error) {
-      if (!current(request)) throw error
-      get().clearTrainerData()
+      if (!current(request)) return late(error)
+      if (!error.away) get().clearTrainerData()
       set({ error })
       throw error
     }
@@ -190,9 +192,10 @@ export const useCoachingStore = create((set, get) => {
       set({ trainerWorkspace, error: null, lastLoadedAt: Date.now() })
       return trainerWorkspace
     } catch (error) {
-      if (!current(request)) throw error
+      if (!current(request)) return late(error)
       // A dropped connection keeps the client on screen, and with it whatever is being typed there.
-      set([401, 403, 404].includes(error.status) ? { trainerWorkspace: null, error } : { error })
+      // So does the end of the session: the page locks when that is saved or given up.
+      set([403, 404].includes(error.status) ? { trainerWorkspace: null, error } : { error })
       throw error
     }
   },

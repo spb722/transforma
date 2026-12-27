@@ -9,6 +9,10 @@ import { emptyCoach, coachAvailable } from '../lib/coach.js'
 import { requestPlan } from '../lib/coach-api.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
+import { same } from '../lib/state.js'
+import { useHold } from '../lib/hold.js'
+import { mayAsk } from '../lib/request.js'
+import { PRIVATE } from '../components/ClosingBanner.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, TextArea, Segmented } from '../components/ui.jsx'
 
@@ -51,12 +55,15 @@ export default function CoachIntake() {
   const toast = useUI(s => s.toast)
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
-  const [p, setP] = useState(() => ({
+  const [first] = useState(() => ({
     goal: null, experience: null, daysPerWeek: 3, preferredDays: [1, 3, 5],
     sessionMin: 45, equipment: [], limitations: '', likes: '', dislikes: '', notes: '',
     ...(S.coach?.profile || {})
   }))
-  const set = patch => setP(v => ({ ...v, ...patch }))
+  const [p, setP] = useState(first)
+  const [saved, setSaved] = useState(false)
+  useHold(!saved && !same(p, first))
+  const set = patch => { setP(v => ({ ...v, ...patch })); setSaved(false) }
 
   if (!coachAvailable(config, user, { demo: DEMO, mobile: MOBILE })) { nav('/home', { replace: true }); return null }
 
@@ -64,17 +71,22 @@ export default function CoachIntake() {
   const canNext = key !== 'goal' || (p.goal && p.experience)
   const last = step === STEPS.length - 1
 
-  const save = () => { update(s => { const c = (s.coach = s.coach || emptyCoach()); c.profile = p }) }
+  const save = () => { update(s => { const c = (s.coach = s.coach || emptyCoach()); c.profile = p }); setSaved(true) }
 
+  // Private answers: they are neither sent nor stored once this page is not this person's any more.
   const finish = async () => {
-    save()
-    if (editing) { toast(t('Saved')); nav('/coach'); return }
+    if (!DEMO && !mayAsk()) return toast(t(PRIVATE))
+    if (editing) {
+      save()
+      toast(t('Saved')); nav('/coach'); return
+    }
     setBusy(true)
     try {
       await requestPlan(p)
+      save()
       toast(t('The Coach is building your plan…'))
       nav('/coach')
-    } catch (e) { toast(e.message || t('Could not ask the Coach')); setBusy(false) }
+    } catch (e) { if (!e.away) save(); toast(e.message || t('Could not ask the Coach')); setBusy(false) }
   }
 
   const toggleDay = d => set({

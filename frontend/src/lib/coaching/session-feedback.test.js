@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { feedbackDraft, sendSessionFeedback, storeFeedbackDraft } from './session-feedback.js'
+import { bindPage } from '../request.js'
+
+bindPage({ whose: () => ({ id: 'client-a' }), lost: () => {} })
 
 function memoryStorage() {
   const values = new Map()

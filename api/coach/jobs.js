@@ -51,8 +51,12 @@ function patchUser(uid, patch) {
   writeUser(uid, rec);
   return rec;
 }
-/** Consent revoked, profile deleted, "reset everything" — no server-side residue (FR-51). */
+/** Consent revoked, profile deleted, "reset everything" — no server-side residue (FR-51). A job
+    that waits is taken out; one that runs cannot be called back, so its result is dropped. */
 export function clearUser(uid) {
+  const job = inflight.get(uid), waiting = queue.indexOf(job);
+  if (job) job.cancelled = true;
+  if (waiting >= 0) { queue.splice(waiting, 1); inflight.delete(uid); }
   try { fs.unlinkSync(userFile(uid)); } catch { /* nothing to clear */ }
 }
 
@@ -60,6 +64,20 @@ export function readState(uid) {
   try { return JSON.parse(fs.readFileSync(path.join(DATA, 'state-' + safe(uid) + '.json'), 'utf8')); }
   catch { return null; }
 }
+
+/* When Coach was last switched off, by person. The file alone is not enough: a restored backup can
+   have an old consent in it. Set by server.js, which knows the store (docs/SYNC.md). */
+let coachOffAt = () => 0;
+export function setCoachOff(fn) { coachOffAt = fn; }
+export function hasConsent(uid, S) {
+  const at = S?.coach?.consent?.agreedAt;
+  return !!at && new Date(at).getTime() > coachOffAt(uid);
+}
+// Of the consent it was started under: agreeing again later does not bring a job back.
+const wanted = job => {
+  const S = readState(job.uid);
+  return !job.cancelled && hasConsent(job.uid, S) && S.coach.consent.agreedAt === job.consent;
+};
 
 /* ---------- caps ---------- */
 
@@ -108,7 +126,8 @@ function archive(uid, rec, outcome) {
 
 const queue = [];
 let running = 0;
-const inflight = new Set();     // uids with a job queued or running (FR-07 single-flight)
+const inflight = new Map();     // uid -> its job, queued or running (FR-07 single-flight)
+export const busy = uid => inflight.has(uid);
 
 class CoachError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -126,7 +145,7 @@ export function enqueue(uid, opts) {
   const S = readState(uid);
   // Consent is enforced here, server-side, not by the screen that collects it: a UI-only gate
   // is not a gate (FR-08/13).
-  if (!S?.coach?.consent?.agreedAt) throw new CoachError('consent', 'the Coach needs your go-ahead first');
+  if (!hasConsent(uid, S)) throw new CoachError('consent', 'the Coach needs your go-ahead first');
 
   const caps = cfgStore.load().caps || {};
   const { used, limit } = capState(uid);
@@ -146,10 +165,11 @@ export function enqueue(uid, opts) {
     intake: opts.intake || null,
     note: opts.note || null,
     refine: opts.refine || null,
+    consent: S.coach.consent.agreedAt,
     state: 'queued',
     startedAt: Date.now()
   };
-  inflight.add(uid);
+  inflight.set(uid, job);
   patchUser(uid, { current: { id: job.id, kind: job.kind, state: 'queued', startedAt: job.startedAt } });
   queue.push(job);
   pump();
@@ -168,6 +188,19 @@ function pump() {
 }
 
 function finish(job, result) {
+  // Forgotten meanwhile: nothing is written for this person, not even that there was a job.
+  if (job.cancelled) result = { outcome: 'cancelled' };
+  else record(job, result);
+  cfgStore.logJob({
+    at: new Date().toISOString(), uid: job.uid, kind: job.kind, trigger: job.trigger,
+    outcome: result.outcome, errorClass: result.errorClass || null,
+    ms: Date.now() - job.startedAt, detail: result.detail || null
+  });
+  if (result.outcome === 'ready' && onProposal) {
+    try { onProposal(job.uid, result.pending, job); } catch (e) { console.error('coach notify failed', e); }
+  }
+}
+function record(job, result) {
   const rec = readUser(job.uid);
   const history = [...(rec.history || []), {
     id: job.id, kind: job.kind, trigger: job.trigger, outcome: result.outcome,
@@ -179,14 +212,6 @@ function finish(job, result) {
     pending: result.pending !== undefined ? result.pending : rec.pending,
     history
   });
-  cfgStore.logJob({
-    at: new Date().toISOString(), uid: job.uid, kind: job.kind, trigger: job.trigger,
-    outcome: result.outcome, errorClass: result.errorClass || null,
-    ms: Date.now() - job.startedAt, detail: result.detail || null
-  });
-  if (result.outcome === 'ready' && onProposal) {
-    try { onProposal(job.uid, result.pending, job); } catch (e) { console.error('coach notify failed', e); }
-  }
 }
 
 // Set by server.js so a finished job can raise a push notification without this module
@@ -216,10 +241,14 @@ export function buildPrompt(kind, payload, repair) {
 /* ---------- execution ---------- */
 
 async function execute(job) {
+  // Asked again before anything leaves the server, and before a result is kept: the consent may
+  // have been withdrawn while the job was waiting or running.
+  const withdrawn = () => finish(job, { outcome: 'cancelled' });
   patchUser(job.uid, { current: { id: job.id, kind: job.kind, state: 'running', startedAt: job.startedAt } });
 
   const S = readState(job.uid);
   if (!S) return finish(job, { outcome: 'failed', errorClass: 'nostate' });
+  if (!wanted(job)) return withdrawn();
 
   const cfg = cfgStore.load();
   const adapter = adapterFor(cfg.provider);
@@ -241,13 +270,14 @@ async function execute(job) {
     if (ids) fs.chownSync(jobDir, ids.uid, ids.gid);
 
     let attempt = await invoke(adapter, cfg, payload, jobDir, env, job, null);
-    if (!attempt.ok && attempt.repairable) {
+    if (!attempt.ok && attempt.repairable && wanted(job)) {
       // One repair round, then done (FR-48). Two failures is a provider problem, not a
       // prompting problem, and a retry loop against a paid API is a bad way to find out.
       attempt = await invoke(adapter, cfg, payload, jobDir, env, job, {
         previous: attempt.raw, errors: attempt.errors
       });
     }
+    if (!wanted(job)) return withdrawn();
     if (!attempt.ok) {
       return finish(job, { outcome: 'failed', errorClass: attempt.errorClass, detail: attempt.detail });
     }

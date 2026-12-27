@@ -68,10 +68,9 @@ try {
   await client.page.getByText('Keep your knees tracking over your toes.').waitFor({ timeout: 15000 });
   ok('existing logger shows coach notes and assignment units while locking structure', await client.page.getByText('Weight (lb)', { exact: true }).isVisible() && await client.page.getByRole('button', { name: 'Add exercise' }).count() === 0 && await client.page.getByRole('button', { name: 'Add set' }).count() === 0 && await client.page.getByRole('button', { name: 'Remove set' }).count() === 0);
   await client.page.evaluate(async () => {
-    const current = await fetch('/api/data').then(response => response.json())
-    const state = { ...current.state, active: null }
-    await fetch('/api/data', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ state }) })
-    localStorage.setItem('gym_state_v1', JSON.stringify(state))
+    const key = 'transforma_data_' + JSON.parse(localStorage.getItem('transforma_person')).user.id
+    const data = JSON.parse(localStorage.getItem(key))
+    localStorage.setItem(key, JSON.stringify({ ...data, state: { ...data.state, active: null } }))
   });
   await client.page.reload();
   await client.page.getByText('Coach workout in progress', { exact: true }).waitFor({ timeout: 15000 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -24,7 +24,10 @@ export default function WorkoutEdit() {
   const { id } = useParams()
   const S = useStore(s => s.S)
   const coached = hasActiveCoachPlan(useCoachingStore(s => s.ownWorkspace))
-  const original = id && S.workouts.find(w => w.id === id)
+  // Another device may delete it while it is being corrected here: that stays open, and Save brings it back.
+  const opened = useRef(null)
+  const original = id && (S.workouts.find(w => w.id === id) || (opened.current?.id === id ? opened.current : null))
+  opened.current = original
   // A trainer's workout stays as it was sent, and only the trainer plans a coached client's days.
   if (id ? !original || original.assignedSessionId : coached) return <Navigate to="/history" replace />
   return <Editor key={id || 'new'} original={original} />

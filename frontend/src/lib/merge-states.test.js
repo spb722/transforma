@@ -1,4 +1,4 @@
-// Copied from transforma_native a1d5d60 with records.js, state.js and units.js. Replace all four together.
+// Copied from transforma_native 9b0359d with records.js, state.js and units.js. Replace all four together.
 import { describe, expect, it } from 'vitest'
 import { parseWorkoutCSV, mergeImport } from './import-csv.js'
 import { addGuestWork, markEdits, mergeStates as merge, sameOnServer, unsentRecords, withoutRev } from './merge-states.js'
@@ -374,6 +374,11 @@ describe('the week and settings somebody would miss', () => {
     const { state, clashes } = merge(base, phone, web)
     expect([state.week, clashes]).toEqual([{ 1: 'B' }, [{ list: 'week', id: '1', kept: 'B', other: 'C' }]])
   })
+  it('two phones in two time zones is nothing to ask about', () => {
+    const zone = (tz, _ts) => S({ reminder: { on: true, time: '08:00', tz }, _ts })
+    const { state, clashes } = merge(zone('UTC', 1), zone('Asia/Kolkata', 9), zone('Europe/Paris', 5))
+    expect([state.reminder.tz, clashes]).toEqual(['Asia/Kolkata', []])
+  })
   it('the same for a setting that matters, not for the looks', () => {
     const change = (at, over) => edit(S(), at, s => { Object.assign(s, over); s.reminder.time = over.time; delete s.time })
     const { state, clashes } = merge(S(), change(10, { targetW: 75, theme: 'light', time: '07:00' }), change(20, { targetW: 78, theme: 'contrast', time: '06:00' }))
@@ -612,6 +617,30 @@ describe('odd data', () => {
       }
     }
     expect({}.polluted).toBeUndefined()
+  })
+  it('nor does it in any place of a full state, on any side', () => {
+    const active = { id: 's', assignedSessionId: 's', entries: [{ id: '0025', target: { weight: 5 }, sets: [{ w: 5, r: 5, done: true }] }] }
+    const full = S({ workouts: [workout('a', 60, { prs: ['0025'], assignedPrescription: undefined }), workout('s', 70, { assignedSessionId: 's', assignedSync: 'synced', assignedPrescription: { unit: 'lb' } })],
+      routines: [{ id: 'r', name: 'R', ex: [{ id: '0025', weight: 5, inc: 1 }] }], customEx: [{ id: 'c', n: 'C' }], bodyweight: [{ d: '2026-12-01', w: 80, t: 5 }], week: { 1: 'r' }, exWeights: { '0025': { w: 60, d: '2026-12-01' } }, targetW: 70, active })
+    const places = []
+    const walk = (value, path) => { if (path.length) places.push(path); if (value && typeof value === 'object') for (const k of Object.keys(value)) walk(value[k], [...path, k]) }
+    walk(full, [])
+    const other = { ...full, _ts: 200, workouts: [workout('a', 65), workout('b', 50)], week: { 1: 'x' }, exWeights: {}, active: null }
+    for (const path of places) for (const value of [undefined, null, 5, 'x', [], {}, [null], [{}], [null, {}]]) {
+      const bad = clone(full)
+      const last = path.at(-1), parent = path.slice(0, -1).reduce((at, k) => at[k], bad)
+      if (value === undefined) delete parent[last]; else parent[last] = clone(value)
+      for (const [b, l, r] of [[full, bad, other], [full, other, bad], [bad, full, other], [null, bad, { ...other, unit: 'lb' }], [bad, bad, { ...bad, unit: 'lb' }]]) {
+        let got
+        expect(() => { got = merge(b, l, r) }, `${path.join('.')} = ${JSON.stringify(value)}`).not.toThrow()
+        expect(Object.keys(got.state.exWeights)).not.toContain('undefined')
+        expect(() => { merge(l, got.state, r); sameOnServer(got.state, r); unsentRecords(l, got.state); markEdits(l, got.state, 9) }, path.join('.')).not.toThrow()
+      }
+    }
+  })
+  it('an empty place beside an exercise without an ID is no reason to throw', () => {
+    const odd = S({ workouts: [workout('a', 60, { entries: [null, { sets: [{ w: 5, r: 5, done: true }] }] })] })
+    expect(merge(S(), odd, S()).state).toMatchObject({ workouts: [{ id: 'a' }], exWeights: {} })
   })
   it('does not lose good records next to bad ones, or records without an ID', () => {
     const got = mergeStates(null, S({ workouts: [null, workout('a'), 5] }), S({ workouts: [workout('b')], routines: [{ name: 'A' }, { name: 'B' }] }))

@@ -18,17 +18,21 @@ import BodyMap, { BodyMapLegend } from './components/BodyMap.jsx'
 import { loadOfWorkouts, rankOf, MUSCLE_NAME } from './lib/muscles.js'
 import { parseImport, mergeImport } from './lib/import-csv.js'
 import { clashNames } from './lib/clash-names.js'
+import { forgetCoach } from './lib/coach-api.js'
 import { buildPlanBundle, parsePlan, mergePlan, printPlan } from './lib/plan-share.js'
 import { estimate1RM, best1RM, is1RMRecord, REP_CAP } from './lib/onerm.js'
 import { nextPrescription, applyPrescription, policyFor, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC } from './lib/progression.js'
 import { MOBILE, shareExport } from './lib/mobile.js'
-import { coachingApi, mutationId } from './lib/coaching/api.js'
+import { exportFile } from './lib/export-file.js'
+import { coachingApi, mutationId, sendResults } from './lib/coaching/api.js'
 import { assignedOutbox } from './lib/coaching/outbox.js'
 import { assignedWorkoutFromSnapshot, resultPayload, assignedTargetLabel, assignedWorkoutResume } from './lib/coaching/logger.js'
 import ExerciseCatalogPicker from './components/ExerciseCatalogPicker.jsx'
 import { useCoachingStore } from './store/useCoachingStore.js'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
 import { loadable, shownWeight } from './lib/units.js'
+import { useHold } from './lib/hold.js'
+import { same } from './lib/state.js'
 
 const S = () => useStore.getState().S
 const update = (...a) => useStore.getState().update(...a)
@@ -52,12 +56,33 @@ export function confirmSheet(opts) {
 }
 
 // Something was changed here and on another device: one version is used, both are kept.
-export function clashSheet(clashes) {
+export function clashSheet({ items, more }) {
   return ui().openSheet(close => <div style={{ textAlign: 'center', padding: '4px 0' }}>
     <h3 style={{ marginBottom: 8 }}>{t('Two versions found')}</h3>
-    <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t('This device and your profile had different versions of: {0}. The app now shows one of them. Both are kept on this device.', clashNames(clashes))}</div>
+    <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t('This device and your profile had different versions of: {0}. The app now shows one of them. “Got it” removes the other one from this device, so export both first if you may need it.', clashNames(items, more))}</div>
     <Button variant="primary" onClick={() => { close(); useStore.getState().clashTold() }}>{t('Got it')}</Button>
+    {items.length > 0 && <><div style={{ height: 8 }} /><Button variant="ghost" className="dim" onClick={() => exportFile(items, 'versions')}>{t('Export both versions')}</Button></>}
   </div>, { kind: 'center', locked: true })
+}
+// Everything here was replaced, but another device saved something first, or the server is another
+// one than the person was asked about. Nothing is sent until there is an answer.
+export function changedSheet(why, keepsCopies) {
+  const answer = replace => async () => {
+    await useStore.getState().answerAsked(replace)
+    const { synced, S } = useStore.getState()
+    if (replace && synced && !S.coach) forgetCoach().catch(() => {})     // a reset: see Settings
+  }
+  return ui().openSheet(close => <ConfirmDialog close={close} {...(why === 'SERVER' ? {
+    title: t('Replace everything?'), message: t('The server changed before it confirmed this. Replace everything in your profile, on all your devices?'), confirmText: t('Replace everything'), cancelText: t('Keep what was there')
+  } : {
+    title: t('Another device saved something'), confirmText: t('Replace that as well'), cancelText: t('Keep what the other device saved'),
+    message: t(keepsCopies === false ? 'It saved after you chose to replace everything. Replace that as well? This cannot be undone.' : 'It saved after you chose to replace everything. Replace that as well? A copy of it is kept for a while.')
+  })} danger onConfirm={answer(true)} onCancel={answer(false)} />, { kind: 'center', locked: true })
+}
+// Workouts were logged here without an account.
+export function guestSheet() {
+  confirmSheet({ title: t('Add the workouts on this device?'), message: t('They were logged without an account. If they are yours, add them to your profile. Otherwise they stay on this device and come back when you sign out.'),
+    confirmText: t('Add to my profile'), cancelText: t('Not now'), onConfirm: () => { useStore.getState().addGuest(); toast(t('Added to your profile')) } })
 }
 // Signing out would lose something that has not been sent: names it and asks.
 export function unsentSheet(left, onConfirm) {
@@ -118,7 +143,8 @@ function BwSheet({ required, onDone, close }) {
   const st = useStore(s => s.S)
   const unit = st.unit
   const bw = lastBW(st)
-  const [v, setV] = useState(bw ? shownWeight(bw.w) : null)
+  const [first] = useState(bw ? shownWeight(bw.w) : null), [v, setV] = useState(first)
+  useHold(v !== first)
   const save = () => {
     const n = Math.round((v || 0) * 10) / 10
     if (!n || n <= 0) { toast(t('Enter a valid weight')); return }
@@ -262,7 +288,8 @@ export function bwDeltaColor(delta, currentW) {
 function GoalSheet({ close }) {
   const st = S()
   const bw = lastBW(st)
-  const [v, setV] = useState(shownWeight(st.targetW || (bw ? bw.w : 70)))
+  const [first] = useState(shownWeight(st.targetW || (bw ? bw.w : 70))), [v, setV] = useState(first)
+  useHold(v !== first)
   return <>
     <h3>{t('Target weight')}</h3>
     <div className="muted small">{t('Your goal is drawn as a line through the weight charts, and gains/losses are colored by whether they move toward it.')}</div>
@@ -374,6 +401,7 @@ function CustomExForm({ existing, prefill, onDone, close }) {
   const [n, setN] = useState(existing ? existing.n : (prefill || ''))
   const [bp, setBp] = useState(existing ? existing.bp : '')
   const [desc, setDesc] = useState(existing ? (existing.desc || '') : '')
+  useHold(existing ? n !== existing.n || bp !== existing.bp || desc !== (existing.desc || '') : n || bp || desc)
   const save = () => {
     const name = n.trim()
     if (!name) { toast(t('Give it a name')); return }
@@ -382,7 +410,7 @@ function CustomExForm({ existing, prefill, onDone, close }) {
     if (dup) { toast(t('“{0}” already exists', dup.n)); return }
     const d = desc.trim().slice(0, 1000)
     let id = existing && existing.id
-    if (existing) update(s => { const c = (s.customEx || []).find(x => x.id === id); if (c) { c.n = name; c.bp = bp; c.desc = d } })
+    if (existing) update(s => { const c = (s.customEx || []).find(x => x.id === id); if (c) { c.n = name; c.bp = bp; c.desc = d } else s.customEx.push({ ...existing, n: name, bp, desc: d }) })
     else {
       id = 'c' + uid()
       update(s => { (s.customEx = s.customEx || []).push({ id, n: name, bp, desc: d, tg: '', eq: 'custom', custom: true }) })
@@ -467,7 +495,8 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit }) {
 function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
   const st = useStore(s => s.S)
   const cardio = isCardio(ex.id)
-  const [c, setC] = useState(existing || defaultConfig(ex.id))
+  const [first] = useState(existing || defaultConfig(ex.id)), [c, setC] = useState(first)
+  useHold(!same(c, first))
   // Cardio keeps its own duration+speed form; the reps/time choice (issue #16) is offered for
   // everything else, which is where the gap was — planks, hangs, wall sits, loaded carries.
   const mode = cardio ? 'cardio' : modeOf({ ...c, id: ex.id })
@@ -861,7 +890,8 @@ function TopWeight({ entryIdx, close }) {
   const ex = entry && EXIDX[entry.id]
   const maxSet = entry ? Math.max(0, ...entry.sets.filter(s => s.done).map(s => s.w || 0)) : 0
   const prevBest = entry ? Math.max((st.exWeights[entry.id] || {}).w || 0, bestWeightFor(st, entry.id)) : 0
-  const [v, setV] = useState(entry ? shownWeight(Math.max(maxSet, prevBest) || entry.target.weight || 0) : 0)
+  const [first] = useState(entry ? shownWeight(Math.max(maxSet, prevBest) || entry.target.weight || 0) : 0), [v, setV] = useState(first)
+  useHold(v !== first)
   useEffect(() => { if (!entry) close() }, [!entry])
 
   const units = supersetUnits(A ? A.entries : [])
@@ -1034,7 +1064,7 @@ function doFinishWorkout() {
     s.active = null
   })
   useUI.getState().stopRest()
-  if (A.assignedSessionId) assignedOutbox.flush(useStore.getState().user.id, item => coachingApi('/sessions/result', { method: 'PUT', body: { ...item, queuedAt: undefined } }))
+  if (A.assignedSessionId) sendResults(useStore.getState().user.id)
     .then(() => { update(s => { const saved=s.workouts.find(item=>item.id===A.id); if(saved)saved.assignedSync='synced' }); return useCoachingStore.getState().refreshOwnCoaching() })
     .catch(() => {})
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)

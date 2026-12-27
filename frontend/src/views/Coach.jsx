@@ -68,7 +68,7 @@ export default function Coach() {
     message: t('Any pending suggestion is discarded and scheduled reviews stop. Your Coach history stays, and you can turn it back on anytime.'),
     confirmText: t('Turn off'), danger: true,
     onConfirm: async () => {
-      try { await forgetCoach() } catch (e) { /* server-side copy goes on the next call */ }
+      try { await forgetCoach() } catch (e) { if (e.away) return toast(e.message) /* otherwise the server-side copy goes on the next call */ }
       update(s => { s.coach = { ...(s.coach || emptyCoach()), consent: null, cadence: 'off' } })
       toast(t('The Coach is off'))
       nav('/home')

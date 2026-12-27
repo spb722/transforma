@@ -7,13 +7,24 @@ import { DEMO, REPO } from '../lib/demo.js'
 import { useState, useRef, useEffect } from 'react'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
+import { guestSheet } from '../sheets.jsx'
 import { joinIntent } from '../lib/coaching/join.js'
 
 // The browser reports a cancelled, failed and missing passkey the same way, without saying which.
 export const passkeyStopped = e => e.name === 'NotAllowedError' || e.name === 'AbortError'
 
+// Signs in. What was logged here without an account becomes theirs only if they say so.
+export async function signIn() {
+  const u = await passkeyLogin(), { setUser, sync } = useStore.getState()
+  setUser(u); await sync()
+  if (useStore.getState().user?.id !== u.id) return       // the page still keeps what somebody else typed, and says so
+  useUI.getState().toast(t('Welcome back, {0}', u.name))
+  if (useStore.getState().guestKept()) guestSheet()
+}
+export const signInAgain = () => signIn().catch(e => useUI.getState().toast(passkeyStopped(e) ? t('Sign-in failed') : e.message || t('Sign-in failed')))
+
 export function RegisterSheet({ close }) {
-  const { setUser, pushState, pullState } = useStore()
+  const { setUser, sync } = useStore()
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [inviteOnly, setInviteOnly] = useState(false)
@@ -33,9 +44,9 @@ export function RegisterSheet({ close }) {
     setError(null); setBusy(true)
     try {
       const u = await passkeyRegister(n, code.trim(), coachingToken)
-      setUser(u); close()
-      if (hasData(useStore.getState().S)) { await pushState(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
-      else { await pullState(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
+      setUser(u, { created: true }); close()
+      if (hasData(useStore.getState().S)) { await sync(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
+      else { await sync(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
     } catch (e) { fail(passkeyStopped(e) ? t('The passkey was not created. Your name is still here, so you can try again.') : e.message || t('Registration failed')) }
     setBusy(false)
   }
@@ -64,11 +75,11 @@ export function RegisterSheet({ close }) {
 }
 
 export default function Login({ embedded = false, allowGuest = true }) {
-  const { setUser, pullState, setGuest, workKept } = useStore()
+  const { setGuest, workKept } = useStore()
   const [error, setError] = useState('')
-  const signIn = async () => {
+  const tryIt = async () => {
     setError('')
-    try { const u = await passkeyLogin(); setUser(u); await pullState(); useUI.getState().toast(t('Welcome back, {0}', u.name)) }
+    try { await signIn() }
     catch (e) { setError(passkeyStopped(e) ? t('Not signed in. New here? Tap “{0}”. Already have a profile? Try again.', t('Create new profile')) : e.message || t('Sign-in failed')) }
   }
   const head = <>
@@ -98,7 +109,7 @@ export default function Login({ embedded = false, allowGuest = true }) {
       <div className="muted" style={{ marginBottom: 34 }}>{t('Your workouts. Your weights. Your profile.')}</div>
       {workKept() && <div className="card small muted" role="status" style={{ textAlign: 'left', marginBottom: 16 }}>{t('Work that has not been sent yet is kept on this device. Sign in with the same profile to get it back.')}</div>}
       {webauthnOK() ? <>
-        <Button variant="primary" icon="person" onClick={signIn}>{t('Sign in with passkey')}</Button>
+        <Button variant="primary" icon="person" onClick={tryIt}>{t('Sign in with passkey')}</Button>
         <div style={{ height: 10 }} />
         <Button variant="secondary" icon="sparkles" onClick={() => useUI.getState().openSheet(close => <RegisterSheet close={close} />)}>{t('Create new profile')}</Button>
         {error && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 12, lineHeight: 1.5 }}>{error}</div>}

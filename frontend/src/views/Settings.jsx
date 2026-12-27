@@ -2,24 +2,33 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore, DEF } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { ACCENTS, fmtNum, todayISO, localTZ } from '../lib/format.js'
+import { ACCENTS, fmtNum, localTZ } from '../lib/format.js'
 import { effortOf } from '../lib/history.js'
 import { convertState, hasWeights } from '../lib/units.js'
-import { webauthnOK, passkeyLogin, IS_ANDROID } from '../lib/api.js'
+import { webauthnOK, IS_ANDROID } from '../lib/api.js'
 import { pushSupported, enablePush, disablePush, sendTestPush } from '../lib/push.js'
 import { wakeLockSupported } from '../lib/wakelock.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
-import { MOBILE, shareExport, syncReminder } from '../lib/mobile.js'
-import { loadStarterPlan, confirmSheet, importFromApp, unsentSheet } from '../sheets.jsx'
+import { MOBILE, syncReminder } from '../lib/mobile.js'
+import { loadStarterPlan, confirmSheet, importFromApp, guestSheet, unsentSheet } from '../sheets.jsx'
 import { coachAvailable, hasConsent } from '../lib/coach.js'
 import { forgetCoach } from '../lib/coach-api.js'
-import { RegisterSheet, passkeyStopped } from './Login.jsx'
+import { RegisterSheet, signInAgain } from './Login.jsx'
+import { exportFile } from '../lib/export-file.js'
+import { isBackup } from '../store/shape.js'
 import Icon from '../components/Icon.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { coachingDoor } from '../lib/coaching/doors.js'
+
+// What became of replacing everything; see replaceAll.
+const REPLACED = {
+  unchanged: 'Nothing was changed. Check your connection and try again.',
+  full: 'Nothing was changed. This browser has no storage space left for it.',
+  waiting: 'The server has not confirmed this yet. The app keeps asking.'
+}
 
 export default function Settings() {
   const nav = useNavigate()
@@ -39,23 +48,14 @@ export default function Settings() {
       cancelText: t('Only change the label'), onCancel: () => update(s => { s.unit = to })
     })
   }
-  const { update, replaceState, setUser, pullState, signOut, signOutAll, resetDemo, guestKept } = useStore()
+  const { update, replaceAll, keepsCopies, signOut, signOutAll, resetDemo, guestKept } = useStore()
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
   const importRef = useRef(null)
   const wakeOK = wakeLockSupported()
 
   const doExport = async () => {
-    const json = JSON.stringify(S, null, 2)
-    const name = 'transforma-backup-' + todayISO() + '.json'
-    // WKWebView can't download blob URLs — the native build hands the file to the share sheet.
-    if (MOBILE) {
-      try { await shareExport(json, name); toast(t('Backup exported')) } catch (e) { /* share sheet dismissed */ }
-      return
-    }
-    const blob = new Blob([json], { type: 'application/json' })
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
-    toast(t('Backup exported'))
+    if (await exportFile(S)) toast(t('Backup exported'))
   }
   const doImport = ev => {
     const f = ev.target.files[0]; ev.target.value = ''; if (!f) return
@@ -63,15 +63,18 @@ export default function Settings() {
     rd.onload = () => {
       try {
         const data = JSON.parse(rd.result)
-        if (!data.workouts || !data.routines) throw new Error('not a transforma backup')
-        confirmSheet({ title: t('Import backup?'), message: t('This replaces all current data with the backup file.'), confirmText: t('Import'), danger: true, onConfirm: () => { replaceState(Object.assign(JSON.parse(JSON.stringify(DEF)), data), true); toast(t('Backup imported')) } })
+        if (!isBackup(data)) return toast(t('This is not a complete transforma backup. Nothing was changed.'))
+        confirmSheet({
+          title: t('Import backup?'), confirmText: t('Import'), danger: true,
+          message: t(user && keepsCopies ? 'This replaces everything in your profile, on all your devices, with the backup file. A copy of what you have now is kept for a while.' : 'This replaces all current data with the backup file.'),
+          onConfirm: async () => {
+            const done = await replaceAll(data)
+            if (done !== 'asking') toast(t(done === 'done' ? 'Backup imported' : REPLACED[done]))
+          }
+        })
       } catch (e) { toast(t('Import failed: {0}', e.message)) }
     }
     rd.readAsText(f)
-  }
-  const signInHere = async () => {
-    try { const u = await passkeyLogin(); setUser(u); await pullState(); toast(t('Welcome back, {0}', u.name)) }
-    catch (e) { toast(passkeyStopped(e) ? t('Sign-in failed') : e.message || t('Sign-in failed')) }
   }
   const registerHere = () => useUI.getState().openSheet(close => <RegisterSheet close={close} />)
   // Ends the profile's sessions on every device — this one included, so on success it lands in
@@ -127,12 +130,13 @@ export default function Settings() {
         <Row icon="shield" iconTint="var(--red)" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
       </> : webauthnOK() ? <>
         <Row icon="sparkles" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
-        <Row icon="person" iconTint="var(--blue)" title={t('Sign in with passkey')} accessory="chevron" onClick={signInHere} />
+        <Row icon="person" iconTint="var(--blue)" title={t('Sign in with passkey')} accessory="chevron" onClick={signInAgain} />
       </> : (
         <Row icon="lock" iconTint="var(--grey)" title={t('Passkeys not supported in this browser.')} />
       )}
     </Section>
-    {user && guestKept() && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Workouts logged without an account are kept on this device. They come back when you sign out.')}</p>}
+    {user && guestKept() && <div className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Workouts logged without an account are kept on this device. They come back when you sign out.')}
+      <Button size="sm" variant="secondary" style={{ display: 'flex', width: 'fit-content', marginTop: 10, minHeight: 44 }} onClick={guestSheet}>{t('Add to my profile')}</Button></div>}
     {!user && !DEMO && !MOBILE && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode — data lives only in this browser.')}</p>}
 
     {/* ---------- general ---------- */}
@@ -229,7 +233,17 @@ export default function Settings() {
       <Row icon="download" iconTint="var(--blue)" title={t('Export backup (JSON)')} accessory="chevron" onClick={doExport} />
       {/* Also drops anything the Coach is holding server-side: a wipe that leaves a pending
           proposal on the server behind would be a wipe in name only. */}
-      <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={() => confirmSheet({ title: t('Reset everything?'), message: t('Deletes your plan, workouts and body weight on this device. This cannot be undone.'), confirmText: t('Delete everything'), danger: true, onConfirm: async () => { if (user) forgetCoach().catch(() => {}); replaceState(JSON.parse(JSON.stringify(DEF)), true); if (user) await useStore.getState().pushState(); nav('/home'); toast(t('All data reset')) } })} />
+      <Row icon="trash" iconTint="var(--red)" title={t('Reset everything')} danger onClick={() => confirmSheet({
+        title: t('Reset everything?'), confirmText: t('Delete everything'), danger: true,
+        message: t(user && keepsCopies ? 'Deletes your plan, workouts and body weight from your profile, on all your devices. A copy of what you have now is kept for a while.' : 'Deletes your plan, workouts and body weight on this device. This cannot be undone.'),
+        onConfirm: async () => {
+          const done = await replaceAll(DEF)
+          if (done === 'asking') return
+          if (done !== 'done') return toast(t(REPLACED[done]))
+          if (user) forgetCoach().catch(() => {})
+          nav('/home'); toast(t('All data reset'))
+        }
+      })} />
     </Section>
     <input ref={fileRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={doImport} />
     {/* Reset after reading so picking the same file twice still fires onChange. */}

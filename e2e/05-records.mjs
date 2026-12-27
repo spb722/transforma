@@ -1,6 +1,6 @@
 /* Someone with a history: corrects it, adds to it, switches units and finds exercises.
  * Stands alone, as a guest on a phone; nothing from the earlier phases is needed. */
-import { launch, BASE, ok } from './lib.mjs';
+import { launch, BASE, ok, seedGuest, stored } from './lib.mjs';
 
 const browser = await launch();
 const day = back => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -15,10 +15,10 @@ const step = async (label, run) => {
   const page = await context.newPage(); page.setDefaultTimeout(6000);
   page.on('pageerror', error => ok(`${label}: page error`, false, error.message));
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
-  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1')));
+  const saved = () => stored(page);
   try {
     await page.goto('/'); await button('Continue without account').click();
-    await page.evaluate(state => localStorage.setItem('gym_state_v1', JSON.stringify(state)), seed);
+    await seedGuest(page, seed);
     await page.reload(); await page.getByText('Week streak').waitFor();
     await run({ page, button, saved, dialog: page.getByRole('dialog').last(), go: path => page.goto('/#' + path) });
   } catch (error) { ok(label, false, error.message.split('\n')[0]); }

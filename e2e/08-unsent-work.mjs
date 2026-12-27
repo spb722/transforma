@@ -4,74 +4,14 @@
  *
  *   E2E_BASE=http://localhost:3197 E2E_APP=http://localhost:5197 node 08-unsent-work.mjs
  *
- * Passkeys only work on the server's own address, so the site's files are passed through to it. */
-import { launch, newIdentity, register, signIn, apiCall, ok, exportCredentials, importCredentials, BASE } from './lib.mjs';
+ * Works with a server that merges (docs/SYNC.md) and with an older one, and says which it found. */
+import { readFile } from 'node:fs/promises';
+import { launch, newIdentity, register, signIn, ok, exportCredentials, importCredentials, BASE } from './lib.mjs';
+import { deletePast, editPast, logPast, merges, onServer, saved, shot, shows, signOut, startEmpty, through, until, weights } from './workouts.mjs';
 
 const APP = process.env.E2E_APP || 'http://localhost:5173';
-const SHOTS = process.env.E2E_SHOTS;
 const browser = await launch();
-const throughApp = { newContext: async options => {
-  const context = await browser.newContext({ ...options, viewport: { width: 390, height: 844 } });
-  await context.route(url => url.href.startsWith(BASE) && !/^\/(api|test)\//.test(url.pathname), async route => {
-    const url = new URL(route.request().url());
-    await route.fulfill({ response: await fetchFile(APP + url.pathname + url.search) });
-  });
-  const files = await browser.newContext();
-  const fetchFile = url => files.request.get(url);
-  return context;
-} };
-
-const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('gym_state_v1') || 'null'));
-const weights = state => (state?.workouts || []).map(w => w.entries[0].sets.filter(s => s.done).map(s => s.w).join('+')).sort().join(' ');
-const onServer = async who => weights((await apiCall(who, '/api/data')).payload?.state);
-const until = async (label, read, wanted) => {
-  let got;
-  for (let i = 0; i < 40; i++) { got = await read().catch(error => error.message); if (got === wanted) break; await new Promise(done => setTimeout(done, 200)); }
-  return ok(label, got === wanted, got === wanted ? String(got) : `wanted ${wanted}, got ${got}`);
-};
-const shows = (locator, timeout = 8000) => locator.first().waitFor({ timeout }).then(() => true, () => false);
-const shot = async (page, name) => {
-  if (!SHOTS) return;
-  await page.waitForTimeout(500);
-  for (const [width, height] of [[360, 800], [390, 844], [768, 1024], [1440, 900]]) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: `${SHOTS}/${name}-${width}.png` });
-  }
-  await page.setViewportSize({ width: 390, height: 844 });
-};
-const addBench = async (page, confirm) => {
-  const dialog = page.getByRole('dialog').last();
-  await page.getByRole('button', { name: 'Add exercise', exact: true }).click();
-  await dialog.getByLabel('Search exercises').fill('barbell bench press');
-  await dialog.locator('.item', { hasText: 'Barbell Bench Press' }).first().click();
-  await dialog.getByRole('button', { name: confirm }).click();
-};
-const setWeight = async (page, weight) => {
-  const field = page.getByRole('textbox', { name: /weight/i }).first();
-  await field.fill(String(weight));
-  await field.blur();
-};
-const logPast = async (page, weight) => {
-  await page.goto('/#/history/new');
-  await addBench(page, /^Add/);
-  await setWeight(page, weight);
-  await page.getByRole('checkbox', { name: 'Set 1 done' }).click();
-  await page.getByRole('button', { name: 'Save workout' }).click();
-  await page.getByText('Workout saved').waitFor();
-};
-const editPast = async (page, from, to) => {
-  const id = (await saved(page)).workouts.find(w => w.entries[0].sets[0].w === from).id;
-  await page.goto('/#/history/edit/' + id);
-  await setWeight(page, to);
-  await page.getByRole('button', { name: 'Save workout' }).click();
-  await page.getByText('Workout saved').waitFor();
-};
-const signOut = async page => {
-  await page.goto('/#/settings');
-  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await page.getByRole('dialog').last().getByRole('button', { name: 'Sign out', exact: true }).click();
-};
+const throughApp = through(browser, () => APP);
 
 try {
   const phone = await newIdentity(throughApp, 'phone');
@@ -89,10 +29,7 @@ try {
   await until('and the other device', async () => { await laptop.page.reload(); await laptop.page.waitForTimeout(600); return weights(await saved(laptop.page)); }, '60');
 
   console.log('\n== the session ends while work is unsent ==');
-  await phone.page.goto('/#/workout');
-  await phone.page.getByRole('button', { name: /^Start without a plan/ }).click();
-  await phone.page.getByRole('button', { name: 'Start without weighing in' }).click();
-  await addBench(phone.page, 'Add to workout');
+  await startEmpty(phone.page);
   await phone.page.waitForTimeout(2500);
   await phone.context.setOffline(true);
   await logPast(phone.page, 72.5);
@@ -134,19 +71,60 @@ try {
   await laptop.page.waitForTimeout(500);
   await editPast(laptop.page, 60, 90);
   await until('the laptop has sent its version', () => onServer(laptop), '100 72.5 90');
-  await phone.page.waitForTimeout(1500);
-  // Opens the page again: that is when it compares. (Reconnecting alone still sends the whole copy.)
-  await phone.page.route('**/api/data', route => route.request().method() === 'PUT' ? route.abort() : route.continue());
   await phone.context.setOffline(false);
-  await phone.page.waitForTimeout(1500);
-  await phone.page.unroute('**/api/data');
-  await phone.page.reload();
   ok('the person is told', await shows(phone.page.getByText('Two versions found')));
   await shot(phone.page, 'two-versions');
-  const kept = await phone.page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('gym_clash_')).flatMap(key => JSON.parse(localStorage.getItem(key)).items.map(({ kept, other }) => [kept, other].map(w => w.entries[0].sets[0].w).sort().join('/'))));
+  const kept = await phone.page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('transforma_clash_')).flatMap(key => JSON.parse(localStorage.getItem(key)).items.map(({ kept, other }) => [kept, other].map(w => w.entries[0].sets[0].w).sort().join('/'))));
   ok('both versions are kept', kept.join() === '65/90', kept.join());
   await phone.page.getByRole('button', { name: 'Got it' }).click();
   await phone.page.waitForTimeout(2500);
+
+  if (await merges(phone)) {
+    console.log('\n== this server merges ==');
+    await phone.context.setOffline(true);
+    await deletePast(phone.page, 100);
+    await logPast(laptop.page, 33);
+    await until('the laptop has sent a new one', async () => (await onServer(laptop)).split(' ').includes('33'), true);
+    await phone.context.setOffline(false);
+    await until('the deletion holds, the new one stays', async () => weights(await saved(phone.page)) === await onServer(phone) && !/\b100\b/.test(await onServer(phone)) && /\b33\b/.test(await onServer(phone)), true);
+    await logPast(laptop.page, 34);
+    await until('a page that becomes visible has it too', async () => {
+      await phone.page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+      return /\b34\b/.test(weights(await saved(phone.page)));
+    }, true);
+
+    console.log('\n== resetting while another device saves ==');
+    const [backup] = await Promise.all([phone.page.waitForEvent('download'), (async () => { await phone.page.goto('/#/settings'); await phone.page.getByText('Export backup (JSON)').click(); })()]);
+    const file = await backup.path(), before = await onServer(phone);
+    ok('the backup has no version number', !/_rev/.test(await readFile(file, 'utf8')));
+    let late = true, forgotten = 0;
+    await phone.page.route('**/api/coach/forget', route => { forgotten++; return route.continue(); });
+    await phone.page.route('**/api/data/merge', async route => {
+      if (late && /"replace":true/.test(route.request().postData())) { late = false; await logPast(laptop.page, 35); await until('the laptop was faster', async () => /\b35\b/.test(await onServer(laptop)), true); }
+      await route.continue();
+    });
+    await phone.page.getByText('Reset everything', { exact: true }).click();
+    ok('says that a copy is kept', await shows(phone.page.getByText(/A copy of what you have now is kept for a while/)));
+    await shot(phone.page, 'reset');
+    await phone.page.getByRole('button', { name: 'Delete everything' }).click();
+    ok('asks again', await shows(phone.page.getByText('Another device saved something'), 15000));
+    ok('and does not say that it is done', !(await phone.page.getByText('All data reset').isVisible()) && forgotten === 0);
+    await shot(phone.page, 'reset-again');
+    ok('and nothing is gone yet', /\b35\b/.test(await onServer(laptop)));
+    await phone.page.reload();
+    ok('also after a reload', await shows(phone.page.getByText('Another device saved something')));
+    await phone.page.getByRole('button', { name: 'Replace that as well' }).click();
+    await until('then everything is', () => onServer(phone), '');
+    await until('and what the Coach holds', async () => forgotten, 1);
+    await until('and on the laptop', async () => { await laptop.page.reload(); await laptop.page.waitForTimeout(600); return weights(await saved(laptop.page)); }, '');
+
+    await phone.page.goto('/#/settings');
+    await phone.page.locator('input[type=file][accept*=json]').setInputFiles(file);
+    ok('restoring says it too', await shows(phone.page.getByText(/with the backup file. A copy of what you have now is kept/)));
+    await phone.page.getByRole('dialog').last().getByRole('button', { name: 'Import', exact: true }).click();
+    await until('the backup is back', () => onServer(phone), before);
+    ok('and the workout in progress', !!(await saved(phone.page))?.active);
+  } else console.log('\n== this server does not merge ==');
 
   console.log('\n== signing out on purpose ==');
   await signOut(phone.page);

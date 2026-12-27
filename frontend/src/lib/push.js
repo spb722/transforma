@@ -2,6 +2,7 @@
 // server-side per user, same as everything else under /api).
 import { t } from './i18n.js'
 import { api } from './api.js'
+import { useStore } from '../store/useStore.js'
 
 export const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 export const pushPermission = () => (pushSupported() ? Notification.permission : 'unsupported')
@@ -14,12 +15,13 @@ const urlBase64ToUint8Array = b64 => {
 
 async function subscribe() {
   if (!pushSupported()) throw new Error('Push notifications are not supported in this browser')
+  const owner = useStore.getState().user?.id             // the browser may ask the person for a while
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new Error('Notifications permission was not granted')
   const reg = await navigator.serviceWorker.ready
   const { key } = await api('/api/push/public-key')
   const subscription = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key) })
-  await api('/api/push/subscribe', { method: 'POST', body: JSON.stringify({ subscription: subscription.toJSON() }) })
+  await api('/api/push/subscribe', { owner, method: 'POST', body: JSON.stringify({ subscription: subscription.toJSON() }) })
 }
 
 export async function enablePush() {

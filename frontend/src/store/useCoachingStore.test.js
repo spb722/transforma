@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useCoachingStore } from './useCoachingStore.js'
+import { bindPage } from '../lib/request.js'
 import { assignedOutbox, createOutbox } from '../lib/coaching/outbox.js'
 
 const response = (data, status = 200) => Promise.resolve(new Response(JSON.stringify(status < 400 ? { data } : { error: data }), { status, headers: { 'Content-Type': 'application/json' } }))
@@ -9,6 +10,8 @@ const deferred = () => {
   const promise = new Promise(done => { resolve = done })
   return { promise, resolve: data => resolve(new Response(JSON.stringify({ data }), { status: 200, headers: { 'Content-Type': 'application/json' } })) }
 }
+
+bindPage({ whose: () => ({ id: useCoachingStore.getState().userId, nobody: !useCoachingStore.getState().userId }), lost: () => useCoachingStore.getState().bindUser(null) })
 
 describe('own coaching refresh', () => {
   let focusHandler
@@ -145,7 +148,7 @@ describe('coaching response ownership', () => {
     globalThis.fetch = vi.fn(url => String(url).includes('/bootstrap') ? response({ code: 'NOT_SIGNED_IN', message: 'Sign in to continue' }, 401) : workspace.promise)
     const store = useCoachingStore.getState()
     const load = store.loadTrainerWorkspace('revoked')
-    await expect(store.loadBootstrap()).rejects.toMatchObject({ status: 401 })
+    expect(await store.loadBootstrap()).toBeNull() // the page has locked, and its person is gone
     workspace.resolve({ relationship: { id: 'revoked' }, diet: { content: { name: 'Private revoked diet' } } })
     expect(await load).toBeNull()
     expect(useCoachingStore.getState().trainerWorkspace).toBeNull()

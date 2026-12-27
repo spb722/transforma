@@ -33,4 +33,10 @@ describe('what the person reads when two versions were found', () => {
     expect(clashNames([{ list: 'week', id: '3', kept: 'r1', other: null }, { list: 'settings', id: 'coach', kept: {}, other: null },
       { list: 'settings', id: 'week', kept: {}, other: 'x' }])).toBe('Week schedule (Wednesday), Coach, Week schedule')
   })
+
+  it('shows a few and counts the rest', () => {
+    const many = Array.from({ length: 10 }, (_, i) => ({ list: 'routines', id: i, other: { name: 'R' + i } }))
+    expect(clashNames(many)).toBe('R0, R1, R2, R3, R4, R5, R6, R7, 2 more')
+    expect(clashNames(many.slice(0, 1), 5)).toBe('R0, 5 more')
+  })
 })

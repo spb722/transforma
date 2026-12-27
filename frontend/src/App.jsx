@@ -1,20 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createHashRouter, RouterProvider, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
-import { useStore } from './store/useStore.js'
+import { FULL, useStore } from './store/useStore.js'
 import { useCoachingStore } from './store/useCoachingStore.js'
 import { useUI } from './store/useUI.js'
-import { bindUI, OfflineBanner } from './components/ui.jsx'
+import { bindUI, Button, OfflineBanner } from './components/ui.jsx'
 import { ACCENTS } from './lib/format.js'
 import { setLang, t, useLang } from './lib/i18n.js'
 import { setNav } from './lib/nav.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { DEMO } from './lib/demo.js'
 import { MOBILE } from './lib/mobile.js'
-import { clashSheet, startFlow } from './sheets.jsx'
+import { changedSheet, clashSheet, startFlow } from './sheets.jsx'
+import { exportFile } from './lib/export-file.js'
+import { signInAgain } from './views/Login.jsx'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
+import ClosingBanner from './components/ClosingBanner.jsx'
 import Toast from './components/Toast.jsx'
 import RestTimer from './components/RestTimer.jsx'
 import Login from './views/Login.jsx'
@@ -64,10 +67,35 @@ function applyPrefs(theme, accent) {
   if (meta) meta.content = de.dataset.theme === 'light' ? '#f3f2f2' : '#201e1d'
 }
 
+// Why what is here is not saved everywhere, and what the person can do about it.
+const ENDED = 'You are signed out, and this browser has no storage space left, so your latest changes are only on this page. Keep it open, export a backup, then sign in again.'
+const OUTDATED = 'This page is out of date and cannot save to your profile any more. What you log is kept on this device. Finish what you are typing, then reload.'
+const REFUSED = {
+  TOO_LARGE: 'Your profile has become too big to save, so your latest changes are only on this device. Export a backup, then delete something you no longer need.',
+  INVALID: 'The server did not accept your data, so your latest changes are only on this device. Export a backup and tell the person who runs this app.',
+  DISK_FULL: 'The server has no storage space left, so your latest changes are only on this device. Tell the person who runs this app.'
+}
+
+function SavingBanner() {
+  const { full, refused, ended, outdated } = useStore()
+  if (!full && !refused && !ended && !outdated) return null
+  // What is only in this page would be gone after a reload, so that is not offered then.
+  const only = full || ended
+  return <div className="inline-banner banner-neutral" role="alert"><Icon name="warning" />
+    <span className="inline-banner-m">{t(ended ? ENDED : full ? FULL : outdated ? OUTDATED : REFUSED[refused])}
+      {(only || outdated) && <span className="inline-banner-b">
+        {only ? <Button size="sm" variant="secondary" onClick={() => exportFile(useStore.getState().S)}>{t('Export backup')}</Button>
+          : <Button size="sm" variant="secondary" onClick={() => location.reload()}>{t('Reload transforma')}</Button>}
+        {ended && <Button size="sm" variant="primary" onClick={signInAgain}>{t('Sign in with passkey')}</Button>}
+      </span>}
+    </span>
+  </div>
+}
+
 function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
-  const { S, user, ready, full, clash } = useStore()
+  const { S, user, ready, clash, asking, keepsCopies } = useStore()
   const coachingUserId = useCoachingStore(s => s.userId)
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
@@ -87,8 +115,7 @@ function Shell() {
       useCoachingStore.getState().syncAssignedResults().then(async () => {
         if (!userId || useStore.getState().user?.id !== userId) return
         // Refresh local History from the receipt after uploading offline changes.
-        await useStore.getState().pushState()
-        if (useStore.getState().user?.id === userId) await useStore.getState().pullState()
+        await useStore.getState().sync()
       }).catch(() => {})
     }
     const goOffline = () => setOnline(false)
@@ -104,7 +131,13 @@ function Shell() {
     startOwnRevalidation()
     return stopOwnRevalidation
   }, [user?.id, refreshOwnCoaching, startOwnRevalidation, stopOwnRevalidation])
+  // Nothing that was open for one person stays open for the next: neither sheets, nor forms, nor timers.
+  const last = useRef({ id: null, times: 0 })
+  if (last.current.id !== (user?.id || null)) last.current = { id: user?.id || null, times: last.current.times + (last.current.id ? 1 : 0) }
+  const { times } = last.current
+  useEffect(() => { if (times) { const ui = useUI.getState(); ui.closeAll(); ui.stopRest(); ui.stopWork() } }, [times])
   useEffect(() => { if (clash) return clashSheet(clash).close }, [clash])
+  useEffect(() => { if (asking) return changedSheet(asking, keepsCopies).close }, [asking, keepsCopies])
   useEffect(() => { applyPrefs(S.theme, S.accent) }, [S.theme, S.accent])
   useEffect(() => { setLang(S.lang || 'en') }, [S.lang])
   useEffect(() => { document.documentElement.lang = S.lang || 'en' }, [langV, S.lang])
@@ -131,9 +164,10 @@ function Shell() {
     <>
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
-      <div id="app" className="vfade" key={loc.pathname}>
+      <div id="app" className="vfade" key={loc.pathname + ' ' + times}>
         {!online && <OfflineBanner message="You're offline — showing what's already on this device. Actions that need the network will fail until you're back online." />}
-        {full && <div className="inline-banner banner-neutral" role="alert"><Icon name="warning" /><span className="inline-banner-m">{t('This browser has no storage space left, so your latest changes are only on this page. Keep it open, and export a backup or free up space.')}</span></div>}
+        <SavingBanner />
+        <ClosingBanner />
         <ErrorBoundary>
           {!authed && !joinRoute && !adminRoute ? <Login /> : coachingBindingPending ? (
             <div role="status" aria-live="polite" style={{ padding: 24 }}>Loading coaching workspace…</div>

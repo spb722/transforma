@@ -30,7 +30,7 @@ afterEach(() => {
 it('clears expired account data before an empty different account can import it', async () => {
   const store = useStore.getState()
   store.setUser({ id: 'a' })
-  store.replaceState({ ...DEF, ...privateState })
+  store.update(s => Object.assign(s, privateState))
   api.mockImplementation(path => path === '/api/config' ? Promise.resolve({}) : Promise.reject(denied()))
   await store.boot()
   expect(useStore.getState().user).toBeNull()
@@ -38,21 +38,21 @@ it('clears expired account data before an empty different account can import it'
   expect(useStore.getState().S.bodyweight).toEqual([])
   store.setUser({ id: 'b' })
   signedIn('b', async () => ({ state: null }))
-  await store.pullState()
+  await store.sync()
   expect(api.mock.calls.filter(([, options]) => options?.method === 'PUT')).toEqual([])
-  expect(values.get('gym_state_owner')).toBe('b')
+  expect(JSON.parse(values.get('transforma_person')).user.id).toBe('b')
 })
 
 it('preserves unowned guest history when the guest creates a profile', async () => {
   const store = useStore.getState()
-  store.replaceState({ ...DEF, ...privateState })
+  store.update(s => Object.assign(s, privateState))
   store.setGuest(true)
   api.mockImplementation(path => path === '/api/config' ? Promise.resolve({}) : Promise.reject(denied()))
   await store.boot()
   expect(useStore.getState().S.workouts).toMatchObject(privateState.workouts)
-  store.setUser({ id: 'first-profile' })
+  store.setUser({ id: 'first-profile' }, { created: true })
   signedIn('first-profile', async () => ({ state: null }))
-  await store.pullState()
+  await store.sync()
   expect(api.mock.calls.find(([, options]) => options?.method === 'PUT')[1].body).toContain('only-a')
 })
 
@@ -61,13 +61,13 @@ it('discards a private response that arrives after an account switch', async () 
   signedIn('a', () => new Promise(done => { resolve = done }))
   const store = useStore.getState()
   store.setUser({ id: 'a' })
-  const pending = store.pullState()
+  const pending = store.sync()
   await vi.waitFor(() => expect(resolve).toBeTruthy())
   store.setUser({ id: 'b' })
   resolve({ state: privateState })
   await pending
   expect(useStore.getState().S.workouts).toEqual([])
-  expect(values.get('gym_state_owner')).toBe('b')
+  expect(JSON.parse(values.get('transforma_person')).user.id).toBe('b')
 })
 
 it('does not mark a new profile dirty when an old upload fails late', async () => {
@@ -75,21 +75,21 @@ it('does not mark a new profile dirty when an old upload fails late', async () =
   signedIn('a', () => new Promise((_, fail) => { reject = fail }))
   const store = useStore.getState()
   store.setUser({ id: 'a' })
-  store.replaceState({ ...DEF, ...privateState })
-  const pending = store.pushState()
+  store.update(s => Object.assign(s, privateState))
+  const pending = store.sync()
   await vi.waitFor(() => expect(reject).toBeTruthy())
   store.setUser({ id: 'b' })
   reject(denied())
   await pending
   expect(useStore.getState().user.id).toBe('b')
-  expect(values.get('gym_dirty')).toBe('0')
+  expect(values.has('transforma_data_b')).toBe(false)
   expect(useStore.getState().S.workouts).toEqual([])
 })
 
 it('keeps the signed-in profile and local history during a genuine network outage', async () => {
   const store = useStore.getState()
   store.setUser({ id: 'a' })
-  store.replaceState({ ...DEF, ...privateState })
+  store.update(s => Object.assign(s, privateState))
   api.mockRejectedValue(new Error('Network offline'))
   await store.boot()
   expect(useStore.getState().user.id).toBe('a')
@@ -99,14 +99,13 @@ it('keeps the signed-in profile and local history during a genuine network outag
 it('keeps an unsynced empty reset instead of restoring stale server history', async () => {
   const store = useStore.getState()
   store.setUser({ id: 'a' })
-  signedIn('a', async (_, options) => options?.method === 'PUT' ? {} : { state: { ...privateState, _ts: 5 } })
-  await store.pullState()
+  signedIn('a', async (_, options) => options?.method === 'PUT' ? { ok: true } : { state: { ...privateState, _ts: 5 } })
+  await store.sync()
   expect(useStore.getState().S.workouts).toMatchObject(privateState.workouts)
-  store.replaceState({ ...DEF }, true)
-  await store.pullState()
+  await store.replaceAll(DEF)
   expect(useStore.getState().S.workouts).toEqual([])
   expect(JSON.parse(api.mock.calls.find(([, options]) => options?.method === 'PUT')[1].body).state.workouts).toEqual([])
-  expect(values.get('gym_dirty')).toBe('0')
+  expect(JSON.parse(values.get('transforma_data_a')).dirty).toBe(false)
 })
 
 it('claims to be synced only while the server is known to hold this data', async () => {
@@ -115,23 +114,27 @@ it('claims to be synced only while the server is known to hold this data', async
   store.setUser({ id: 'a' })
   expect(synced()).toBe(false)
   api.mockRejectedValue(Object.assign(new Error('down'), { status: 500 }))
-  await store.pullState()
+  await store.sync()
   expect(synced()).toBe(false)
   signedIn('a', async () => ({ state: { ...DEF, ...privateState, _ts: 5 } }))
-  await store.pullState()
+  await store.sync()
   expect(synced()).toBe(true)
   store.update(s => { s.unit = 'lb' })
   expect(synced()).toBe(false)            // waiting to be sent
   let answer
-  signedIn('a', () => new Promise(done => { answer = done }))
-  const sending = store.pushState()
+  const held = { state: { ...DEF, ...privateState, _ts: 5 } }
+  signedIn('a', (_, options) => options?.method === 'PUT' ? new Promise(done => { answer = done }) : Promise.resolve({ ...held }))
+  store.sync()
   await vi.waitFor(() => expect(answer).toBeTruthy())
+  const first = answer
+  answer = null
   store.update(s => { s.unit = 'kg' })    // changed while the older copy was on its way
-  answer({}); await sending
+  first({ ok: true })
+  held.state = { ...useStore.getState().S, unit: 'lb' }
+  await vi.waitFor(() => expect(answer).toBeTruthy())
   expect(synced()).toBe(false)
-  signedIn('a', async () => ({}))
-  await store.pushState()
-  expect(synced()).toBe(true)
+  answer({ ok: true })
+  await vi.waitFor(() => expect(synced()).toBe(true))
   store.setUser({ id: 'b' })
   expect(synced()).toBe(false)
 })
