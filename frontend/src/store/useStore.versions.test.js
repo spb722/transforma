@@ -426,6 +426,58 @@ describe('replacing everything', () => {
     expect(sets(server.states.a)).toEqual({ after: 7 })
   })
 
+  describe('with results that wait to be sent', () => {
+    const BOX = 'transforma_coaching_outbox_v1_a', result = { sessionId: 's1', state: 'finished', clientFinishedAt: 'x', actualWorkout: { id: 's1' } }
+    const waiting = () => (at(BOX) || []).map(({ queuedAt, ...one }) => one), sent = []
+    beforeEach(() => { sent.length = 0; vi.stubGlobal('fetch', vi.fn(async (path, { body }) => { if (!server.takes) throw new TypeError('Failed to fetch'); sent.push([path, JSON.parse(body)]); return new Response('{"data":{"sessionId":"s1"}}') })) })
+    afterEach(() => { vi.unstubAllGlobals() })
+    it('they go out again, and never with the profile', async () => {
+      server.takes = true; expect(await now().replaceAll({ ...EMPTY, _backup: { owner: 'a', results: [result] } }, [result])).toBe('done'); await pass(0)
+      expect(sent).toEqual([['/api/coaching/sessions/result', result]]); expect(waiting()).toEqual([])
+      expect(server.bodies.join()).not.toMatch(/s1|_backup/); expect(values.get(DATA)).not.toMatch(/s1|_backup/)
+    })
+    it('they are stored in the same write as everything else, and wait there until that has arrived', async () => {
+      const { request } = server; server.request = (name, path, options) => { server.offline = !!options?.body?.includes('"replace":true'); return request(name, path, options) }
+      const kept = [], { setItem } = localStorage; localStorage.setItem = (key, value) => { setItem(key, value); if (key === DATA) kept.push([S().unit, JSON.parse(value).state.unit, value.includes('"s1"')]) }
+      expect(await now().replaceAll({ ...EMPTY, unit: 'lb' }, [result])).toBe('waiting')
+      expect(kept.every(([, unit, has]) => (unit === 'lb') === has)).toBe(true); expect(kept.some(([, , has]) => has)).toBe(true)
+      expect(waiting()).toEqual([]); expect(now().unsent()).toMatchObject({ results: true }); expect(now().backup()._backup).toEqual({ owner: 'a', results: [result] })
+      server.request = request; server.offline = false; await reload()
+      expect(waiting()).toEqual([result]); expect(now().backup()._backup.results).toEqual([result]); expect(values.get(DATA)).not.toContain('s1')
+    })
+    it('if everything is refused, they are not there either', async () => {
+      const { request } = server; server.request = (name, path, options) => { server.refusePut = options?.body?.includes('"replace":true') ? { status: 422, code: 'INVALID' } : null; return request(name, path, options) }
+      expect(await now().replaceAll(EMPTY, [result])).toBe('unchanged'); expect(waiting()).toEqual([]); expect(values.get(DATA)).not.toContain('s1')
+    })
+    it('without room nothing is changed', async () => {
+      refuse = /^transforma_data/; expect(await now().replaceAll(EMPTY, [result])).toBe('full'); refuse = null
+      expect(sets(S())).toEqual({ one: 10, two: 20 }); expect(waiting()).toEqual([]); expect(now().unsent()).toBeNull()
+    })
+    it('another device saves meanwhile, and that is replaced as well: they still go out', async () => {
+      const { request } = server; let once = true
+      server.request = (name, path, options) => { if (once && options?.body?.includes('"replace":true')) { once = false; server.elsewhere('a', log('there', 5)) } return request(name, path, options) }
+      expect(await now().replaceAll(EMPTY, [result])).toBe('asking'); expect(waiting()).toEqual([]); await reload()
+      await now().sync(); await now().answerAsked(true); expect(waiting()).toEqual([result]); expect(sets(server.states.a)).toEqual({})
+    })
+    it('or that is kept: then they do not', async () => {
+      const { request } = server; let once = true
+      server.request = (name, path, options) => { if (once && options?.body?.includes('"replace":true')) { once = false; server.elsewhere('a', log('there', 5)) } return request(name, path, options) }
+      await now().replaceAll(EMPTY, [result]); await now().answerAsked(false); expect(waiting()).toEqual([]); expect(sets(server.states.a)).toHaveProperty('there')
+    })
+    it('what the trainer has received by now is not sent again', async () => {
+      server.results.a = [{ ...workout('s1'), assignedSessionId: 's1', assignedReceivedAt: 'x' }]
+      expect(await now().replaceAll(EMPTY, [result, { ...result, sessionId: 's2' }])).toBe('done'); expect(waiting().map(one => one.sessionId)).toEqual(['s2'])
+    })
+    it('nor with the older server, which only says so before', async () => {
+      server.merges = false; server.states.a = { ...EMPTY, workouts: [{ ...workout('s1'), assignedSessionId: 's1', assignedReceivedAt: 'x' }], _ts: 5 }; await reload()
+      expect(await now().replaceAll(EMPTY, [result, { ...result, sessionId: 's2' }])).toBe('done'); expect(waiting().map(one => one.sessionId)).toEqual(['s2'])
+    })
+    it('no room for the list: the save that has arrived makes room for it', async () => {
+      const { setItem } = localStorage; localStorage.setItem = (key, value) => { if (key === BOX && values.has(SENDING)) throw new Error('full'); setItem(key, value) }
+      expect(await now().replaceAll(EMPTY, [result])).toBe('done'); expect(waiting()).toEqual([result])
+    })
+  })
+
   describe('while another device saves', () => {
     let done
     beforeEach(async () => {

@@ -2,12 +2,13 @@ import { useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
+import { fmtDate } from '../lib/format.js'
 import { WorkoutRow, workoutDetailSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
-import { assignedOutbox } from '../lib/coaching/outbox.js'
+import { assignedOutbox, willSend } from '../lib/coaching/outbox.js'
 
 export default function History() {
   const nav = useNavigate()
@@ -17,6 +18,11 @@ export default function History() {
   const [syncError, setSyncError] = useState('')
   const coached = hasActiveCoachPlan(useCoachingStore(s => s.ownWorkspace))
   const pending = userId ? assignedOutbox.pending(userId) : []
+  const refused = pending.filter(item => item.attention), waiting = pending.length - refused.length
+  const titleOf = item => {
+    const w = S.workouts.find(one => one.assignedSessionId === item.sessionId), day = w?.d || item.clientFinishedAt?.slice(0, 10)
+    return [w?.name || t('Coach assigned'), day && fmtDate(day, true)].filter(Boolean).join(' · ')
+  }
   const retrySync = async () => {
     setSyncing(true); setSyncError('')
     try {
@@ -29,10 +35,16 @@ export default function History() {
     <div className="hdr"><button className="iconbtn" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginLeft: 12 }}><h1>{t('History')}</h1><div className="sub">{t('{0} workouts', S.workouts.length)}</div></div></div>
     {pending.length > 0 && <section className="card" role="status">
-      <strong>{t('Saved on this device, waiting to sync')}</strong>
-      <p className="muted small">{pending.length} {t('assigned result(s) are waiting for a server receipt.')}</p>
+      {waiting > 0 && <>
+        <strong>{t('Saved on this device, waiting to sync')}</strong>
+        <p className="muted small">{waiting} {t('assigned result(s) are waiting for a server receipt.')}</p>
+      </>}
+      {refused.map(item => <div key={item.sessionId}>
+        <strong>{titleOf(item)}</strong>
+        <p className="small">{t('The server did not accept this workout, so your trainer does not have it. It is safe on this device.')}</p>
+      </div>)}
       {syncError && <p role="alert" style={{ color: 'var(--red-text)' }}>{syncError}</p>}
-      <Button onClick={retrySync} disabled={syncing}>{syncing ? t('Syncing…') : t('Retry sync')}</Button>
+      {pending.some(willSend) && <Button onClick={retrySync} disabled={syncing}>{syncing ? t('Syncing…') : t('Retry sync')}</Button>}
     </section>}
     {!coached && <Button icon="plus" style={{ marginBottom: 14 }} onClick={() => nav('/history/new')}>{t('Add past workout')}</Button>}
     {S.workouts.length ? <div className="list">{[...S.workouts].reverse().map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>

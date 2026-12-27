@@ -708,6 +708,9 @@ function DayAssign({ day, close }) {
 export const dayAssignSheet = day => ui().openSheet(close => <DayAssign day={day} close={close} />)
 
 /* ============================ workout detail ============================ */
+// The trainer does not have it: the server refused the result, and has no other one for this workout.
+const refusedHere = w => !!w.assignedSessionId && !w.assignedReceivedAt && w.assignedSync !== 'synced'
+  && assignedOutbox.pending(useStore.getState().user?.id).some(item => item.attention && item.sessionId === w.assignedSessionId)
 // "12.5 kg × 9" or, with no weight, "9 reps" — plainer than "0×9". Timed and cardio sets keep the usual label.
 const plainSet = (e, s, unit) => modeOf({ id: e.id, ...(e.target || {}) }) === 'reps'
   ? `${s.w > 0 ? `${fmtNum(s.w)} ${unit} × ` : ''}${s.r || 0} ${s.w > 0 ? '' : t('reps')}`.trim()
@@ -717,10 +720,11 @@ function WorkoutDetail({ w, close }) {
   const displayUnit = w.assignedPrescription?.unit || st.unit
   const load = loadOfWorkouts([w])
   const worked = rankOf(load).worked.slice(0, 5).map(m => t(MUSCLE_NAME[m] || m))
-  const vol = w.vol ?? workoutVolume(w)
+  const vol = w.vol ?? workoutVolume(w), refused = refusedHere(w)
   return <>
     <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), ...(vol > 0 ? [fmtVol(vol, displayUnit)] : []), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [w.assignedSync === 'synced' ? t('From your trainer · sent to them') : t('From your trainer · will send when online')] : [])].join(' · ')}</div>
+    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), ...(vol > 0 ? [fmtVol(vol, displayUnit)] : []), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [refused ? t('Coach assigned') : w.assignedSync === 'synced' ? t('From your trainer · sent to them') : t('From your trainer · will send when online')] : [])].join(' · ')}</div>
+    {refused && <div className="card small" role="status">{t('The server did not accept this workout, so your trainer does not have it. It is safe on this device.')}</div>}
     {w.assignedReceivedAt && <p className="small muted">{t('Server received')}: {new Date(w.assignedReceivedAt).toLocaleString()}</p>}
     {worked.length > 0 && <>
       <h4 className="sec">{t('What you trained')}</h4>
@@ -746,7 +750,7 @@ function WorkoutDetail({ w, close }) {
       </div>)}
     </div>}
     {w.assignedSessionId && <SessionFeedback sessionId={w.assignedSessionId} />}
-    {w.assignedSessionId ? <div className="card small muted">{t('This workout was sent to your trainer, so it can\'t be changed or deleted here. That way you both see the same thing.')}</div> : <>
+    {w.assignedSessionId ? !refused && <div className="card small muted">{t('This workout was sent to your trainer, so it can\'t be changed or deleted here. That way you both see the same thing.')}</div> : <>
       <Button icon="pencil" onClick={() => { close(); nav('/history/edit/' + encodeURIComponent(w.id)) }}>{t('Edit workout')}</Button>
       <div style={{ height: 8 }} />
       <Button variant="danger" onClick={() => confirmSheet({ title: t('Delete workout?'), message: t('This removes it from your history for good.'), confirmText: t('Delete'), danger: true, onConfirm: () => { update(s => { s.workouts = s.workouts.filter(x => x.id !== w.id) }); close(); toast(t('Workout deleted')) } })}>{t('Delete workout')}</Button>
@@ -808,7 +812,7 @@ export function WorkoutRow({ w, onClick }) {
   return <div className="item" onClick={onClick}>
     <span className="lrow-i"><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[w.assignedSessionId ? t('Coach assigned') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('synced') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
+      <div className="ss">{[w.assignedSessionId ? t('Coach assigned') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />
   </div>
@@ -1065,7 +1069,12 @@ function doFinishWorkout() {
   })
   useUI.getState().stopRest()
   if (A.assignedSessionId) sendResults(useStore.getState().user.id)
-    .then(() => { update(s => { const saved=s.workouts.find(item=>item.id===A.id); if(saved)saved.assignedSync='synced' }); return useCoachingStore.getState().refreshOwnCoaching() })
+    .catch(error => error.sent || [])
+    .then(sent => {
+      if (!sent.includes(A.assignedSessionId)) return
+      update(s => { const saved = s.workouts.find(item => item.id === A.id); if (saved) saved.assignedSync = 'synced' })
+      return useCoachingStore.getState().refreshOwnCoaching()
+    })
     .catch(() => {})
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
   ui().openSheet(close => <FinishSummary w={w} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', locked: true })

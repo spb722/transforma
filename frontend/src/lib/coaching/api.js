@@ -35,7 +35,7 @@ export async function coachingApi(path, { method = 'GET', body, signal, owner } 
 }
 
 // Results of assigned workouts that wait on this device, for the person who logged them.
-export const sendResults = userId => assignedOutbox.flush(userId, item => coachingApi('/sessions/result', { method: 'PUT', body: { ...item, queuedAt: undefined }, owner: userId }))
+export const sendResults = userId => assignedOutbox.flush(userId, body => coachingApi('/sessions/result', { method: 'PUT', body, owner: userId }))
 
 export async function coachingMutation(path, body, options = {}) {
   return coachingApi(path, { ...options, method: options.method || 'POST', body: { mutationId: body.mutationId || mutationId(), ...body } })

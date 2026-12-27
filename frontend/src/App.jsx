@@ -84,7 +84,7 @@ function SavingBanner() {
   return <div className="inline-banner banner-neutral" role="alert"><Icon name="warning" />
     <span className="inline-banner-m">{t(ended ? ENDED : full ? FULL : outdated ? OUTDATED : REFUSED[refused])}
       {(only || outdated) && <span className="inline-banner-b">
-        {only ? <Button size="sm" variant="secondary" onClick={() => exportFile(useStore.getState().S)}>{t('Export backup')}</Button>
+        {only ? <Button size="sm" variant="secondary" onClick={() => exportFile(useStore.getState().backup())}>{t('Export backup')}</Button>
           : <Button size="sm" variant="secondary" onClick={() => location.reload()}>{t('Reload transforma')}</Button>}
         {ended && <Button size="sm" variant="primary" onClick={signInAgain}>{t('Sign in with passkey')}</Button>}
       </span>}

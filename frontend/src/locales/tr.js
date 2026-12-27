@@ -896,4 +896,6 @@ export default {
   'This was not sent.': 'Bu gönderilmedi.',
   'Sign in again to see whether this was saved.': 'Bunun kaydedilip kaydedilmediğini görmek için yeniden giriş yap.',
   'Your answers for the Coach are private: they are not sent, and not kept on this device. Sign in again to go on.': 'Koç için verdiğin yanıtlar özeldir: gönderilmez ve bu cihazda saklanmaz. Devam etmek için yeniden giriş yap.',
+  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': 'Bu dosyadaki bir antrenör antrenmanı veya sonucu alınmayacak: onu yalnızca verildiği profil kullanabilir.',
+  'The server did not accept this workout, so your trainer does not have it. It is safe on this device.': 'Sunucu bu antrenmanı kabul etmedi, yani antrenöründe yok. Bu cihazda güvende.'
 }

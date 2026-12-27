@@ -914,4 +914,6 @@ export default {
   'This was not sent.': 'Das wurde nicht gesendet.',
   'Sign in again to see whether this was saved.': 'Melde dich wieder an, um zu sehen, ob das gespeichert wurde.',
   'Your answers for the Coach are private: they are not sent, and not kept on this device. Sign in again to go on.': 'Deine Antworten für den Coach sind privat: Sie werden nicht gesendet und nicht auf diesem Gerät aufbewahrt. Melde dich wieder an, um fortzufahren.',
+  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': 'Ein Training oder Ergebnis vom Trainer in dieser Datei wird ausgelassen: Nur das Profil, für das es bestimmt war, kann es nutzen.',
+  'The server did not accept this workout, so your trainer does not have it. It is safe on this device.': 'Der Server hat dieses Training nicht angenommen, dein Trainer hat es also nicht. Auf diesem Gerät ist es sicher.'
 }

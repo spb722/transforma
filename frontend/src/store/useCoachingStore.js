@@ -85,9 +85,9 @@ export const useCoachingStore = create((set, get) => {
     const userId = get().userId
     const generation = userGeneration
     if (!userId || !assignedOutbox.pending(userId).length) return []
-    const pending = await sendResults(userId)
+    const sent = await sendResults(userId)
     if (get().userId === userId && generation === userGeneration) await get().refreshOwnCoaching()
-    return pending
+    return sent
   },
 
   async loadBootstrap() {

@@ -36,6 +36,12 @@ something is unsent.
 - A page looks for new data when you come back to it, and says why the server refuses a save.
 - Saving no longer fails when a training history is larger than 1 MB: nginx now lets 6 MB through.
 - Importing the same file again no longer brings back a workout whose date you corrected.
+- A backup file says whose it is, and results that wait to be sent to a trainer are in it. After an
+  import they go out again for their owner. For anybody else, a trainer's open workout and such results
+  are left out, and the question before the import says so. What was lifted stays in the history. The
+  mobile app uses the same file, and files without this part still work.
+- A result for a trainer that the server refuses stays on the device, and those after it are still sent.
+  The history, the workout and the coaching page say that the trainer does not have it.
 
 ### Exercises in 3D
 
