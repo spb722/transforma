@@ -20,7 +20,12 @@ export async function newIdentity(browser, label) {
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') console.log(`   [${label} console] ${m.text()}`); });
   await page.goto('/');
-  const cdp = await context.newCDPSession(page);
+  return { label, context, page, ...await passkeys(page) };
+}
+
+/** Every tab needs an authenticator of its own. */
+export async function passkeys(page) {
+  const cdp = await page.context().newCDPSession(page);
   await cdp.send('WebAuthn.enable', { enableUI: false });
   const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
     options: {
@@ -33,8 +38,25 @@ export async function newIdentity(browser, label) {
       automaticPresenceSimulation: true
     }
   });
-  return { label, context, page, cdp, authenticatorId };
+  return { cdp, authenticatorId };
 }
+
+/** Who is signed in on this page, now or on a page from before everybody had keys of their own. */
+const signedIn = async page => {
+  const who = () => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user || JSON.parse(localStorage.getItem('gym_user') || 'null');
+  await page.waitForFunction(who, null, { timeout: 20000 });
+  return page.evaluate(who);
+};
+/** What this device has stored for whoever uses it. */
+export const stored = page => page.evaluate(() => {
+  const person = JSON.parse(localStorage.getItem('transforma_person') || 'null'), data = localStorage.getItem('transforma_data_' + (person?.user?.id || 'guest'));
+  return data ? JSON.parse(data).state : JSON.parse(localStorage.getItem('gym_state_v1') || 'null');
+});
+
+/** Puts a whole state on the device of a guest; the page has to be reloaded then. */
+export const seedGuest = (page, state) => page.evaluate(state => localStorage.setItem('transforma_data_guest', JSON.stringify({
+  state: { workouts: [], routines: [], bodyweight: [], customEx: [], week: {}, dayPlan: {}, exWeights: {}, ...state }
+})), state);
 
 /** Drive the real "Create new profile" sheet: name -> Create passkey. */
 export async function register(identity, name) {
@@ -43,8 +65,7 @@ export async function register(identity, name) {
   await page.getByRole('button', { name: 'Create new profile' }).click();
   await page.getByPlaceholder('Your name').fill(name);
   await page.getByRole('button', { name: 'Create passkey' }).click();
-  await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('gym_user') || 'null'), null, { timeout: 20000 });
-  return page.evaluate(() => JSON.parse(localStorage.getItem('gym_user')));
+  return signedIn(page);
 }
 
 /** Drive the real "Sign in with passkey" button (discoverable credential, no allowCredentials). */
@@ -52,17 +73,17 @@ export async function signIn(identity) {
   const { page } = identity;
   await page.goto('/');
   await page.getByRole('button', { name: 'Sign in with passkey' }).click();
-  await page.waitForFunction(() => !!JSON.parse(localStorage.getItem('gym_user') || 'null'), null, { timeout: 20000 });
-  return page.evaluate(() => JSON.parse(localStorage.getItem('gym_user')));
+  return signedIn(page);
 }
 
-/** Call the app's own API from inside the page, so it carries that context's real cookie. */
+/** Call the app's own API from inside the page, so it carries that context's real cookie, and says whose page it is as the app does. */
 export function apiCall(identity, path, { method = 'GET', body } = {}) {
   return identity.page.evaluate(async ({ path, method, body }) => {
+    const whose = JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user?.id;
     const r = await fetch(path, {
       method,
       credentials: 'same-origin',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers: { ...(whose ? { 'X-Transforma-Person': whose } : {}), ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body)
     });
     let payload = null;

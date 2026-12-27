@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { retryableCoachingMutation } from './api.js'
+import { bindPage } from '../request.js'
+
+bindPage({ whose: () => ({ id: 'trainer' }), lost: () => {} })
 
 const response = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body })
 

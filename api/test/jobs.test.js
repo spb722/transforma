@@ -10,6 +10,7 @@ import { tempData, writeState, sampleState } from './helpers.mjs';
 const DIR = tempData();
 const cfg = await import('../coach/config.js');
 const jobs = await import('../coach/jobs.js');
+const { default: adapters } = await import('../coach/adapters/index.js');
 const { run } = await import('../coach/adapters/spawn.js');
 
 cfg.save({ enabled: true, provider: 'fixture' });
@@ -153,6 +154,76 @@ test('forgetting a profile leaves no server-side residue', async () => {
   const s = jobs.status(uid);
   assert.equal(s.pending, null);
   assert.deepEqual(jobs.readUser(uid).history, []);
+});
+
+/* Withdrawn after the file was written: a restored backup still has the consent in it. */
+test('a withdrawal counts before queueing, before running and for the timer, whatever the file says', async () => {
+  const uid = 'u-withdrawn', S = sampleState();
+  writeState(DIR, uid, S);
+  let offAt = Date.now() + 60_000;
+  jobs.setCoachOff(id => (id === uid ? offAt : 0));
+  assert.equal(jobs.hasConsent(uid, S), false);
+  assert.equal(jobs.hasConsent('u-other', S), true);
+  assert.throws(() => jobs.enqueue(uid, { kind: 'review' }), e => e.code === 'consent');
+  // Two others keep the queue busy, so this one waits while the consent is withdrawn.
+  offAt = 0;
+  for (const other of ['u-busy1', 'u-busy2']) { writeState(DIR, other, sampleState()); jobs.enqueue(other, { kind: 'review' }); }
+  jobs.enqueue(uid, { kind: 'review' });
+  offAt = Date.now() + 60_000;
+  const { invoke } = adapters.fixture;
+  let sent = 0;
+  adapters.fixture.invoke = options => { sent += 1; return invoke(options); };
+  for (const id of ['u-busy1', 'u-busy2', uid]) await settle(id);
+  adapters.fixture.invoke = invoke;
+  assert.equal(sent, 2, 'nothing of this person reached the provider');
+  assert.equal(lastOutcome(uid).outcome, 'cancelled');
+  assert.equal(jobs.status(uid).pending, null);
+  jobs.setCoachOff(() => 0);
+});
+
+test('forgetting cancels what waits and drops what comes late', async () => {
+  const told = [];
+  jobs.setProposalHook(uid => told.push(uid));
+  const all = ['u-late1', 'u-late2', 'u-queued'];
+  for (const uid of all) { writeState(DIR, uid, sampleState()); jobs.enqueue(uid, { kind: 'review' }); }
+  jobs.clearUser('u-late1');
+  jobs.clearUser('u-queued');
+  await settle('u-late2');
+  for (let i = 0; i < 200 && jobs.busy('u-late1'); i++) await new Promise(r => setTimeout(r, 25));
+  assert.deepEqual(told, ['u-late2']);
+  for (const uid of ['u-late1', 'u-queued']) {
+    assert.equal(fs.existsSync(`${DIR}/coach/${uid}.json`), false, `${uid} has nothing on the server`);
+    assert.equal(jobs.busy(uid), false);
+  }
+  assert.equal(cfg.load().log.filter(e => e.uid === 'u-late1' && e.outcome === 'cancelled').length, 1);
+  assert.equal(cfg.load().log.filter(e => e.uid === 'u-queued').length, 0);
+  jobs.enqueue('u-queued', { kind: 'review' });              // and it can start again
+  await settle('u-queued');
+  jobs.setProposalHook(null);
+});
+
+test('a consent withdrawn while the job runs: the result is dropped', async () => {
+  const uid = 'u-meanwhile';
+  writeState(DIR, uid, sampleState());
+  jobs.enqueue(uid, { kind: 'review' });
+  await new Promise(r => setTimeout(r, 5));
+  writeState(DIR, uid, sampleState({ coach: { consent: null } }));
+  const s = await settle(uid);
+  assert.deepEqual([s.pending, lastOutcome(uid).outcome], [null, 'cancelled']);
+});
+
+test('agreed again while the job runs: it belongs to the consent from before', async () => {
+  const uid = 'u-again', told = [], agreed = at => sampleState({ coach: { consent: { agreedAt: at, version: 1 } } });
+  jobs.setProposalHook(id => told.push(id));
+  writeState(DIR, uid, agreed('2026-07-01T00:00:00Z'));
+  jobs.enqueue(uid, { kind: 'review' });
+  await new Promise(r => setTimeout(r, 5));
+  writeState(DIR, uid, sampleState({ coach: { consent: null } }));
+  writeState(DIR, uid, agreed('2026-07-02T00:00:00Z'));
+  assert.deepEqual([(await settle(uid)).pending, lastOutcome(uid).outcome, told], [null, 'cancelled', []]);
+  jobs.enqueue(uid, { kind: 'review' });                     // a new one is under the new consent
+  assert.ok((await settle(uid)).pending);
+  jobs.setProposalHook(null);
 });
 
 test('a job interrupted by a restart is reported as failed, not left spinning', () => {

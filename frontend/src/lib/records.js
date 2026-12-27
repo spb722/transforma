@@ -22,7 +22,7 @@ export function recount(workouts, from, unit) {
     const by = kept === unit ? 1 : kept === 'lb' ? KG_PER_LB : 1 / KG_PER_LB
     const tops = new Map()
     for (const entry of list(workout.entries)) {
-      if (from.has(entry?.id)) tops.set(entry.id, Math.max(tops.get(entry.id) || 0, heaviest(entry) * by))
+      if (entry && from.has(entry.id)) tops.set(entry.id, Math.max(tops.get(entry.id) || 0, heaviest(entry) * by))
     }
     const day = typeof workout.d === 'string' ? workout.d : ''
     const won = []
@@ -35,7 +35,8 @@ export function recount(workouts, from, unit) {
     if (workout.assignedSessionId) return workout
     const due = id => from.has(id) && day >= from.get(id)
     const prs = [...list(workout.prs).filter(id => !due(id)), ...won.filter(due)]
-    const unchanged = Array.isArray(workout.prs) && prs.length === workout.prs.length && prs.every(id => workout.prs.includes(id))
+    const old = new Set(list(workout.prs))
+    const unchanged = Array.isArray(workout.prs) && prs.length === workout.prs.length && prs.every(id => old.has(id))
     return unchanged ? workout : { ...workout, prs }
   })
   return { workouts: out, best, own }

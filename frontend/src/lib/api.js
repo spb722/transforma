@@ -1,14 +1,20 @@
 // Backend + WebAuthn helpers (ported from the vanilla app).
+import { request } from './request.js'
+
 export const IS_APPLE = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
 export const IS_ANDROID = /Android/.test(navigator.userAgent)
 export const BIO = IS_APPLE ? 'Face ID / Touch ID' : IS_ANDROID ? 'fingerprint or face unlock' : 'your fingerprint, face or PIN'
 export const VAULT = IS_APPLE ? 'iCloud Keychain' : IS_ANDROID ? 'Google Password Manager' : 'your password manager'
 export const webauthnOK = () => !!(window.PublicKeyCredential && navigator.credentials)
 
+// Signing in waits until a sign-out that is on its way has been answered.
+let leaving = null
 export async function api(path, opts) {
-  const r = await fetch(path, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts))
-  const data = await r.json().catch(() => ({}))
-  if (!r.ok) { const e = new Error(data.error || ('HTTP ' + r.status)); e.status = r.status; throw e }
+  if (/^\/api\/(login|register)\//.test(path)) await leaving
+  const answer = request(path, { headers: { 'Content-Type': 'application/json' }, ...opts })
+  if (path === '/api/logout') leaving = answer.catch(() => {})
+  const r = await answer, data = r.data ?? {}
+  if (!r.ok) throw Object.assign(new Error(data.error || ('HTTP ' + r.status)), { status: r.status, code: data.code, retryAfter: Number(r.headers?.get('retry-after')) || 0 })
   return data
 }
 

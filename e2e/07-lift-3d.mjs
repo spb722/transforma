@@ -1,6 +1,6 @@
 /* Exercises in 3D: the details sheet, a workout, and what happens without 3D.
  * Stands alone, as a guest; nothing from the earlier phases is needed. */
-import { launch, BASE, ok } from './lib.mjs';
+import { launch, BASE, ok, seedGuest } from './lib.mjs';
 
 const browser = await launch();
 const SHOTS = process.env.E2E_SHOTS;
@@ -18,7 +18,7 @@ async function open(options = {}, init) {
   page.on('pageerror', e => errors.push(e.message));
   if (init) await page.addInitScript(init);
   await page.goto('/'); await page.getByRole('button', { name: 'Continue without account', exact: true }).click();
-  await page.evaluate(state => localStorage.setItem('gym_state_v1', JSON.stringify(state)), { ...seed, ...(options.state || {}) });
+  await seedGuest(page, { ...seed, ...(options.state || {}) });
   await page.reload();
   return { context, page, loaded, errors, shot: name => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` }) };
 }

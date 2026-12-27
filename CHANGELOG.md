@@ -2,12 +2,38 @@
 
 ## Unreleased
 
-### Unsent workouts are kept when a session ends
+### Saving, for several devices, tabs and people
 
-When the server asks for a new sign-in, workouts that were not sent yet, and the one in progress,
-stay on the device under their owner. Only the same profile gets them back; if another device
-uploaded meanwhile, both copies are joined. Signing out asks first when something is unsent.
+Every person has their own place in the browser now, and what was logged is written there before
+anything is sent. Unsent work and the workout in progress stay with their owner when a session ends
+or somebody else signs in, and are sent when the owner is back. Signing out asks first when
+something is unsent.
 
+- With a server that merges (`docs/SYNC.md`) every save says which version it was made from, so a
+  deletion on one device holds and another device's work stays. An older server still works. That
+  also goes for a device that was not used for months, if it has nothing unsent.
+- Two tabs of one browser keep each other's work, also if both are closed at the moment they save.
+  What a guest logs goes into a profile only if that person says so.
+- Signing out holds without a connection.
+- A page belongs to the person it was opened for. If somebody else signs in on the same browser, a form
+  stays open and says so, and saving keeps it on the device for its owner. That includes signing in
+  with somebody else's passkey on the page itself. Answers for the Coach are private: they are then
+  neither sent nor kept. The server checks this too.
+- The first visit after the update keeps whatever a browser cannot prove to have sent. So something
+  deleted or reset on another device can come back once from a browser that was not used for a while.
+- **Reset everything** and **Import backup** now change the profile on every device. The question
+  says that a copy is kept for a while, and is asked again if another device saved in between. The
+  old data stays on the device until the server has confirmed the change.
+- A file that is not a backup is refused, and damaged data is set aside.
+- If the browser has no room left, or the session has ended, the page says so and offers an export.
+- If the session ends while you type, the form stays. You can sign in again there, or save: it is kept
+  on the device for you, and then the page locks.
+- What an older page stored stays in place for a day at most, so a tab that is still open there keeps
+  what is being typed, with or without an account. It is removed earlier by signing out, or when its
+  room is needed.
+- An old page that is still open cannot save to the new server: it has to be reloaded and then sends
+  its work. A page like this one says that itself, with a **Reload** button, from now on.
+- A page looks for new data when you come back to it, and says why the server refuses a save.
 - Saving no longer fails when a training history is larger than 1 MB: nginx now lets 6 MB through.
 - Importing the same file again no longer brings back a workout whose date you corrected.
 

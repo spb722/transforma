@@ -621,6 +621,8 @@ h4.sec{
 }
 .inline-banner>.icn{flex:none;margin-top:1px;font-size:17px}
 .inline-banner-m{flex:1;color:var(--label)}
+.inline-banner-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.inline-banner-b .btn{min-height:44px}
 .banner-danger{color:var(--red-text)}
 .banner-neutral{color:var(--label-2)}
 

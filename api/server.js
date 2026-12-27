@@ -32,6 +32,8 @@ import { checkInService } from './coaching/check-ins.js';
 import { progressService } from './coaching/progress.js';
 import { historyService } from './coaching/history.js';
 import { feeService } from './coaching/fees.js';
+import { stateRoutes } from './state/routes.js';
+import { stateStore } from './state/store.js';
 
 const PORT = +(process.env.PORT || 3000);
 const DATA = process.env.DATA_DIR || '/data';
@@ -178,12 +180,12 @@ const readCoachingSession = req => {
   return user ? { ...user, admin: isAdmin(user) } : null;
 };
 
-function projectAssignedResults(userId, state) {
-  if (!state) return state;
-  const canonical = coachingStore.db.prepare("SELECT id,scheduled_date,prescription_json,actual_json,summary_json,started_at,client_finished_at,received_at FROM assigned_sessions WHERE client_id=? AND state='finished'").all(userId).map(row => ({ id:row.id,d:row.scheduled_date,start:Date.parse(row.started_at),end:Date.parse(row.client_finished_at),name:JSON.parse(row.prescription_json).dayName,entries:JSON.parse(row.actual_json||'{\"entries\":[]}').entries||[],assignedSessionId:row.id,assignedPrescription:JSON.parse(row.prescription_json),assignedSync:'synced',assignedReceivedAt:row.received_at,summary:JSON.parse(row.summary_json||'null') }));
-  const ids = new Set(canonical.map(item => item.id));
-  return { ...state, workouts: [...(state.workouts || []).filter(item => !ids.has(item.id)), ...canonical] };
-}
+/* ---------- saved profiles ---------- */
+const states = stateStore({ db: coachingStore.db, dataDir: DATA });
+coachJobs.setCoachOff(states.coachOffAt);
+const sweepStates = () => states.sweep().catch(error => console.error('state: clean-up', error.message));
+setInterval(sweepStates, 60 * 60 * 1000).unref();
+sweepStates();
 
 /* ---------- push notifications (Web Push / VAPID) ---------- */
 const vapidFile = path.join(DATA, 'vapid.json');
@@ -561,27 +563,7 @@ const routes = {
     json(res, 200, { ok: true }, { 'Set-Cookie': clearCookie });
   },
 
-  'GET /api/data': async (req, res) => {
-    const user = readSession(req);
-    if (!user) return json(res, 401, { error: 'not signed in' });
-    try {
-      const state = JSON.parse(fs.readFileSync(stateFile(user.id), 'utf8'));
-      json(res, 200, { state: projectAssignedResults(user.id, state) });
-    } catch { json(res, 200, { state: null }); }
-  },
-
-  'PUT /api/data': async (req, res) => {
-    const user = readSession(req);
-    if (!user) return json(res, 401, { error: 'not signed in' });
-    const body = await readBody(req);
-    if (!body.state || typeof body.state !== 'object') return json(res, 400, { error: 'state required' });
-    delete body.state.active;              // in-progress workouts stay device-local
-    delete body.state.capabilities; delete body.state.relationships; delete body.state.trainer; delete body.state.coaching;
-    body.state = projectAssignedResults(user.id, body.state);
-    atomicWrite(stateFile(user.id), JSON.stringify(body.state));
-    coachingStore.db.prepare(`INSERT INTO sync_receipts(client_id,personal_state_received_at) VALUES (?,?) ON CONFLICT(client_id) DO UPDATE SET personal_state_received_at=excluded.personal_state_received_at`).run(user.id,new Date().toISOString());
-    json(res, 200, { ok: true, ts: body.state._ts || null });
-  },
+  ...stateRoutes({ json, readSession, sessionOf: req => readCookie(req, 'gymsid'), states, limiter: fixedWindowLimiter }),
 
   'GET /api/push/public-key': async (req, res) => json(res, 200, { key: vapid.publicKey }),
 
@@ -770,7 +752,7 @@ const routes = {
   // Routes live in coach/routes.js and are handed the helpers above rather than importing
   // them: they are closures over db and SECRET, and passing them in keeps that module free of
   // a cycle. Every one of them is inert while the feature is unconfigured.
-  ...coachRoutes({ json, readBody, readSession, requireAdmin }),
+  ...coachRoutes({ json, readBody, readSession, requireAdmin, forget: states.forgetCoach }),
   ...coachingRoutes({ handlers: coachingHandlers, json, readBody, readSession: readCoachingSession, config: coachingConfig, store: coachingStore })
 };
 
@@ -791,6 +773,17 @@ coachJobs.setProposalHook((uid, pending) => {
 });
 startCadence({ users: () => db.users, userNow });
 
+/* X-Transforma-Person: a request says whose page it comes from; the server answers 409 when somebody
+   else is signed in. Checked for every route but these, which do not use the sign-in. docs/SYNC.md */
+const FOR_ANYBODY = new Set(['GET /api/health', 'GET /api/config', 'POST /api/register/options', 'POST /api/register/verify',
+  'POST /api/login/options', 'POST /api/login/verify', 'POST /api/admin/login']);
+function ofAnotherPerson(req) {
+  const person = req.headers['x-transforma-person'];
+  if (person === undefined) return false;
+  const user = readSession(req);
+  return !!user && user.id !== person;
+}
+
 http.createServer(async (req, res) => {
   let url;
   try { url = new URL(req.url, 'http://x'); }
@@ -798,6 +791,7 @@ http.createServer(async (req, res) => {
   const key = req.method + ' ' + url.pathname;
   const handler = routes[key];
   if (!handler) return json(res, 404, { error: 'not found' });
+  if (!FOR_ANYBODY.has(key) && ofAnotherPerson(req)) return json(res, 409, { error: 'this belongs to another account', code: 'OTHER_ACCOUNT' });
   try { await handler(req, res); }
   catch (e) {
     console.error(key, e);

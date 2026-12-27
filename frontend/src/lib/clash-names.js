@@ -10,7 +10,12 @@ function nameOf({ list, id, other }) {
   if (list === 'dayPlan') return `${t(SETTINGS.dayPlan)} (${fmtDate(id, true)})`
   const setting = SETTINGS[list === 'settings' ? id : list]
   if (setting) return t(setting)
-  const name = list === 'bodyweight' ? t('Body weight') : other.name || other.n
-  return other.d ? `${name} (${fmtDate(other.d, true)})` : name
+  const name = list === 'bodyweight' ? t('Body weight') : other?.name || other?.n
+  return name && other.d ? `${name} (${fmtDate(other.d, true)})` : name
 }
-export const clashNames = clashes => [...new Set(clashes.map(nameOf))].join(', ')
+const SHOWN = 8
+// `more`: how many the server only counted.
+export function clashNames(clashes, more = 0) {
+  const names = [...new Set(clashes.map(nameOf))].filter(Boolean), rest = Math.max(0, names.length - SHOWN) + more
+  return [...names.slice(0, SHOWN), ...(rest ? [t('{0} more', rest)] : [])].join(', ')
+}

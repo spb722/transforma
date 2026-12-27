@@ -2,6 +2,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 vi.stubGlobal('navigator', { userAgent: '' })
 vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {}, removeItem: () => {} })
+vi.mock('../store/useStore.js', () => ({ useStore: { getState: () => ({ user: { id: 'a' } }) } }))
+const { bindPage } = await import('./request.js')
+bindPage({ whose: () => ({ id: 'a' }), lost: () => {} })
 const { enablePush } = await import('./push.js')
 const { LANGS, setLang } = await import('./i18n.js')
 
@@ -33,6 +36,6 @@ it('keeps the subscription when the server takes it', async () => {
 })
 
 it('passes any other failure on as it is', async () => {
-  answer = [401, { error: 'not signed in' }]
-  await expect(enablePush()).rejects.toThrow('not signed in')
+  answer = [500, { error: 'not saved' }]
+  await expect(enablePush()).rejects.toThrow('not saved')
 })

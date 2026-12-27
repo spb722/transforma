@@ -25,6 +25,7 @@ RUN npm ci --omit=dev --include=optional \
 COPY server.js push-services.js ./
 COPY coach/ ./coach/
 COPY coaching/ ./coaching/
+COPY state/ ./state/
 ENV NODE_ENV=production
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useBlocker } from 'react-router-dom'
 import { useUI } from '../store/useUI.js'
 import { confirmSheet } from '../sheets.jsx'
+import { useHold } from './hold.js'
 
 // Asks before typed work is thrown away. It sits on the router, so nav links, Back buttons
 // and the browser's own Back all go through it. Use it once per screen: the router keeps
@@ -9,6 +10,8 @@ import { confirmSheet } from '../sheets.jsx'
 // It cannot hold back an address typed or pasted into the bar: the browser changes that first.
 export function useLeaveGuard(dirty, { title = 'Leave without saving?', message = 'What you typed here will be lost.', confirmText = 'Leave', cancelText = 'Stay here' } = {}) {
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname)
+
+  useHold(dirty)
 
   useEffect(() => {
     if (blocker.state !== 'blocked') return

@@ -12,7 +12,7 @@ export async function sendSessionFeedback(userId, sessionId, draft) {
   const request = draft.request || { ...draft.content, sessionId, expectedVersion: draft.version, mutationId: mutationId() }
   // Persist the exact request before sending so a lost response can be retried safely.
   storeFeedbackDraft(userId, sessionId, { ...draft, request })
-  const result = await coachingApi('/sessions/feedback', { method: 'PUT', body: request })
+  const result = await coachingApi('/sessions/feedback', { method: 'PUT', body: request, owner: userId })
   localStorage.removeItem(key(userId, sessionId))
   return result
 }

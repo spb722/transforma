@@ -20,13 +20,22 @@ const USER_ERROR = {
 };
 const HTTP_FOR = { off: 503, busy: 409, cap: 429, consent: 403 };
 
-export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
+export function coachRoutes({ json, readBody, readSession, requireAdmin, forget = () => {} }) {
   /** Every user route starts the same way: signed in, feature on, feature reachable. */
   const guard = (req, res) => {
     const user = readSession(req);
     if (!user) { json(res, 401, { error: 'not signed in' }); return null; }
     if (!cfgStore.isEnabled() || !cfgStore.isConnected()) { json(res, 503, { error: USER_ERROR.off }); return null; }
     return user;
+  };
+  /** What sends or stores something for the Coach has to say whose page it comes from (docs/SYNC.md).
+      A page from before that is told to reload; its message shows this text. */
+  const guardNamed = (req, res) => {
+    if (readSession(req) && req.headers['x-transforma-person'] === undefined) {
+      json(res, 426, { error: 'this page is out of date: copy your text, then reload', code: 'RELOAD' });
+      return null;
+    }
+    return guard(req, res);
   };
   const failEnqueue = (res, e) => {
     if (e instanceof jobs.CoachError) return json(res, HTTP_FOR[e.code] || 400, { error: USER_ERROR[e.code] || e.message, code: e.code });
@@ -54,7 +63,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     },
 
     'POST /api/coach/plan': async (req, res) => {
-      const user = guard(req, res); if (!user) return;
+      const user = guardNamed(req, res); if (!user) return;
       const body = await readBody(req);
       try {
         const job = jobs.enqueue(user.id, {
@@ -67,7 +76,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     },
 
     'POST /api/coach/review': async (req, res) => {
-      const user = guard(req, res); if (!user) return;
+      const user = guardNamed(req, res); if (!user) return;
       const body = await readBody(req);
       try {
         const job = jobs.enqueue(user.id, { kind: 'review', note: body.note ? String(body.note).slice(0, 1000) : null });
@@ -76,7 +85,7 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
     },
 
     'POST /api/coach/pending/resolve': async (req, res) => {
-      const user = guard(req, res); if (!user) return;
+      const user = guardNamed(req, res); if (!user) return;
       const body = await readBody(req);
       json(res, 200, jobs.resolvePending(user.id, {
         accepted: Array.isArray(body.accepted) ? body.accepted : [],
@@ -91,6 +100,11 @@ export function coachRoutes({ json, readBody, readSession, requireAdmin }) {
       const user = readSession(req);
       if (!user) return json(res, 401, { error: 'not signed in' });
       jobs.clearUser(user.id);
+      try { forget(user.id); }  // the consent in the saved profile, and Coach data in every kept copy
+      catch (e) {
+        console.error('coach forget', e);
+        return json(res, e.status || 500, { error: 'not everything is forgotten yet, try again', code: e.code || 'NOT_SAVED' });
+      }
       json(res, 200, { ok: true });
     },
 

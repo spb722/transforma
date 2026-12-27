@@ -21,7 +21,7 @@ export default function History() {
     setSyncing(true); setSyncError('')
     try {
       await useCoachingStore.getState().syncAssignedResults()
-      await useStore.getState().pullState()
+      await useStore.getState().sync()
     } catch (error) { setSyncError(error.message || 'Reconnect and retry synchronization.') }
     finally { setSyncing(false) }
   }

@@ -23,7 +23,8 @@ export default function RoutineEdit() {
   useEffect(() => { if (!r) nav('/plan') }, [!!r])
   if (!r) return null
 
-  const edit = fn => update(s => { fn(s.routines.find(x => x.id === id).ex) })
+  // Another device may have deleted it while a sheet with a change for it was open.
+  const edit = fn => update(s => { if (!s.routines.some(x => x.id === id)) s.routines.push(structuredClone(r)); fn(s.routines.find(x => x.id === id).ex) })
   const move = (i, dir) => edit(ex => { const j = i + dir; if (j < 0 || j >= ex.length) return;[ex[i], ex[j]] = [ex[j], ex[i]]; cleanupSg(ex) })
   const toggleLink = i => edit(ex => {
     if (i < 1) return

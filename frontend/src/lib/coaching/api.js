@@ -1,3 +1,6 @@
+import { request } from '../request.js'
+import { assignedOutbox } from './outbox.js'
+
 export class CoachingApiError extends Error {
   constructor(status, code, message, fields) {
     super(message);
@@ -15,22 +18,24 @@ export function mutationId() {
   })
 }
 
-export async function coachingApi(path, { method = 'GET', body, signal } = {}) {
-  const response = await fetch(`/api/coaching${path}`, {
+export async function coachingApi(path, { method = 'GET', body, signal, owner } = {}) {
+  const { ok, status, data: payload } = await request(`/api/coaching${path}`, {
     method,
+    owner,
     credentials: 'same-origin',
     signal,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body)
   })
-  let payload = null
-  try { payload = await response.json() } catch { /* normalized below */ }
-  if (!response.ok) {
+  if (!ok) {
     const error = payload?.error || {}
-    throw new CoachingApiError(response.status, error.code || 'REQUEST_FAILED', error.message || 'Unable to save this change', error.fields)
+    throw new CoachingApiError(status, error.code || 'REQUEST_FAILED', error.message || 'Unable to save this change', error.fields)
   }
   return payload?.data
 }
+
+// Results of assigned workouts that wait on this device, for the person who logged them.
+export const sendResults = userId => assignedOutbox.flush(userId, item => coachingApi('/sessions/result', { method: 'PUT', body: { ...item, queuedAt: undefined }, owner: userId }))
 
 export async function coachingMutation(path, body, options = {}) {
   return coachingApi(path, { ...options, method: options.method || 'POST', body: { mutationId: body.mutationId || mutationId(), ...body } })

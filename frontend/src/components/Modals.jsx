@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useUI } from '../store/useUI.js'
+import ClosingBanner from './ClosingBanner.jsx'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 const focusablesIn = el => Array.from(el.querySelectorAll(FOCUSABLE)).filter(x => x.getClientRects().length > 0)
@@ -94,6 +95,7 @@ function Sheet({ sheet, isTop }) {
       <div className="mback" onClick={() => { if (!sheet.locked) close() }} />
       <div className="sheet" ref={ref} role="dialog" aria-modal="true" tabIndex={-1} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="grab" />
+        {isTop && <ClosingBanner />}
         {sheet.render(close)}
       </div>
     </div>
