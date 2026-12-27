@@ -19,7 +19,8 @@
 // building a DOM.
 
 import { EXDB, EXIDX } from './exercises.js'
-import { uid } from './format.js'
+import { fingerprint } from './format.js'
+import { exact } from './units.js'
 
 /* ----------------------------------------------------------------- CSV ---- */
 
@@ -344,7 +345,7 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
       let c = created.get(key)
       if (!c) {
         c = {
-          id: 'im' + uid(), n: name.toLowerCase(), custom: true, eq: 'custom', tg: '', desc: '',
+          id: 'im' + fingerprint(key), n: name.toLowerCase(), custom: true, eq: 'custom', tg: '', desc: '',
           bp: CATEGORY_BP[cell(r, 'category').toLowerCase()] || (km || (mins && !reps) ? 'cardio' : 'upper legs'),
         }
         created.set(key, c)
@@ -371,7 +372,7 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
 
     let day = byDate.get(when.d)
     if (!day) {
-      day = { ex: new Map(), name: cell(r, 'workoutName') || '', start: when.t, end: null }
+      day = { ex: new Map(), name: cell(r, 'workoutName') || '', start: when.t, end: null, read: [] }
       byDate.set(when.d, day)
     }
     if (!day.name) day.name = cell(r, 'workoutName') || ''
@@ -379,6 +380,7 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
     else if (map.time !== undefined && !map.seconds && reps) { /* FitNotes' Time is per-set */ }
     if (!day.ex.has(id)) day.ex.set(id, [])
     day.ex.get(id).push(set)
+    day.read.push([key, set])
     sets++
   }
 
@@ -389,8 +391,8 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
   // "185 lb" into 185 kg.
   const fileUnit = sawLb && !sawKg ? 'lb' : sawKg && !sawLb ? 'kg' : ''
   const mixedUnits = sawLb && sawKg
-  const toKg = x => Math.round(x * LB_TO_KG * 10) / 10
-  const toLb = x => Math.round(x / LB_TO_KG * 10) / 10
+  const toKg = x => exact(x * LB_TO_KG)
+  const toLb = x => exact(x / LB_TO_KG)
   // A row without its own unit follows the file's, and a file that says nothing is taken
   // to already be in the profile's unit.
   const convRow = s => {
@@ -411,8 +413,10 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
     const base = new Date(d + 'T00:00:00').getTime()
     const start = base + (day.start ?? 18 * 3600000)
     const end = day.end != null ? base + day.end : start
+    // Named after what the file says, before any conversion: the same file imported on two devices
+    // gives the same workouts, so joining the two copies does not count them twice.
     const w = {
-      id: 'iw' + uid(), d, start, end: end > start ? end : start,
+      id: 'iw' + fingerprint(JSON.stringify([d, day.start, day.end, day.name, day.read])), d, start, end: end > start ? end : start,
       routineId: null, name: day.name || 'Imported', entries, prs: [],
     }
     w.vol = entries.reduce((a, e) => a + e.sets.reduce((b, s) => b + (s.w || 0) * (s.r || 0), 0), 0)
@@ -480,9 +484,10 @@ export function parseBodyweight(text, { unit = 'kg' } = {}) {
 
   if (!out.size) return { error: 'unrecognised' }
   const converted = !!fileUnit && fileUnit !== unit
-  const conv = converted
-    ? (fileUnit === 'lb' ? x => Math.round(x * LB_TO_KG * 10) / 10 : x => Math.round(x / LB_TO_KG * 10) / 10)
-    : x => Math.round(x * 10) / 10
+  const conv = x => {
+    const read = Math.round(x * 10) / 10
+    return converted ? exact(fileUnit === 'lb' ? read * LB_TO_KG : read / LB_TO_KG) : read
+  }
   const dates = [...out.keys()].sort()
   return {
     kind: 'bodyweight', source: 'Apple Health',
@@ -503,7 +508,8 @@ export function parseImport(text, opts) {
 
 /* --------------------------------------------------------------- merge ---- */
 
-/** Merge into state. Existing days win — importing twice never duplicates a workout. */
+/** Merge into state. Existing days win — importing twice never duplicates a workout, nor does it
+    bring back the old version of one whose date or sets were corrected since. */
 export function mergeImport(S, parsed) {
   if (parsed.kind === 'bodyweight') {
     const have = new Set(S.bodyweight.map(b => b.d))
@@ -511,10 +517,11 @@ export function mergeImport(S, parsed) {
     S.bodyweight = [...S.bodyweight, ...fresh].sort((a, b) => (a.d < b.d ? -1 : 1))
     return { added: fresh.length, skipped: parsed.bodyweight.length - fresh.length }
   }
-  const have = new Set(S.workouts.map(w => w.d))
-  const fresh = parsed.workouts.filter(w => !have.has(w.d))
+  const have = new Set(S.workouts.flatMap(w => [w.d, w.id]))
+  const fresh = parsed.workouts.filter(w => !have.has(w.d) && !have.has(w.id))
   const used = new Set(fresh.flatMap(w => w.entries.map(e => e.id)))
-  const customs = parsed.customEx.filter(c => used.has(c.id) && !EXIDX[c.id])
+  const known = new Set((S.customEx || []).map(c => c.id))
+  const customs = parsed.customEx.filter(c => used.has(c.id) && !EXIDX[c.id] && !known.has(c.id))
   S.customEx = [...(S.customEx || []), ...customs]
   S.workouts = [...S.workouts, ...fresh].sort((a, b) => (a.d < b.d ? -1 : 1))
   // seed the weight suggestions from the newest imported set of each lift

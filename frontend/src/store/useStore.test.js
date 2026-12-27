@@ -9,6 +9,8 @@ vi.mock('../lib/mobile.js', () => ({ MOBILE: false }))
 
 let useStore, DEF, values
 const privateState = { workouts: [{ id: 'only-a' }], bodyweight: [{ w: 73.2 }], routines: [] }
+// Everything is answered for `id`: who is signed in, and `data` for the rest.
+const signedIn = (id, data) => api.mockImplementation((path, options) => path === '/api/me' ? Promise.resolve({ user: { id } }) : data(path, options))
 const denied = () => Object.assign(new Error('Sign in'), { status: 401 })
 
 beforeEach(async () => {
@@ -35,7 +37,7 @@ it('clears expired account data before an empty different account can import it'
   expect(useStore.getState().S.workouts).toEqual([])
   expect(useStore.getState().S.bodyweight).toEqual([])
   store.setUser({ id: 'b' })
-  api.mockResolvedValue({ state: null })
+  signedIn('b', async () => ({ state: null }))
   await store.pullState()
   expect(api.mock.calls.filter(([, options]) => options?.method === 'PUT')).toEqual([])
   expect(values.get('gym_state_owner')).toBe('b')
@@ -47,19 +49,20 @@ it('preserves unowned guest history when the guest creates a profile', async () 
   store.setGuest(true)
   api.mockImplementation(path => path === '/api/config' ? Promise.resolve({}) : Promise.reject(denied()))
   await store.boot()
-  expect(useStore.getState().S.workouts).toEqual(privateState.workouts)
+  expect(useStore.getState().S.workouts).toMatchObject(privateState.workouts)
   store.setUser({ id: 'first-profile' })
-  api.mockResolvedValue({ state: null })
+  signedIn('first-profile', async () => ({ state: null }))
   await store.pullState()
   expect(api.mock.calls.find(([, options]) => options?.method === 'PUT')[1].body).toContain('only-a')
 })
 
 it('discards a private response that arrives after an account switch', async () => {
   let resolve
-  api.mockReturnValue(new Promise(done => { resolve = done }))
+  signedIn('a', () => new Promise(done => { resolve = done }))
   const store = useStore.getState()
   store.setUser({ id: 'a' })
   const pending = store.pullState()
+  await vi.waitFor(() => expect(resolve).toBeTruthy())
   store.setUser({ id: 'b' })
   resolve({ state: privateState })
   await pending
@@ -69,16 +72,17 @@ it('discards a private response that arrives after an account switch', async () 
 
 it('does not mark a new profile dirty when an old upload fails late', async () => {
   let reject
-  api.mockReturnValue(new Promise((_, fail) => { reject = fail }))
+  signedIn('a', () => new Promise((_, fail) => { reject = fail }))
   const store = useStore.getState()
   store.setUser({ id: 'a' })
   store.replaceState({ ...DEF, ...privateState })
   const pending = store.pushState()
+  await vi.waitFor(() => expect(reject).toBeTruthy())
   store.setUser({ id: 'b' })
   reject(denied())
   await pending
   expect(useStore.getState().user.id).toBe('b')
-  expect(values.has('gym_dirty')).toBe(false)
+  expect(values.get('gym_dirty')).toBe('0')
   expect(useStore.getState().S.workouts).toEqual([])
 })
 
@@ -89,19 +93,20 @@ it('keeps the signed-in profile and local history during a genuine network outag
   api.mockRejectedValue(new Error('Network offline'))
   await store.boot()
   expect(useStore.getState().user.id).toBe('a')
-  expect(useStore.getState().S.workouts).toEqual(privateState.workouts)
+  expect(useStore.getState().S.workouts).toMatchObject(privateState.workouts)
 })
 
 it('keeps an unsynced empty reset instead of restoring stale server history', async () => {
   const store = useStore.getState()
   store.setUser({ id: 'a' })
-  store.replaceState({ ...DEF })
-  localStorage.setItem('gym_dirty', '1')
-  api.mockImplementation((_, options) => options?.method === 'PUT' ? Promise.resolve({}) : Promise.resolve({ state: privateState }))
+  signedIn('a', async (_, options) => options?.method === 'PUT' ? {} : { state: { ...privateState, _ts: 5 } })
+  await store.pullState()
+  expect(useStore.getState().S.workouts).toMatchObject(privateState.workouts)
+  store.replaceState({ ...DEF }, true)
   await store.pullState()
   expect(useStore.getState().S.workouts).toEqual([])
   expect(JSON.parse(api.mock.calls.find(([, options]) => options?.method === 'PUT')[1].body).state.workouts).toEqual([])
-  expect(values.has('gym_dirty')).toBe(false)
+  expect(values.get('gym_dirty')).toBe('0')
 })
 
 it('claims to be synced only while the server is known to hold this data', async () => {
@@ -112,18 +117,19 @@ it('claims to be synced only while the server is known to hold this data', async
   api.mockRejectedValue(Object.assign(new Error('down'), { status: 500 }))
   await store.pullState()
   expect(synced()).toBe(false)
-  api.mockResolvedValue({ state: { ...DEF, ...privateState, _ts: 5 } })
+  signedIn('a', async () => ({ state: { ...DEF, ...privateState, _ts: 5 } }))
   await store.pullState()
   expect(synced()).toBe(true)
   store.update(s => { s.unit = 'lb' })
   expect(synced()).toBe(false)            // waiting to be sent
   let answer
-  api.mockReturnValue(new Promise(done => { answer = done }))
+  signedIn('a', () => new Promise(done => { answer = done }))
   const sending = store.pushState()
+  await vi.waitFor(() => expect(answer).toBeTruthy())
   store.update(s => { s.unit = 'kg' })    // changed while the older copy was on its way
   answer({}); await sending
   expect(synced()).toBe(false)
-  api.mockResolvedValue({})
+  signedIn('a', async () => ({}))
   await store.pushState()
   expect(synced()).toBe(true)
   store.setUser({ id: 'b' })

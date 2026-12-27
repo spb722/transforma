@@ -11,7 +11,7 @@ import { wakeLockSupported } from '../lib/wakelock.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
 import { MOBILE, shareExport, syncReminder } from '../lib/mobile.js'
-import { loadStarterPlan, confirmSheet, importFromApp } from '../sheets.jsx'
+import { loadStarterPlan, confirmSheet, importFromApp, unsentSheet } from '../sheets.jsx'
 import { coachAvailable, hasConsent } from '../lib/coach.js'
 import { forgetCoach } from '../lib/coach-api.js'
 import { RegisterSheet, passkeyStopped } from './Login.jsx'
@@ -39,7 +39,7 @@ export default function Settings() {
       cancelText: t('Only change the label'), onCancel: () => update(s => { s.unit = to })
     })
   }
-  const { update, replaceState, setUser, pullState, signOut, signOutAll, resetDemo } = useStore()
+  const { update, replaceState, setUser, pullState, signOut, signOutAll, resetDemo, guestKept } = useStore()
   const toast = useUI(s => s.toast)
   const fileRef = useRef(null)
   const importRef = useRef(null)
@@ -81,11 +81,21 @@ export default function Settings() {
     title: t('Sign out everywhere?'),
     message: t('Signs this profile out on every device, including this one. Your passkeys keep working — sign in with them again anytime.'),
     confirmText: t('Sign out everywhere'), danger: true,
-    onConfirm: async () => {
-      try { await signOutAll(); nav('/'); toast(t('Signed out on all devices')) }
-      catch (e) { toast(t('Could not sign out everywhere — you are still signed in.')) }
-    },
+    onConfirm: () => leaveEverywhere()
   })
+  const leaveEverywhere = async anyway => {
+    try {
+      const left = await signOutAll(anyway)
+      if (left) return unsentSheet(left, () => leaveEverywhere(true))
+      nav('/'); toast(t('Signed out on all devices'))
+    } catch (e) { toast(t('Could not sign out everywhere — you are still signed in.')) }
+  }
+  const leave = async anyway => {
+    nav('/home')
+    const left = await signOut(anyway)
+    if (left) return unsentSheet(left, () => leave(true))
+    nav('/')
+  }
 
   return <div className="narrow">
     <button className="eyebrow" style={{ minHeight: 32, marginBottom: 18 }} onClick={() => nav('/home')}><Icon name="chevronLeft" />{t('Home')}</button>
@@ -113,7 +123,7 @@ export default function Settings() {
         {/* Also the way back to old records after coaching has ended. */}
         {coachingDoor(ownWorkspace, bootstrap).any && <Row icon="clipboard" iconTint="var(--teal)" title={t('Coaching')} subtitle={t('Diet, check-ins, fees and progress')} accessory="chevron" onClick={() => nav('/coaching')} />}
         {user.admin && <Row icon="wrench" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
-        <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: async () => { nav('/home'); await signOut(); nav('/') } })} />
+        <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: () => leave() })} />
         <Row icon="shield" iconTint="var(--red)" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
       </> : webauthnOK() ? <>
         <Row icon="sparkles" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
@@ -122,6 +132,7 @@ export default function Settings() {
         <Row icon="lock" iconTint="var(--grey)" title={t('Passkeys not supported in this browser.')} />
       )}
     </Section>
+    {user && guestKept() && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Workouts logged without an account are kept on this device. They come back when you sign out.')}</p>}
     {!user && !DEMO && !MOBILE && <p className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Guest mode — data lives only in this browser.')}</p>}
 
     {/* ---------- general ---------- */}

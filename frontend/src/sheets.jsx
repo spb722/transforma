@@ -17,6 +17,7 @@ import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
 import BodyMap, { BodyMapLegend } from './components/BodyMap.jsx'
 import { loadOfWorkouts, rankOf, MUSCLE_NAME } from './lib/muscles.js'
 import { parseImport, mergeImport } from './lib/import-csv.js'
+import { clashNames } from './lib/clash-names.js'
 import { buildPlanBundle, parsePlan, mergePlan, printPlan } from './lib/plan-share.js'
 import { estimate1RM, best1RM, is1RMRecord, REP_CAP } from './lib/onerm.js'
 import { nextPrescription, applyPrescription, policyFor, defaultIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC } from './lib/progression.js'
@@ -48,6 +49,22 @@ function ConfirmDialog({ title, message, confirmText, cancelText, danger, onConf
 // Themed replacement for window.confirm — callback-based (no blocking).
 export function confirmSheet(opts) {
   return ui().openSheet(close => <ConfirmDialog {...opts} close={close} />, { kind: 'center' })
+}
+
+// Something was changed here and on another device: one version is used, both are kept.
+export function clashSheet(clashes) {
+  return ui().openSheet(close => <div style={{ textAlign: 'center', padding: '4px 0' }}>
+    <h3 style={{ marginBottom: 8 }}>{t('Two versions found')}</h3>
+    <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t('This device and your profile had different versions of: {0}. The app now shows one of them. Both are kept on this device.', clashNames(clashes))}</div>
+    <Button variant="primary" onClick={() => { close(); useStore.getState().clashTold() }}>{t('Got it')}</Button>
+  </div>, { kind: 'center', locked: true })
+}
+// Signing out would lose something that has not been sent: names it and asks.
+export function unsentSheet(left, onConfirm) {
+  const what = [left.changes && t('your latest changes'), left.active && t('the workout in progress'),
+    left.results && t('results for your trainer'), left.versions && t('other versions of some entries')].filter(Boolean).join(', ')
+  confirmSheet({ title: t('Not everything has been sent'), message: t('Only on this device: {0}. If you sign out now, you may lose it.', what),
+    confirmText: t('Sign out anyway'), danger: true, cancelText: t('Stay signed in'), onConfirm })
 }
 
 /* ============================ starter plan ============================ */
@@ -148,13 +165,11 @@ export function bwSheet(opts = {}) {
 // the one action where "just try it" is expensive — it's someone's entire training
 // history — so the numbers, the unit conversion and the exercises we couldn't recognise
 // are all on screen before the confirm button.
-function ImportSummary({ parsed, close }) {
+export function ImportSummary({ parsed, close }) {
   const st = useStore(s => s.S)
   const isBW = parsed.kind === 'bodyweight'
-  const have = isBW
-    ? parsed.bodyweight.filter(b => st.bodyweight.some(x => x.d === b.d)).length
-    : parsed.workouts.filter(w => st.workouts.some(x => x.d === w.d)).length
-  const fresh = (isBW ? parsed.bodyweight.length : parsed.workouts.length) - have
+  // A trial run on a copy, so this screen and the import never disagree.
+  const { added: fresh, skipped: have } = mergeImport({ ...st, exWeights: { ...st.exWeights } }, parsed)
 
   const doImport = () => {
     let res

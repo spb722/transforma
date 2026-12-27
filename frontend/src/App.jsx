@@ -5,12 +5,12 @@ import { useCoachingStore } from './store/useCoachingStore.js'
 import { useUI } from './store/useUI.js'
 import { bindUI, OfflineBanner } from './components/ui.jsx'
 import { ACCENTS } from './lib/format.js'
-import { setLang, useLang } from './lib/i18n.js'
+import { setLang, t, useLang } from './lib/i18n.js'
 import { setNav } from './lib/nav.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { DEMO } from './lib/demo.js'
 import { MOBILE } from './lib/mobile.js'
-import { startFlow } from './sheets.jsx'
+import { clashSheet, startFlow } from './sheets.jsx'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -67,7 +67,7 @@ function applyPrefs(theme, accent) {
 function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
-  const { S, user, ready } = useStore()
+  const { S, user, ready, full, clash } = useStore()
   const coachingUserId = useCoachingStore(s => s.userId)
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
@@ -104,6 +104,7 @@ function Shell() {
     startOwnRevalidation()
     return stopOwnRevalidation
   }, [user?.id, refreshOwnCoaching, startOwnRevalidation, stopOwnRevalidation])
+  useEffect(() => { if (clash) return clashSheet(clash).close }, [clash])
   useEffect(() => { applyPrefs(S.theme, S.accent) }, [S.theme, S.accent])
   useEffect(() => { setLang(S.lang || 'en') }, [S.lang])
   useEffect(() => { document.documentElement.lang = S.lang || 'en' }, [langV, S.lang])
@@ -132,6 +133,7 @@ function Shell() {
           re-mounts the boundary, so the tab bar is always a way out */}
       <div id="app" className="vfade" key={loc.pathname}>
         {!online && <OfflineBanner message="You're offline — showing what's already on this device. Actions that need the network will fail until you're back online." />}
+        {full && <div className="inline-banner banner-neutral" role="alert"><Icon name="warning" /><span className="inline-banner-m">{t('This browser has no storage space left, so your latest changes are only on this page. Keep it open, and export a backup or free up space.')}</span></div>}
         <ErrorBoundary>
           {!authed && !joinRoute && !adminRoute ? <Login /> : coachingBindingPending ? (
             <div role="status" aria-live="polite" style={{ padding: 24 }}>Loading coaching workspace…</div>
