@@ -1,13 +1,14 @@
-// Copied from transforma_native 1f04538 with records.js, state.js and units.js. Replace all four together.
+// Copied from transforma_native a1d5d60 with records.js, state.js and units.js. Replace all four together.
 import { describe, expect, it } from 'vitest'
 import { parseWorkoutCSV, mergeImport } from './import-csv.js'
 import { addGuestWork, markEdits, mergeStates as merge, sameOnServer, unsentRecords, withoutRev } from './merge-states.js'
-import { DEF, clone, withDefaults } from './state.js'
+import { DEF, clean, clone, withDefaults } from './state.js'
 import { convertState } from './units.js'
 import { saveWorkout } from './workout-edit.js'
 
 const workout = (id, w = 60, over = {}) => ({ id, d: '2026-12-20', start: 1000, end: 2000, name: 'Push', routineId: null, bw: null, prs: [], vol: w * 8,
   entries: [{ id: '0025', topW: null, target: { sets: 1, reps: 8, weight: w }, sets: [{ w, r: 8, done: true }] }], ...over })
+const plan = id => ({ id, name: id, ex: [] })
 const S = (over = {}) => withDefaults({ _ts: 100, ...over })
 const mergeStates = (...sides) => merge(...sides).state
 const ids = list => list.map(item => item.id)
@@ -76,7 +77,11 @@ describe('keyed maps, three ways', () => {
       ['changed on both, server later', { [k]: a }, { [k]: b }, { [k]: c }, { [k]: c }, 100, 200],
       ['no base', null, { [k]: a }, { [k2]: b }, { [k]: a, [k2]: b }]
     ])('%s', (_, base, local, remote, expected, lt = 100, rt = 100) => {
-      expect(mergeStates(base && S({ [key]: base }), S({ [key]: local, _ts: lt }), S({ [key]: remote, _ts: rt }))[key]).toEqual(expected)
+      const routines = [plan('push'), plan('pull'), plan('legs')]
+      const { state, clashes } = merge(base && S({ routines, [key]: base }), S({ routines, [key]: local, _ts: lt }), S({ routines, [key]: remote, _ts: rt }))
+      expect(state[key]).toEqual(expected)
+      const loser = lt !== rt && key !== 'exWeights' ? [{ list: key, id: k, kept: expected[k], other: lt > rt ? c : b }] : []
+      expect(clashes).toEqual(loser)
     })
   })
   it('keeps the most recent working weight, whichever side was edited last', () => {
@@ -157,7 +162,7 @@ describe('switching between kg and lb on one side', () => {
     const got = mergeStates(both, phone, web)
     expect(got.unit).toBe('lb')
     expect(weightOf(got, 'web')).toBeCloseTo(220.46, 1)
-    expect(got.workouts.find(w => w.id === 'old')).toEqual(phone.workouts[0])
+    expect(withoutTime(got.workouts.find(w => w.id === 'old'))).toEqual(withoutTime(phone.workouts[0]))
     expect(got.bodyweight).toEqual(phone.bodyweight)
   })
   it('works the other way round too, including the workout in progress', () => {
@@ -251,6 +256,46 @@ describe('what is worked out from the history', () => {
   })
 })
 
+describe('starting weights after a correction or a deletion', () => {
+  const at = (w, d) => ({ '0025': { w, d } })
+  it('follow the workout that stayed, not the one that lost', () => {
+    const base = S({ workouts: [bench('w', '2026-12-01', 60, ['0025'])], exWeights: at(60, '2026-12-01') })
+    const phone = edit(edit(base, 10, correct('w', 100)), 30, s => { s.theme = 'light' }), web = edit(base, 20, correct('w', 50))
+    for (const [local, remote] of [[phone, web], [web, phone]]) {
+      const { state, clashes } = merge(base, local, remote)
+      expect([weightOf(state, 'w'), state.exWeights]).toEqual([50, at(50, '2026-12-01')])
+      expect(clashes.map(c => c.other.entries[0].sets[0].w)).toEqual([100])
+    }
+  })
+  const two = S({ workouts: [bench('a', '2026-12-01', 50, ['0025']), bench('b', '2026-12-02', 80, ['0025'])], exWeights: at(80, '2026-12-02') })
+  it('do not keep the weight of a deleted workout', () => {
+    for (const phone of [edit(two, 20, correct('a', 55)), two]) {
+      const web = edit(two, 10, remove('b')), best = phone === two ? 50 : 55
+      for (const [local, remote] of [[phone, web], [web, phone]]) {
+        const { state, clashes } = merge(two, local, remote)
+        expect(state.workouts.map(w => [w.id, w.entries[0].sets[0].w, w.prs])).toEqual([['a', best, ['0025']]])
+        expect([state.exWeights, clashes]).toEqual([at(best, '2026-12-01'), []])
+      }
+    }
+  })
+  it('keep what somebody set by hand, also when the other side’s own weight is newer', () => {
+    const phone = edit(two, 10, s => { s.exWeights = at(85, '2026-12-05') })
+    const web = edit(two, 20, s => { s.workouts.push(bench('c', '2026-12-06', 82, ['0025'])); s.exWeights = at(82, '2026-12-06') })
+    expect(merge(two, phone, web).state.exWeights).toEqual(at(85, '2026-12-05'))
+    expect(merge(two, phone, edit(two, 20, correct('b', 90))).state.exWeights).toEqual(at(90, '2026-12-02'))
+  })
+  it('and record marks are the same whichever side they are counted on, also for two workouts at one time', () => {
+    const base = S({ workouts: [workout('m', 50)] })
+    const a = { ...clone(base), workouts: [workout('m', 50), workout('z', 60)] }, b = { ...clone(base), workouts: [workout('m', 50), workout('b', 70)] }
+    expect(mergeStates(base, a, b)).toEqual(mergeStates(base, b, a))
+  })
+  it('do not come from a trainer’s workout', () => {
+    const web = edit(two, 20, s => { s.workouts.push(bench('s', '2026-12-03', 100, undefined, { assignedSessionId: 's', assignedSync: 'synced', assignedPrescription: { unit: 'kg' } })) })
+    const { state } = merge(two, two, web)
+    expect([state.exWeights, state.workouts.map(w => w.id)]).toEqual([at(80, '2026-12-02'), ['a', 'b', 's']])
+  })
+})
+
 describe('both sides changed the same workout', () => {
   const base = S({ workouts: [bench('w', '2026-12-01', 60)] })
   const early = edit(base, 10, correct('w', 65)), late = edit(base, 20, correct('w', 70))
@@ -283,6 +328,61 @@ describe('both sides changed the same workout', () => {
   })
 })
 
+it('the same change made twice keeps the later time, so an edit in between does not win later', () => {
+  const base = S({ workouts: [bench('w', '2026-12-01', 60)] })
+  const a = edit(base, 10, correct('w', 65)), b = edit(base, 20, correct('w', 70)), c = edit(base, 30, correct('w', 65))
+  const first = mergeStates(base, c, base), second = mergeStates(base, a, first)
+  expect(second.workouts[0].edited).toBe(30)
+  const { state, clashes } = merge(base, b, second)
+  expect([weightOf(state, 'w'), clashes[0].other.entries[0].sets[0].w]).toEqual([65, 70])
+})
+
+describe('two different records with one ID', () => {
+  it('both stay and the second gets an ID of its own, wherever they come from', () => {
+    const twice = S({ workouts: [bench('i', '2026-01-12', 60), bench('i', '2026-01-13', 75)], routines: [plan('r'), { ...plan('r'), name: 'other' }] })
+    for (const sides of [[null, twice, S()], [null, S(), twice], [twice, twice, twice], [null, twice, twice]]) {
+      const { state, clashes } = merge(...sides)
+      expect(state.workouts.map(w => [w.id, w.d, w.entries[0].sets[0].w])).toEqual([['i', '2026-01-12', 60], ['i#2', '2026-01-13', 75]])
+      expect(ids(state.routines)).toEqual(['r', 'r#2'])
+      expect(clashes).toEqual([])
+      expect(edit(state, 9, s => { correct('i', 61)(s) }).workouts).toHaveLength(2)
+    }
+  })
+  it('the very same record twice is one', () => {
+    expect(mergeStates(null, S({ workouts: [bench('i', '2026-01-12', 60), bench('i', '2026-01-12', 60)] }), S()).workouts).toHaveLength(1)
+  })
+})
+
+describe('the week and settings somebody would miss', () => {
+  const [A, B, C] = ['A', 'B', 'C'].map(plan)
+  it('a routine deleted here but still planned there stays', () => {
+    const base = S({ routines: [A, B], week: { 1: 'A', 2: 'B' } })
+    const phone = edit(base, 10, s => { s.routines = [A]; delete s.week[2] }), web = edit(base, 20, s => { s.week = { 1: 'B', 2: 'A' } })
+    for (const [local, remote] of [[phone, web], [web, phone]]) {
+      const got = mergeStates(base, local, remote)
+      expect(got.week).toEqual({ 1: 'B', 2: 'A' })
+      expect(ids(got.routines)).toEqual(['A', 'B'])
+    }
+    expect(mergeStates(base, phone, base)).toMatchObject({ routines: [A], week: { 1: 'A' } })
+  })
+  it('never points to a routine nobody has', () => {
+    expect(mergeStates(S(), S(), S({ routines: [A], week: { 1: 'A', 2: 'gone' } })).week).toEqual({ 1: 'A' })
+  })
+  it('two choices for one day: the later profile wins and the other is handed back', () => {
+    const base = S({ routines: [A, B, C], week: { 1: 'A' } })
+    const phone = edit(edit(base, 10, s => { s.week[1] = 'B' }), 30, s => { s.theme = 'light' }), web = edit(base, 20, s => { s.week[1] = 'C' })
+    const { state, clashes } = merge(base, phone, web)
+    expect([state.week, clashes]).toEqual([{ 1: 'B' }, [{ list: 'week', id: '1', kept: 'B', other: 'C' }]])
+  })
+  it('the same for a setting that matters, not for the looks', () => {
+    const change = (at, over) => edit(S(), at, s => { Object.assign(s, over); s.reminder.time = over.time; delete s.time })
+    const { state, clashes } = merge(S(), change(10, { targetW: 75, theme: 'light', time: '07:00' }), change(20, { targetW: 78, theme: 'contrast', time: '06:00' }))
+    expect(state).toMatchObject({ targetW: 78, theme: 'contrast', reminder: { time: '06:00' } })
+    expect(clashes).toHaveLength(2)
+    expect(clashes).toEqual(expect.arrayContaining([{ list: 'reminder', id: 'time', kept: '06:00', other: '07:00' }, { list: 'settings', id: 'targetW', kept: 78, other: 75 }]))
+  })
+})
+
 describe('one file imported on two devices', () => {
   const csv = ['Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Seconds,RPE',
     '2026-01-12 18:00:00,Push,Bench Press (Barbell),1,60,10,0,', '2026-01-12 18:00:00,Push,My Odd Machine,1,40,12,0,'].join('\n')
@@ -299,6 +399,24 @@ describe('one file imported on two devices', () => {
     expect(state.customEx).toHaveLength(1)
     expect(clashes).toEqual([])
   })
+  it('imported again after a correction, it does not bring the old version back', () => {
+    const s = load()
+    const [w] = s.workouts, fixed = { ...clone(w), d: '2026-01-13' }
+    fixed.entries[0].sets[0].w = 75
+    saveWorkout(s, fixed)
+    expect(mergeImport(s, parseWorkoutCSV(csv, { unit: 'kg' }))).toEqual({ added: 0, skipped: 1 })
+    expect(s.workouts.map(x => [x.id, x.d, x.entries[0].sets[0].w])).toEqual([[w.id, '2026-01-13', 75]])
+  })
+  it('one row imported in kg here and in lb there is one workout without a clash', () => {
+    const file = ['Date,Exercise,Category,Weight,Weight Unit,Reps', '2026-01-12,Bench Press (Barbell),Chest,60,kg,10', '2026-01-12,Bench Press (Barbell),Chest,135,lb,8'].join('\n')
+    const kilos = load(file, { _ts: 9 }), pounds = load(file, { unit: 'lb', _ts: 1 })
+    for (const base of [null, S()]) {
+      const { state, clashes } = merge(base, kilos, pounds)
+      expect([state.workouts.length, clashes]).toEqual([1, []])
+      expect(state.unit).toBe('lb')
+      expect(state.workouts[0].entries[0].sets.map(set => Math.round(set.w * 100) / 100)).toEqual([132.28, 135])
+    }
+  })
   it('keeps both when the files say something different about the same day', () => {
     const { state } = merge(S(), load(), load(csv.replace(',60,10,', ',62.5,10,')))
     expect(state.workouts.map(w => w.entries[0].sets[0].w).sort()).toEqual([60, 62.5])
@@ -308,11 +426,36 @@ describe('one file imported on two devices', () => {
 describe('units and the first sync', () => {
   const pounds = S({ unit: 'lb', workouts: [bench('w', '2026-12-01', 100)], _ts: 50 })
   const switched = clone(pounds); convertState(switched, 'kg'); switched._ts = 90
-  it.each([['with the copy it started from', pounds], ['without one', null]])('a switch to kg stays, %s', (_, base) => {
+  it.each([['a switch to kg stays when it is known to be one', pounds, 'kg', 45.359], ['without the earlier copy the default gives way, and the weights are converted back', null, 'lb', 100]])('%s', (_, base, unit, w) => {
     const { state, clashes } = merge(base, switched, pounds)
-    expect(state.unit).toBe('kg')
-    expect(weightOf(state, 'w')).toBe(45.359)
+    expect([state.unit, weightOf(state, 'w')]).toEqual([unit, w])
     expect(clashes).toEqual([])
+  })
+  it('a new browser does not turn an account from pounds and German into kilos and English', () => {
+    const account = S({ unit: 'lb', lang: 'de', targetW: 170, restSec: 120, week: { 1: 'r' }, routines: [plan('r')], reminder: { on: true, time: '07:00', tz: 'UTC' }, _ts: 5 })
+    const { state, clashes } = merge(null, S({ _ts: 900 }), account)
+    expect({ ...state, _ts: 5 }).toEqual(account)
+    expect(clashes).toEqual([])
+  })
+  it('switching there and back is not an edit: a deletion elsewhere counts', () => {
+    const shared = S({ unit: 'lb', workouts: [workout('w', 35, { entries: [{ id: '0025', topW: 35, target: { weight: 35, inc: 2.5 }, sets: [{ w: 35, r: 8, done: true }, { w: 72.53, r: 8, done: true }] }] })] })
+    const phone = clone(shared); convertState(phone, 'kg'); convertState(phone, 'lb')
+    expect(phone.workouts[0].entries[0].target.weight).toBe(35.5)          // rounded to what a gym has
+    for (const [local, remote] of [[phone, S({ unit: 'lb' })], [S({ unit: 'lb' }), phone]]) expect(merge(shared, local, remote).state.workouts).toEqual([])
+    const corrected = edit(shared, 18, correct('w', 40))
+    const { state, clashes } = merge(shared, { ...markEdits(shared, phone, 20), _ts: 20 }, corrected)
+    expect([weightOf(state, 'w'), clashes]).toEqual([40, []])
+  })
+  it('switching units does not give every workout a new time', () => {
+    const kilos = clone(pounds); convertState(kilos, 'kg')
+    expect(markEdits(pounds, kilos, 500).workouts.map(w => w.edited)).toEqual([undefined])
+  })
+  it('the same weight twice is one record, in both units', () => {
+    const a = S({ workouts: [bench('a', '2026-12-01', 50, ['0025'])], exWeights: { '0025': { w: 50, d: '2026-12-01' } }, _ts: 9 }); convertState(a, 'lb')
+    const b = S({ workouts: [bench('b', '2026-12-02', 50, ['0025'])], exWeights: { '0025': { w: 50, d: '2026-12-02' } }, _ts: 1 })
+    const { state } = merge(null, a, b)
+    expect(marks(state)).toEqual({ a: ['0025'], b: [] })
+    expect(state.exWeights['0025']).toEqual({ w: 110.231, d: '2026-12-01' })
   })
 })
 
@@ -334,6 +477,17 @@ describe('an assigned workout open here and finished somewhere else', () => {
   it('a finished copy still waiting here gives way too, with its sets kept for review', () => {
     const waiting = { ...finished, assignedSync: 'waiting', assignedReceivedAt: undefined, entries: entries(65) }
     const { state, clashes } = merge(S(), S({ workouts: [waiting] }), S({ workouts: [finished] }))
+    expect(state.workouts).toEqual([finished])
+    expect(clashes).toEqual([{ list: 'workouts', id: 's', kept: finished, other: waiting }])
+  })
+  it('compares set by set: the first of two equal sets here, the second there', () => {
+    const two = (a, b) => [{ id: '0025', sets: [{ w: 60, r: 8, done: a }, { w: 60, r: 8, done: b }] }]
+    const here = { ...active, entries: two(true, false) }, there = { ...finished, entries: two(false, true) }
+    expect(merge(S(), S({ active: here }), S({ workouts: [there] })).clashes).toEqual([{ list: 'workouts', id: 's', kept: there, other: here }])
+  })
+  it('a waiting copy the server already knew gives way as well, and is listed', () => {
+    const waiting = { ...finished, assignedSync: 'waiting', assignedReceivedAt: undefined, entries: entries(65) }
+    const { state, clashes } = merge(S({ workouts: [waiting] }), S({ workouts: [waiting] }), S({ workouts: [finished] }))
     expect(state.workouts).toEqual([finished])
     expect(clashes).toEqual([{ list: 'workouts', id: 's', kept: finished, other: waiting }])
   })
@@ -465,13 +619,20 @@ describe('odd data', () => {
     expect(got.routines).toEqual([{ name: 'A' }, { name: 'B' }])
   })
   it('keeps the lists of the other side when one is missing or broken', () => {
-    const base = S({ workouts: [workout('a')], week: { 1: 'r' } })
+    const base = S({ workouts: [workout('a')], routines: [plan('r')], week: { 1: 'r' } })
     for (const workouts of [undefined, null, 'x', {}]) expect(ids(mergeStates(base, base, { ...S(), workouts, week: null }).workouts)).toEqual(['a'])
-    expect(mergeStates(base, base, S({ workouts: base.workouts, week: null })).week).toEqual({ 1: 'r' })
+    expect(mergeStates(base, base, S({ workouts: base.workouts, routines: base.routines, week: null })).week).toEqual({ 1: 'r' })
   })
-  it('keeps an exercise that happens to be called “constructor”', () => {
-    const got = mergeStates(S(), S(), S({ exWeights: { constructor: { w: 60, d: '2026-12-01' } } }))
-    expect(Object.entries(got.exWeights)).toEqual([['constructor', { w: 60, d: '2026-12-01' }]])
+  it('drops the keys that could reach into JavaScript, at every level, and keeps what is next to them', () => {
+    const risky = JSON.parse('{"w":1,"__proto__":{"x":1},"constructor":{"x":1},"prototype":2}')
+    const state = S({ exWeights: { ...JSON.parse('{"__proto__":{"w":9},"constructor":{"w":9}}'), '0025': risky }, workouts: [workout('a', 60, { entries: [risky, { id: '0025', sets: [risky] }] })], coach: { deep: [risky] } })
+    for (const [l, r] of [[state, S()], [S(), state]]) {
+      const got = JSON.stringify(mergeStates(null, l, r))
+      expect(got).not.toMatch(/__proto__|constructor|prototype/)
+      expect(got.match(/"w":1[,}]/g).length).toBeGreaterThanOrEqual(3)
+    }
+    const fine = S({ workouts: [workout('a')] })
+    expect(clean(fine)).toBe(fine)
   })
 })
 
@@ -547,7 +708,7 @@ describe('adding guest work to an account', () => {
     expect(weightOf(got, 'guest')).toBeCloseTo(100, 1)
   })
   it('brings the guest’s week when the account has none', () => {
-    expect(addGuestWork(S(), S({ week: { 1: 'g' }, dayPlan: { '2026-12-20': 'rest' } })).state).toMatchObject({ week: { 1: 'g' }, dayPlan: { '2026-12-20': 'rest' } })
+    expect(addGuestWork(S(), S({ routines: [plan('g')], week: { 1: 'g' }, dayPlan: { '2026-12-20': 'rest' } })).state).toMatchObject({ week: { 1: 'g' }, dayPlan: { '2026-12-20': 'rest' } })
   })
   it('never replaces a workout in progress', () => {
     const guest = { id: 'g', entries: [] }, mine = { id: 'a', entries: [] }

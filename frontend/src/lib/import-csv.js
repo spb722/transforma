@@ -20,6 +20,7 @@
 
 import { EXDB, EXIDX } from './exercises.js'
 import { fingerprint } from './format.js'
+import { exact } from './units.js'
 
 /* ----------------------------------------------------------------- CSV ---- */
 
@@ -390,8 +391,8 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
   // "185 lb" into 185 kg.
   const fileUnit = sawLb && !sawKg ? 'lb' : sawKg && !sawLb ? 'kg' : ''
   const mixedUnits = sawLb && sawKg
-  const toKg = x => Math.round(x * LB_TO_KG * 10) / 10
-  const toLb = x => Math.round(x / LB_TO_KG * 10) / 10
+  const toKg = x => exact(x * LB_TO_KG)
+  const toLb = x => exact(x / LB_TO_KG)
   // A row without its own unit follows the file's, and a file that says nothing is taken
   // to already be in the profile's unit.
   const convRow = s => {
@@ -483,9 +484,10 @@ export function parseBodyweight(text, { unit = 'kg' } = {}) {
 
   if (!out.size) return { error: 'unrecognised' }
   const converted = !!fileUnit && fileUnit !== unit
-  const conv = converted
-    ? (fileUnit === 'lb' ? x => Math.round(x * LB_TO_KG * 10) / 10 : x => Math.round(x / LB_TO_KG * 10) / 10)
-    : x => Math.round(x * 10) / 10
+  const conv = x => {
+    const read = Math.round(x * 10) / 10
+    return converted ? exact(fileUnit === 'lb' ? read * LB_TO_KG : read / LB_TO_KG) : read
+  }
   const dates = [...out.keys()].sort()
   return {
     kind: 'bodyweight', source: 'Apple Health',
@@ -506,7 +508,8 @@ export function parseImport(text, opts) {
 
 /* --------------------------------------------------------------- merge ---- */
 
-/** Merge into state. Existing days win — importing twice never duplicates a workout. */
+/** Merge into state. Existing days win — importing twice never duplicates a workout, nor does it
+    bring back the old version of one whose date or sets were corrected since. */
 export function mergeImport(S, parsed) {
   if (parsed.kind === 'bodyweight') {
     const have = new Set(S.bodyweight.map(b => b.d))
@@ -514,8 +517,8 @@ export function mergeImport(S, parsed) {
     S.bodyweight = [...S.bodyweight, ...fresh].sort((a, b) => (a.d < b.d ? -1 : 1))
     return { added: fresh.length, skipped: parsed.bodyweight.length - fresh.length }
   }
-  const have = new Set(S.workouts.map(w => w.d))
-  const fresh = parsed.workouts.filter(w => !have.has(w.d))
+  const have = new Set(S.workouts.flatMap(w => [w.d, w.id]))
+  const fresh = parsed.workouts.filter(w => !have.has(w.d) && !have.has(w.id))
   const used = new Set(fresh.flatMap(w => w.entries.map(e => e.id)))
   const known = new Set((S.customEx || []).map(c => c.id))
   const customs = parsed.customEx.filter(c => used.has(c.id) && !EXIDX[c.id] && !known.has(c.id))

@@ -18,17 +18,36 @@ export const hasData = st => !!((st.workouts || []).length || (st.routines || []
 
 const isObject = v => v !== null && typeof v === 'object'
 export const isMap = v => isObject(v) && !Array.isArray(v)
-// Equal by content. The order of keys does not count, nor does a key set to undefined. Nothing in
-// a state is nested deeply; what is nested beyond reason counts as different.
-export function same(a, b, depth = 0) {
+// Two numbers that differ only by the rounding of a unit switch. The smallest step anybody can
+// enter is 0.05; switching there and back is off by a few thousandths.
+export const close = (a, b) => Math.abs(a - b) < 0.02
+// Equal by content. The order of keys does not count, nor does a key set to undefined.
+export function same(a, b) {
   if (a === b) return true
-  if (!isObject(a) || !isObject(b) || depth > 50) return false
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
-    for (let i = 0; i < a.length; i++) if (!same(a[i], b[i], depth + 1)) return false
+  if (typeof a === 'number' && typeof b === 'number') return close(a, b)
+  if (!isObject(a) || !isObject(b) || Array.isArray(a) !== Array.isArray(b)) return false
+  if (Array.isArray(a)) {
+    if (a.length !== b.length) return false
+    for (let i = 0; i < a.length; i++) if (!same(a[i], b[i])) return false
     return true
   }
-  for (const k in a) if (!same(a[k], b[k], depth + 1)) return false
+  for (const k in a) if (!same(a[k], b[k])) return false
   for (const k in b) if (b[k] !== undefined && a[k] === undefined) return false
   return true
+}
+
+// For data somebody else wrote: without the keys that could reach into JavaScript itself, and
+// without anything nested deeper than a state ever is. What is fine stays the same object.
+const RISKY = ['__proto__', 'constructor', 'prototype']
+export function clean(value, depth = 0) {
+  if (!isObject(value)) return value
+  if (depth > 40) return null
+  let out = value
+  for (const k of Object.keys(value)) {
+    const risky = RISKY.includes(k), part = risky ? null : clean(value[k], depth + 1)
+    if (!risky && part === value[k]) continue
+    if (out === value) out = Array.isArray(value) ? [...value] : Object.fromEntries(Object.entries(value).filter(([name]) => !RISKY.includes(name)))
+    if (!risky) out[k] = part
+  }
+  return out
 }

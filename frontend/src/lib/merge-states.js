@@ -1,4 +1,4 @@
-// Copied from transforma_native 1f04538 with records.js, state.js and units.js. Replace all four together.
+// Copied from transforma_native a1d5d60 with records.js, state.js and units.js. Replace all four together.
 // Joining two copies of one person's data. The app and the server both run this file, so it is
 // pure, uses nothing but its neighbours here, and never throws on odd data.
 //
@@ -6,54 +6,63 @@
 // can be told apart: deleted there, or added here. Without it nothing counts as deleted.
 // The result may share parts with the copies handed in, which are never changed.
 import { recount } from './records.js'
-import { isMap, same, withDefaults } from './state.js'
+import { DEF, clean, isMap, same, withDefaults } from './state.js'
 import { inUnit } from './units.js'
 
 const number = v => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
 const text = v => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '')
 const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined)
-const content = v => { try { return JSON.stringify(v) } catch { return '' } }
 
 const LISTS = {
   workouts: w => text(w.id) || `${text(w.d)}|${text(w.start)}|${text(w.name)}`,
-  routines: r => text(r.id) || content(r),
-  customEx: e => text(e.id) || content(e),
-  bodyweight: b => text(b.d) || content(b)
+  routines: r => text(r.id) || JSON.stringify(r),
+  customEx: e => text(e.id) || JSON.stringify(e),
+  bodyweight: b => text(b.d) || JSON.stringify(b)
 }
 const MAPS = ['week', 'dayPlan', 'exWeights']
-const byDay = (a, b) => (text(a.d) < text(b.d) ? -1 : text(a.d) > text(b.d) ? 1 : number(a.start) - number(b.start))
+// A full order: every device must count records in the same one, also for two workouts at one time.
+const byDay = (a, b) => {
+  const [x, y] = text(a.d) !== text(b.d) ? [text(a.d), text(b.d)] : number(a.start) !== number(b.start) ? [number(a.start), number(b.start)] : [text(a.id), text(b.id)]
+  return x < y ? -1 : x > y ? 1 : 0
+}
 const SORTED = ['workouts', 'bodyweight']
+// Somebody would miss these if the other device's version won, so they are listed like records.
+const MISSED = ['week', 'dayPlan', 'targetW', 'restSec', 'reminder', 'coach']
 
 const records = list => (Array.isArray(list) ? list.filter(isMap) : null)
-// Records by key. A repeated key (two imported weigh-ins on one day) gets a number, so none is lost.
+/* Records by key. What is in the list twice is dropped; two different records with one key both
+   stay, and the second gets an ID of its own, or a later edit of one would remove both. */
 function keyed(name, list) {
-  const map = new Map(), seen = new Map()
+  const map = new Map(), seen = new Map(), equal = sameIn(name)
   for (const item of list || []) {
     const first = LISTS[name](item)
     let key = first, n = seen.get(first) || 1
-    while (map.has(key)) key = `${first}#${++n}`
+    while (map.has(key) && !equal(map.get(key), item)) key = `${first}#${++n}`
     seen.set(first, n)
-    map.set(key, item)
+    if (!map.has(key)) map.set(key, key === first || !item.id ? item : { ...item, id: key })
   }
   return map
 }
 
 /* What is worked out from other data, or only says how a record travelled, is not an edit. Two
    workouts are the same when what the person entered is the same: correcting Monday also changes
-   Wednesday's record marks, and that must not count as an edit of Wednesday. */
+   Wednesday's record marks, and that must not count as an edit of Wednesday. Nor does `target`,
+   what the plan asked for that day: switching units rounds it to weights a gym has. */
 const plain = ({ edited, ...record }) => record
-const entered = ({ edited, prs, vol, assignedSync, ...workout }) => workout
+const entered = ({ edited, prs, vol, assignedSync, entries, ...workout }) => (
+  { ...workout, entries: Array.isArray(entries) ? entries.map(entry => (isMap(entry) ? { ...entry, target: undefined } : entry)) : entries })
 const sameRecord = (a, b) => a === b || (!!a && !!b && same(plain(a), plain(b)))
 const sameWorkout = (a, b) => a === b || (!!a && !!b && same(entered(a), entered(b)))
 const sameIn = name => (name === 'workouts' ? sameWorkout : sameRecord)
 
 const received = w => !!w?.assignedSessionId && (!!w.assignedReceivedAt || w.assignedSync === 'synced')
-// The sets that were done, in one form for both the app's copy and the server's.
-const performed = w => (records(w?.entries) || []).map(entry => ({
-  id: entry.id,
-  sets: (records(entry.sets) || []).filter(set => set.done).map(({ w, r, sec, min, speed, rir, rpe }) =>
-    ({ w: w || undefined, r: r || undefined, sec: sec || undefined, min: min || undefined, speed: speed || undefined, rir: rir ?? undefined, rpe: rpe ?? undefined }))
-})).filter(entry => entry.sets.length)
+// The sets that were done, each in its place, in one form for the app's copy and the server's.
+const performed = w => (records(w?.entries) || []).map(entry => {
+  const sets = (records(entry.sets) || []).map(({ done, w, r, sec, min, speed, rir, rpe }) => done
+    ? { w: w || undefined, r: r || undefined, sec: sec || undefined, min: min || undefined, speed: speed || undefined, rir: rir ?? undefined, rpe: rpe ?? undefined } : null)
+  while (sets.length && !sets.at(-1)) sets.pop()
+  return { id: entry.id, sets }
+}).filter(entry => entry.sets.length)
 
 // One value, three ways; undefined means "not there". `later` settles a change on both sides.
 function pick(base, mine, theirs, later, equal = same) {
@@ -69,10 +78,10 @@ const choose = (known, base, mine, theirs, later) => {
   if (!known && (mine == null || theirs == null)) return mine ?? theirs ?? mine
   return pick(base, mine, theirs, later)
 }
-function mergeMap(known, base, mine, theirs, later) {
+function mergeMap(known, base, mine, theirs, laterFor) {
   const out = []
   for (const k of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
-    const value = choose(known, own(base, k), own(mine, k), own(theirs, k), later)
+    const value = choose(known, own(base, k), own(mine, k), own(theirs, k), laterFor(k))
     if (value !== undefined) out.push([k, value])
   }
   return Object.fromEntries(out)
@@ -83,7 +92,7 @@ function mergeMap(known, base, mine, theirs, later) {
    returned as a clash. An edit by a website from before `edited` existed leaves the old time or
    none. With nothing to go by `theirs` stays: that is the server's copy, which the other devices
    already show. */
-const timeOf = record => Math.max(number(record.edited), number(record.t))
+const timeOf = record => Math.max(number(record?.edited), number(record?.t))
 
 function mergeList(name, base, mine, theirs, clashes) {
   const [b, l, r] = [base, mine, theirs].map(list => keyed(name, list))
@@ -97,91 +106,103 @@ function mergeList(name, base, mine, theirs, clashes) {
     // Once the server has a trainer's result, its copy is the record.
     if (name === 'workouts' && received(z)) {
       value = z
-      if (a && !equal(a, was) && !same(performed(a), performed(z))) clashes.push({ list: name, id: k, kept: z, other: a })
+      if (a && !received(a) && !same(performed(a), performed(z))) clashes.push({ list: name, id: k, kept: z, other: a })
     } else {
       value = pick(was, a, z, (x, y) => {
         const kept = timeOf(x) > timeOf(y) ? x : y
         clashes.push({ list: name, id: k, kept, other: kept === x ? y : x })
         return kept
       }, equal)
+      // Both made the same change: the later time stays, or an edit in between would win one day.
+      const at = Math.max(number(a?.edited), number(z?.edited))
+      if (at && equal(a, z) && value.edited !== at) value = { ...value, edited: at }
     }
     out.push({ mine: a, theirs: z, value })
   }
   return out
 }
 
-/* Record marks and starting weights follow from the workouts. Where one side alone changed the
-   history of an exercise, that side already worked them out. Where both did, they are counted
-   again from the joined history. */
-function settleRecords(out, rows, L, R) {
-  const fromMine = new Map(), fromTheirs = new Map()
-  for (const { mine, theirs, value } of rows) {
+/* Record marks and starting weights follow from the workouts, so they are counted again for every
+   exercise in a workout the two sides do not agree on. A starting weight somebody set by hand
+   stays, unless the joined history is heavier. By hand means that no copy holding that weight has
+   it as the heaviest set of its own history. */
+function settleRecords(out, rows, copies) {
+  const touched = new Map()
+  for (const { mine, theirs } of rows) {
     if (sameWorkout(mine, theirs)) continue
-    const side = value === mine ? fromMine : fromTheirs
     for (const w of [mine, theirs]) for (const entry of records(w?.entries) || []) {
-      if (!side.has(entry.id) || text(w.d) < side.get(entry.id)) side.set(entry.id, text(w.d))
+      if (!touched.has(entry.id) || text(w.d) < touched.get(entry.id)) touched.set(entry.id, text(w.d))
     }
   }
-  out.workouts = rows.filter(row => row.value).map(({ mine, theirs, value }) => {
-    if (!mine || !theirs || value.assignedSessionId || same(mine.prs, theirs.prs)) return value
-    const marks = [mine, theirs, value].map(w => (Array.isArray(w.prs) ? w.prs : []))
-    const prs = [...new Set([...marks[0], ...marks[1]])].filter(id => marks[fromTheirs.has(id) ? 1 : fromMine.has(id) ? 0 : 2].includes(id))
-    return { ...value, prs }
-  }).sort(byDay)
-
-  const both = new Map([...fromMine].filter(([id]) => fromTheirs.has(id)).map(([id, d]) => [id, d < fromTheirs.get(id) ? d : fromTheirs.get(id)]))
-  if (!both.size) return
-  const { workouts, best } = recount(out.workouts, both, out.unit)
+  if (!touched.size) return
+  const { workouts, own: top } = recount(out.workouts, touched, out.unit)
   out.workouts = workouts
-  const before = [L, R].map(side => recount((records(side.workouts) || []).sort(byDay), both, out.unit).best)
   const weights = new Map(Object.entries(out.exWeights))
-  for (const id of both.keys()) {
-    const kept = weights.get(id), top = best.get(id)
-    const side = before[kept === own(L.exWeights, id) ? 0 : 1]
-    if (kept && top && (top.w > number(kept.w) || side.get(id)?.w === kept.w)) weights.set(id, top)
+  const before = copies.map(copy => ({ weights: copy.exWeights, top: recount((records(copy.workouts) || []).sort(byDay), touched, out.unit).own }))
+  const byHand = (id, value) => value && !before.some(copy => same(own(copy.weights, id)?.w, value.w) && same(copy.top.get(id)?.w, value.w))
+  for (const id of touched.keys()) {
+    const hand = [weights.get(id), ...before.map(copy => own(copy.weights, id))].find(value => byHand(id, value))
+    const value = hand && !(top.get(id)?.w > number(hand.w)) ? hand : top.get(id)
+    if (value) weights.set(id, value)
+    else weights.delete(id)
   }
   out.exWeights = Object.fromEntries(weights)
 }
 
+// A day of the week never points to a routine that is gone. If one side deleted it and the other
+// still plans it, the routine stays.
+function settleWeek(out, copies) {
+  for (const [day, id] of Object.entries(out.week || {})) {
+    if (!id || out.routines?.some(r => r.id === id)) continue
+    const routine = copies.flatMap(copy => records(copy.routines) || []).find(r => r.id === id)
+    if (routine) out.routines = [...(out.routines || []), routine]
+    else { const { [day]: gone, ...rest } = out.week; out.week = rest }
+  }
+}
+
 /* Gives { state, clashes }. A clash is a record both sides changed: { list, id, kept, other }, where
-   `kept` is in the state and `other` is not, so whoever calls this can offer it to the person. */
-export function mergeStates(base, local, remote) {
-  const clashes = []
+   `kept` is in the state and `other` is not, so whoever calls this can offer it to the person.
+   `list` can also be 'week', 'dayPlan', 'reminder' or 'coach' with the changed key as `id`, or
+   'settings' for a single value. */
+export function mergeStates(...copies) {
+  const [base, local, remote] = copies.map(copy => clean(copy)), clashes = []
   if (!isMap(local) || !isMap(remote)) return { state: isMap(local) ? local : isMap(remote) ? remote : {}, clashes }
   const known = isMap(base)
   // Settings have no time of their own, only the profile's.
   const newer = number(local._ts) > number(remote._ts)
   const later = (a, b) => (newer ? a : b)
-  const unitOf = state => (state?.unit === 'lb' ? 'lb' : 'kg')
-  const unit = pick(known ? unitOf(base) : undefined, unitOf(local), unitOf(remote), later)
+  const listed = (list, id) => (a, b) => {
+    if (MISSED.includes(list === 'settings' ? id : list)) clashes.push({ list, id, kept: later(a, b), other: later(b, a) })
+    return later(a, b)
+  }
+  const laterDay = (a, b) => (text(a?.d) !== text(b?.d) ? (text(a?.d) > text(b?.d) ? a : b) : later(a, b))
   // All in one unit first. Otherwise 100 kg logged on one device reads as 100 lb after switching
   // units on the other.
-  const L = inUnit(local, unit), R = inUnit(remote, unit), B = known ? inUnit(base, unit) : {}
-  const laterDay = (a, b) => (text(a?.d) !== text(b?.d) ? (text(a?.d) > text(b?.d) ? a : b) : later(a, b))
+  const unitOf = state => (state?.unit === 'lb' ? 'lb' : 'kg')
+  const unit = pick(unitOf(base), unitOf(local), unitOf(remote), later)
+  // Without a base, settings are compared with the defaults: a new browser must not undo a choice.
+  const L = inUnit(local, unit), R = inUnit(remote, unit), B = known ? inUnit(base, unit) : { ...DEF, unit }
 
   const out = {}
   let history = []
   for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) {
-    if (k === '__proto__') continue
     const was = own(B, k), mine = own(L, k), theirs = own(R, k)
     if (Object.hasOwn(LISTS, k)) {
       const a = records(mine), z = records(theirs)
       // No list at all is not an empty one: that side has no opinion.
-      const rows = mergeList(k, a && z ? records(was) : null, a, z, clashes)
+      const rows = mergeList(k, known && a && z ? records(was) : null, a, z, clashes)
       if (k === 'workouts') history = rows
       out[k] = rows.map(row => row.value).filter(Boolean)
       if (SORTED.includes(k)) out[k].sort(byDay)
-    } else if (MAPS.includes(k)) {
-      out[k] = isMap(mine) && isMap(theirs) ? mergeMap(known, isMap(was) ? was : {}, mine, theirs, k === 'exWeights' ? laterDay : later)
-        : isMap(mine) ? mine : isMap(theirs) ? theirs : {}
-    } else if (mine === undefined) out[k] = theirs       // a version that does not know the key
-    else if (theirs === undefined) out[k] = mine
-    else if (isMap(mine) && isMap(theirs)) out[k] = mergeMap(known, isMap(was) ? was : {}, mine, theirs, later)
-    else out[k] = choose(known, was, mine, theirs, later)
+    } else if (MAPS.includes(k) || (isMap(mine) && isMap(theirs))) {
+      out[k] = !isMap(theirs) ? (isMap(mine) ? mine : {}) : !isMap(mine) ? theirs
+        : mergeMap(known, isMap(was) ? was : {}, mine, theirs, id => (k === 'exWeights' ? laterDay : listed(k, id)))
+    } else out[k] = mine === undefined ? theirs : theirs === undefined ? mine : choose(known, was, mine, theirs, listed('settings', k))
   }
   out.unit = unit
   out.exWeights ||= {}
-  settleRecords(out, history, L, R)
+  settleRecords(out, history, [B, L, R])
+  settleWeek(out, [L, R, B])
 
   // The workout in progress never leaves the phone. If its session was finished somewhere else, it
   // is over: finishing it here as well would count it twice. Other sets logged here are a clash.
@@ -204,9 +225,11 @@ export function mergeStates(base, local, remote) {
    record. The website keeps fields it does not know. */
 export function markEdits(before, after, now = Date.now()) {
   const out = { ...after }
+  // Switching units rewrites every weight, but it is not an edit of a single workout.
+  const from = after.unit && before.unit !== after.unit ? inUnit(before, after.unit) : before
   for (const name of Object.keys(LISTS)) {
     if (before[name] === after[name] || !Array.isArray(after[name])) continue
-    const old = keyed(name, records(before[name])), equal = sameIn(name)
+    const old = keyed(name, records(from[name])), equal = sameIn(name)
     out[name] = [...keyed(name, records(after[name]))].map(([k, item]) =>
       equal(item, old.get(k)) ? item : { ...item, edited: Math.max(now, number(old.get(k)?.edited) + 1) })
   }

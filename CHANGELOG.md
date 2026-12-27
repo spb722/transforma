@@ -9,6 +9,7 @@ stay on the device under their owner. Only the same profile gets them back; if a
 uploaded meanwhile, both copies are joined. Signing out asks first when something is unsent.
 
 - Saving no longer fails when a training history is larger than 1 MB: nginx now lets 6 MB through.
+- Importing the same file again no longer brings back a workout whose date you corrected.
 
 ### Exercises in 3D
 
