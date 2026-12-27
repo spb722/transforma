@@ -19,7 +19,7 @@
 // building a DOM.
 
 import { EXDB, EXIDX } from './exercises.js'
-import { uid } from './format.js'
+import { fingerprint } from './format.js'
 
 /* ----------------------------------------------------------------- CSV ---- */
 
@@ -344,7 +344,7 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
       let c = created.get(key)
       if (!c) {
         c = {
-          id: 'im' + uid(), n: name.toLowerCase(), custom: true, eq: 'custom', tg: '', desc: '',
+          id: 'im' + fingerprint(key), n: name.toLowerCase(), custom: true, eq: 'custom', tg: '', desc: '',
           bp: CATEGORY_BP[cell(r, 'category').toLowerCase()] || (km || (mins && !reps) ? 'cardio' : 'upper legs'),
         }
         created.set(key, c)
@@ -371,7 +371,7 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
 
     let day = byDate.get(when.d)
     if (!day) {
-      day = { ex: new Map(), name: cell(r, 'workoutName') || '', start: when.t, end: null }
+      day = { ex: new Map(), name: cell(r, 'workoutName') || '', start: when.t, end: null, read: [] }
       byDate.set(when.d, day)
     }
     if (!day.name) day.name = cell(r, 'workoutName') || ''
@@ -379,6 +379,7 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
     else if (map.time !== undefined && !map.seconds && reps) { /* FitNotes' Time is per-set */ }
     if (!day.ex.has(id)) day.ex.set(id, [])
     day.ex.get(id).push(set)
+    day.read.push([key, set])
     sets++
   }
 
@@ -411,8 +412,10 @@ export function parseWorkoutCSV(text, { unit = 'kg' } = {}) {
     const base = new Date(d + 'T00:00:00').getTime()
     const start = base + (day.start ?? 18 * 3600000)
     const end = day.end != null ? base + day.end : start
+    // Named after what the file says, before any conversion: the same file imported on two devices
+    // gives the same workouts, so joining the two copies does not count them twice.
     const w = {
-      id: 'iw' + uid(), d, start, end: end > start ? end : start,
+      id: 'iw' + fingerprint(JSON.stringify([d, day.start, day.end, day.name, day.read])), d, start, end: end > start ? end : start,
       routineId: null, name: day.name || 'Imported', entries, prs: [],
     }
     w.vol = entries.reduce((a, e) => a + e.sets.reduce((b, s) => b + (s.w || 0) * (s.r || 0), 0), 0)
@@ -514,7 +517,8 @@ export function mergeImport(S, parsed) {
   const have = new Set(S.workouts.map(w => w.d))
   const fresh = parsed.workouts.filter(w => !have.has(w.d))
   const used = new Set(fresh.flatMap(w => w.entries.map(e => e.id)))
-  const customs = parsed.customEx.filter(c => used.has(c.id) && !EXIDX[c.id])
+  const known = new Set((S.customEx || []).map(c => c.id))
+  const customs = parsed.customEx.filter(c => used.has(c.id) && !EXIDX[c.id] && !known.has(c.id))
   S.customEx = [...(S.customEx || []), ...customs]
   S.workouts = [...S.workouts, ...fresh].sort((a, b) => (a.d < b.d ? -1 : 1))
   // seed the weight suggestions from the newest imported set of each lift

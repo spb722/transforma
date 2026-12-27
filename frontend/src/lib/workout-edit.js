@@ -1,8 +1,6 @@
-import { workoutInUnit } from './coaching/logger.js'
 import { workoutVolume } from './history.js'
-import { loadable } from './units.js'
+import { heaviest, recount } from './records.js'
 
-const heaviest = entry => Math.max(0, entry?.topW || 0, ...(entry?.sets || []).filter(set => set.done).map(set => set.w || 0))
 const entryOf = (workout, id) => workout?.entries.find(entry => entry.id === id)
 
 // Saves a corrected or added workout, then puts right everything worked out from it: the order
@@ -17,21 +15,14 @@ export function saveWorkout(s, input) {
   s.workouts = [...s.workouts.filter(item => item.id !== w.id), w].sort((a, b) => a.d.localeCompare(b.d) || (a.start || 0) - (b.start || 0))
 
   const from = before && before.d < w.d ? before.d : w.d
-  for (const id of new Set([...(before?.entries || []), ...w.entries].map(entry => entry.id))) {
-    let best = 0, bestDate = null
-    for (const item of s.workouts) {
-      const top = heaviest(entryOf(workoutInUnit(item, s.unit || 'kg'), id))
-      const record = top > loadable(best)
-      if (item.d >= from && !item.assignedSessionId) {
-        const others = (item.prs || []).filter(pr => pr !== id)
-        item.prs = record ? [...others, id] : others
-      }
-      if (record) { best = top; bestDate = item.d }
-    }
-    const kept = s.exWeights[id]?.w || 0
+  const ids = new Set([...(before?.entries || []), ...w.entries].map(entry => entry.id))
+  const { workouts, best } = recount(s.workouts, new Map([...ids].map(id => [id, from])), s.unit || 'kg')
+  s.workouts = workouts
+  for (const id of ids) {
+    const top = best.get(id)?.w || 0, kept = s.exWeights[id]?.w || 0
     // Only undo a starting weight this workout set; a higher one can come from elsewhere.
-    if (best > kept || (kept > best && kept === heaviest(entryOf(before, id)))) {
-      if (best) s.exWeights[id] = { w: best, d: bestDate }
+    if (top > kept || (kept > top && kept === heaviest(entryOf(before, id)))) {
+      if (top) s.exWeights[id] = best.get(id)
       else delete s.exWeights[id]
     }
   }

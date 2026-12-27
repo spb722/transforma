@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Unsent workouts are kept when a session ends
+
+When the server asks for a new sign-in, workouts that were not sent yet, and the one in progress,
+stay on the device under their owner. Only the same profile gets them back; if another device
+uploaded meanwhile, both copies are joined. Signing out asks first when something is unsent.
+
 ### Exercises in 3D
 
 Eleven common exercises (bench press, squat, both deadlifts, row, overhead press, curl, lateral

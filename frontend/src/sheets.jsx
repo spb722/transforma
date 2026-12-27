@@ -50,6 +50,26 @@ export function confirmSheet(opts) {
   return ui().openSheet(close => <ConfirmDialog {...opts} close={close} />, { kind: 'center' })
 }
 
+// Something was changed here and on another device: one version is used, both are kept.
+export function clashSheet(clashes) {
+  const names = [...new Set(clashes.map(({ list, other: o }) => {
+    const name = list === 'bodyweight' ? t('Body weight') : o.name || o.n
+    return o.d ? `${name} (${fmtDate(o.d, true)})` : name
+  }))].join(', ')
+  return ui().openSheet(close => <div style={{ textAlign: 'center', padding: '4px 0' }}>
+    <h3 style={{ marginBottom: 8 }}>{t('Two versions found')}</h3>
+    <div className="muted" style={{ marginBottom: 18, lineHeight: 1.5 }}>{t('This device and your profile had different versions of: {0}. The app now shows one of them. Both are kept on this device.', names)}</div>
+    <Button variant="primary" onClick={() => { close(); useStore.getState().clashTold() }}>{t('Got it')}</Button>
+  </div>, { kind: 'center', locked: true })
+}
+// Signing out would lose something that has not been sent: names it and asks.
+export function unsentSheet(left, onConfirm) {
+  const what = [left.changes && t('your latest changes'), left.active && t('the workout in progress'),
+    left.results && t('results for your trainer'), left.versions && t('other versions of some entries')].filter(Boolean).join(', ')
+  confirmSheet({ title: t('Not everything has been sent'), message: t('Only on this device: {0}. If you sign out now, you may lose it.', what),
+    confirmText: t('Sign out anyway'), danger: true, cancelText: t('Stay signed in'), onConfirm })
+}
+
 /* ============================ starter plan ============================ */
 export function loadStarterPlan() {
   const [push, pull, legs] = starterRoutines()

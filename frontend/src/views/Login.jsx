@@ -64,7 +64,7 @@ export function RegisterSheet({ close }) {
 }
 
 export default function Login({ embedded = false, allowGuest = true }) {
-  const { setUser, pullState, setGuest } = useStore()
+  const { setUser, pullState, setGuest, workKept } = useStore()
   const [error, setError] = useState('')
   const signIn = async () => {
     setError('')
@@ -96,6 +96,7 @@ export default function Login({ embedded = false, allowGuest = true }) {
     <div className="narrow" style={wrap}>
       {head}
       <div className="muted" style={{ marginBottom: 34 }}>{t('Your workouts. Your weights. Your profile.')}</div>
+      {workKept() && <div className="card small muted" role="status" style={{ textAlign: 'left', marginBottom: 16 }}>{t('Work that has not been sent yet is kept on this device. Sign in with the same profile to get it back.')}</div>}
       {webauthnOK() ? <>
         <Button variant="primary" icon="person" onClick={signIn}>{t('Sign in with passkey')}</Button>
         <div style={{ height: 10 }} />
