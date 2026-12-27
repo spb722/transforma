@@ -896,5 +896,6 @@ export default {
   'This was not sent.': '전송되지 않았습니다.',
   'Sign in again to see whether this was saved.': '저장되었는지 확인하려면 다시 로그인하세요.',
   'Your answers for the Coach are private: they are not sent, and not kept on this device. Sign in again to go on.': '코치에게 보내는 답변은 비공개입니다. 전송되지 않으며 이 기기에도 보관되지 않습니다. 계속하려면 다시 로그인하세요.',
-  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': '이 파일에 있는 트레이너의 운동이나 결과는 제외됩니다. 배정받은 프로필만 사용할 수 있습니다.'
+  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': '이 파일에 있는 트레이너의 운동이나 결과는 제외됩니다. 배정받은 프로필만 사용할 수 있습니다.',
+  'The server did not accept this workout, so your trainer does not have it. It is safe on this device.': '서버가 이 운동을 받지 않아 트레이너에게 전달되지 않았습니다. 이 기기에는 안전하게 있습니다.'
 }

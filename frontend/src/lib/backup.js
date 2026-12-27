@@ -7,7 +7,7 @@ import { tidy } from '../store/shape.js'
 /* `_backup` is only for the file and never goes to the server: whose it is, and the results that had
    not reached the trainer, exactly as they would be sent. A guest's file does not have it. */
 export const backupOf = (S, owner = null, pending = []) =>
-  ({ ...S, ...(owner ? { _backup: { owner, results: pending.map(({ queuedAt, ...result }) => result) } } : {}) })
+  ({ ...S, ...(owner ? { _backup: { owner, results: pending.map(({ queuedAt, attention, ...result }) => result) } } : {}) })
 
 export const isResult = item => isMap(item) && typeof item.sessionId === 'string'
 

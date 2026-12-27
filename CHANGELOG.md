@@ -40,6 +40,8 @@ something is unsent.
   import they go out again for their owner. For anybody else, a trainer's open workout and such results
   are left out, and the question before the import says so. What was lifted stays in the history. The
   mobile app uses the same file, and files without this part still work.
+- A result for a trainer that the server refuses stays on the device, and those after it are still sent.
+  The history, the workout and the coaching page say that the trainer does not have it.
 
 ### Exercises in 3D
 

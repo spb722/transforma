@@ -6,7 +6,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { launch, newIdentity, register, apiCall, ok } from './lib.mjs';
-import { saved, shot, shows, through, until, weights } from './workouts.mjs';
+import { saved, shot, shows, signOut, through, until, weights } from './workouts.mjs';
 
 const browser = await launch(), app = through(browser, () => process.env.E2E_APP), dir = mkdtempSync(`${tmpdir()}/transforma-backup-`);
 const RESULT = '**/api/coaching/sessions/result', opened = [];
@@ -84,5 +84,27 @@ try {
   await page.unroute(RESULT); await page.reload();
   await until('sends the same, which the server knows', async () => `${first.sent} ${await waiting(page)}`, '200 0');
   ok('and there is still one', (await onServer(first)).workouts.filter(w => w.assignedSessionId === id).length === 1);
+
+  console.log('\n== a result that the server refuses ==');
+  // Two that wait: one of a workout the server does not know, and the one it has already.
+  const known = done._backup.results[0], unknown = { ...known, sessionId: crypto.randomUUID() }, REFUSED = 'The server did not accept this workout, so your trainer does not have it. It is safe on this device.';
+  const queue = items => page.evaluate(all => { localStorage[`transforma_coaching_outbox_v1_${JSON.parse(localStorage.transforma_person).user.id}`] = JSON.stringify(all); }, items);
+  first.sent.length = 0; await queue([unknown, known]); await page.reload();
+  await until('it stays, and the one behind it goes', async () => `${first.sent} ${await waiting(page)}`, '404,200 1');
+  await page.goto('/#/history'); await shows(page.getByText(REFUSED)); ok('the history says so', await page.getByText(REFUSED).isVisible() && !await page.getByText('waiting for a server receipt').isVisible());
+  for (const [width, height] of [[360, 800], [390, 844], [768, 1024], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    ok(`and fits at ${width}`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await page.getByRole('button', { name: 'Retry sync' }).isVisible());
+  }
+  await shot(page, 'result-refused');
+  const kept = (await exported(page, 'refused.json'))._backup.results;
+  ok('the file has it, without what the server said', kept.length === 1 && JSON.stringify(kept[0]) === JSON.stringify(unknown), JSON.stringify(kept).slice(0, 200));
+  await page.route(RESULT, route => route.fulfill({ json: { data: {} } })); await page.goto('/#/history'); await page.getByRole('button', { name: 'Retry sync' }).click();
+  await until('taken later after all: nothing waits', () => waiting(page), 0);
+  await page.unroute(RESULT); await page.route(RESULT, route => route.fulfill({ status: 422, json: { error: { code: 'VALIDATION_ERROR', message: 'No' } } }));
+  first.sent.length = 0; await queue([unknown]); await page.reload(); await until('refused for good', async () => first.sent.join(), '422');
+  await page.reload(); await page.waitForTimeout(2500);
+  ok('it is not sent again by itself', first.sent.join() === '422' && await waiting(page) === 1, first.sent.join());
+  await signOut(page); await shows(page.getByText(/Only on this device/)); ok('and signing out warns of it', await page.getByText(/Only on this device/).isVisible());
 } catch (error) { ok('the run finished', false, error.message.split('\n').slice(0, 4).join(' ')); }
 finally { rmSync(dir, { recursive: true, force: true }); await browser.close(); }

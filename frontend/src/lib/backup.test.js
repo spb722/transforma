@@ -9,7 +9,7 @@ const assigned = (id, over) => ({ id, d: '2026-12-28', name: 'Push', assignedSes
 const theirs = { ...S, workouts: [own, assigned('waits', { assignedSync: 'waiting', vol: 800 }), assigned('sent', { assignedSync: 'synced' })], active: assigned('open', { assignedSync: 'started' }) }
 const result = { sessionId: 'waits', state: 'finished', clientFinishedAt: '2026-12-28T10:00:00.000Z', actualWorkout: { id: 'waits' } }
 const read = data => JSON.parse(JSON.stringify(data))
-const file = read(backupOf(theirs, 'kim', [{ ...result, queuedAt: '2026-12-28T10:00:01.000Z' }])), nameless = read(theirs)
+const file = read(backupOf(theirs, 'kim', [{ ...result, queuedAt: '2026-12-28T10:00:01.000Z', attention: { status: 409 } }])), nameless = read(theirs)
 
 describe('a backup', () => {
   it('says whose it is and what waits to be sent, exactly as it would be sent', () => { expect(file._backup).toEqual({ owner: 'kim', results: [result] }) })

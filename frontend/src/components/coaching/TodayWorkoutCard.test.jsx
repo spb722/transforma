@@ -38,6 +38,13 @@ describe('today workout card', () => {
     expect(html).toContain('Finished')
     expect(html).not.toContain('Resume workout')
   })
+  it('says that the trainer does not have a refused result, and does not promise to send it', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
+    state.pending = [{ sessionId: 's1', clientFinishedAt: '2026-10-01T12:20:00Z', attention: { status: 422 } }]
+    const html = render({ ...workspace, occurrences: [{ ...occurrence, state: 'started' }], today: { ...workspace.today, sessionId: 's1', state: 'in_progress', label: 'In progress' } })
+    expect(html).toContain('your trainer does not have it. It is safe on this device.')
+    expect(html).not.toMatch(/Waiting to sync|waiting to reach|Resume workout/)
+  })
   it('offers continuation instead of replacing a locally active session', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
     state.personal.active = { id: 'existing' }

@@ -896,5 +896,6 @@ export default {
   'This was not sent.': 'Esto no se ha enviado.',
   'Sign in again to see whether this was saved.': 'Vuelve a iniciar sesión para ver si esto se guardó.',
   'Your answers for the Coach are private: they are not sent, and not kept on this device. Sign in again to go on.': 'Tus respuestas para el Coach son privadas: no se envían ni se guardan en este dispositivo. Vuelve a iniciar sesión para continuar.',
-  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': 'Se omite un entrenamiento o resultado del entrenador que hay en este archivo: solo puede usarlo el perfil al que se asignó.'
+  'A trainer’s workout or result in this file is left out: only the profile it was given to can use it.': 'Se omite un entrenamiento o resultado del entrenador que hay en este archivo: solo puede usarlo el perfil al que se asignó.',
+  'The server did not accept this workout, so your trainer does not have it. It is safe on this device.': 'El servidor no aceptó este entrenamiento, así que tu entrenador no lo tiene. Está a salvo en este dispositivo.'
 }
