@@ -22,9 +22,17 @@ const freePort = () => new Promise(resolve => {
   const probe = net.createServer().listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => resolve(port)); });
 });
 
+// server.js listens on every network the computer is on. Loaded first, this keeps the test servers
+// on this computer only.
+const LOCAL_ONLY = `data:text/javascript,${encodeURIComponent(`
+  import net from 'node:net';
+  const listen = net.Server.prototype.listen;
+  net.Server.prototype.listen = function (port, ...rest) { return listen.call(this, port, '127.0.0.1', ...rest); };
+`)}`;
+
 function launch(port, env) {
   const dir = tempCoachingData();
-  const child = spawn(process.execPath, ['server.js'], {
+  const child = spawn(process.execPath, ['--import', LOCAL_ONLY, 'server.js'], {
     cwd: API, stdio: ['ignore', 'pipe', 'pipe'],
     env: { PATH: process.env.PATH, HOME: dir, PORT: String(port), DATA_DIR: dir, ORIGIN, ...env }
   });

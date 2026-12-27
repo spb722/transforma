@@ -10,7 +10,7 @@ and its log names the bad entry.
 | `APP_ORIGINS` | Android apps that may create and use passkeys here: `android:apk-key-hash:` plus 43 characters. Separate several with commas. |
 | `ANDROID_PACKAGE` | The Android app's package name: `com.transforma.mobile`. |
 | `ANDROID_CERT_SHA256` | The SHA-256 fingerprint of the key that signed the Android app, with colons. Separate several with commas. |
-| `IOS_APP_IDS` | The Apple team ID, a dot, and the bundle ID: `TEAMID1234.com.transforma.mobile`. Separate several with commas. |
+| `IOS_APP_IDS` | The iPhone app's full ID, prefix included: `TEAMID1234.com.transforma.mobile`. Copy it from the signed app, see [iPhone](#iphone). Separate several with commas. |
 
 Android passkeys need all three Android settings. The iPhone needs only `IOS_APP_IDS`.
 
@@ -37,6 +37,15 @@ echo 'AB:CD:...' | tr -d ':' | xxd -r -p | openssl base64 -A | tr '+/' '-_' | tr
   could build an app that your server trusts.
 
 ## iPhone
+
+Copy `IOS_APP_IDS` from the signed app, on a Mac. It is the `application-identifier` value:
+
+```bash
+codesign -d --entitlements - --xml Transforma.app | plutil -p - | grep application-identifier
+```
+
+The 10 characters before the first dot are usually your Team ID, but on older Apple accounts they can be
+different, so do not type the Team ID from memory.
 
 There is no key hash. An iPhone app's passkey origin is always `https://<RP_ID>`. When the site is served
 from that same address, it equals `ORIGIN` and is already accepted.
@@ -70,5 +79,3 @@ Apple and Google keep copies, so a change can take a while to reach phones.
   Store need it too.
 - **Does not need it:** using the app as a guest, on a simulator or on your own iPhone, and everything on
   Android.
-
-The team ID is shown under Membership details at developer.apple.com.
