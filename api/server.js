@@ -214,6 +214,9 @@ async function sendPush(userId, payload) {
   if (dirty) saveDb();
 }
 
+// For alerts nobody waits for: without a catch, a failed one would end the process.
+const pushFailed = error => console.error('push failed', error.code || error.name);
+
 // Rest-timer alerts: client schedules on start/extend, cancels on skip or on-screen completion —
 // this only fires when the tab was backgrounded/suspended and never got to cancel it itself.
 const restTimers = new Map(); // userId -> Timeout
@@ -222,7 +225,7 @@ function scheduleRestTimer(userId, sec) {
   if (t) clearTimeout(t);
   restTimers.set(userId, setTimeout(() => {
     restTimers.delete(userId);
-    sendPush(userId, { title: 'Rest over 💪', body: 'Time for your next set.', tag: 'rest-timer' });
+    sendPush(userId, { title: 'Rest over 💪', body: 'Time for your next set.', tag: 'rest-timer' }).catch(pushFailed);
   }, sec * 1000));
 }
 function cancelRestTimer(userId) {
@@ -255,7 +258,7 @@ function userNow(tz) {
   } catch { return null; } // unknown/invalid tz string — skip this user rather than guess
 }
 setInterval(() => {
-  for (const user of db.users) {
+  for (const user of db.users) try {
     if (!db.subs.some(s => s.userId === user.id)) continue;
     const S = readState(user.id);
     if (!S?.reminder?.on) continue;
@@ -275,8 +278,8 @@ setInterval(() => {
       title: assignedPlan ? `${assignedPlan.dayName} today` : routine ? `${routine.emoji || '🏋️'} ${routine.name} today` : 'Workout planned today',
       body: "It's on your plan — let's go 💪",
       tag: 'day-reminder'
-    });
-  }
+    }).catch(pushFailed);
+  } catch (e) { console.error('reminder failed', user.id, e.name); }   // name only: the message can quote saved data
 // Checked every 10s (not 60s) — ticks aren't aligned to the top of the minute, so a 60s
 // interval could sit on your target minute for up to 59s before noticing. 10s caps that at ~9s.
 }, 10000).unref();
@@ -768,7 +771,7 @@ coachJobs.setProposalHook((uid, pending) => {
     title: 'Your Coach has been reading',
     body: n === 1 ? '1 suggestion after this week' : `${n} suggestions after this week`,
     tag: 'coach-proposal', url: '#/coach'
-  });
+  }).catch(pushFailed);
 });
 startCadence({ users: () => db.users, userNow });
 

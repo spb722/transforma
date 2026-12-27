@@ -57,6 +57,7 @@ export function run(cmd, argv, { stdin = '', env = {}, cwd, timeoutMs = 300000, 
     };
     child.on('error', e => finish(-1, e));
     child.on('close', code => finish(code));
+    child.stdin.on('error', () => {});   // a CLI may exit before reading it all; 'close' reports that
     try { child.stdin.end(stdin); } catch { /* child already gone; 'close' handles it */ }
   });
 }

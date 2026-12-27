@@ -104,6 +104,11 @@ label and nowhere else. Stats now answers the question the number was recorded f
   sit higher.
 - Translated into all 12 UI languages.
 
+### Fixes
+
+- One member's unreadable data, an alert that cannot be saved, or a calendar that cannot be extended
+  no longer stops the API or holds up everyone else. Reminders and alerts for others still go out.
+
 ## v1.2.3 — 2026-07-31
 
 How hard a set was, in whichever of the two scales you already think in — and the ratings your

@@ -208,7 +208,11 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
     catchUpAll() {
       const rows = store.db.prepare(`SELECT a.id FROM plan_assignments a JOIN client_relationships c ON c.id=a.relationship_id
         WHERE a.kind='workout' AND a.current_revision_id IS NOT NULL AND c.status='active'`).all();
-      for (const row of rows) service.catchUpAssignment(row.id);
+      // Runs at boot, on a timer and for other people's requests: one bad calendar must not stop the rest.
+      for (const row of rows) {
+        try { service.catchUpAssignment(row.id); }
+        catch (error) { console.error('calendar catch-up failed', row.id, error.code || error.name); }
+      }
       return rows.length;
     },
 

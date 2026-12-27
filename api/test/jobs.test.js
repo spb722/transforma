@@ -4,11 +4,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import { tempData, writeState, sampleState } from './helpers.mjs';
 
 const DIR = tempData();
 const cfg = await import('../coach/config.js');
 const jobs = await import('../coach/jobs.js');
+const { run } = await import('../coach/adapters/spawn.js');
 
 cfg.save({ enabled: true, provider: 'fixture' });
 
@@ -173,3 +175,22 @@ test('the plan fingerprint moves when the plan does, and only then', async () =>
   assert.notEqual(jobs.hashPlan(plan), jobs.hashPlan(moved));
 });
 
+test('a job whose result cannot be saved does not stop the server or the next job', async t => {
+  const logged = t.mock.method(console, 'error', () => {});
+  const uid = 'u-unsaved';
+  writeState(DIR, uid, sampleState());
+  jobs.enqueue(uid, { kind: 'review' });
+  const blocked = path.join(DIR, 'coach', uid + '.json.tmp');
+  fs.mkdirSync(blocked);                                  // makes saving this member's result fail
+  for (const end = Date.now() + 15000; logged.mock.callCount() < 2 && Date.now() < end;) await new Promise(r => setTimeout(r, 25));
+  assert.equal(logged.mock.callCount(), 2);
+  fs.rmdirSync(blocked);
+  jobs.enqueue(uid, { kind: 'review' });                  // not refused as still busy
+  await settle(uid);
+  assert.equal(lastOutcome(uid).outcome, 'ready');
+});
+
+test('a provider that exits without reading its input is an ordinary result', async () => {
+  const r = await run(process.execPath, ['-e', 'process.exit(3)'], { stdin: 'x'.repeat(2_000_000), asCoach: false });
+  assert.equal(r.code, 3);
+});
