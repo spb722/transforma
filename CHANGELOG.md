@@ -117,6 +117,8 @@ label and nowhere else. Stats now answers the question the number was recorded f
 
 - One member's unreadable data, an alert that cannot be saved, or a calendar that cannot be extended
   no longer stops the API or holds up everyone else. Reminders and alerts for others still go out.
+- Send notifications only to the known push services: Apple, Google, Mozilla and Microsoft. A browser that
+  uses another one is told that its notifications are not supported. A push is given up on after 10 seconds.
 - A request with a malformed address (such as `//`) is answered with 400 instead of stopping the API.
 
 ## v1.2.3 — 2026-07-31

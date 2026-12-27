@@ -280,6 +280,7 @@ export default {
   'Notifications off': '通知已关闭',
   'Notifications on': '通知已开启',
   'Could not change notification settings': '无法更改通知设置',
+  'Notifications from this app are not supported in this browser.': '此浏览器不支持本应用的通知。',
   'tap to pause': '点按暂停',
   'tap to play': '点按播放',
   'back': '背部', 'cardio': '有氧', 'chest': '胸部', 'lower arms': '前臂',

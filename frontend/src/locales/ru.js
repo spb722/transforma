@@ -280,6 +280,7 @@ export default {
   'Notifications off': 'Уведомления выключены',
   'Notifications on': 'Уведомления включены',
   'Could not change notification settings': 'Не удалось изменить настройки уведомлений',
+  'Notifications from this app are not supported in this browser.': 'Уведомления этого приложения не поддерживаются в этом браузере.',
   'tap to pause': 'нажми для паузы',
   'tap to play': 'нажми для запуска',
   'back': 'спина', 'cardio': 'кардио', 'chest': 'грудь', 'lower arms': 'предплечья',

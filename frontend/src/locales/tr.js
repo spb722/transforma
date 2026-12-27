@@ -280,6 +280,7 @@ export default {
   'Notifications off': 'Bildirimler kapalı',
   'Notifications on': 'Bildirimler açık',
   'Could not change notification settings': 'Bildirim ayarları değiştirilemedi',
+  'Notifications from this app are not supported in this browser.': 'Bu uygulamanın bildirimleri bu tarayıcıda desteklenmiyor.',
   'tap to pause': 'duraklatmak için dokun',
   'tap to play': 'oynatmak için dokun',
   'back': 'sırt', 'cardio': 'kardiyo', 'chest': 'göğüs', 'lower arms': 'ön kollar',

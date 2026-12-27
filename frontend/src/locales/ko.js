@@ -280,6 +280,7 @@ export default {
   'Notifications off': '알림 꺼짐',
   'Notifications on': '알림 켜짐',
   'Could not change notification settings': '알림 설정을 변경할 수 없었어요',
+  'Notifications from this app are not supported in this browser.': '이 브라우저에서는 이 앱의 알림이 지원되지 않아요.',
   'tap to pause': '탭하여 일시정지',
   'tap to play': '탭하여 재생',
   'back': '등', 'cardio': '유산소', 'chest': '가슴', 'lower arms': '전완',
