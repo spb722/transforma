@@ -21,7 +21,8 @@ export const sameSets = (sets, fields) => sets.every(set => fields.every(({ fiel
 
 /* Whether the app can find the weight: only where more weight is harder. With a band, an assisted machine or no
    weight at all it is not. Of an exercise of their own only the trainer knows. */
-export const canFindWeight = item => item.mode === 'reps' && (!!item.custom || isLoaded(EXIDX[item.exerciseId]))
+const helps = ex => /\bassisted\b/i.test(ex?.n)      // some of them are listed as ordinary machines
+export const canFindWeight = item => item.mode === 'reps' && (!!item.custom || (isLoaded(EXIDX[item.exerciseId]) && !helps(EXIDX[item.exerciseId])))
 // A new exercise starts that way when no weight was given for it. Spread into the exercise.
 export const autoWeightFor = item => (!item.custom && canFindWeight(item) && !item.sets.some(set => set.weight) ? { autoWeight: true } : {})
 // Turned on, the weights that were typed go; `before` has them for whoever turns it off again.

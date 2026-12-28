@@ -20,8 +20,16 @@ describe('the next set', () => {
       expect(all[0]).toBeGreaterThan(0)
     }
   })
-  it('never jumps by more than 15 percent or one step', () => {
-    for (let w = 1; w < 200; w += 0.5) for (const unit of ['kg', 'lb']) expect(next(w, 20, 4, 1, unit)).toBeLessThanOrEqual(Math.max(w * 1.15, w + 5) + 2.5)
+  it('never jumps by more than 15 percent or one step, and never up after a set that left too little', () => {
+    for (let w = 1; w < 200; w += 0.5) for (const unit of ['kg', 'lb']) {
+      const step = unit === 'lb' ? (w < 20 ? 2.5 : 5) : w < 10 ? 1 : 2.5
+      for (const r of [5, 10, 15]) for (const rir of [0, 1, 2, 3, 4]) for (const reps of [1, 5, 10, 15]) {
+        const found = next(w, r, rir, reps, unit)
+        expect(found).toBeLessThanOrEqual(Math.max(w * 1.15, w + step) + 1e-9)
+        if (rir <= 2 && reps >= r) expect(found).toBeLessThanOrEqual(w)
+      }
+    }
+    expect([next(12, 10, 0, 10), next(24, 10, 0, 10, 'lb'), next(12, 12, 4, 10)]).toEqual([12, 24, 12.5])
     expect(next(100, 20, 4, 1)).toBe(115)
   })
   it('is something a gym has', () => {
@@ -38,7 +46,8 @@ describe('filling in the sets', () => {
   it('fills only the next one', () => { const all = sets(); fillNext(all, 0, 'kg'); expect(all.map(set => set.w)).toEqual([40, 42.5, 0]) })
   it('follows an answer that was changed', () => { const all = sets(); fillNext(all, 0, 'kg'); all[0].rir = 0; fillNext(all, 0, 'kg'); expect(all[1].w).toBe(40) })
   it('goes on with the same weight without an answer', () => { const all = sets(); delete all[0].rir; fillNext(all, 0, 'kg'); expect(all[1].w).toBe(40) })
-  it('leaves sets that are done alone', () => { const all = sets(); all[1] = { w: 50, r: 10, done: true }; fillNext(all, 0, 'kg'); expect(all.map(set => set.w)).toEqual([40, 50, 42.5 + 2.5]) })
+  it('leaves sets that are done alone', () => { const all = sets(); all[1] = { w: 50, r: 10, done: true }; fillNext(all, 0, 'kg'); expect(all.map(set => set.w)).toEqual([40, 50, 0]) })
+  it('follows a corrected weight, also without an answer', () => { const all = sets(); delete all[0].rir; fillNext(all, 0, 'kg'); all[0].w = 30; fillNext(all, 0, 'kg'); expect(all[1].w).toBe(30) })
 })
 
 describe('the first set', () => {
@@ -61,6 +70,20 @@ describe('the first set', () => {
     expect(first(own, 10).weight).toBe(45)
     expect(first(trainers, 10).weight).toBe(45)
     expect(first(trainers, 10, 'lb').weight).toBe(100)
+  })
+  it('takes the newest by date, in whatever order they are listed', () => {
+    const own = S([done(60, 10, 2)], { d: '2026-12-27' }).workouts[0], trainers = S([done(100, 10, 2)], { d: '2026-12-10' }).workouts[0]
+    for (const workouts of [[own, trainers], [trainers, own]]) expect(first({ unit: 'kg', workouts }, 10).weight).toBe(60)
+    expect(first({ unit: 'kg', workouts: [{ ...own, start: 5 }, { ...trainers, d: own.d, start: 9 }] }, 10).weight).toBe(100)
+  })
+  it('never calls a heavier weight lighter', () => {
+    const { weight } = first(S([done(40, 12, 3), done(45, 10, 3), done(50, 8, 3)], { d: '2026-10-10' }))
+    expect(weight).toBeLessThanOrEqual(40)
+  })
+  it('gets past damaged history and a goal of 0 reps', () => {
+    const state = S([done(40, 12, 2)], { entry: { target: { sets: [null] } } })
+    state.workouts.push({ d: '2026-12-28', entries: [{ id: 'bench', sets: null }] }, { d: '2026-12-28' })
+    expect(first(state).weight).toBe(40); expect(first(state, 0).weight).toBe(40)
   })
   it('skips a last time without weight', () => {
     const state = S([done(40, 12, 2)]); state.workouts.push({ d: '2026-12-28', entries: [{ id: 'bench', sets: [{ w: 0, r: 12, done: true }, { w: 99, r: 9, done: false }] }] })

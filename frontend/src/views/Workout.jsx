@@ -173,8 +173,8 @@ function ActiveWorkout() {
   // what was actually logged — in the session, in history and in a backup.
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
-    // Correcting the set that was done last changes the weight that came from it.
-    if (e.sets[i].done && findsWeight(e.target) && !e.sets.slice(i + 1).some(set => set.done)) fillNext(e.sets, i, A.unit || S.unit)
+    // Correcting a set changes the weight that came from it.
+    if (e.sets[i].done && findsWeight(e.target)) fillNext(e.sets, i, A.unit || S.unit)
   })
   // How many more reps were possible: it logs the set, or corrects one that is logged.
   const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) setField(idx, i, 'rir', left); else toggle(idx, i, { left }) }

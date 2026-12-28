@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EXIDX } from '../exercises.js'
 import { assignedTargetLabel } from './logger.js'
-import { autoSets, autoWeightFor, exerciseSummary } from './plan-edit.js'
+import { autoSets, autoWeightFor, canFindWeight, exerciseSummary } from './plan-edit.js'
 import { personalPlanSource } from './plan-sources.js'
 
 const BENCH = '0025', ROW = '0027', PULLUP = '0652'
@@ -14,6 +14,11 @@ describe('the app finds the weight', () => {
     expect([item(BENCH, 40), item(PULLUP), item(BENCH, 0, { mode: 'time' }), item('own', 0, { custom: {} })].map(autoWeightFor)).toEqual([{}, {}, {}, {}])
     const S = { unit: 'kg', routines: [{ id: 'r', name: 'Push', ex: [{ id: BENCH, sets: 3, reps: 8 }, { id: ROW, sets: 3, reps: 8, weight: 40 }] }], week: { 1: 'r' } }
     expect(personalPlanSource(S).days[0].exercises.map(one => !!one.autoWeight)).toEqual([true, false])
+  })
+  it('is never offered where more weight helps', () => {
+    const helped = Object.values(EXIDX).filter(ex => /assisted/i.test(ex.n))
+    expect(helped.length).toBeGreaterThan(7)
+    expect(helped.filter(ex => canFindWeight(item(ex.id)))).toEqual([])
   })
   it('gives the typed weights back when it is turned off again', () => {
     const typed = [{ reps: 12, weight: 40 }, { reps: 10, weight: 45 }], on = autoSets(typed, true)
