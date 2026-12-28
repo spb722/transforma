@@ -101,7 +101,10 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         return shape(store.db.prepare('SELECT * FROM workout_occurrences WHERE id=?').get(id));
       })();
     },
-    reconcile(result, relationship) {
+    // When a trainer publishes, a date that is taken by a moved workout is refused, so that they can choose another.
+    // refuseTaken false: the calendar is only extended, also while somebody opens the page. Then the moved workout
+    // keeps the date, as a one-time one does, and the plan's own comes once the date is free.
+    reconcile(result, relationship, { refuseTaken = true } = {}) {
       if (result.kind !== 'workout') return;
       const today = dateInZone(now(), relationship.time_zone);
       const through = addDays(today, 28);
@@ -152,7 +155,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
           const occupied = store.db.prepare("SELECT id FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND state<>'canceled'").get(result.id, wanted.date);
           if (occupied) {
             const oneTime = store.db.prepare('SELECT is_one_time FROM workout_occurrences WHERE id=?').get(occupied.id);
-            if (oneTime?.is_one_time) continue;
+            if (oneTime?.is_one_time || !refuseTaken) continue;
             throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned session uses ${wanted.date}`);
           }
           store.db.prepare(`INSERT INTO workout_occurrences
@@ -174,7 +177,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
           const duplicate = store.db.prepare("SELECT id FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>? AND state<>'canceled'").get(result.id, existing.scheduled_date, existing.id);
           if (duplicate) {
             const oneTime = store.db.prepare('SELECT is_one_time FROM workout_occurrences WHERE id=?').get(duplicate.id);
-            if (oneTime?.is_one_time) continue;
+            if (oneTime?.is_one_time || !refuseTaken) continue;
             throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned session uses ${existing.scheduled_date}`);
           }
           store.db.prepare(`UPDATE workout_occurrences SET state='scheduled',cancellation_reason=NULL,recurrence_key=?,revision_id=?,
@@ -195,7 +198,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
     catchUpAssignment(assignmentId) {
       const row = assignmentContext(assignmentId);
       if (!row || row.status !== 'active') return false;
-      service.reconcile({ id: row.assignment_id, kind: 'workout', revisionId: row.current_revision_id, content: JSON.parse(row.content_json) }, { ...row, id: row.relationship_id });
+      service.reconcile({ id: row.assignment_id, kind: 'workout', revisionId: row.current_revision_id, content: JSON.parse(row.content_json) }, { ...row, id: row.relationship_id }, { refuseTaken: false });
       return true;
     },
 

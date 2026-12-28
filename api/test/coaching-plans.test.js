@@ -114,6 +114,37 @@ test('restart catch-up materializes downtime dates and restores a rolling 28-day
   store.close();
 });
 
+test('a moved workout keeps its date when the calendar later reaches it, and the client still opens', () => {
+  const identities = identityAuthority(); const store = openCoachingDb({ dataDir: tempCoachingData(), identities });
+  let instant = new Date('2026-09-07T06:30:00Z'); const now = () => new Date(instant); const { trainerA, clientA } = testUsers;
+  store.insertRelationship({ id: 'rel', trainerId: trainerA.id, clientId: clientA.id, timeZone: 'UTC', consentText: 'yes', now: now().toISOString() });
+  const occurrences = occurrenceService(store, { now });
+  const plans = planService(store, { now, validateContent: (_kind, value) => validateWorkoutContent(value), beforePublish: occurrences.catchUpRelationship, afterPublish: occurrences.reconcile });
+  const workspaces = workspaceService(store, { config: { trainerIds: new Set([trainerA.id]) }, identities, occurrences, now });
+  const publish = (expectedVersion, ...weekdays) => plans.publish(trainerA.id, { relationshipId: 'rel', kind: 'workout', expectedVersion, content: { ...workout, days: [{ ...workout.days[0], weekdays }] } });
+  const on = date => occurrences.list(trainerA, 'rel').filter(row => row.scheduledDate === date && row.state !== 'canceled').map(row => row.id);
+
+  publish(0, 1);                                                // Mondays
+  const row = occurrences.list(trainerA, 'rel')[1];
+  const moved = occurrences.move(trainerA, row.id, row.version, '2026-10-20');       // a Tuesday, more than 28 days ahead
+  publish(1, 1, 2);                                             // Mondays and Tuesdays
+
+  instant = new Date('2026-09-28T06:30:00Z');
+  for (const user of [trainerA, clientA]) assert.equal(workspaces.get(user, 'rel').workout.version, 2);
+  assert.deepEqual(on('2026-10-20'), [moved.id]);
+  assert.equal(on('2026-10-13').length, 1);
+  assert.equal(on('2026-10-26').length, 1);                     // the days after it are filled as well
+  // Publishing is something the trainer does: there the date is still named, so that they can choose another.
+  assert.throws(() => publish(2, 1, 2), error => error.code === 'DATE_OCCUPIED');
+
+  const { version } = occurrences.list(trainerA, 'rel').find(item => item.id === moved.id);
+  occurrences.move(trainerA, moved.id, version, '2026-10-21');
+  assert.equal(on('2026-10-20').length, 1);                     // the date is free again, so the plan's own workout comes
+  assert.deepEqual(on('2026-10-21'), [moved.id]);
+  assert.equal(publish(2, 1, 2).version, 3);
+  store.close();
+});
+
 test('plan reconciliation removes and restores future weekdays without overriding explicit cancellation', () => {
   const fx = fixture();
   const published = fx.plans.publish(testUsers.trainerA.id, { relationshipId: fx.relationship.id, kind: 'workout', expectedVersion: 0, content: workout });
