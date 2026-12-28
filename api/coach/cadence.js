@@ -13,12 +13,16 @@ import * as jobs from './jobs.js';
 import * as cfgStore from './config.js';
 
 const TICK_MS = 60000;
+const RETRY_MS = 86400000;
 
-/** Weekly cadence fires within the minute; everyWorkouts fires as soon as the count is met. */
-export function isDue(coach, S, now) {
+/** Weekly cadence fires within the minute; everyWorkouts fires as soon as the count is met.
+ *  `history` is what this server did for the profile (jobs.js). coach.lastReview only moves when the person
+ *  decides on a suggestion, so on its own it would have the same workouts reviewed on every tick until then. */
+export function isDue(coach, S, now, history = []) {
   const cadence = coach.cadence;
   if (!cadence || cadence === 'off') return false;
-  const lastAt = coach.lastReview?.at || 0;
+  const reviews = history.filter(h => h.kind === 'review');
+  const lastAt = Math.max(coach.lastReview?.at || 0, ...reviews.filter(h => h.outcome === 'ready' || h.outcome === 'nochange').map(h => h.at));
 
   // Nothing new to read is the most common reason not to run, and it applies to both modes.
   const workouts = S.workouts || [];
@@ -26,6 +30,8 @@ export function isDue(coach, S, now) {
   if (!since.length) return false;
 
   if (cadence.everyWorkouts) {
+    // A failed try is paid for like any other, so the next one waits a day.
+    if (reviews.some(h => h.outcome === 'failed' && Date.now() - h.at < RETRY_MS)) return false;
     return since.length >= Math.max(1, Math.min(20, cadence.everyWorkouts));
   }
   if (cadence.weekly) {
@@ -52,7 +58,7 @@ export function startCadence(deps) {
         if (!jobs.hasConsent(user.id, S)) continue;      // consent revoked ⇒ cadence stops
         const tz = coach.cadence?.weekly ? (S.reminder?.tz || 'UTC') : null;
         const now = tz ? deps.userNow(tz) : null;
-        if (!isDue(coach, S, now)) continue;
+        if (!isDue(coach, S, now, jobs.readUser(user.id).history)) continue;
         jobs.enqueue(user.id, { kind: 'review', trigger: 'scheduled' });
         console.log('coach: scheduled review queued for', user.id);
       } catch (e) {
