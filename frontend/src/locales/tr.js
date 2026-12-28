@@ -927,5 +927,6 @@ export default {
   'You confirm this with your passkey.': 'Bunu geçiş anahtarınla onaylarsın.',
   'Keep my account': 'Hesabımı koru',
   'Sign in first, with the same passkey as in the app.': 'Önce uygulamadakiyle aynı geçiş anahtarıyla oturum aç.',
-  'Close': 'Kapat'
+  'Close': 'Kapat',
+  'It is not certain that this worked. Check your internet, then try again.': 'Bunun işe yaradığı kesin değil. İnternetini kontrol et, sonra tekrar dene.'
 }

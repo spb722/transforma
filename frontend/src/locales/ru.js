@@ -927,5 +927,6 @@ export default {
   'You confirm this with your passkey.': 'Вы подтверждаете это ключом доступа.',
   'Keep my account': 'Оставить мой аккаунт',
   'Sign in first, with the same passkey as in the app.': 'Сначала войдите с тем же ключом доступа, что и в приложении.',
-  'Close': 'Закрыть'
+  'Close': 'Закрыть',
+  'It is not certain that this worked. Check your internet, then try again.': 'Неизвестно, получилось ли это. Проверьте интернет и попробуйте ещё раз.'
 }

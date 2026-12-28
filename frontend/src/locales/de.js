@@ -945,5 +945,6 @@ export default {
   'You confirm this with your passkey.': 'Du bestätigst das mit deinem Passkey.',
   'Keep my account': 'Mein Konto behalten',
   'Sign in first, with the same passkey as in the app.': 'Melde dich zuerst an, mit demselben Passkey wie in der App.',
-  'Close': 'Schliessen'
+  'Close': 'Schliessen',
+  'It is not certain that this worked. Check your internet, then try again.': 'Es ist nicht sicher, ob das geklappt hat. Prüf dein Internet und versuch es noch einmal.'
 }

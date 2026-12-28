@@ -927,5 +927,6 @@ export default {
   'You confirm this with your passkey.': '你需要用通行密钥确认。',
   'Keep my account': '保留我的账号',
   'Sign in first, with the same passkey as in the app.': '请先登录，使用与应用中相同的通行密钥。',
-  'Close': '关闭'
+  'Close': '关闭',
+  'It is not certain that this worked. Check your internet, then try again.': '无法确定是否成功。请检查网络后重试。'
 }

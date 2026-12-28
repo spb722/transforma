@@ -68,6 +68,8 @@ try {
   await old.goto('/delete-account'); await old.getByRole('link', { name: 'Delete my account on this website' }).click();
   await old.getByText('Sign in first').waitFor(); await shot(old, 'delete-signed-out');
   await old.getByRole('button', { name: 'Sign in with passkey' }).click(); await old.getByText('You confirm this with your passkey.').waitFor();
+  // The answer gets lost, but the server has done it.
+  await old.route('**/api/account/delete', async route => { await route.fetch(); await route.abort(); });
   await remove(old); await gone(old); ok('deleted', (await leftOf(old, benId)).length === 0);
 
   console.log('\n== by the admin ==');

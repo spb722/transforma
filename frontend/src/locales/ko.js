@@ -927,5 +927,6 @@ export default {
   'You confirm this with your passkey.': '패스키로 확인합니다.',
   'Keep my account': '내 계정 유지',
   'Sign in first, with the same passkey as in the app.': '먼저 앱에서 쓰는 것과 같은 패스키로 로그인하세요.',
-  'Close': '닫기'
+  'Close': '닫기',
+  'It is not certain that this worked. Check your internet, then try again.': '제대로 처리됐는지 확실하지 않습니다. 인터넷을 확인한 뒤 다시 시도하세요.'
 }

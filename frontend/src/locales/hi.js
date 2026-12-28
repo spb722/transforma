@@ -927,5 +927,6 @@ export default {
   'You confirm this with your passkey.': 'आप इसकी पुष्टि अपनी पासकी से करते हैं।',
   'Keep my account': 'मेरा खाता रखें',
   'Sign in first, with the same passkey as in the app.': 'पहले उसी पासकी से साइन इन करें जो ऐप में है।',
-  'Close': 'बंद करें'
+  'Close': 'बंद करें',
+  'It is not certain that this worked. Check your internet, then try again.': 'पक्का नहीं है कि यह हो गया। इंटरनेट जाँचें, फिर दोबारा कोशिश करें।'
 }

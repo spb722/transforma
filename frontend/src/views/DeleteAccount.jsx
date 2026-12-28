@@ -20,7 +20,12 @@ export default function DeleteAccount() {
     if (busy) return
     setBusy(true); setError('')
     try { await work() }
-    catch (e) { setError(passkeyStopped(e) ? stopped : e.code === 'ADMIN_ACCOUNT' ? t('This account manages the server, so it cannot be deleted here.') : e.code === 'OTHER_PASSKEY' ? t('That passkey belongs to another profile. Nothing was deleted.') : e.status ? e.message : t('Nothing was changed. Check your connection and try again.')) }
+    catch (e) {
+      setError(passkeyStopped(e) ? stopped
+        : e.code === 'ADMIN_ACCOUNT' ? t('This account manages the server, so it cannot be deleted here.')
+        : e.code === 'OTHER_PASSKEY' ? t('That passkey belongs to another profile. Nothing was deleted.')
+        : !e.status || e.status >= 500 ? t('It is not certain that this worked. Check your internet, then try again.') : e.message)
+    }
     setBusy(false)
   }
   const more = <p className="legal-links"><a href="/delete-account" target="_blank" rel="noopener">{t('What exactly is deleted, and what stays?')}</a></p>
