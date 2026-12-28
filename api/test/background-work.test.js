@@ -50,17 +50,15 @@ test('a calendar that cannot be extended does not hold up the other clients', t 
   for (const [id, client] of [['rel-a', clientA], ['rel-b', clientB]]) {
     store.insertRelationship({ id, trainerId: trainerA.id, clientId: client.id, timeZone: 'UTC', consentText: 'yes', now: today });
   }
-  // A workout moved to a far-off Tuesday, then a plan that also trains on Tuesdays.
-  const first = publish('rel-a', 0, plan(1));
-  const moved = occurrences.list(trainerA, 'rel-a')[1];
-  occurrences.move(trainerA, moved.id, moved.version, '2026-10-20');
-  publish('rel-a', first.version, plan(1, 2));
+  // The saved plan of one client cannot be read any more.
+  const damaged = publish('rel-a', 0, plan(1));
   publish('rel-b', 0, plan(1));
+  store.db.prepare("UPDATE plan_revisions SET content_json='{' WHERE id=?").run(damaged.revisionId);
 
   today = '2026-09-28T06:30:00Z';
   const errors = t.mock.method(console, 'error', () => {});
   occurrences.catchUpAll();
   assert.equal(occurrences.list(clientB, 'rel-b').at(-1).scheduledDate, '2026-10-26');
   assert.equal(errors.mock.callCount(), 1);
-  assert.equal(errors.mock.calls[0].arguments.at(-1), 'DATE_OCCUPIED');
+  assert.equal(errors.mock.calls[0].arguments.at(-1), 'SyntaxError');
 });
