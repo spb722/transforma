@@ -1,5 +1,6 @@
 // Import a multi-week plan that a trainer had ChatGPT/Claude write in our JSON shape.
 // Everything here runs in the browser; the server re-validates each week on save.
+import { autoWeightFor } from './plan-edit.js'
 import { EXDB } from '../exercises.js'
 
 export const IMPORT_FORMAT = 'transforma-plan-import'
@@ -211,7 +212,7 @@ export function weekContents(plan, choices) {
             const key = normalizeName(exercise.name)
             const choice = choices[key]
             if (!choice) throw new Error(`No exercise chosen for "${exercise.name}"`)
-            return {
+            const item = {
               entryId: crypto.randomUUID(),
               exerciseId: choice.custom ? (customIds[key] ||= crypto.randomUUID()) : choice.exerciseId,
               name: choice.custom ? exercise.name.slice(0, 100) : choice.name,
@@ -221,6 +222,7 @@ export function weekContents(plan, choices) {
               notes: exercise.notes,
               ...(choice.custom ? { custom: { muscle: '', equipment: '' } } : {})
             }
+            return { ...item, ...autoWeightFor(item) }
           })
         }))
       }

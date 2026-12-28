@@ -928,5 +928,15 @@ export default {
   'Keep my account': 'Hesabımı koru',
   'Sign in first, with the same passkey as in the app.': 'Önce uygulamadakiyle aynı geçiş anahtarıyla oturum aç.',
   'Close': 'Kapat',
-  'It is not certain that this worked. Check your internet, then try again.': 'Bunun işe yaradığı kesin değil. İnternetini kontrol et, sonra tekrar dene.'
+  'It is not certain that this worked. Check your internet, then try again.': 'Bunun işe yaradığı kesin değil. İnternetini kontrol et, sonra tekrar dene.',
+  'After set {0}: how many more could you do?': '{0}. setten sonra: Kaç tekrar daha yapabilirdin?',
+  'Tap a number to log the set': 'Seti kaydetmek için bir sayıya dokun',
+  '{0} left': '{0} tekrar kaldı',
+  'Weight comes after set {0}': 'Ağırlık {0}. setten sonra belli olur',
+  'Next set': 'Sonraki set',
+  'Change “{0}”': '“{0}” yanıtını değiştir',
+  'First time: pick a weight you can lift easily.': 'İlk kez: kolayca kaldırabileceğin bir ağırlık seç.',
+  'Based on your last workout.': 'Son antrenmanına göre.',
+  'Last time was easy, so a little more today.': 'Geçen sefer kolaydı, bu yüzden bugün biraz daha fazla.',
+  'A little lighter after your break.': 'Aradan sonra biraz daha hafif.'
 }

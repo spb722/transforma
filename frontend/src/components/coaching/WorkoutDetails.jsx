@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Button, StatusBadge } from '../ui.jsx'
+import { findsWeight } from '../../lib/auto-weight.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import './workout-details.css'
@@ -9,7 +10,7 @@ const number = value => value == null || !Number.isFinite(Number(value)) ? 'Not 
 export function workoutTargetLabel(set, mode, unit) {
   if (mode === 'cardio') return `${number(set.minutes)} min${set.speed == null ? '' : ` · ${number(set.speed)} km/h`}`
   if (mode === 'time') return `${number(set.seconds)} sec${set.weight == null ? '' : ` · ${number(set.weight)} ${unit}`}`
-  return `${number(set.reps)} reps · ${number(set.weight)} ${unit}`
+  return `${number(set.reps)} reps${set.weight === 0 ? '' : ` · ${number(set.weight)} ${unit}`}`
 }
 
 export function canEditWorkout(occurrence, today) {
@@ -52,7 +53,7 @@ export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = d
     {day?.syncStatus === 'awaiting_result' && <p className="workout-details-notice">This workout was started, but no finished result has reached the server yet. Training may still be going on, or the phone has not synced.</p>}
     <ol className="workout-details-exercises">{exercises.map((exercise, index) => <li key={exercise.entryId || `${exercise.exerciseId}-${index}`}>
       <h3><span aria-hidden="true">{index + 1}.</span> {exercise.name}</h3>
-      <p className="workout-details-rest">{exercise.sets?.length || 0} sets · Rest: {number(exercise.restSec)} sec</p>
+      <p className="workout-details-rest">{exercise.sets?.length || 0} sets · Rest: {number(exercise.restSec)} sec{findsWeight(exercise) ? ' · App finds the weight' : ''}</p>
       <ol className="workout-details-sets" aria-label={`${exercise.name} targets`}>{(exercise.sets || []).map((set, setIndex) => <li key={setIndex}><span>Set {setIndex + 1}</span><strong>{workoutTargetLabel(set, exercise.mode, unit)}</strong></li>)}</ol>
       {exercise.notes && <p className="workout-details-notes"><strong>Coach notes</strong>{exercise.notes}</p>}
     </li>)}</ol>

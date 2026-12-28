@@ -928,5 +928,15 @@ export default {
   'Keep my account': 'Garder mon compte',
   'Sign in first, with the same passkey as in the app.': 'Connecte-toi d’abord, avec la même passkey que dans l’appli.',
   'Close': 'Fermer',
-  'It is not certain that this worked. Check your internet, then try again.': 'Il n’est pas certain que cela ait marché. Vérifie ta connexion, puis réessaie.'
+  'It is not certain that this worked. Check your internet, then try again.': 'Il n’est pas certain que cela ait marché. Vérifie ta connexion, puis réessaie.',
+  'After set {0}: how many more could you do?': 'Après la série {0} : combien de répétitions en plus aurais-tu pu faire ?',
+  'Tap a number to log the set': 'Touche un chiffre pour noter la série',
+  '{0} left': '{0} en réserve',
+  'Weight comes after set {0}': 'Poids connu après la série {0}',
+  'Next set': 'Prochaine série',
+  'Change “{0}”': 'Modifier « {0} »',
+  'First time: pick a weight you can lift easily.': 'Première fois : choisis un poids facile à soulever.',
+  'Based on your last workout.': 'D’après ta dernière séance.',
+  'Last time was easy, so a little more today.': 'C’était facile la dernière fois, donc un peu plus aujourd’hui.',
+  'A little lighter after your break.': 'Un peu plus léger après ta pause.'
 }

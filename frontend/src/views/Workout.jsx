@@ -14,6 +14,7 @@ import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exercis
 import Icon from '../components/Icon.jsx'
 import { Button, EmptyState } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription } from '../lib/progression.js'
+import { fillNext, findsWeight } from '../lib/auto-weight.js'
 import { missingWeight, fillWeight } from '../lib/set-weight.js'
 import { glyphOf } from '../lib/glyphs.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
@@ -105,7 +106,7 @@ function Elapsed({ start }) {
 }
 
 /* ---------- one exercise block (reps: weight×reps · time: a held duration · cardio: duration+speed) ---------- */
-function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet, onRemoveSet, onStartTimed }) {
+function ExerciseBlock({ entryIdx, compact, locked, onToggle, onAnswer, onField, onAddSet, onRemoveSet, onStartTimed }) {
   const S = useStore(s => s.S)
   const working = useUI(s => s.work)
   const entry = S.active.entries[entryIdx]
@@ -119,7 +120,7 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
   const best = cardio ? 0 : Math.max(bestWeightFor(S, entry.id), (S.exWeights[entry.id] || {}).w || 0)
   // What the progression policy decided for this session, and why (issue #17). Computed when
   // the session was built so the reason matches the numbers already in the rows.
-  const plan = entry.plan
+  const plan = entry.plan, auto = findsWeight(entry.target)
   return <>
     <Media ex={ex} key={entry.id} compact={compact} minimizable />
     <div className="row between" style={{ marginBottom: 6 }}>
@@ -133,18 +134,20 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onField, onAddSet,
       {!locked && best > 0 && <span className="tag nocap">{t('Best:')} {fmtNum(best)} {displayUnit}</span>}
     </div>
     {!locked && last && <div className="small dim" style={{ marginBottom: 4 }}>{t('Last time')} ({fmtDate(last.d)}): {last.sets.map(s => setLabel(entry.id, s, last.target)).join(', ')}</div>}
-    {plan && plan.why && plan.kind !== 'off' && <div className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}>
+    {plan && plan.why && plan.kind !== 'off' && !(auto && entry.sets.some(set => set.done)) && <div className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}>
       <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' ? 'arrowDown' : 'lightbulb'} />
       <span>{t(...plan.why)}</span>
     </div>}
     {entry.target?.notes && <div className="card small" style={{ margin: '8px 0' }}><strong>{t('Coach note')}</strong><div className="muted">{entry.target.notes}</div></div>}
-    {locked && <div className="card small" style={{ margin: '8px 0' }}>
+    {/* Where the app finds the weight, the rows below say all there is: the reps. */}
+    {locked && auto && entry.target.restSec > 0 && <div className="small dim">{entry.target.restSec}s {t('rest')}</div>}
+    {locked && !auto && <div className="card small" style={{ margin: '8px 0' }}>
       <strong>{t('Prescribed targets')}</strong>
       {(entry.target?.sets || []).map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(entry.target, set, displayUnit)}</div>)}
       <div className="muted">{entry.target?.restSec || 0}s {t('rest')} · {t('Record your actual performance below.')}</div>
     </div>}
     <SetCard entry={entry} label={locked ? entry.name || ex.n : ex.n} unit={displayUnit} effort={effortOf(S)} rowKey={entryIdx}
-      locked={locked} timerBusy={!!working} onToggle={onToggle} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onStartTimed={onStartTimed} />
+      locked={locked} timerBusy={!!working} onToggle={onToggle} onAnswer={onAnswer} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onStartTimed={onStartTimed} />
   </>
 }
 
@@ -170,7 +173,11 @@ function ActiveWorkout() {
   // what was actually logged — in the session, in history and in a backup.
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
+    // Correcting a set changes the weight that came from it.
+    if (e.sets[i].done && findsWeight(e.target)) fillNext(e.sets, i, A.unit || S.unit)
   })
+  // How many more reps were possible: it logs the set, or corrects one that is logged.
+  const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) setField(idx, i, 'rir', left); else toggle(idx, i, { left }) }
   const modeAt = idx => modeOf({ ...(A.entries[idx].target || {}), id: A.entries[idx].id })
   const addSet = idx => mutEntry(idx, e => { e.sets.push(newSet(e)) })
   const removeSet = idx => mutEntry(idx, e => { if (e.sets.length > 1) e.sets.pop() })
@@ -187,15 +194,17 @@ function ActiveWorkout() {
     })
   }
 
-  const toggle = (idx, i, zeroIsRight) => {
-    const m = modeAt(idx)
+  useEffect(() => () => useUI.setState({ answering: null }), [])
+  const toggle = (idx, i, { zeroIsRight, left } = {}) => {
+    useUI.setState({ answering: null })
+    const m = modeAt(idx), auto = findsWeight(A.entries[idx].target)
     const ex = exOr(A.entries[idx].id)
-    if (!zeroIsRight && missingWeight(ex, m, A.entries[idx].sets, i)) {
+    if (!zeroIsRight && missingWeight(ex, m, A.entries[idx].sets, i, auto)) {
       confirmSheet({
         title: t('How much did you lift?'), message: t('The weight is still 0. Add it to see your progress later.'),
         // after the dialog has closed and handed focus back
         confirmText: t('Add the weight'), onConfirm: () => setTimeout(() => document.querySelector(`[data-set="${idx}-${i}"] input`)?.focus(), 50),
-        cancelText: t('Log it as 0 {0}', A.unit || S.unit), onCancel: () => toggle(idx, i, true)
+        cancelText: t('Log it as 0 {0}', A.unit || S.unit), onCancel: () => toggle(idx, i, { zeroIsRight: true, left })
       })
       return
     }
@@ -206,7 +215,9 @@ function ActiveWorkout() {
       e.sets[i].done = !e.sets[i].done
       if (e.sets[i].done) {
         beep(S.sound, 1040, 0.12); vibrate(30)
-        fillWeight(ex, m, e.sets, i)
+        if (left != null) { e.sets[i].rir = left; delete e.sets[i].rpe }
+        if (auto) fillNext(e.sets, i, A.unit || S.unit)
+        else fillWeight(ex, m, e.sets, i)
         const isLastExInUnit = idx === unit[unit.length - 1]
         const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
         if (isLastExInUnit && !unitDone) startRest(e.target?.restSec ?? S.restSec)
@@ -215,7 +226,7 @@ function ActiveWorkout() {
         // Only reps training has a "working weight" worth confirming — a bodyweight plank
         // has nothing to put in that slider.
         if (e.sets.every(x => x.done)) { exJustDone = true; if (!A.assignedSessionId && m === 'reps' && !e.asked) { e.asked = true; askTop = true } }
-      }
+      } else if (auto) delete e.sets[i].rir      // the question comes back with the set
     })
     // reps: topWeight first (it chains into the finish/continue prompt on the last unit).
     // cardio/timed or already-confirmed: go straight to the prompt.
@@ -297,11 +308,11 @@ function ActiveWorkout() {
           {unit.map((idx, k) => <div key={idx} className="ss-ex">
             {k > 0 && <div className="ss-amp">+</div>}
             <ExerciseBlock entryIdx={idx} compact locked={assignedSession}
-              onToggle={i => toggle(idx, i)} onField={(i, f, v) => setField(idx, i, f, v)} onAddSet={() => addSet(idx)} onRemoveSet={() => removeSet(idx)} onStartTimed={i => startTimed(idx, i)} />
+              onToggle={i => toggle(idx, i)} onAnswer={(i, left) => answer(idx, i, left)} onField={(i, f, v) => setField(idx, i, f, v)} onAddSet={() => addSet(idx)} onRemoveSet={() => removeSet(idx)} onStartTimed={i => startTimed(idx, i)} />
           </div>)}
         </div>
       ) : (
-        <ExerciseBlock entryIdx={cur} locked={assignedSession} onToggle={i => toggle(cur, i)} onField={(i, f, v) => setField(cur, i, f, v)} onAddSet={() => addSet(cur)} onRemoveSet={() => removeSet(cur)} onStartTimed={i => startTimed(cur, i)} />
+        <ExerciseBlock entryIdx={cur} locked={assignedSession} onToggle={i => toggle(cur, i)} onAnswer={(i, left) => answer(cur, i, left)} onField={(i, f, v) => setField(cur, i, f, v)} onAddSet={() => addSet(cur)} onRemoveSet={() => removeSet(cur)} onStartTimed={i => startTimed(cur, i)} />
       )}
     </> : <EmptyState icon="dumbbell" description={t('Add your first exercise to begin.')} />}
 

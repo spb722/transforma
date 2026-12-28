@@ -1,3 +1,4 @@
+import { autoWeightFor } from './plan-edit.js'
 import { EXIDX, isCardio } from '../exercises.js'
 import { starterRoutines } from '../starter.js'
 
@@ -14,7 +15,7 @@ function convertExercise(config, state, unit) {
     : mode === 'time'
       ? { seconds: Math.max(0, Number(config.sec) || 45), weight: Math.max(0, Number(config.weight) || 0) }
       : { reps: Math.max(0, Number(config.reps) || 8), weight: Math.max(0, Number(config.weight) || 0) }
-  return {
+  const exercise = {
     entryId: freshId(),
     exerciseId: String(config.id),
     name: catalog?.n || custom?.n || config.name || 'Custom exercise',
@@ -25,6 +26,7 @@ function convertExercise(config, state, unit) {
     ...(!catalog ? { custom: { muscle: custom?.tg || custom?.bp || '', equipment: custom?.eq || '' } } : {}),
     unit
   }
+  return { ...exercise, ...autoWeightFor(exercise) }
 }
 
 export function personalPlanSource(state) {

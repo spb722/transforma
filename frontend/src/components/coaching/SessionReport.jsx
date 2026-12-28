@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import SessionFeedback from './SessionFeedback.jsx'
+import { answerText, findsWeight } from '../../lib/auto-weight.js'
 import { niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import './session-report.css'
 
 const labels = { in_progress: 'In progress', abandoned: 'Abandoned', zero: 'Finished with no sets', partial: 'Partial', completed: 'Completed' }
 const value = number => Number.isFinite(Number(number)) && number != null ? Number(Number(number).toFixed(2)) : '—'
 
-export function reportSetLabel(set, mode, unit, actual = false) {
+// `asked`: the app asked how many more reps were possible, and 4 stands for 4 or more.
+export function reportSetLabel(set, mode, unit, actual = false, asked = false) {
   if (!set) return '—'
   if (mode === 'time') return `${value(actual ? set.sec : set.seconds)} sec${(actual ? set.w : set.weight) ? ` · ${value(actual ? set.w : set.weight)} ${unit}` : ''}`
   if (mode === 'cardio') return `${value(actual ? set.min : set.minutes)} min · ${value(set.speed)} km/h`
-  return `${value(actual ? set.w : set.weight)} ${unit} × ${value(actual ? set.r : set.reps)} reps${actual && set.rir != null ? ` · ${value(set.rir)} RIR` : ''}`
+  if (asked && !actual) return `${value(set.reps)} reps`
+  return `${value(actual ? set.w : set.weight)} ${unit} × ${value(actual ? set.r : set.reps)} reps${actual && set.rir != null ? (asked ? ` · ${answerText(set.rir)} left` : ` · ${value(set.rir)} RIR`) : ''}`
 }
 
 export default function SessionReport({ session, mode = 'client' }) {
@@ -34,7 +37,7 @@ export default function SessionReport({ session, mode = 'client' }) {
         <h3>{index + 1}. {exercise.name}{exercise.additional && <small>Additional exercise</small>}</h3>
         {(exercise.restSec != null || exercise.notes) && <p>{exercise.restSec != null ? `Rest: ${exercise.restSec} sec` : ''}{exercise.notes ? `${exercise.restSec != null ? ' · ' : ''}${exercise.notes}` : ''}</p>}
         <table><caption className="sr-only">{exercise.name}: planned sets and sets done</caption><thead><tr><th scope="col">Set</th><th scope="col">Planned</th><th scope="col">Done</th></tr></thead><tbody>
-          {exercise.sets.map(set => <tr key={set.number}><th scope="row">{set.number}</th><td>{set.prescribed ? reportSetLabel(set.prescribed, exercise.mode, session.unit) : 'Additional set'}</td><td className={set.status === 'skipped' ? 'session-report-skipped' : ''}>{set.actual ? reportSetLabel(set.actual, exercise.mode, session.actualUnit, true) : set.status === 'pending' ? 'Awaiting result' : 'Skipped'}</td></tr>)}
+          {exercise.sets.map(set => <tr key={set.number}><th scope="row">{set.number}</th><td>{set.prescribed ? reportSetLabel(set.prescribed, exercise.mode, session.unit, false, findsWeight(exercise)) : 'Additional set'}</td><td className={set.status === 'skipped' ? 'session-report-skipped' : ''}>{set.actual ? reportSetLabel(set.actual, exercise.mode, session.actualUnit, true, findsWeight(exercise)) : set.status === 'pending' ? 'Awaiting result' : 'Skipped'}</td></tr>)}
         </tbody></table>
       </section>)}
       {expanded && session.state !== 'started' && <SessionFeedback sessionId={session.sessionId} initialFeedback={session.feedback} mode={mode} />}

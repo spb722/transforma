@@ -1,4 +1,8 @@
 // Rules for editing a workout plan, kept apart from the screen so they can be tested.
+import { findsWeight } from '../auto-weight.js'
+import { EXIDX } from '../exercises.js'
+import { isLoaded } from '../set-weight.js'
+
 const MAX_SETS = 20
 const MAX_NAME = 100
 
@@ -15,6 +19,15 @@ export const targetFields = (mode, unit) => mode === 'cardio'
     { field: 'weight', title: `Weight (${unit})`, step: 2.5, decimal: true }]
 export const sameSets = (sets, fields) => sets.every(set => fields.every(({ field }) => (Number(set[field]) || 0) === (Number(sets[0][field]) || 0)))
 
+/* Whether the app can find the weight: only where more weight is harder. With a band, an assisted machine or no
+   weight at all it is not. Of an exercise of their own only the trainer knows. */
+const helps = ex => /\bassisted\b/i.test(ex?.n)      // some of them are listed as ordinary machines
+export const canFindWeight = item => item.mode === 'reps' && (!!item.custom || (isLoaded(EXIDX[item.exerciseId]) && !helps(EXIDX[item.exerciseId])))
+// A new exercise starts that way when no weight was given for it. Spread into the exercise.
+export const autoWeightFor = item => (!item.custom && canFindWeight(item) && !item.sets.some(set => set.weight) ? { autoWeight: true } : {})
+// Turned on, the weights that were typed go; `before` has them for whoever turns it off again.
+export const autoSets = (sets, on, before = []) => sets.map((set, i) => ({ ...set, weight: on ? 0 : (before[i] || before.at(-1))?.weight || 0 }))
+
 const span = (sets, field) => {
   const values = sets.map(set => Number(set[field]) || 0)
   const low = Math.min(...values), high = Math.max(...values)
@@ -28,7 +41,7 @@ export function exerciseSummary(exercise, unit) {
   const extra = (field, word) => span(sets, field).high ? part(field, word) : ''
   const targets = exercise.mode === 'cardio' ? [part('minutes', 'min'), extra('speed', 'km/h')]
     : exercise.mode === 'time' ? [part('seconds', 'sec'), extra('weight', unit)]
-      : [part('reps', 'reps', 'rep'), extra('weight', unit)]
+      : [part('reps', 'reps', 'rep'), findsWeight(exercise) ? 'app finds the weight' : extra('weight', unit)]
   return [`${sets.length} set${sets.length === 1 ? '' : 's'}`, ...targets].filter(Boolean).join(' · ')
 }
 

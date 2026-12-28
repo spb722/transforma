@@ -26,6 +26,7 @@ import { MOBILE, shareExport } from './lib/mobile.js'
 import { exportFile } from './lib/export-file.js'
 import { coachingApi, mutationId, sendResults } from './lib/coaching/api.js'
 import { assignedOutbox } from './lib/coaching/outbox.js'
+import { fillFirst } from './lib/auto-weight.js'
 import { assignedWorkoutFromSnapshot, resultPayload, assignedTargetLabel, assignedWorkoutResume } from './lib/coaching/logger.js'
 import ExerciseCatalogPicker from './components/ExerciseCatalogPicker.jsx'
 import { useCoachingStore } from './store/useCoachingStore.js'
@@ -880,7 +881,7 @@ export async function beginAssignedWorkout(occurrence) {
       const exerciseId = exercise.exerciseId || exercise.id
       if (!EXIDX[exerciseId] && !(s.customEx || []).some(item => item.id === exerciseId)) s.customEx.push({ id: exerciseId, n: exercise.name, bp: exercise.custom?.muscle || '', tg: exercise.custom?.muscle || '', eq: exercise.custom?.equipment || '', sm: [], st: [], custom: true })
     }
-    s.active = { ...active, d: started.scheduledDate, start: Date.parse(started.startedAt), routineId: null, name: started.prescriptionSnapshot.dayName || 'Assigned workout', bw: null, cur: 0, relationshipId: started.relationshipId, occurrenceId: started.occurrenceId, assignedSync: 'started' }
+    s.active = { ...active, entries: fillFirst(s, active.entries, active.unit, todayISO()), d: started.scheduledDate, start: Date.parse(started.startedAt), routineId: null, name: started.prescriptionSnapshot.dayName || 'Assigned workout', bw: null, cur: 0, relationshipId: started.relationshipId, occurrenceId: started.occurrenceId, assignedSync: 'started' }
   })
   // Home reads the schedule from the server; refresh it so the day shows as started, not "Start workout".
   useCoachingStore.getState().refreshOwnCoaching().catch(() => {})

@@ -1,0 +1,86 @@
+/* A trainer can leave the weights of an exercise to the app (`autoWeight` in the plan). After each set the client says
+   how many more reps they could have done; it is kept with the set as `rir`. From that comes the weight of the next set
+   and, next time, of the first one. The website has the same file: both must find the same weights. */
+import { KG_PER_LB } from './units.js'
+
+export const ANSWERS = [0, 1, 2, 3, 4]      // the last one stands for "4 or more"
+const MOST_ASKED = 4, OPEN_END = 5
+export const answerText = left => (left >= MOST_ASKED ? `${MOST_ASKED}+` : `${left}`)
+export const findsWeight = exercise => exercise?.autoWeight === true && exercise.mode === 'reps'
+
+const SPARE = 2                             // reps a set should leave, so nobody trains to the limit
+const FASTEST = 1.15                        // no more than this at once, whatever the numbers say
+const BREAK_DAYS = 28, AFTER_BREAK = 0.9
+
+// What a gym has: small dumbbells come in small steps.
+export const stepFor = (weight, unit) => (unit === 'lb' ? (weight < 20 ? 2.5 : 5) : weight < 10 ? 1 : 2.5)
+const nearest = (weight, unit) => Math.round(weight / stepFor(weight, unit)) * stepFor(weight, unit)
+const fastest = (from, unit) => Math.max(from * FASTEST, from + stepFor(from, unit))
+/* The weight nearest to `wanted` that a gym has, never above `most`. `had` was lifted before, so the gym has it as well,
+   also when it is not one of our steps, such as 12 kg. */
+function loadable(wanted, most, unit, had) {
+  const goal = Math.min(wanted, most), step = stepFor(goal, unit), below = Math.floor(goal / step) * step
+  const fits = [below, below + step, had].filter(weight => weight > 0 && weight <= most + 1e-9)      // 100 × 1.15 is a hair below 115
+  return fits.length ? fits.reduce((best, weight) => (Math.abs(weight - goal) < Math.abs(best - goal) ? weight : best)) : step
+}
+// Epley's formula, there (the most for one rep) and back (the weight for so many reps).
+const strength = (weight, reps) => weight * (1 + reps / 30)
+const weightOf = (most, reps) => most / (1 + reps / 30)
+const spare = left => (left >= MOST_ASKED ? OPEN_END : left)
+
+// The weight for the next set, or null while nobody has said how the last one felt.
+export function nextWeight({ w, r, rir }, reps, unit) {
+  if (!(w > 0) || !(r > 0) || !(reps > 0) || rir == null) return null
+  const wanted = weightOf(strength(w, r + spare(rir)), reps + SPARE)
+  // Rounding never turns "not heavier" into heavier.
+  return loadable(wanted, wanted <= w ? w : fastest(w, unit), unit, w)
+}
+
+const lifted = set => set?.done && set.w > 0 && set.r > 0
+const when = workout => [workout.d || '', workout.start || 0]
+// The server lists a trainer's workouts after the others, so the newest is found by its date.
+const newestFirst = workouts => [...workouts].sort((a, b) => { const [d, start] = when(a), [e, begun] = when(b); return d === e ? begun - start : d < e ? 1 : -1 })
+
+/* The first set, from the last time this exercise was done: with this trainer, another one or alone. Always
+   { weight, why }; the weight is null when there is no last time. `today` is a date such as 2026-12-29. */
+export function firstWeight(S, id, asked, unit, today) {
+  for (const workout of newestFirst(S.workouts)) {
+    const entry = workout.entries?.find(item => item.id === id && item.sets?.some(lifted))
+    if (!entry) continue
+    // A trainer's workout keeps the unit it was sent in. In the other unit it becomes what a gym has there: 45 kg, 100 lb.
+    const from = workout.assignedPrescription?.unit || S.unit || 'kg', rate = from === unit ? 1 : from === 'lb' ? KG_PER_LB : 1 / KG_PER_LB
+    const all = entry.sets.map(set => ({ ...set, w: rate === 1 ? set?.w || 0 : nearest((set?.w || 0) * rate, unit) })), sets = all.filter(lifted), [first] = sets
+    const reps = asked > 0 ? asked : first.r
+    // Without an answer nothing is assumed to have been left.
+    const left = set => spare(set.rir ?? (set.rpe != null ? Math.max(0, 10 - set.rpe) : 0))
+    const found = weightOf(Math.max(...sets.map(set => strength(set.w, set.r + left(set)))), reps + SPARE)
+    if ((Date.parse(today) - Date.parse(workout.d)) / 86_400_000 > BREAK_DAYS) {
+      const weight = loadable(Math.min(found * AFTER_BREAK, first.w), first.w, unit, first.w)
+      return { weight, why: [weight < first.w ? 'A little lighter after your break.' : 'Based on your last workout.'] }
+    }
+    // Who managed everything does not get less, and more if the first set was easy.
+    const goals = Array.isArray(entry.target?.sets) ? entry.target.sets : []
+    const managed = first.r >= reps && goals.length > 0 && goals.every((goal, i) => all[i]?.done && all[i].r >= (goal?.reps || 0))
+    const least = !managed ? 0 : left(first) > SPARE ? first.w + stepFor(first.w, unit) : first.w
+    const wanted = Math.max(found, least), most = wanted <= first.w ? first.w : fastest(Math.max(...sets.map(set => set.w)), unit)
+    const weight = loadable(wanted, most, unit, first.w)
+    return { weight, why: [weight > first.w && managed ? 'Last time was easy, so a little more today.' : 'Based on your last workout.'] }
+  }
+  return { weight: null, why: ['First time: pick a weight you can lift easily.'] }
+}
+
+// Gives each exercise of a new workout its first weight, and the reason, which is shown until a set is done.
+export function fillFirst(S, entries, unit, today) {
+  return entries.map(entry => {
+    if (!findsWeight(entry.target) || !entry.sets.length) return entry
+    const { weight, why } = firstWeight(S, entry.id, entry.sets[0].r, unit, today)
+    return { ...entry, plan: { kind: 'auto', why }, sets: entry.sets.map((set, i) => ({ ...set, w: i ? 0 : weight || 0 })) }
+  })
+}
+
+// Fills in the set after one that was logged. One that is done already keeps its weight, and those behind it have theirs
+// from that one. Without an answer the weight stays the same.
+export function fillNext(sets, i, unit) {
+  const next = sets[i + 1]
+  if (next && !next.done) next.w = nextWeight(sets[i], next.r, unit) ?? (sets[i].w || next.w)
+}

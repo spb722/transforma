@@ -928,5 +928,15 @@ export default {
   'Keep my account': '保留我的账号',
   'Sign in first, with the same passkey as in the app.': '请先登录，使用与应用中相同的通行密钥。',
   'Close': '关闭',
-  'It is not certain that this worked. Check your internet, then try again.': '无法确定是否成功。请检查网络后重试。'
+  'It is not certain that this worked. Check your internet, then try again.': '无法确定是否成功。请检查网络后重试。',
+  'After set {0}: how many more could you do?': '第 {0} 组之后：你还能再做几次？',
+  'Tap a number to log the set': '点一个数字即可记录这一组',
+  '{0} left': '还能做 {0} 次',
+  'Weight comes after set {0}': '重量在第 {0} 组后给出',
+  'Next set': '下一组',
+  'Change “{0}”': '修改“{0}”',
+  'First time: pick a weight you can lift easily.': '第一次：选一个你能轻松举起的重量。',
+  'Based on your last workout.': '根据你上次的训练。',
+  'Last time was easy, so a little more today.': '上次很轻松，所以今天加一点。',
+  'A little lighter after your break.': '休息了一段时间，所以稍轻一点。'
 }

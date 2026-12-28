@@ -928,5 +928,15 @@ export default {
   'Keep my account': 'मेरा खाता रखें',
   'Sign in first, with the same passkey as in the app.': 'पहले उसी पासकी से साइन इन करें जो ऐप में है।',
   'Close': 'बंद करें',
-  'It is not certain that this worked. Check your internet, then try again.': 'पक्का नहीं है कि यह हो गया। इंटरनेट जाँचें, फिर दोबारा कोशिश करें।'
+  'It is not certain that this worked. Check your internet, then try again.': 'पक्का नहीं है कि यह हो गया। इंटरनेट जाँचें, फिर दोबारा कोशिश करें।',
+  'After set {0}: how many more could you do?': 'सेट {0} के बाद: आप और कितने रेप कर सकते थे?',
+  'Tap a number to log the set': 'सेट दर्ज करने के लिए किसी संख्या पर टैप करें',
+  '{0} left': '{0} और संभव',
+  'Weight comes after set {0}': 'वज़न सेट {0} के बाद आएगा',
+  'Next set': 'अगला सेट',
+  'Change “{0}”': '“{0}” बदलें',
+  'First time: pick a weight you can lift easily.': 'पहली बार: ऐसा वज़न चुनें जिसे आप आसानी से उठा सकें।',
+  'Based on your last workout.': 'आपके पिछले वर्कआउट के आधार पर।',
+  'Last time was easy, so a little more today.': 'पिछली बार आसान था, इसलिए आज थोड़ा ज़्यादा।',
+  'A little lighter after your break.': 'आपके ब्रेक के बाद थोड़ा हल्का।'
 }

@@ -233,6 +233,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 /* while the rest timer floats above the tab bar, keep its height scrollable-past
    (the rest variant is two rows tall — ~44px more than the single-row work timer) */
 body.resting #app{padding-bottom:calc(250px + var(--sab))}
+body.resting #app:has(.repsleft){padding-bottom:calc(330px + var(--sab))}
 @keyframes viewfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #app.vfade{animation:viewfade var(--med) var(--ease)}
 
@@ -849,6 +850,22 @@ h4.sec{
 .setacts .btn{padding-inline:0;white-space:nowrap;min-height:44px}
 .setrow.done .n{background:var(--acc);color:var(--on-acc)}
 .setrow.done{opacity:.45}
+/* where the app finds the weight: the question of the set being done, and what was answered */
+.setnote{flex:0 0 100%;padding:0 48px 4px 28px;font-size:13px;color:var(--label-2);text-align:left}
+button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.setrow.done:has(.repsleft,button.setnote){opacity:1}
+.setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab))}
+.setrow .repsleft{flex:0 0 100%;padding:6px 0 8px}
+.repsleft p{margin:0 0 8px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.repsleft small{display:block;margin-top:6px;font-size:13px;color:var(--label-2)}
+.repsleft-five{display:flex;gap:6px}
+.repsleft-five button{flex:1;min-width:0;min-height:52px;background:var(--surface-3);color:var(--label);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.repsleft-five button[aria-pressed=true]{background:var(--acc);color:var(--on-acc)}
+.repsleft-five button:active{opacity:.6}
+.nextset{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:var(--acc-soft,var(--surface-2))}
+.nextset span{display:block;font-size:13px;color:var(--label-2)}
+.nextset strong{font-size:19px;font-variant-numeric:tabular-nums}
+.nextset .btn{width:auto;flex:none}
 /* why the next target is what it is (issue #17) */
 .progline{
   display:flex;align-items:flex-start;gap:7px;margin:6px 0 2px;
@@ -1199,6 +1216,7 @@ h4.sec{
   /* 520px fits the clock, the bar and all three controls on one line again */
   #timer.rest{flex-direction:row;align-items:center;gap:14px}
   #timer.rest .head{flex:1;min-width:0}
+  #timer.rest.with-next{flex-direction:column;align-items:stretch}
   .exmedia img{height:380px}
   .lift3d.brief .lift3d-stage{max-width:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}

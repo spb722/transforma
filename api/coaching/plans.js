@@ -33,7 +33,9 @@ export function validateWorkoutContent(value) {
         muscle: String(exercise.custom.muscle || '').slice(0, 100),
         equipment: String(exercise.custom.equipment || '').slice(0, 100)
       } : undefined;
-      return { entryId, exerciseId, name: String(exercise.name).trim().slice(0, 100), mode: exercise.mode, sets, restSec: finite(exercise.restSec || 0) ? exercise.restSec || 0 : 0, notes: String(exercise.notes || '').slice(0, 500), ...(custom ? { custom } : {}) };
+      return { entryId, exerciseId, name: String(exercise.name).trim().slice(0, 100), mode: exercise.mode, sets, restSec: finite(exercise.restSec || 0) ? exercise.restSec || 0 : 0, notes: String(exercise.notes || '').slice(0, 500), ...(custom ? { custom } : {}),
+        // The app finds the weights: the client says after each set how many more reps were possible.
+        ...(exercise.autoWeight === true && exercise.mode === 'reps' ? { autoWeight: true } : {}) };
     });
     return { id: String(day.id), name: dayName, weekdays: [...new Set(day.weekdays)].sort(), exercises };
   });

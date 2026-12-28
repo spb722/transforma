@@ -58,6 +58,7 @@
 .plan-quick{display:flex;gap:6px}
 .plan-quick button{flex:1 1 0;min-width:0;min-height:44px;border:var(--hair) solid var(--coach-border);border-radius:var(--r-sm);background:var(--surface-3);color:var(--label);font-size:15px}
 .plan-quick button.on{background:var(--trainer-fill);color:var(--trainer-on-fill);border-color:var(--trainer-fill);font-weight:700}
+.plan-sets-differ small{display:block;font-weight:400;color:var(--label-2)}
 .plan-sets-differ{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:6px}
 .plan-exercise-tools{display:flex;gap:6px}
 .plan-exercise-tools button:last-child{margin-left:auto;padding:0 12px;font-size:14px;white-space:nowrap;color:var(--coach-danger-text)}

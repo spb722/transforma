@@ -4,7 +4,7 @@ import { Button } from '../ui.jsx'
 import Icon from '../Icon.jsx'
 import ExerciseCatalogPicker from '../ExerciseCatalogPicker.jsx'
 import { isCardio } from '../../lib/exercises.js'
-import { exerciseSummary, freeWeekday } from '../../lib/coaching/plan-edit.js'
+import { autoWeightFor, canFindWeight, exerciseSummary, freeWeekday } from '../../lib/coaching/plan-edit.js'
 import SetTargets, { Amount } from './SetTargets.jsx'
 import { confirmSheet } from '../../sheets.jsx'
 
@@ -46,7 +46,8 @@ export default function WorkoutPlanEditor({ value, onChange, onNotice = () => {}
     Object.assign(copy.days[dayIndex].exercises[exerciseIndex], changes)
     onChange(copy)
   }
-  const addExercise = (dayIndex, exercise) => {
+  const addExercise = (dayIndex, picked) => {
+    const exercise = { ...picked, ...autoWeightFor(picked) }
     const day = value.days[dayIndex]
     flushSync(() => { update(['days', dayIndex, 'exercises'], [...day.exercises, exercise]); setAddingDay(null) })
     reveal({ dayId: day.id, entryId: exercise.entryId })
@@ -109,7 +110,8 @@ export default function WorkoutPlanEditor({ value, onChange, onNotice = () => {}
                 <label><span>Equipment</span><input value={exercise.custom.equipment || ''} onChange={event => change({ custom: { ...exercise.custom, equipment: event.target.value } })} /></label>
               </>}
               {/* Another kind of measuring starts anew. */}
-              <SetTargets key={exercise.mode} name={name} mode={exercise.mode} unit={value.unit} sets={exercise.sets} fallback={targetFor(exercise.mode)} onChange={sets => change({ sets })} />
+              <SetTargets key={exercise.mode} name={name} mode={exercise.mode} unit={value.unit} sets={exercise.sets} fallback={targetFor(exercise.mode)} onChange={sets => change({ sets })}
+                auto={canFindWeight(exercise) ? !!exercise.autoWeight : undefined} onAuto={(on, sets) => change({ autoWeight: on || undefined, sets })} />
               <div className="wide"><Amount label="Rest between sets (sec)" value={Number(exercise.restSec) || 0} step={15} quick={[30, 60, 90, 120, 180]} onChange={restSec => change({ restSec })} /></div>
               <label><span>Measure by</span><select value={exercise.mode} onChange={event => changeMode(dayIndex, exerciseIndex, event.target.value)}><option value="reps">Reps</option><option value="time">Time (seconds)</option><option value="cardio">Cardio (minutes)</option></select></label>
               <label className="wide"><span>Notes the client will see</span><textarea rows="2" value={exercise.notes || ''} onChange={event => change({ notes: event.target.value })} /></label>

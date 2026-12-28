@@ -1,13 +1,21 @@
+import { useUI } from '../store/useUI.js'
+import { answerText, findsWeight } from '../lib/auto-weight.js'
 import { EFFORT, modeOf, stepEffort, capEffort } from '../lib/history.js'
 import { shownWeight } from '../lib/units.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
+import RepsLeft from './RepsLeft.jsx'
 import { Button, Check, NumberField } from './ui.jsx'
 
 // The sets of one exercise, as rows to fill in and tick. Used while training and when
 // correcting a finished workout. (reps: weight×reps · time: a held duration · cardio: duration+speed)
+// `onAnswer` is there while training: where the app finds the weight, the next set asks how many more were
+// possible, and the answer logs it.
 // `onStartTimed` adds the button that counts a hold down; without it the seconds are typed.
-export default function SetCard({ entry, label, unit, effort, rowKey, locked, timerBusy, onToggle, onField, onAddSet, onRemoveSet, onStartTimed }) {
+export default function SetCard({ entry, label, unit, effort, rowKey, locked, timerBusy, onToggle, onField, onAddSet, onRemoveSet, onStartTimed, onAnswer }) {
+  // The logged set whose answer is being changed. The next set does not ask meanwhile.
+  const answering = useUI(s => s.answering), again = answering?.idx === rowKey && entry.sets[answering.i]?.done ? answering.i : null
+  const setAgain = i => useUI.setState({ answering: i === null ? null : { idx: rowKey, i } })
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
   const timed = mode === 'time'
@@ -21,7 +29,9 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
   // Effort (RIR or RPE, whichever the profile logs) only makes sense for weighted rep sets,
   // not cardio/timed holds, and is opt-in since it adds a third stepper to every row. `opt`
   // because an unlogged effort is not the same as 0 — RIR 0 says the set went to failure.
-  const eff = EFFORT[effort]
+  const auto = findsWeight(entry.target), asks = auto && !!onAnswer
+  const eff = asks ? null : EFFORT[effort]
+  const now = asks ? entry.sets.findIndex(set => !set.done) : -1
   const col3 = mode === 'reps' && eff ? { ...eff, eff: effort, dec: true, opt: true, hd: t(eff.hd) } : null
   // The effort column walks its own scale — see stepEffort. Weight and reps step up from 0
   // with no ceiling, as they always did.
@@ -60,6 +70,9 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
         onClick={() => onStartTimed(i)}><Icon name="play" /></button>}
       <Check label={t('Set {0} done', i + 1)} checked={s.done} onChange={() => onToggle(i)} />
       {below && <div className="setsub"><span className="w">{below.hd}</span>{cell(s, i, below, timed ? 'w' : 'r')}</div>}
+      {asks && i > now && now >= 0 && !s.done && !s.w && <div className="setnote">{t('Weight comes after set {0}', i)}</div>}
+      {asks && s.done && s.rir != null && again !== i && <button type="button" className="setnote" aria-label={`${t('Set {0}', i + 1)}: ${t('{0} left', answerText(s.rir))}. ${t('Change “{0}”', answerText(s.rir))}`} onClick={() => setAgain(i)}>{t('{0} left', answerText(s.rir))}<Icon name="pencil" /></button>}
+      {asks && (again === null ? i === now : i === again) && <RepsLeft no={i + 1} label={t('Set {0}', i + 1)} value={s.done ? s.rir : undefined} hint={i === 0 && !s.done} onAnswer={left => { setAgain(null); onAnswer(i, left) }} />}
     </div>)}
     {!locked && <div className="setacts">
       <Button size="sm" icon="minus" disabled={entry.sets.length <= 1} onClick={onRemoveSet}>{t('Remove set')}</Button>
