@@ -8,6 +8,13 @@ export function resizeSets(sets, count, fallback) {
   return Array.from({ length: size }, (_, index) => index < sets.length ? sets[index] : structuredClone(sets.at(-1) ?? fallback))
 }
 
+// The numbers an exercise asks for, with the ones trainers use most.
+export const targetFields = (mode, unit) => mode === 'cardio'
+  ? [{ field: 'minutes', title: 'Minutes', decimal: true, quick: [5, 10, 20, 30] }, { field: 'speed', title: 'Speed (km/h)', step: 0.5, decimal: true }]
+  : [mode === 'time' ? { field: 'seconds', title: 'Seconds', step: 5, quick: [20, 30, 45, 60] } : { field: 'reps', title: 'Reps', quick: [5, 8, 10, 12, 15] },
+    { field: 'weight', title: `Weight (${unit})`, step: 2.5, decimal: true }]
+export const sameSets = (sets, fields) => sets.every(set => fields.every(({ field }) => (Number(set[field]) || 0) === (Number(sets[0][field]) || 0)))
+
 const span = (sets, field) => {
   const values = sets.map(set => Number(set[field]) || 0)
   const low = Math.min(...values), high = Math.max(...values)

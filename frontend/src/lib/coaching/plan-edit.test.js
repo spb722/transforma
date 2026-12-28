@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exerciseSummary, planProblem, resizeSets, freeWeekday } from './plan-edit.js'
+import { exerciseSummary, planProblem, resizeSets, freeWeekday, sameSets, targetFields } from './plan-edit.js'
 
 const weights = (...values) => values.map(weight => ({ reps: 8, weight }))
 const bench = (changes = {}) => ({ entryId: 'e1', name: 'Bench', mode: 'reps', sets: weights(50), ...changes })
@@ -29,6 +29,16 @@ describe('resizeSets', () => {
     const sets = weights(50, 55)
     resizeSets(sets, 1)
     expect(sets).toEqual(weights(50, 55))
+  })
+})
+
+describe('sameSets', () => {
+  const same = (sets, mode = 'reps') => sameSets(sets, targetFields(mode, 'kg'))
+  it('is true when one line of numbers can stand for every set', () => {
+    expect([same(weights(50)), same(weights(50, 50)), same(weights(50, 55)), same([{ reps: 8, weight: 50 }, { reps: 10, weight: 50 }])]).toEqual([true, true, false, false])
+  })
+  it('takes a missing number for 0, and looks only at what the exercise asks for', () => {
+    expect([same([{ reps: 8 }, { reps: 8, weight: 0 }]), same([{ seconds: 45 }, { seconds: 45, reps: 3 }], 'time'), same([{ minutes: 20, speed: 5 }, { minutes: 20, speed: 6 }], 'cardio')]).toEqual([true, true, false])
   })
 })
 
