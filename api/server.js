@@ -10,6 +10,7 @@ import {
 } from '@simplewebauthn/server';
 import webpush from 'web-push';
 import { pushAddress } from './push-services.js';
+import { phoneService, readPhoneKey } from './push-phones.js';
 import * as coachConfig from './coach/config.js';
 import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
@@ -167,7 +168,7 @@ const coachingWorkspaces = workspaceService(coachingStore, {
 });
 // Shown on a locked phone, so it says what changed and nothing about it. Only the trainer's own
 // "joined" alert carries a name; it arrives ready-made as the message.
-const COACHING_NEWS = { plan: 'You have a new workout plan.', diet: 'You have a new diet plan.', reply: 'Your trainer answered your weekly check-in.', fee: 'A new fee was added.' };
+const COACHING_NEWS = { workout: 'Your trainer sent you a workout.', changed: 'Your trainer changed your workouts.', plan: 'You have a new workout plan.', diet: 'You have a new diet plan.', reply: 'Your trainer answered your weekly check-in.', fee: 'A new fee was added.' };
 const coachingHandlers = relationshipHandlers({
   store: coachingStore,
   profiles: coachingProfiles,
@@ -188,6 +189,7 @@ const coachingHandlers = relationshipHandlers({
     // Its own tag for each person who joins, so a second alert does not replace the first.
     const payload = message ? { title: 'New client', body: message, tag: `coaching-${news}-${crypto.randomUUID()}` } : { title: 'From your trainer', body: COACHING_NEWS[news], tag: `coaching-${news}` };
     sendPush(userId, payload).catch(error => console.error('coaching push failed', error.message));
+    phones.send(userId, news, message).catch(error => console.error('phone push failed', error.message));
   },
   config: coachingConfig
 });
@@ -202,6 +204,9 @@ coachJobs.setCoachOff(states.coachOffAt);
 const sweepStates = () => states.sweep().catch(error => console.error('state: clean-up', error.message));
 setInterval(sweepStates, 60 * 60 * 1000).unref();
 sweepStates();
+
+/* ---------- notifications of the phone app (Firebase) ---------- */
+const phones = phoneService({ db, save: saveDb, key: readPhoneKey(process.env.FIREBASE_KEY_FILE) });
 
 /* ---------- push notifications (Web Push / VAPID) ---------- */
 const vapidFile = path.join(DATA, 'vapid.json');
@@ -464,7 +469,7 @@ const routes = {
   // the app it was before the feature existed.
   'GET /api/config': async (req, res) => {
     const coach = coachConfig.publicConfig();
-    json(res, 200, { invite_only: INVITE_ONLY, ...(coach ? { coach } : {}) });
+    json(res, 200, { invite_only: INVITE_ONLY, ...(coach ? { coach } : {}), ...(phones.on ? { phoneNews: true } : {}) });
   },
 
   'GET /api/me': async (req, res) => {
@@ -588,6 +593,7 @@ const routes = {
     const user = readSession(req);
     if (!user) return json(res, 401, { error: 'not signed in' });
     user.sv = sessionVersion(user) + 1;
+    phones.removeAll(user.id);
     saveDb();
     json(res, 200, { ok: true }, { 'Set-Cookie': clearCookie });
   },
@@ -595,6 +601,20 @@ const routes = {
   ...stateRoutes({ json, readSession, sessionOf: req => readCookie(req, 'gymsid'), states, limiter: fixedWindowLimiter }),
 
   'GET /api/push/public-key': async (req, res) => json(res, 200, { key: vapid.publicKey }),
+
+  // A phone with the app, by the address Firebase gave it.
+  'POST /api/push/phone': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    if (!phones.add(user.id, await readBody(req) || {})) return json(res, 400, { error: 'invalid token' });
+    json(res, 200, { ok: true });
+  },
+  'POST /api/push/phone/remove': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    phones.remove(user.id, (await readBody(req))?.token);
+    json(res, 200, { ok: true });
+  },
 
   'POST /api/push/subscribe': async (req, res) => {
     const user = readSession(req);
@@ -722,7 +742,7 @@ const routes = {
     if (!u) return json(res, 404, { error: 'no such user' });
     if (isAdmin(u)) return json(res, 400, { error: 'cannot disable an admin' });
     u.disabled = !!body.disabled;
-    if (u.disabled) presence.delete(u.id);   // drop them off "training now" at once
+    if (u.disabled) { presence.delete(u.id); phones.removeAll(u.id); }   // drop them off "training now" at once
     saveDb();
     json(res, 200, { ok: true, id: u.id, disabled: u.disabled });
   },

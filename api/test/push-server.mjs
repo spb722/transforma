@@ -15,10 +15,11 @@ const API = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // only, the 10 s reminder check runs every 50 ms, a push has 0.3 s instead of 10 s, and every
 // outgoing HTTPS request, whatever its host, goes to the local server.
 const preload = pushPort => 'data:text/javascript,' + encodeURIComponent(`import net from 'node:net'; import http from 'node:http'; import https from 'node:https';
-  const { listen } = net.Server.prototype, every = setInterval, later = setTimeout;
+  const { listen } = net.Server.prototype, real = globalThis.fetch, every = setInterval, later = setTimeout;
   net.Server.prototype.listen = function (port, ready) { return listen.call(this, port, '127.0.0.1', ready); };
   globalThis.setInterval = (fn, ms) => every(fn, ms === 10000 ? 50 : ms);
   globalThis.setTimeout = (fn, ms, ...rest) => later(fn, ms === 10000 ? 300 : ms, ...rest);
+  globalThis.fetch = (url, init) => real('http://127.0.0.1:${pushPort}' + new URL(url).pathname, { ...init, headers: { ...init.headers, 'x-sent-to': new URL(url).host } });
   https.request = ({ hostname, port, path, method, headers, timeout }, done) => http.request({
     hostname: '127.0.0.1', port: ${pushPort}, path, method, timeout: timeout === 10000 ? 300 : timeout,
     headers: { ...headers, 'x-sent-to': hostname + (port ? ':' + port : '') }
@@ -38,13 +39,13 @@ export const subscription = endpoint => {
 export const subscribed = ({ id }, endpoint = `https://fcm.googleapis.com/${id}`) => ({ userId: id, ...subscription(endpoint) });
 
 /** Starts the server. `pushed` lists the paths of the pushes it sent, `sentTo` their hosts. */
-export async function boot(t, subs, { status = 201, headers, answer = res => res.writeHead(status, headers).end() } = {}) {
+export async function boot(t, subs, { status = 201, headers, answer = res => res.writeHead(status, headers).end(), env } = {}) {
   const dir = tempCoachingData();
   const server = { dir, pushed: [], sentTo: [], openPushes: 0, errors: '', stopped: false };
   const pushService = http.createServer((req, res) => {
     server.pushed.push(req.url.slice(1)); server.sentTo.push(req.headers['x-sent-to']);
     server.openPushes++; res.on('close', () => { server.openPushes--; });
-    req.resume(); answer(res);
+    req.resume(); answer(res, req);
   });
   const pushPort = await listening(pushService);
   const file = path.join(dir, 'db.json');
@@ -55,7 +56,7 @@ export async function boot(t, subs, { status = 201, headers, answer = res => res
   const port = await listening(probe);
   await new Promise(r => probe.close(r));
   const child = spawn(process.execPath, ['--import', preload(pushPort), 'server.js'], {
-    cwd: API, stdio: ['ignore', 'ignore', 'pipe'], env: { PATH: process.env.PATH, HOME: dir, PORT: String(port), DATA_DIR: dir }
+    cwd: API, stdio: ['ignore', 'ignore', 'pipe'], env: { PATH: process.env.PATH, HOME: dir, PORT: String(port), DATA_DIR: dir, ...env }
   });
   child.stderr.setEncoding('utf8').on('data', text => { server.errors += text; });
   const closed = once(child, 'close').then(() => { server.stopped = true; });

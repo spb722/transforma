@@ -36,6 +36,25 @@ echo 'AB:CD:...' | tr -d ':' | xxd -r -p | openssl base64 -A | tr '+/' '-_' | tr
 - Never put a debug key on a live server. The debug keystore in React Native projects is public, so anyone
   could build an app that your server trusts.
 
+## Android: notifications
+
+The app hears from the server when the trainer sends something. Google's Firebase delivers it, for free.
+
+1. In the Firebase console, make a project and add an Android app with the app's package name.
+2. `google-services.json` goes into the app when it is built.
+3. **Project settings → Service accounts → Generate new private key.** This file is a secret. Put it on the server as
+   `data/firebase-key.json`, readable only by its owner, and never into git.
+4. Set `FIREBASE_KEY_FILE=/data/firebase-key.json` in `.env` and start the API again.
+
+Without the setting nothing is sent. If the file cannot be used, the log says so and the rest goes on. The message says
+only that something changed, because it passes through Google and is shown on a locked phone. `GET /api/config` has
+`phoneNews: true` when it is on.
+
+| Request | What it does |
+|---|---|
+| `POST /api/push/phone { token, lang }` | Adds this phone to the person who is signed in, and takes it from anybody else |
+| `POST /api/push/phone/remove { token }` | Removes it, before signing out. Signing out everywhere removes all |
+
 ## iPhone
 
 Copy `IOS_APP_IDS` from the signed app, on a Mac. It is the `application-identifier` value:
