@@ -202,5 +202,10 @@ export function logJob(entry) {
   const log = [...(cfg.log || []), entry].slice(-LOG_MAX);
   save({ log });
 }
+// The jobs stay, because the daily limit of the server counts them, but no longer say whose they were.
+export function forgetInLog(uid) {
+  const log = load().log || [];
+  if (log.some(entry => entry.uid === uid)) save({ log: log.map(entry => (entry.uid === uid ? { ...entry, uid: null, detail: null } : entry)) });
+}
 export const lastError = () => [...(load().log || [])].reverse().find(e => e.outcome === 'failed') || null;
 export const lastSuccess = () => [...(load().log || [])].reverse().find(e => e.outcome === 'ready' || e.outcome === 'nochange') || null;

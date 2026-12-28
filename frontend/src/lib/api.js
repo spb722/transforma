@@ -51,11 +51,20 @@ function credToJSON(cred) {
   }
   return out
 }
-export async function passkeyRegister(name, code, coachingToken) {
-  const { cid, options } = await api('/api/register/options', { method: 'POST', body: JSON.stringify({ name, code: code || '', coachingToken: coachingToken || '' }) })
+export async function passkeyRegister(name, code, coachingToken, agreed) {
+  const { cid, options } = await api('/api/register/options', { method: 'POST', body: JSON.stringify({ name, code: code || '', coachingToken: coachingToken || '', agreed }) })
   const cred = await navigator.credentials.create({ publicKey: toCreationOptions(options) })
   const res = await api('/api/register/verify', { method: 'POST', body: JSON.stringify({ cid, credential: credToJSON(cred) }) })
   return res.user
+}
+export async function passkeyDelete() {
+  const { cid, options } = await api('/api/account/delete/options', { method: 'POST', body: '{}' })
+  const cred = await navigator.credentials.get({ publicKey: toRequestOptions(options) })
+  try { await api('/api/account/delete', { method: 'POST', body: JSON.stringify({ cid, credential: credToJSON(cred) }) }) }
+  catch (e) {
+    // The answer can be lost after the server has done it. Then nobody is signed in any more.
+    if (e.status || !await api('/api/me').then(() => false, answer => answer.status === 401)) throw e
+  }
 }
 export async function passkeyLogin() {
   const { cid, options } = await api('/api/login/options', { method: 'POST', body: '{}' })

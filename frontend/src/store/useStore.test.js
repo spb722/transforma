@@ -138,3 +138,18 @@ it('claims to be synced only while the server is known to hold this data', async
   store.setUser({ id: 'b' })
   expect(synced()).toBe(false)
 })
+
+it('leaves nothing of a deleted account, whether the session has ended by then or not', async () => {
+  // The browser's own storage names its keys, which this file's stand-in does not.
+  globalThis.localStorage = new Proxy(globalThis.localStorage, { ownKeys: () => [...values.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) })
+  for (const ended of [false, true]) {
+    const store = useStore.getState()
+    store.setUser({ id: 'gone' })
+    store.update(s => Object.assign(s, privateState))
+    if (ended) store.setUser(null)
+    expect([...values.keys()].some(key => key.includes('gone'))).toBe(true)
+    store.forgetDeleted('gone')
+    expect(useStore.getState().user).toBeNull()
+    expect([...values].filter(entry => /gone|only-a/.test(entry.join())).map(entry => entry.join().slice(0, 300))).toEqual([])
+  }
+})

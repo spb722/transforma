@@ -1203,3 +1203,12 @@ h4.sec{
   .lift3d.brief .lift3d-stage{max-width:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
 }
+
+/* ---- privacy policy, terms, agreeing to them ---- */
+.legal-links{display:flex;flex-wrap:wrap;gap:0 20px}
+.legal-links a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--label-2);text-decoration:underline;text-underline-offset:3px}
+.agree{margin-top:14px;text-align:left}
+.agree label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;font-size:15px;line-height:1.45;cursor:pointer}
+.agree input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--acc)}
+.delete-account{display:flex;flex-direction:column;gap:14px;padding-top:12px}
+.delete-account > *{margin:0}

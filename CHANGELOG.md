@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Deleting an account, privacy policy and terms
+
+- Settings → Delete my account removes the profile and everything kept about the person, after they
+  confirm with their passkey. `/delete-account` explains it and works without the app. The admin page
+  can do it for somebody who lost their passkey.
+- `/privacy` and `/terms`. They name whoever runs the server: set `OPERATOR_NAME` and
+  `OPERATOR_EMAIL` in `.env` (`OPERATOR_HOSTING` as well, if you like). Then new members agree at
+  sign-up and the others are asked once. Without these settings nothing changes.
+
 ### Saving, for several devices, tabs and people
 
 Every person has their own place in the browser now, and what was logged is written there before

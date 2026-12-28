@@ -53,6 +53,9 @@ import './components/coaching/checkin.css'
 import './components/coaching/fees.css'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
 import { landingPath } from './lib/coaching/doors.js'
+import { mustAgree } from './lib/account.js'
+import { agreeSheet } from './components/Agreement.jsx'
+import DeleteAccount from './views/DeleteAccount.jsx'
 
 bindUI(useUI)   // lets the shared controls open sheets without importing the store at module scope
 
@@ -95,7 +98,7 @@ function SavingBanner() {
 function Shell() {
   const navigate = useNavigate()
   const loc = useLocation()
-  const { S, user, ready, clash, asking, keepsCopies } = useStore()
+  const { S, user, ready, clash, asking, keepsCopies, config } = useStore()
   const coachingUserId = useCoachingStore(s => s.userId)
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
@@ -149,6 +152,10 @@ function Shell() {
   const authed = user || isGuest
   const joinRoute = loc.pathname.startsWith('/join/')
   const adminRoute = loc.pathname === '/admin' && !DEMO && !MOBILE   // has its own sign-in
+  const deleteRoute = /^\/delete-account(\/done)?$/.test(loc.pathname) && !DEMO && !MOBILE   // the same
+  // Asked once, on whatever page they are, but not in the middle of a workout.
+  const terms = !MOBILE && !adminRoute && !deleteRoute && mustAgree(config, user, S) ? config.terms : null
+  useEffect(() => { if (terms) return agreeSheet(terms).close }, [terms, user?.id])
   const coachingRoute = /^\/(studio|coaching)(\/|$)/.test(loc.pathname)
   // Child requests need the account binding established by this shell's effect.
   const coachingBindingPending = user && coachingRoute && coachingUserId !== user.id
@@ -169,7 +176,7 @@ function Shell() {
         <SavingBanner />
         <ClosingBanner />
         <ErrorBoundary>
-          {!authed && !joinRoute && !adminRoute ? <Login /> : coachingBindingPending ? (
+          {!authed && !joinRoute && !adminRoute && !deleteRoute ? <Login /> : coachingBindingPending ? (
             <div role="status" aria-live="polite" style={{ padding: 24 }}>Loading coaching workspace…</div>
           ) : (
             <Routes>
@@ -191,6 +198,7 @@ function Shell() {
               <Route path="/coach/intake" element={coachPlanActive ? <Navigate to="/plan" replace /> : <CoachIntake />} />
               <Route path="/coach/proposal" element={coachPlanActive ? <Navigate to="/plan" replace /> : <CoachProposal />} />
               {/* Asks for its own sign-in; demo and mobile builds have no server to administer. */}
+              <Route path="/delete-account/*" element={deleteRoute ? <DeleteAccount /> : <Navigate to="/home" replace />} />
               <Route path="/admin" element={DEMO || MOBILE ? <Navigate to="/home" replace /> : <Admin />} />
               <Route path="/studio" element={user?.capabilities?.trainer ? <TrainerHome /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId" element={user?.capabilities?.trainer ? <ClientWorkspace mode="trainer" /> : <Navigate to="/home" replace />} />

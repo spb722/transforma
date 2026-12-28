@@ -22,7 +22,7 @@ RUN npm ci --omit=dev --include=optional \
  && node -e "import('better-sqlite3').then(({default:DB}) => { const db=new DB(':memory:'); db.exec('create table ready(id)'); db.close(); console.log('SQLite ready') })" \
  && ./node_modules/.bin/codex --version \
  && apk del .native-build
-COPY server.js push-services.js push-phones.js phone-words.js ./
+COPY server.js account.js legal.js push-services.js push-phones.js phone-words.js ./
 COPY coach/ ./coach/
 COPY coaching/ ./coaching/
 COPY state/ ./state/

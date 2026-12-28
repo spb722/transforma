@@ -35,6 +35,9 @@ import { progressService } from './coaching/progress.js';
 import { historyService } from './coaching/history.js';
 import { feeService } from './coaching/fees.js';
 import { missedService } from './coaching/missed.js';
+import { accountService } from './account.js';
+import { HttpError } from './coaching/validation.js';
+import { legalService } from './legal.js';
 import { stateRoutes } from './state/routes.js';
 import { stateStore } from './state/store.js';
 
@@ -76,6 +79,9 @@ const SESSION_DAYS = Math.max(1, +(process.env.SESSION_DAYS || 90) || 90);
 const MAX_BODY = 5 * 1024 * 1024;
 // Secure cookies require HTTPS; over plain http://localhost the flag would drop the cookie
 const SECURE = /^https:/i.test(ORIGIN) ? ' Secure;' : '';
+
+// Privacy policy, terms and who runs this server. Without that nobody is asked to agree.
+const legal = legalService(process.env);
 
 function fixedWindowLimiter(max, windowMs) {
   const entries = new Map();
@@ -371,6 +377,7 @@ function readSession(req) {
   // payload (it still had to pass the HMAC, so this is belt-and-braces) and is refused outright.
   const claimed = ver === undefined ? 0 : Number(ver);
   if (!Number.isInteger(claimed) || claimed !== sessionVersion(user)) return null;
+  req.person = user.id;
   return user;
 }
 // Username/password admin session: `admin-session:<expiry>:<credential fingerprint>`. It is not a
@@ -399,6 +406,11 @@ function sessionCookie(user) {
   return `gymsid=${makeSession(user)}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly;${SECURE} SameSite=Lax`;
 }
 const clearCookie = `gymsid=; Path=/; Max-Age=0; HttpOnly;${SECURE} SameSite=Lax`;
+
+// What a member's own page and app know about them. `agreed`: the version of the terms, or null.
+const shownUser = user => ({
+  id: user.id, name: user.name, admin: isAdmin(user), capabilities: { trainer: isTrainer(user), client: true }, agreed: user.agreed?.version || null
+});
 
 /* ---------- challenge store (in-memory, 5 min TTL) ---------- */
 const challenges = new Map(); // cid -> {challenge, name?, uid?, exp}
@@ -430,6 +442,9 @@ function readBody(req, maxBytes = MAX_BODY) {
       chunks.push(d);
     });
     req.on('end', () => {
+      // The account may have been deleted, disabled or signed out while the request was on its way.
+      const { person } = req;
+      if (person && readSession(req)?.id !== person) return reject(new HttpError(401, 'NOT_SIGNED_IN', 'not signed in'));
       try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) : {}); }
       catch { reject(new Error('bad json')); }
     });
@@ -437,6 +452,17 @@ function readBody(req, maxBytes = MAX_BODY) {
   });
 }
 const b64uToBuf = s => Buffer.from(s, 'base64url');
+const verifyPasskey = (cred, c, response) => verifyAuthenticationResponse({
+  response,
+  expectedChallenge: c.challenge,
+  expectedOrigin: PASSKEY_ORIGINS,
+  expectedRPID: RP_ID,
+  requireUserVerification: false,
+  credential: { id: cred.id, publicKey: b64uToBuf(cred.publicKey), counter: cred.counter, transports: cred.transports }
+});
+// Only the version of now can be agreed to.
+const agreedNow = version => (legal.version && version === legal.version ? { version, at: new Date().toISOString() } : null);
+const ADMIN_STAYS = 'an account that manages this server cannot be deleted: take it out of ADMIN_UIDS first';
 
 /* ---------- live presence (in-memory) ---------- */
 // Clients heartbeat /api/activity while a workout is on screen; the admin dashboard reads who's
@@ -449,6 +475,20 @@ function livePresence(uid) {
   if (Date.now() - p.updatedAt > PRESENCE_TTL) { presence.delete(uid); return null; }
   return p;
 }
+/* ---------- deleting an account (account.js) ---------- */
+const accounts = accountService({
+  db, save: saveDb, store: coachingStore, states, endCoaching: coachingRelationships.end,
+  forget: [coachJobs.clearUser, cancelRestTimer, uid => presence.delete(uid), uid => coachingConfig.trainerIds.delete(uid)]
+});
+// False: it did not work and the answer is given. Whoever asked can try again.
+function removeAccount(uid, res) {
+  try { accounts.remove(uid); return true; }
+  catch (e) {
+    console.error('account: deleting stopped', uid, e);
+    json(res, 503, { error: 'the account could not be deleted completely — try again', code: 'NOT_DELETED' }, { 'Retry-After': '2' });
+    return false;
+  }
+}
 setInterval(() => { for (const [k, v] of presence) if (Date.now() - v.updatedAt > PRESENCE_TTL) presence.delete(k); }, 30000).unref();
 
 /* ---------- routes ---------- */
@@ -456,6 +496,15 @@ const routes = {
   'GET /api/health': async (req, res) => json(res, 200, { ok: true, users: db.users.length }),
 
   // Phones fetch these to check that the app and this domain belong together.
+  // Plain pages, for the website and the app (legal.js).
+  ...Object.fromEntries(legal.paths.map(path => ['GET ' + path, async (req, res) => {
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'"
+    });
+    res.end(legal.page(path));
+  }])),
+
   'GET /.well-known/apple-app-site-association': async (req, res) => {
     if (!IOS_APP_IDS.length) return json(res, 404, { error: 'not found' });
     json(res, 200, { webcredentials: { apps: IOS_APP_IDS } });
@@ -474,13 +523,13 @@ const routes = {
   // the app it was before the feature existed.
   'GET /api/config': async (req, res) => {
     const coach = coachConfig.publicConfig();
-    json(res, 200, { invite_only: INVITE_ONLY, ...(coach ? { coach } : {}), ...(phones.on ? { phoneNews: true } : {}) });
+    json(res, 200, { invite_only: INVITE_ONLY, ...(coach ? { coach } : {}), ...(phones.on ? { phoneNews: true } : {}), ...(legal.version ? { terms: legal.version } : {}) });
   },
 
   'GET /api/me': async (req, res) => {
     const user = readSession(req);
     if (!user) return json(res, 401, { error: 'not signed in' });
-    json(res, 200, { user: { id: user.id, name: user.name, admin: isAdmin(user), capabilities: { trainer: isTrainer(user), client: true } } });
+    json(res, 200, { user: shownUser(user) });
   },
 
   'POST /api/register/options': async (req, res) => {
@@ -504,7 +553,7 @@ const routes = {
       authenticatorSelection: { residentKey: 'required', userVerification: 'preferred' },
       excludeCredentials: []
     });
-    const cid = putChallenge({ challenge: options.challenge, name, uid, code, coachingTokenHash: coachingAdmission ? coachingTokenHash : null });
+    const cid = putChallenge({ challenge: options.challenge, name, uid, code, agreed: agreedNow(body.agreed), coachingTokenHash: coachingAdmission ? coachingTokenHash : null });
     json(res, 200, { cid, options });
   },
 
@@ -535,7 +584,7 @@ const routes = {
       || db.coachingAdmissions.some(item => item.tokenHash === c.coachingTokenHash))) {
       return json(res, 403, { error: 'coaching invitation is no longer valid — sign in or ask for a new one' });
     }
-    const user = { id: c.uid, name: c.name, created: new Date().toISOString() };
+    const user = { id: c.uid, name: c.name, created: new Date().toISOString(), ...(c.agreed && { agreed: c.agreed }) };
     if (invite) { user.invitedBy = invite.code; invite.usedBy = user.id; invite.usedAt = user.created; }
     db.users.push(user);
     db.creds.push({
@@ -546,7 +595,7 @@ const routes = {
     });
     if (c.coachingTokenHash) db.coachingAdmissions.push({ tokenHash: c.coachingTokenHash, createdUserId: user.id, createdAt: user.created });
     saveDb();
-    json(res, 200, { user: { id: user.id, name: user.name, admin: isAdmin(user), capabilities: { trainer: isTrainer(user), client: true } } }, { 'Set-Cookie': sessionCookie(user) });
+    json(res, 200, { user: shownUser(user) }, { 'Set-Cookie': sessionCookie(user) });
   },
 
   'POST /api/login/options': async (req, res) => {
@@ -560,32 +609,54 @@ const routes = {
   'POST /api/login/verify': async (req, res) => {
     const body = await readBody(req);
     const c = takeChallenge(body.cid);
-    if (!c) return json(res, 400, { error: 'challenge expired — try again' });
+    if (!c || c.remove) return json(res, 400, { error: 'challenge expired — try again' });
     const cred = db.creds.find(x => x.id === body.credential?.id);
     if (!cred) return json(res, 404, { error: 'unknown passkey — create a profile first' });
     let verification;
-    try {
-      verification = await verifyAuthenticationResponse({
-        response: body.credential,
-        expectedChallenge: c.challenge,
-        expectedOrigin: PASSKEY_ORIGINS,
-        expectedRPID: RP_ID,
-        requireUserVerification: false,
-        credential: {
-          id: cred.id,
-          publicKey: b64uToBuf(cred.publicKey),
-          counter: cred.counter,
-          transports: cred.transports
-        }
-      });
-    } catch (e) { return json(res, 400, { error: 'verification failed: ' + e.message }); }
+    try { verification = await verifyPasskey(cred, c, body.credential); } catch (e) { return json(res, 400, { error: 'verification failed: ' + e.message }); }
     if (!verification.verified) return json(res, 400, { error: 'not verified' });
     cred.counter = verification.authenticationInfo.newCounter;
     saveDb();
     const user = db.users.find(u => u.id === cred.userId);
     if (!user) return json(res, 500, { error: 'user missing' });
     if (user.disabled) return json(res, 403, { error: 'this account has been disabled' });
-    json(res, 200, { user: { id: user.id, name: user.name, admin: isAdmin(user), capabilities: { trainer: isTrainer(user), client: true } } }, { 'Set-Cookie': sessionCookie(user) });
+    json(res, 200, { user: shownUser(user) }, { 'Set-Cookie': sessionCookie(user) });
+  },
+
+  // Terms and privacy policy, for members from before them or before their newest version.
+  'POST /api/agree': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const agreed = agreedNow((await readBody(req)).version);
+    if (!agreed) return json(res, 409, { error: 'there is a newer version', code: 'TERMS_CHANGED' });
+    user.agreed = agreed;
+    saveDb();
+    json(res, 200, { user: shownUser(user) });
+  },
+
+  // Deleting an account needs the passkey again: a phone that lies around signed in is not enough.
+  'POST /api/account/delete/options': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    if (isAdmin(user)) return json(res, 403, { error: ADMIN_STAYS, code: 'ADMIN_ACCOUNT' });
+    const options = await generateAuthenticationOptions({
+      rpID: RP_ID, userVerification: 'preferred', allowCredentials: db.creds.filter(x => x.userId === user.id).map(x => ({ id: x.id, transports: x.transports }))
+    });
+    json(res, 200, { cid: putChallenge({ challenge: options.challenge, remove: user.id }), options });
+  },
+
+  'POST /api/account/delete': async (req, res) => {
+    const user = readSession(req);
+    if (!user) return json(res, 401, { error: 'not signed in' });
+    const body = await readBody(req), c = takeChallenge(body.cid);
+    if (!c || c.remove !== user.id) return json(res, 400, { error: 'challenge expired — try again' });
+    if (isAdmin(user)) return json(res, 403, { error: ADMIN_STAYS, code: 'ADMIN_ACCOUNT' });
+    const cred = db.creds.find(x => x.id === body.credential?.id && x.userId === user.id);
+    if (!cred) return json(res, 400, { error: 'this passkey belongs to another profile', code: 'OTHER_PASSKEY' });
+    try { if (!(await verifyPasskey(cred, c, body.credential)).verified) return json(res, 400, { error: 'not verified' }); }
+    catch (e) { return json(res, 400, { error: 'verification failed: ' + e.message }); }
+    if (!removeAccount(user.id, res)) return;
+    json(res, 200, { ok: true }, { 'Set-Cookie': clearCookie });
   },
 
   'POST /api/logout': async (req, res) => json(res, 200, { ok: true }, { 'Set-Cookie': clearCookie }),
@@ -752,6 +823,17 @@ const routes = {
     json(res, 200, { ok: true, id: u.id, disabled: u.disabled });
   },
 
+  // For somebody who lost their passkey and asks for it. The name has to be sent with it, so that a slip cannot do this.
+  'POST /api/admin/user/delete': async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const body = await readBody(req);
+    const u = db.users.find(x => x.id === body.id);
+    if (!u) return json(res, 404, { error: 'no such user' });
+    if (isAdmin(u)) return json(res, 400, { error: ADMIN_STAYS });
+    if (body.name !== u.name) return json(res, 400, { error: 'the name is not the same' });
+    if (removeAccount(u.id, res)) json(res, 200, { ok: true, id: u.id });
+  },
+
   // Make a member a trainer, or a normal member again. Their profile, plans and coaching
   // relationships are kept, so switching them back on restores everything.
   'POST /api/admin/user/trainer': async (req, res) => {
@@ -848,6 +930,7 @@ http.createServer(async (req, res) => {
   if (!FOR_ANYBODY.has(key) && ofAnotherPerson(req)) return json(res, 409, { error: 'this belongs to another account', code: 'OTHER_ACCOUNT' });
   try { await handler(req, res); }
   catch (e) {
+    if (e instanceof HttpError && !res.headersSent) return json(res, e.status, { error: e.message, code: e.code });
     console.error(key, e);
     if (!res.headersSent) json(res, 500, { error: 'server error' });
   }

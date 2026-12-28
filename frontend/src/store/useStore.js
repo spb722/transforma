@@ -699,6 +699,12 @@ export const useStore = create((set, get) => {
     // would sign the user out of the one place the bump didn't reach. Caller reports the error.
     signOutAll: (anyway = false) => leave(anyway, true),
 
+    // The account is gone from the server, so nothing of it stays here. The session may have ended before this heard of it.
+    forgetDeleted(id) {
+      if (get().user?.id === id) get().setUser(null, { forget: true })
+      wipe(id)
+    },
+
     // Demo build only: drop the seeded example profile back in (Settings → "Reset demo data").
     // Dynamic import so the generator never ships in a self-hosted bundle.
     async resetDemo() {

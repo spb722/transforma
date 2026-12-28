@@ -92,6 +92,12 @@ export function unsentSheet(left, onConfirm) {
     confirmText: t('Sign out anyway'), danger: true, cancelText: t('Stay signed in'), onConfirm })
 }
 
+// Signs out; if something could not be sent, only after the person has said that it may go.
+export async function signOutAsking(anyway) {
+  const left = await useStore.getState().signOut(anyway)
+  if (left) unsentSheet(left, () => signOutAsking(true))
+}
+
 /* ============================ starter plan ============================ */
 export function loadStarterPlan() {
   const [push, pull, legs] = starterRoutines()

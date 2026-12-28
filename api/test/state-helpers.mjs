@@ -63,7 +63,7 @@ export async function startServer(t, { users = ['ana', 'ben'], code = API, env: 
         headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}), ...headers }
       });
       const text = await res.text();
-      return { status: res.status, headers: res.headers, ...(text ? JSON.parse(text) : {}) };
+      return { status: res.status, headers: res.headers, ...(text && !res.headers.get('content-type')?.startsWith('text/html') ? JSON.parse(text) : {}) };
     },
     get: (user, base) => server.call(user, 'GET', undefined, base ? `/api/data?base=${base}` : '/api/data'),
     // Today's website: the state and nothing else.
