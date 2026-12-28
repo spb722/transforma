@@ -10,6 +10,7 @@ import { tempData, writeState, sampleState } from './helpers.mjs';
 const DIR = tempData();
 const cfg = await import('../coach/config.js');
 const jobs = await import('../coach/jobs.js');
+const { startCadence } = await import('../coach/cadence.js');
 const { default: adapters } = await import('../coach/adapters/index.js');
 const { run } = await import('../coach/adapters/spawn.js');
 
@@ -74,6 +75,16 @@ test('the daily cap is enforced and reported as its own failure', async () => {
   assert.throws(() => jobs.enqueue(uid, { kind: 'review' }), e => e.code === 'cap');
   assert.equal(jobs.capState(uid).used, 1);
   cfg.save({ caps: { perProfileDaily: 10, instanceDaily: 0 } });
+});
+
+test('the same workouts are reviewed once, however often the clock looks', async t => {
+  const uid = 'u-cadence', S = sampleState();
+  writeState(DIR, uid, { ...S, coach: { ...S.coach, cadence: { everyWorkouts: 1 }, lastReview: null } });
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  startCadence({ users: () => [{ id: uid }] });
+  for (let minute = 0; minute < 3; minute++) { t.mock.timers.tick(60000); await settle(uid); }
+  assert.equal(jobs.capState(uid).used, 1);
+  assert.equal(lastOutcome(uid).outcome, 'ready');
 });
 
 test('a malformed answer is repaired once, then accepted', async () => {

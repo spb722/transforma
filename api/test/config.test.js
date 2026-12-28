@@ -155,3 +155,19 @@ test('weekly does not fire twice on the same day', () => {
   });
   assert.equal(cadence.isDue(coach, S, { date: '2026-07-26', hhmm: '18:00', weekday: 0 }), false);
 });
+
+test('a review the server already made counts, also while nobody has decided on it', () => {
+  const S = sampleState(), hour = 3600_000, now = Date.now();
+  const trained = (...hoursAgo) => { S.workouts = hoursAgo.map((h, i) => ({ id: 'w' + i, d: new Date(now - h * hour).toISOString().slice(0, 10), end: now - h * hour, entries: [] })) };
+  const due = (...history) => cadence.isDue(coachWith({ cadence: { everyWorkouts: 2 } }), S, null, history.map(([outcome, h, kind = 'review']) => ({ kind, outcome, at: now - h * hour })));
+  trained(80, 75);
+  assert.equal(due(), true);
+  for (const outcome of ['ready', 'nochange']) assert.equal(due([outcome, 70]), false, outcome);
+  assert.equal(due(['ready', 70, 'create']), true, 'a new plan is not a review');
+  assert.equal(due(['ready', 90]), true, 'both workouts are newer');
+  // One that failed is tried again, but only a day later: each try is paid for.
+  assert.equal(due(['failed', 1]), false);
+  assert.equal(due(['failed', 25]), true);
+  trained(80, 75, 30);
+  assert.equal(due(['ready', 70]), false, 'one new workout of two');
+});
