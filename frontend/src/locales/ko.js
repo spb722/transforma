@@ -928,5 +928,15 @@ export default {
   'Keep my account': '내 계정 유지',
   'Sign in first, with the same passkey as in the app.': '먼저 앱에서 쓰는 것과 같은 패스키로 로그인하세요.',
   'Close': '닫기',
-  'It is not certain that this worked. Check your internet, then try again.': '제대로 처리됐는지 확실하지 않습니다. 인터넷을 확인한 뒤 다시 시도하세요.'
+  'It is not certain that this worked. Check your internet, then try again.': '제대로 처리됐는지 확실하지 않습니다. 인터넷을 확인한 뒤 다시 시도하세요.',
+  'After set {0}: how many more could you do?': '{0}세트 후: 몇 회 더 할 수 있었나요?',
+  'Tap a number to log the set': '숫자를 누르면 세트가 기록됩니다',
+  '{0} left': '{0}회 여유',
+  'Weight comes after set {0}': '무게는 {0}세트 후에 나옵니다',
+  'Next set': '다음 세트',
+  'Change “{0}”': '‘{0}’ 변경',
+  'First time: pick a weight you can lift easily.': '처음이라면 쉽게 들 수 있는 무게를 고르세요.',
+  'Based on your last workout.': '지난 운동을 바탕으로 정했습니다.',
+  'Last time was easy, so a little more today.': '지난번에 쉬웠으니 오늘은 조금 더 올립니다.',
+  'A little lighter after your break.': '쉬었다가 다시 시작하니 조금 가볍게 합니다.'
 }

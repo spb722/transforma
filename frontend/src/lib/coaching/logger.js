@@ -4,7 +4,7 @@ export function resultPayload(active,clientFinishedAt=new Date().toISOString()){
 export function assignedTargetLabel(exercise, set, unit) {
  if (exercise.mode === 'cardio') return `${set.minutes || 0} min @ ${set.speed || 0} km/h`
  if (exercise.mode === 'time') return `${set.seconds || 0}s${set.weight ? ` · ${set.weight} ${unit}` : ''}`
- return `${set.weight || 0} ${unit} × ${set.reps || 0} reps`
+ return `${set.weight ? `${set.weight} ${unit} × ` : ''}${set.reps || 0} reps`
 }
 
 export function workoutInUnit(workout, unit) {

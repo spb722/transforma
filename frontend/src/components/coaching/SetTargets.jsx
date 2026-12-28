@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Icon from '../Icon.jsx'
 import { NumberField, Switch } from '../ui.jsx'
-import { resizeSets, sameSets, targetFields } from '../../lib/coaching/plan-edit.js'
+import { autoSets, resizeSets, sameSets, targetFields } from '../../lib/coaching/plan-edit.js'
 import { confirmSheet } from '../../sheets.jsx'
 
 const Quick = ({ of, numbers, value, onPick }) => <div className="plan-quick" role="group" aria-label={`Quick choice: ${of}`}>
@@ -23,8 +23,11 @@ export function Amount({ label, value, step = 1, decimal = false, quick, onChang
 }
 
 // Most exercises ask for the same in every set, so one line of numbers is enough until the trainer wants more.
-export default function SetTargets({ name, mode, unit, sets, fallback, onChange }) {
-  const fields = targetFields(mode, unit)
+// `auto`: whether the app finds the weight, undefined where it cannot. onAuto gets the answer and the sets that go with it.
+export default function SetTargets({ name, mode, unit, sets, fallback, auto, onAuto, onChange }) {
+  const typed = useRef(sets)
+  const fields = targetFields(mode, unit).filter(({ field }) => !auto || field !== 'weight')
+  const find = on => { if (on) typed.current = sets; onAuto(on, autoSets(sets, on, typed.current)) }
   const same = sameSets(sets, fields)
   const [single, setSingle] = useState(!same)      // a line for every set
   const lines = single || !same
@@ -45,6 +48,7 @@ export default function SetTargets({ name, mode, unit, sets, fallback, onChange 
     {/* Not beside different numbers: one tap could drop several sets that were typed. */}
     {!lines && <Quick of="sets" numbers={[1, 2, 3, 4, 5]} value={sets.length} onPick={resize} />}
     {!lines && <div className="plan-amounts">{fields.map(({ field, title, ...rest }) => <Amount key={field} label={title} value={Number(sets[0][field]) || 0} onChange={value => every(field, value)} {...rest} />)}</div>}
+    {auto !== undefined && <div className="plan-sets-differ"><span>App finds the weight<small>{auto ? 'After each set your client taps how many more reps they could do.' : 'You choose the weight yourself.'}</small></span><Switch label="App finds the weight" checked={auto} onChange={find} /></div>}
     <div className="plan-sets-differ"><span>Different numbers for each set</span><Switch label="Different numbers for each set" checked={lines} onChange={toggle} /></div>
     {lines && <>
       <div className="plan-set plan-set-titles" aria-hidden="true"><span />{fields.map(({ field, title }) => <span key={field}>{title}</span>)}</div>

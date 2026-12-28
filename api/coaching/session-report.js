@@ -20,7 +20,7 @@ export function sessionReport(row, attempt = 1) {
     return {
       entryId: exercise.entryId || `${exercise.id || exercise.exerciseId}-${index}`,
       exerciseId: exercise.exerciseId || exercise.id, name: exercise.name || entry?.name || 'Exercise',
-      mode: exercise.mode || 'reps', restSec: exercise.restSec ?? null, notes: exercise.notes || '',
+      mode: exercise.mode || 'reps', restSec: exercise.restSec ?? null, notes: exercise.notes || '', ...(exercise.autoWeight === true ? { autoWeight: true } : {}),
       sets: Array.from({ length: Math.max(prescribedSets.length, actualSets.length) }, (_, setIndex) => ({
         number: setIndex + 1, prescribed: prescribedSets[setIndex] || null,
         actual: actualSets[setIndex]?.done ? actualSets[setIndex] : null,

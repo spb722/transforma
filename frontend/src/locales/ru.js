@@ -928,5 +928,15 @@ export default {
   'Keep my account': 'Оставить мой аккаунт',
   'Sign in first, with the same passkey as in the app.': 'Сначала войдите с тем же ключом доступа, что и в приложении.',
   'Close': 'Закрыть',
-  'It is not certain that this worked. Check your internet, then try again.': 'Неизвестно, получилось ли это. Проверьте интернет и попробуйте ещё раз.'
+  'It is not certain that this worked. Check your internet, then try again.': 'Неизвестно, получилось ли это. Проверьте интернет и попробуйте ещё раз.',
+  'After set {0}: how many more could you do?': 'После подхода {0}: сколько ещё повторений вы бы смогли?',
+  'Tap a number to log the set': 'Нажмите на число, чтобы записать подход',
+  '{0} left': 'в запасе: {0}',
+  'Weight comes after set {0}': 'Вес появится после подхода {0}',
+  'Next set': 'Следующий подход',
+  'Change “{0}”': 'Изменить «{0}»',
+  'First time: pick a weight you can lift easily.': 'Первый раз: выберите вес, который поднимаете легко.',
+  'Based on your last workout.': 'На основе вашей прошлой тренировки.',
+  'Last time was easy, so a little more today.': 'В прошлый раз было легко, поэтому сегодня чуть больше.',
+  'A little lighter after your break.': 'Немного легче после вашего перерыва.'
 }
