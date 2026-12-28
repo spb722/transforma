@@ -57,7 +57,8 @@ try {
   const [question, timer] = [await row(2).locator('.repsleft').boundingBox(), await bar.boundingBox()];
   ok('the next question is not under the rest bar', question.y + question.height <= timer.y + 1, `${Math.round(question.y + question.height)} and ${Math.round(timer.y)}`);
   ok('nothing is wider than the phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await bar.getByRole('button', { name: 'Change “3”' }).click(); await shot(page, 'aw-change'); await bar.getByRole('button', { name: 'Set 1: 0 left' }).click();
+  await bar.getByRole('button', { name: 'Change “3”' }).click(); await shot(page, 'aw-change');
+  ok('one row of numbers at a time', await page.locator('.repsleft').count() === 1 && await row(1).locator('.repsleft').isVisible()); await say(1, '0');
   await bar.getByText('40 kg × 10').waitFor(); ok('a correction changes the next weight', (await weights()).join() === '40,40,0', (await weights()).join());
   await row(1).getByRole('button', { name: /^Set 1: 0 left/ }).click(); await say(1, '3'); ok('also from the set itself', (await weights()).join() === '40,42.5,0', (await weights()).join());
   await say(2, '2'); await bar.getByText('45 kg × 8').waitFor(); await say(3, '4+');

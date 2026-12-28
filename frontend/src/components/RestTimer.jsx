@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { answerText, fillNext, findsWeight } from '../lib/auto-weight.js'
+import { answerText, findsWeight } from '../lib/auto-weight.js'
 import { fmtNum } from '../lib/format.js'
 import { supersetUnits, unitOf } from '../lib/history.js'
 import { t } from '../lib/i18n.js'
-import RepsLeft from './RepsLeft.jsx'
 import { Button } from './ui.jsx'
 
 const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
@@ -20,19 +19,15 @@ function nextFound(active) {
   // Between two exercises "Change" could mean either; there the logged set itself has it.
   return { ...open, name: unit.length > 1 ? entry.name : '', left: unit.length > 1 ? null : last.rir }
 }
+// "Change" opens the logged set again, so that there is never more than one row of numbers to choose from.
 function NextSet({ next: { idx, i, set, name, left }, unit }) {
-  const [changing, setChanging] = useState(false)
-  const answer = value => {
-    setChanging(false)
-    useStore.getState().update(s => {
-      const sets = s.active?.entries[idx]?.sets
-      if (sets?.[i - 1]?.done) { sets[i - 1].rir = value; fillNext(sets, i - 1, s.active.unit || s.unit) }
-    }, true)
+  const change = () => {
+    useUI.setState({ answering: { idx, i: i - 1 } })
+    requestAnimationFrame(() => document.querySelector(`[data-set="${idx}-${i - 1}"]`)?.scrollIntoView({ block: 'nearest' }))
   }
-  if (changing) return <RepsLeft no={i} label={t('Set {0}', i)} value={left} onAnswer={answer} />
   return <div className="nextset">
     <div aria-live="polite"><span>{t('Next set')}</span><strong>{name && `${name}: `}{fmtNum(set.w)} {unit} × {set.r}</strong></div>
-    {left != null && <Button size="sm" onClick={() => setChanging(true)}>{t('Change “{0}”', answerText(left))}</Button>}
+    {left != null && <Button size="sm" onClick={change}>{t('Change “{0}”', answerText(left))}</Button>}
   </div>
 }
 
@@ -73,7 +68,7 @@ export default function RestTimer() {
   // order; Skip is pushed to the far edge, away from the button you tap to buy more time.
   return (
     <div id="timer" className={next ? 'rest with-next' : 'rest'}>
-      {next && <NextSet key={`${next.idx}-${next.i}`} next={next} unit={active.unit || unit} />}
+      {next && <NextSet next={next} unit={active.unit || unit} />}
       <div className="head">
         <div className="t">{clock(timer.left)}</div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>

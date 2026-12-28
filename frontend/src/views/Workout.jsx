@@ -194,7 +194,9 @@ function ActiveWorkout() {
     })
   }
 
+  useEffect(() => () => useUI.setState({ answering: null }), [])
   const toggle = (idx, i, { zeroIsRight, left } = {}) => {
+    useUI.setState({ answering: null })
     const m = modeAt(idx), auto = findsWeight(A.entries[idx].target)
     const ex = exOr(A.entries[idx].id)
     if (!zeroIsRight && missingWeight(ex, m, A.entries[idx].sets, i, auto)) {
