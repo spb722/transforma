@@ -11,6 +11,7 @@ import {
 import webpush from 'web-push';
 import { pushAddress } from './push-services.js';
 import { phoneService, readPhoneKey } from './push-phones.js';
+import { newsText } from './phone-words.js';
 import * as coachConfig from './coach/config.js';
 import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
@@ -33,6 +34,7 @@ import { checkInService } from './coaching/check-ins.js';
 import { progressService } from './coaching/progress.js';
 import { historyService } from './coaching/history.js';
 import { feeService } from './coaching/fees.js';
+import { missedService } from './coaching/missed.js';
 import { stateRoutes } from './state/routes.js';
 import { stateStore } from './state/store.js';
 
@@ -166,9 +168,12 @@ const coachingWorkspaces = workspaceService(coachingStore, {
   readPersonalState: readState,
   occurrences: coachingOccurrences
 });
-// Shown on a locked phone, so it says what changed and nothing about it. Only the trainer's own
-// "joined" alert carries a name; it arrives ready-made as the message.
-const COACHING_NEWS = { workout: 'Your trainer sent you a workout.', changed: 'Your trainer changed your workouts.', plan: 'You have a new workout plan.', diet: 'You have a new diet plan.', reply: 'Your trainer answered your weekly check-in.', fee: 'A new fee was added.' };
+// Shown on a locked phone, so a client reads what changed and nothing about it. Only the trainer's own news carry a name.
+function coachingNews(userId, news, details) {
+  const { title, body, tag } = newsText('en', news, details);
+  sendPush(userId, { title, body, tag: `coaching-${tag}` }).catch(error => console.error('coaching push failed', error.message));
+  phones.send(userId, news, details).catch(error => console.error('phone push failed', error.message));
+}
 const coachingHandlers = relationshipHandlers({
   store: coachingStore,
   profiles: coachingProfiles,
@@ -185,12 +190,7 @@ const coachingHandlers = relationshipHandlers({
   progress: coachingProgress,
   history: coachingHistory,
   fees: coachingFees,
-  notify: (userId, news, message) => {
-    // Its own tag for each person who joins, so a second alert does not replace the first.
-    const payload = message ? { title: 'New client', body: message, tag: `coaching-${news}-${crypto.randomUUID()}` } : { title: 'From your trainer', body: COACHING_NEWS[news], tag: `coaching-${news}` };
-    sendPush(userId, payload).catch(error => console.error('coaching push failed', error.message));
-    phones.send(userId, news, message).catch(error => console.error('phone push failed', error.message));
-  },
+  notify: coachingNews,
   config: coachingConfig
 });
 const readCoachingSession = req => {
@@ -207,6 +207,11 @@ sweepStates();
 
 /* ---------- notifications of the phone app (Firebase) ---------- */
 const phones = phoneService({ db, save: saveDb, key: readPhoneKey(process.env.FIREBASE_KEY_FILE) });
+
+/* ---------- missed workouts, for the trainer ---------- */
+db.missedTold ||= {};
+const missedWorkouts = missedService(coachingStore, { trainerIds: coachingConfig.trainerIds, told: db.missedTold, save: saveDb, notify: coachingNews });
+setInterval(missedWorkouts.check, 10 * 60 * 1000).unref();
 
 /* ---------- push notifications (Web Push / VAPID) ---------- */
 const vapidFile = path.join(DATA, 'vapid.json');
