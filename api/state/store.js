@@ -645,8 +645,10 @@ export function stateStore({ db, dataDir, limits: own = {}, now = Date.now }) {
      data of this person, without it being certain, are `asked`: with any of them it
      deletes nothing, unless `oldPages` says that they go as well. `stay`: how many copies of others
      could still have something of this person. `emptied`: is the log of the database empty, too?
+     `keepOthers`: a copy that is shown to be of another account goes to that account, and one kept for
+     somebody else stays if it has workouts that no profile has. Those could be theirs.
      Nobody is asked about a copy if one profile that stays has all of it: then nothing is lost. */
-  function purge(userId, { all = false, oldPages: also = false } = {}) {
+  function purge(userId, { all = false, oldPages: also = false, keepOthers = false } = {}) {
     return locked(() => {
       const rev = all ? null : open(userId).rev, asked = [], theirs = [];
       const profiles = new Map(), profile = person => {
@@ -666,9 +668,18 @@ export function stateStore({ db, dataDir, limits: own = {}, now = Date.now }) {
         else if (!own && !copy.proven && (copy.matches.has(userId) || copy.nowhere || !copy.matches.size)) stay += 1;
       }
       if (asked.length && !also) return { asked, stay };
+      const moved = new Map(), everyone = keepOthers ? sql.people.pluck().all() : [];
+      const kept = copy => {
+        if (!keepOthers) return false;
+        const owner = copy.proven && everyone.find(person => tagOf(person) === copy.proven);
+        if (owner) moved.set(copy.id, owner);
+        return !!owner || (copy.user !== userId && copy.nowhere > 0);
+      };
+      const going = [...theirs, ...asked.filter(copy => !kept(copy))];
       transaction(() => {
+        for (const [id, owner] of moved) db.prepare('UPDATE OR IGNORE state_displaced SET user_id=? WHERE id=?').run(owner, id);
         db.prepare('DELETE FROM state_displaced WHERE user_id=?').run(userId);
-        for (const { id } of [...theirs, ...asked]) sql.dropCopy.run(id);
+        for (const { id } of going) sql.dropCopy.run(id);
         sql.dropOps.run(userId);
         voidVersions(userId, rev);
         // The time Coach was switched off stays: a phone may still hold the old consent.

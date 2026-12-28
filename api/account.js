@@ -11,6 +11,7 @@ const OF_COACHING = [
   'assigned_sessions', ['occurrence_events', 'occurrence_id', 'workout_occurrences'], 'workout_occurrences',
   ['plan_revisions', 'assignment_id', 'plan_assignments'], 'plan_assignments'
 ];
+const NAMELESS = ['contact-confirm'];
 const PAYMENTS = [['fee_events', 'fee_id', 'fees'], 'fees'];
 
 export function accountService({ db, save, store, states, endCoaching, forget = [] }) {
@@ -23,11 +24,13 @@ export function accountService({ db, save, store, states, endCoaching, forget = 
       else run(`DELETE FROM ${entry[0]} WHERE ${entry[1]} IN (SELECT id FROM ${entry[2]} WHERE relationship_id=?)`, relationshipId);
     }
   }
-  /* An answer that was kept in case a request comes twice can hold a copy of what is deleted. */
-  function dropReceipts(gone) {
+  /* An answer that was kept in case a request comes twice can hold a copy of what is deleted. Some do not say
+     whom they are about: of those, all of the person's trainers go. A request repeated after that is told to reload. */
+  function dropReceipts(gone, trainers) {
     const drop = sql.prepare('DELETE FROM mutation_receipts WHERE actor_id=? AND mutation_id=?');
-    for (const row of sql.prepare('SELECT actor_id, mutation_id, response_json FROM mutation_receipts').all()) {
-      if (gone.some(id => row.actor_id === id || row.response_json.includes(id))) drop.run(row.actor_id, row.mutation_id);
+    for (const row of sql.prepare('SELECT actor_id, mutation_id, operation, response_json FROM mutation_receipts').all()) {
+      if ((NAMELESS.includes(row.operation) && trainers.includes(row.actor_id))
+        || gone.some(id => row.actor_id === id || row.response_json.includes(id))) drop.run(row.actor_id, row.mutation_id);
     }
   }
 
@@ -39,8 +42,10 @@ export function accountService({ db, save, store, states, endCoaching, forget = 
     for (const row of clients) if (row.status === 'active') endCoaching({ id: userId, trainer: true }, row.id, row.version);
 
     const gone = [userId], here = table => ids(`SELECT id FROM ${table} WHERE relationship_id IN (SELECT id FROM client_relationships WHERE client_id=?)`, userId);
-    for (const table of ['weekly_check_ins', 'assigned_sessions', 'workout_occurrences', 'plan_assignments']) gone.push(...here(table));
-    dropReceipts(gone.concat(own.map(row => row.id)));
+    for (const table of ['weekly_check_ins', 'assigned_sessions', 'workout_occurrences', 'plan_assignments', 'invitations', 'fees']) gone.push(...here(table));
+    gone.push(...own.map(row => row.id), ...ids(`SELECT id FROM check_in_responses WHERE check_in_id IN (SELECT id FROM weekly_check_ins
+      WHERE relationship_id IN (SELECT id FROM client_relationships WHERE client_id=?))`, userId));
+    dropReceipts(gone, own.map(row => row.trainer_id));
 
     for (const row of own) {
       dropRows(OF_COACHING, row.id);
@@ -70,17 +75,27 @@ export function accountService({ db, save, store, states, endCoaching, forget = 
   return {
     remove(userId) {
       store.transaction(() => removeCoaching(userId))();
-      // Copies of old pages whose owner is not certain go as well: they are only shown to be this person's.
-      states.purge(userId, { all: true, oldPages: true });
+      // Copies of old pages go as well, but not the workouts of somebody who used the same browser.
+      states.purge(userId, { all: true, oldPages: true, keepOthers: true });
       for (const fn of forget) fn(userId);
-      const others = list => (list || []).filter(item => item.userId !== userId);
-      db.creds = others(db.creds); db.subs = others(db.subs); db.phones = others(db.phones);
-      db.trainers = (db.trainers || []).filter(id => id !== userId);
-      db.coachingAdmissions = (db.coachingAdmissions || []).filter(item => item.createdUserId !== userId);
-      for (const invite of db.invites || []) if (invite.usedBy === userId) invite.usedBy = 'deleted';   // still used up
+      const before = { ...db }, others = list => (list || []).filter(item => item.userId !== userId);
+      // Changed in place: the service for missed workouts holds this object.
+      const told = db.missedTold?.[userId];
       if (db.missedTold) delete db.missedTold[userId];
-      db.users = db.users.filter(user => user.id !== userId);
-      save();
+      Object.assign(db, {
+        creds: others(db.creds), subs: others(db.subs), phones: others(db.phones),
+        trainers: (db.trainers || []).filter(id => id !== userId),
+        coachingAdmissions: (db.coachingAdmissions || []).filter(item => item.createdUserId !== userId),
+        // Still used up. The note of the admin can name the person.
+        invites: (db.invites || []).map(invite => (invite.usedBy === userId ? { ...invite, usedBy: 'deleted', note: '' } : invite)),
+        users: db.users.filter(user => user.id !== userId)
+      });
+      // Not saved: they are still a member, and can try again.
+      try { save(); } catch (error) {
+        Object.assign(db, before);
+        if (told !== undefined) db.missedTold[userId] = told;
+        throw error;
+      }
     }
   };
 }

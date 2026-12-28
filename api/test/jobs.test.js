@@ -206,7 +206,8 @@ test('forgetting cancels what waits and drops what comes late', async () => {
     assert.equal(fs.existsSync(`${DIR}/coach/${uid}.json`), false, `${uid} has nothing on the server`);
     assert.equal(jobs.busy(uid), false);
   }
-  assert.equal(cfg.load().log.filter(e => e.uid === 'u-late1' && e.outcome === 'cancelled').length, 1);
+  assert.equal(cfg.load().log.filter(e => e.uid === null && e.outcome === 'cancelled').length, 1, 'counted, without saying whose it was');
+  assert.equal(cfg.load().log.filter(e => e.uid === 'u-late1').length, 0);
   assert.equal(cfg.load().log.filter(e => e.uid === 'u-queued').length, 0);
   jobs.enqueue('u-queued', { kind: 'review' });              // and it can start again
   await settle('u-queued');

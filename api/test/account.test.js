@@ -1,6 +1,7 @@
 /* Deleting an account: nothing of the person stays, and nothing of anybody else is touched. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -143,7 +144,68 @@ test('deleting that stopped halfway can be repeated', t => {
   assert.deepEqual(where(clientA.id), []);
 });
 
+test('notes about missed workouts go on in the same object, which their service holds', t => {
+  const { db, accounts } = filled(t), held = db.missedTold;
+  accounts.remove(trainerA.id);
+  assert.equal(db.missedTold, held);
+  assert.deepEqual(held, {});
+});
+
+test('when the member file cannot be saved, they are still a member and can try again', t => {
+  const { db, dir, accounts, where } = filled(t), before = structuredClone(db);
+  fs.renameSync(path.join(dir, 'db.json'), path.join(dir, 'aside')); fs.mkdirSync(path.join(dir, 'db.json'));      // cannot be written now
+  assert.throws(() => accounts.remove(trainerA.id), /EISDIR/);
+  assert.equal(db.missedTold[trainerA.id], before.missedTold[trainerA.id]);
+  assert.throws(() => accounts.remove(clientA.id), /EISDIR/);
+  assert.deepEqual(db, before);
+  fs.rmdirSync(path.join(dir, 'db.json')); fs.rmSync(path.join(dir, 'aside'));
+  accounts.remove(clientA.id);
+  assert.deepEqual(where(clientA.id), []);
+});
+
+test('unsent workouts of somebody else who used the same browser are not deleted', t => {
+  const { states, accounts } = filled(t), [A, B] = [clientA.id, clientB.id];
+  const w = id => ({ id, d: '2026-09-03', start: 1, end: 2, name: id, entries: [{ id: 'bench', sets: [{ w: 60, r: 5, done: true }] }] });
+  // Sent while the client was signed in, but its version shows that it is of the other.
+  states.keepOldPage(A, 'cookie', { workouts: [w('unsent-1')], routines: [], _rev: states.load(B).rev });
+  // Kept for the other, with one workout of the client and one that is in no profile.
+  states.keepOldPage(B, 'cookie2', { workouts: [states.load(A).state.workouts[0], w('unsent-2')], routines: [] });
+  states.keepOldPage(A, 'cookie3', { workouts: [w('own-unsent')], routines: [], _rev: states.load(A).rev });
+  assert.equal(states.oldPages().length, 3);
+  accounts.remove(A);
+  const left = states.oldPages().map(copy => [copy.user, copy.content.workouts.at(-1).id]).sort();
+  assert.deepEqual(left, [[B, 'unsent-1'], [B, 'unsent-2']]);
+});
+
 /* ---------- from the outside ---------- */
+test('nothing of a client is left in answers that were kept for their trainer', async t => {
+  const dir = tempCoachingData(), expiresAt = Date.now() + 3600e3, admin = testUsers.unlinked;
+  fs.writeFileSync(path.join(dir, 'coach.json'), JSON.stringify({ log: [{ at: AT, uid: clientA.id, kind: 'review', outcome: 'failed', detail: 'SECRET-detail' }, { at: AT, uid: clientB.id, kind: 'review', outcome: 'ready' }] }));
+  const file = path.join(dir, 'db.json'), people = JSON.parse(fs.readFileSync(file, 'utf8'));
+  fs.writeFileSync(file, JSON.stringify({ ...people, invites: [{ code: 'ABC', usedBy: clientA.id, note: 'SECRET-note' }] }));
+  const call = await boot(t, { DATA_DIR: dir, TRAINER_UIDS: trainerA.id, ADMIN_UIDS: admin.id, COACHING_CURRENCIES: '{"INR":2}', COACHING_PAYMENT_HOSTS: 'pay.example.com' });
+  const as = async (user, route, body, method) => {
+    const { status, data } = await call(`/api/${route}`, { cookie: signedSession(user, { expiresAt }), method, body: { mutationId: crypto.randomUUID(), ...body } });
+    assert.ok(status < 300, `${route}: ${status} ${JSON.stringify(data)}`);
+    return data.data ?? data;
+  };
+  await as(trainerA, 'coaching/profile', { expectedVersion: 0, displayName: 'Coach', businessTimeZone: 'UTC', whatsAppNumber: '+4915100000001' }, 'PUT');
+  const invitation = await as(trainerA, 'coaching/invitations', { clientName: 'SECRET-first' });
+  const { id: relationshipId } = await as(clientA, 'coaching/invitations/accept', { token: invitation.token, consentVersion: 1, confirmSharing: true });
+  await as(trainerA, 'coaching/invitations/name', { invitationId: invitation.id, clientName: 'SECRET-name' });
+  await as(clientA, 'coaching/contact/preference', { relationshipId, expectedVersion: 0, enabled: true, whatsAppNumber: '+4915112345678' });
+  await as(trainerA, 'coaching/contact/confirm', { relationshipId, expectedVersion: 1, confirmedSent: true, scheduledDate: '2026-12-28' });
+  const checkIn = await as(clientA, 'coaching/check-ins', { relationshipId, expectedVersion: 0, weekStart: '2026-09-07', adherence: 'all', notes: 'SECRET-notes' }, 'PUT');
+  await as(trainerA, 'coaching/check-ins/response', { checkInId: checkIn.id, expectedVersion: 0, reviewedCheckInVersion: 1, text: 'SECRET-reply' }, 'PUT');
+  const everything = () => fs.readdirSync(dir, { recursive: true }).filter(name => fs.statSync(path.join(dir, name)).isFile())
+    .map(name => fs.readFileSync(path.join(dir, name), 'latin1')).join('\n');
+  assert.match(everything(), /4915112345678/);
+  await as(admin, 'admin/user/delete', { id: clientA.id, name: clientA.name });
+  assert.deepEqual([...new Set(everything().match(/SECRET-\w+|4915112345678/g) || [])], []);
+  assert.ok(!everything().includes(clientA.id));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'coach.json'), 'utf8')).log.length, 2, 'the daily limit still counts the job');
+});
+
 const OPERATOR = { OPERATOR_NAME: 'Test <Operator>', OPERATOR_EMAIL: 'help@example.com' };
 const confirm = async (call, cookie, device) => {
   const { data } = await call('/api/account/delete/options', { cookie, body: {} });

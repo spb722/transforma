@@ -58,6 +58,7 @@ export function clearUser(uid) {
   if (job) job.cancelled = true;
   if (waiting >= 0) { queue.splice(waiting, 1); inflight.delete(uid); }
   try { fs.unlinkSync(userFile(uid)); } catch { /* nothing to clear */ }
+  cfgStore.forgetInLog(uid);
 }
 
 export function readState(uid) {
@@ -192,7 +193,7 @@ function finish(job, result) {
   if (job.cancelled) result = { outcome: 'cancelled' };
   else record(job, result);
   cfgStore.logJob({
-    at: new Date().toISOString(), uid: job.uid, kind: job.kind, trigger: job.trigger,
+    at: new Date().toISOString(), uid: job.cancelled ? null : job.uid, kind: job.kind, trigger: job.trigger,
     outcome: result.outcome, errorClass: result.errorClass || null,
     ms: Date.now() - job.startedAt, detail: result.detail || null
   });

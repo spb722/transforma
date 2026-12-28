@@ -49,7 +49,7 @@ ${list([
 <h2>How long we keep it</h2>
 ${list([
     'Your data stays until you delete it or your account.',
-    'When you change something on two devices at once, or replace everything, the earlier version is kept for up to 30 days so that nothing is lost by mistake.',
+    'When you change or delete a workout, a weight or a plan, the earlier version is kept for up to 30 days, so that nothing is lost by mistake. If you delete your account, these versions are deleted right away.',
     'Before each update we make a safety copy of the whole server. The ten newest are kept, and each update removes the oldest. Something you delete can stay in such a copy until then. We use them only if the live data is lost.'
   ])}
 
@@ -147,6 +147,7 @@ ${list([
     '<b>Payments, without your name:</b> if a trainer noted fees for you, the amounts, dates and status stay under a random number, until the trainer deletes their account.',
     '<b>If you are a trainer:</b> your clients keep their own workouts, the plans and answers you gave them, and their payments. Your name and contact data are removed there.',
     '<b>Safety copies</b> of the server, until newer ones have replaced them. The ten newest are kept, and one is made before each update.',
+    '<b>If you shared a browser with somebody else:</b> a safety copy of an old page that also holds workouts which may be theirs, for up to 30 days.',
     '<b>Copies on your other devices</b>, until you sign out there or remove the app. Your passkey stays in your phone or password manager until you remove it there.'
   ])}
 <p>You can also delete single workouts, weights and plans in the app, or everything you logged with Settings → Reset everything, and keep your account.</p>`;
