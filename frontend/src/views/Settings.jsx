@@ -19,6 +19,7 @@ import { exportFile } from '../lib/export-file.js'
 import { partFor } from '../lib/backup.js'
 import { isBackup } from '../store/shape.js'
 import Icon from '../components/Icon.jsx'
+import { LegalLinks } from '../components/Agreement.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
@@ -135,6 +136,7 @@ export default function Settings() {
         {user.admin && <Row icon="wrench" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
         <Row icon="signOut" iconTint="var(--red)" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: () => leave() })} />
         <Row icon="shield" iconTint="var(--red)" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
+        <Row icon="trash" iconTint="var(--red)" title={t('Delete my account')} danger onClick={() => nav('/delete-account')} />
       </> : webauthnOK() ? <>
         <Row icon="sparkles" iconTint="var(--acc)" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
         <Row icon="person" iconTint="var(--blue)" title={t('Sign in with passkey')} accessory="chevron" onClick={signInAgain} />
@@ -264,6 +266,7 @@ export default function Settings() {
         subtitle={t('to install transforma as a full-screen app.') + ' ' + (user ? t('Your data syncs with your profile — sign in anywhere to see it.') : t('Guest data stays on this device — export a backup now and then!'))} />
     </Section>}
 
+    {config?.terms && <LegalLinks center />}
     <div className="dim small" style={{ textAlign: 'center', marginTop: 4, lineHeight: 1.6 }}>
       transforma · {t('free & open source (AGPL v3)')}<br />
       <a href="https://github.com/spb722/transforma" target="_blank" rel="noopener">source code</a> · exercise data: hasaneyldrm/exercises-dataset (CC)

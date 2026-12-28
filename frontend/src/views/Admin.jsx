@@ -42,6 +42,28 @@ function changeTrainer(u, trainer, done) {
   })
 }
 
+// For somebody who lost their passkey and asks for it. Members with one do this themselves in Settings.
+function DeleteUser({ u, done, close }) {
+  const [name, setName] = useState(''), [busy, setBusy] = useState(false)
+  const toast = useUI(s => s.toast)
+  const go = event => {
+    event.preventDefault()
+    if (busy) return
+    setBusy(true)
+    api('/api/admin/user/delete', { method: 'POST', body: JSON.stringify({ id: u.id, name }) })
+      .then(() => { toast('Account deleted'); close(); done() }).catch(e => { toast(e.message); setBusy(false) })
+  }
+  return <form onSubmit={go}>
+    <h3>Delete this account?</h3>
+    <div className="muted small" style={{ marginBottom: 14, lineHeight: 1.5 }}>All data of <b>{u.name}</b> is deleted right away{u.trainer ? `, and coaching ends for ${clientCount(u.clients)}` : ''}. It cannot be undone. Check first that the request really comes from them.</div>
+    <TextField aria-label="Type the name to confirm" placeholder="Type the name to confirm" value={name} onChange={e => setName(e.target.value)} autoComplete="off" />
+    <div style={{ height: 12 }} />
+    <Button type="submit" variant="danger" disabled={busy || name !== u.name}>Delete account</Button>
+    <Button type="button" variant="ghost" className="dim" onClick={close}>Cancel</Button>
+  </form>
+}
+const deleteSheet = (u, done) => useUI.getState().openSheet(close => <DeleteUser u={u} done={done} close={close} />)
+
 function UserDetail({ id, onChanged, close }) {
   const [d, setD] = useState(null)
   const toast = useUI(s => s.toast)
@@ -76,6 +98,7 @@ function UserDetail({ id, onChanged, close }) {
       onClick={() => u.disabled ? setDisabled(false)
         : confirmSheet({ title: 'Disable ' + u.name + '?', message: 'They are signed out everywhere and can no longer sync or log in until re-enabled.', confirmText: 'Disable', danger: true, onConfirm: () => setDisabled(true) })}>
       {u.disabled ? 'Enable account' : 'Disable account'}</button>}
+    {!u.admin && <button className="btn ghost dim" onClick={() => deleteSheet(u, () => { onChanged(); close() })}>Delete account…</button>}
     <h4 className="sec">Workout history</h4>
     {d.workouts.length ? <div className="list" style={{ gap: 0 }}>
       {d.workouts.slice(0, 60).map(w => <div key={w.id} className="row between" style={{ padding: '9px 2px', borderBottom: '1px solid var(--sep)' }}>

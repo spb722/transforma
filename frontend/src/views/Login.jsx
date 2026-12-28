@@ -7,6 +7,7 @@ import { DEMO, REPO } from '../lib/demo.js'
 import { useState, useRef, useEffect } from 'react'
 import Icon from '../components/Icon.jsx'
 import { Button } from '../components/ui.jsx'
+import { AgreeBox, LegalLinks } from '../components/Agreement.jsx'
 import { guestSheet } from '../sheets.jsx'
 import { joinIntent } from '../lib/coaching/join.js'
 
@@ -28,12 +29,13 @@ export function RegisterSheet({ close }) {
   const [name, setName] = useState('')
   const [code, setCode] = useState('')
   const [inviteOnly, setInviteOnly] = useState(false)
+  const [terms, setTerms] = useState(() => useStore.getState().config?.terms), [agreed, setAgreed] = useState(false)
   const [error, setError] = useState(null)   // { text, field? } — field is the box to correct
   const [busy, setBusy] = useState(false)
   const coachingToken = joinIntent()
   const ref = useRef(null)
   useEffect(() => { setTimeout(() => ref.current?.focus(), 250) }, [])
-  useEffect(() => { api('/api/config').then(c => setInviteOnly(!!c.invite_only)).catch(() => {}) }, [])
+  useEffect(() => { api('/api/config').then(c => { setInviteOnly(!!c.invite_only); setTerms(c.terms) }).catch(() => {}) }, [])
   const fail = (text, field) => { setError({ text, field }); if (field) document.getElementById(field)?.focus() }
   const go = async event => {
     event.preventDefault()
@@ -41,9 +43,10 @@ export function RegisterSheet({ close }) {
     const n = name.trim()
     if (!n) return fail(t('Enter a name'), 'reg-name')
     if (inviteOnly && !code.trim() && !coachingToken) return fail(t('An invite code is required'), 'reg-code')
+    if (terms && !agreed) return fail(null, 'agree-box')
     setError(null); setBusy(true)
     try {
-      const u = await passkeyRegister(n, code.trim(), coachingToken)
+      const u = await passkeyRegister(n, code.trim(), coachingToken, agreed ? terms : undefined)
       setUser(u, { created: true }); close()
       if (hasData(useStore.getState().S)) { await sync(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
       else { await sync(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
@@ -68,6 +71,7 @@ export function RegisterSheet({ close }) {
     {inviteOnly && coachingToken && <div className="card small muted" style={{ marginTop: 10, textAlign: 'left' }}>
       {t('This coaching invitation lets you create your account. You do not need a separate signup code.')}
     </div>}
+    {terms && <AgreeBox checked={agreed} onChange={v => { setAgreed(v); setError(null) }} error={error?.field === 'agree-box'} />}
     <div style={{ height: 12 }} />
     <Button type="submit" variant="primary" disabled={busy}>{t('Create passkey')}</Button>
     {error && !error.field && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 10 }}>{error.text}</div>}
@@ -75,7 +79,7 @@ export function RegisterSheet({ close }) {
 }
 
 export default function Login({ embedded = false, allowGuest = true }) {
-  const { setGuest, workKept } = useStore()
+  const { setGuest, workKept, config } = useStore()
   const [error, setError] = useState('')
   const tryIt = async () => {
     setError('')
@@ -117,6 +121,7 @@ export default function Login({ embedded = false, allowGuest = true }) {
       </> : <div className="card small muted" style={{ textAlign: 'left' }}>{t("This browser doesn't support passkeys — you can still use transforma locally on this device.")}</div>}
       {allowGuest && <Button variant="ghost" className="dim" onClick={() => setGuest(true)}>{t('Continue without account')}</Button>}
       <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>{t('A passkey lets you sign in with {0} instead of a password.', BIO)}<br />{t('Each profile keeps its own plan, workouts & body weight.')}</div>
+      {config?.terms && <LegalLinks center />}
     </div>
   )
 }
