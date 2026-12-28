@@ -4,13 +4,12 @@ import { Button } from '../ui.jsx'
 import Icon from '../Icon.jsx'
 import ExerciseCatalogPicker from '../ExerciseCatalogPicker.jsx'
 import { isCardio } from '../../lib/exercises.js'
-import { exerciseSummary, freeWeekday, resizeSets } from '../../lib/coaching/plan-edit.js'
+import { exerciseSummary, freeWeekday } from '../../lib/coaching/plan-edit.js'
+import SetTargets, { Amount } from './SetTargets.jsx'
 import { confirmSheet } from '../../sheets.jsx'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const targetFor = mode => mode === 'time' ? { seconds: 45, weight: 0 } : mode === 'cardio' ? { minutes: 20, speed: 0 } : { reps: 8, weight: 0 }
-const columnsFor = (mode, unit) => mode === 'cardio' ? [{ field: 'minutes', title: 'Minutes', step: '0.5' }, { field: 'speed', title: 'Speed (km/h)', step: '0.5' }]
-  : [mode === 'time' ? { field: 'seconds', title: 'Seconds' } : { field: 'reps', title: 'Reps' }, { field: 'weight', title: `Weight (${unit})`, step: '0.5' }]
 const newExercise = () => ({ entryId: crypto.randomUUID(), exerciseId: crypto.randomUUID(), name: 'New exercise', mode: 'reps', sets: [targetFor('reps')], restSec: 90, notes: '', custom: { muscle: '', equipment: '' } })
 const catalogExercise = exercise => ({ entryId: crypto.randomUUID(), exerciseId: exercise.id, name: exercise.n, mode: isCardio(exercise) ? 'cardio' : 'reps', sets: [targetFor(isCardio(exercise) ? 'cardio' : 'reps')], restSec: 90, notes: '' })
 const newDay = days => ({ id: crypto.randomUUID(), name: `Day ${days.length + 1}`, weekdays: freeWeekday(days), exercises: [] })
@@ -75,10 +74,6 @@ export default function WorkoutPlanEditor({ value, onChange, onNotice = () => {}
     else confirmSheet({ title: `Change all weights to ${unit}?`, message: `Every weight in this plan is converted, for example 20 ${value.unit} becomes ${Math.round(20 * factor * 2) / 2} ${unit}.`, confirmText: `Convert to ${unit}`, cancelText: `Keep ${value.unit}`, onConfirm: convert })
   }
   const removeDay = day => confirmSheet({ title: `Remove "${day.name}"?`, message: `This workout and its ${day.exercises.length} exercise${day.exercises.length === 1 ? '' : 's'} are removed from the plan.`, confirmText: 'Remove', danger: true, onConfirm: () => { update(['days'], value.days.filter(item => item.id !== day.id)); onNotice('Training day removed from draft') } })
-  const setTarget = (dayIndex, exerciseIndex, setIndex, field, raw) => {
-    const exercise = value.days[dayIndex].exercises[exerciseIndex]
-    updateExercise(dayIndex, exerciseIndex, { sets: exercise.sets.map((set, index) => index === setIndex ? { ...set, [field]: Math.max(0, Number(raw) || 0) } : set) })
-  }
 
   return <div className="coaching-editor workout-editor" ref={root}>
     {!singleDay && <label><span>Plan name</span><input data-name value={value.name} onChange={event => update(['name'], event.target.value)} /></label>}
@@ -102,8 +97,6 @@ export default function WorkoutPlanEditor({ value, onChange, onNotice = () => {}
           const name = exercise.name.trim() || 'Unnamed exercise'
           const unnamed = !exercise.name.trim()
           const change = changes => updateExercise(dayIndex, exerciseIndex, changes)
-          const resize = count => change({ sets: resizeSets(exercise.sets, count, targetFor(exercise.mode)) })
-          const columns = columnsFor(exercise.mode, value.unit)
           return <div className="plan-exercise" key={exercise.entryId} data-exercise={key}>
             <button type="button" className="plan-exercise-row" aria-expanded={open} onClick={() => toggle(key, !open)}>
               <span><strong>{name}</strong><small>{exerciseSummary(exercise, value.unit)}</small>{unnamed && <small className="plan-exercise-problem">Needs a name</small>}</span>
@@ -115,20 +108,9 @@ export default function WorkoutPlanEditor({ value, onChange, onNotice = () => {}
                 <label><span>Muscle / type</span><input value={exercise.custom.muscle || ''} onChange={event => change({ custom: { ...exercise.custom, muscle: event.target.value } })} /></label>
                 <label><span>Equipment</span><input value={exercise.custom.equipment || ''} onChange={event => change({ custom: { ...exercise.custom, equipment: event.target.value } })} /></label>
               </>}
-              <div className="plan-sets wide">
-                <div className="plan-sets-count" role="group" aria-label={`Sets of ${name}`}>
-                  <span>Sets</span>
-                  <button type="button" aria-label={`Fewer sets of ${name}`} disabled={exercise.sets.length <= 1} onClick={() => resize(exercise.sets.length - 1)}><Icon name="minus" /></button>
-                  <strong aria-live="polite">{exercise.sets.length}</strong>
-                  <button type="button" aria-label={`More sets of ${name}`} disabled={exercise.sets.length >= 20} onClick={() => resize(exercise.sets.length + 1)}><Icon name="plus" /></button>
-                </div>
-                <div className="plan-set plan-set-titles" aria-hidden="true"><span />{columns.map(column => <span key={column.field}>{column.title}</span>)}</div>
-                {exercise.sets.map((set, setIndex) => <div className="plan-set" key={setIndex}>
-                  <strong>Set {setIndex + 1}</strong>
-                  {columns.map(({ field, step }) => <input key={field} type="number" min="0" step={step} aria-label={`Set ${setIndex + 1} ${field}`} value={set[field] || 0} onChange={event => setTarget(dayIndex, exerciseIndex, setIndex, field, event.target.value)} />)}
-                </div>)}
-              </div>
-              <label><span>Rest between sets (sec)</span><input type="number" min="0" value={exercise.restSec || 0} onChange={event => change({ restSec: Math.max(0, Number(event.target.value) || 0) })} /></label>
+              {/* Another kind of measuring starts anew. */}
+              <SetTargets key={exercise.mode} name={name} mode={exercise.mode} unit={value.unit} sets={exercise.sets} fallback={targetFor(exercise.mode)} onChange={sets => change({ sets })} />
+              <div className="wide"><Amount label="Rest between sets (sec)" value={Number(exercise.restSec) || 0} step={15} quick={[30, 60, 90, 120, 180]} onChange={restSec => change({ restSec })} /></div>
               <label><span>Measure by</span><select value={exercise.mode} onChange={event => changeMode(dayIndex, exerciseIndex, event.target.value)}><option value="reps">Reps</option><option value="time">Time (seconds)</option><option value="cardio">Cardio (minutes)</option></select></label>
               <label className="wide"><span>Notes the client will see</span><textarea rows="2" value={exercise.notes || ''} onChange={event => change({ notes: event.target.value })} /></label>
               <div className="plan-exercise-tools wide">
