@@ -7,7 +7,10 @@ import net from 'node:net';
 import path from 'node:path';
 
 const listen = net.Server.prototype.listen;
-net.Server.prototype.listen = function (port, ...rest) { return listen.call(this, port, '127.0.0.1', ...rest); };
+net.Server.prototype.listen = function (port, ...rest) {
+  this.once('listening', () => real.write(process.env.PORT_FILE, String(this.address().port)));
+  return listen.call(this, port, '127.0.0.1', ...rest);
+};
 
 const real = { open: fs.openSync, write: fs.writeFileSync, sync: fs.fsyncSync, rename: fs.renameSync, close: fs.closeSync };
 const files = new Map();

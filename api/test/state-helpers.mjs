@@ -1,7 +1,6 @@
 /* The real server on throwaway data, and small devices that talk to it. docs/SYNC.md */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -17,9 +16,6 @@ import { tempCoachingData } from './coaching-helpers.mjs';
 const TEST = path.dirname(fileURLToPath(import.meta.url));
 export const API = path.resolve(TEST, '..');
 const SECRET = 'c'.repeat(64);
-const freePort = () => new Promise(resolve => {
-  const probe = net.createServer().listen(0, '127.0.0.1', () => { const { port } = probe.address(); probe.close(() => resolve(port)); });
-});
 export const newOp = () => crypto.randomBytes(18).toString('base64url');
 export const unzip = blob => (blob ? JSON.parse(zlib.gunzipSync(blob)) : null);
 
@@ -27,8 +23,8 @@ export async function startServer(t, { users = ['ana', 'ben'], code = API, env: 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'transforma-state-'));
   fs.writeFileSync(path.join(dir, 'secret'), SECRET);
   fs.writeFileSync(path.join(dir, 'db.json'), JSON.stringify({ users: [...users.map(id => ({ id, name: id })), { id: 'boss', name: 'boss', admin: true }], creds: [], subs: [], invites: [] }));
-  const faultFile = path.join(dir, 'fault');
-  const env = { PATH: process.env.PATH, HOME: dir, DATA_DIR: dir, FAULT_FILE: faultFile, ORIGIN: 'http://localhost:8080', ...more };
+  const faultFile = path.join(dir, 'fault'), portFile = path.join(dir, 'port');
+  const env = { PATH: process.env.PATH, HOME: dir, DATA_DIR: dir, FAULT_FILE: faultFile, PORT: '0', PORT_FILE: portFile, ORIGIN: 'http://localhost:8080', ...more };
   const started = Date.now();
   let child, exited, log = '';
   const server = {
@@ -40,13 +36,15 @@ export async function startServer(t, { users = ['ana', 'ben'], code = API, env: 
     fault: text => (text ? fs.writeFileSync(faultFile, text) : fs.rmSync(faultFile, { force: true })),
     gone: () => exited,
     async start(from = code) {
-      server.port = await freePort();
-      child = spawn(process.execPath, ['--import', path.join(TEST, 'state-faults.mjs'), 'server.js'], { cwd: from, env: { ...env, PORT: String(server.port) } });
+      // The system gives the port, and the server says which: one that is looked up first can be taken by the
+      // server of another test, which answers as well but does not know these people.
+      fs.rmSync(portFile, { force: true });
+      child = spawn(process.execPath, ['--import', path.join(TEST, 'state-faults.mjs'), 'server.js'], { cwd: from, env });
       child.stdout.on('data', d => { log += d; });
       child.stderr.on('data', d => { log += d; });
       exited = new Promise(resolve => child.once('exit', resolve));
       for (let i = 0; ; i++) {
-        try { if ((await fetch(`http://127.0.0.1:${server.port}/api/health`)).ok) return; }
+        try { server.port = +fs.readFileSync(portFile, 'utf8'); if ((await fetch(`http://127.0.0.1:${server.port}/api/health`)).ok) return; }
         catch (error) { if (i > 200) throw new Error(`no server: ${log}`, { cause: error }); }
         await new Promise(r => setTimeout(r, 25));
       }
@@ -59,6 +57,7 @@ export async function startServer(t, { users = ['ana', 'ben'], code = API, env: 
       return `gymsid=${payload}.${crypto.createHmac('sha256', SECRET).update(payload).digest('base64url')}`;
     },
     async call(user, method = 'GET', body, route = '/api/data', cookie = user && server.cookie(user), headers = {}) {
+      if (child.exitCode !== null || child.signalCode) throw new Error('the server is gone');     // its port can be somebody else's by now
       const res = await fetch(`http://127.0.0.1:${server.port}${route}`, {
         method, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
         headers: { 'content-type': 'application/json', ...(cookie ? { cookie } : {}), ...headers }
