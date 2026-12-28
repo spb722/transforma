@@ -17,7 +17,8 @@ import { POLICIES } from './progression.js'
 import { t } from './i18n.js'
 
 // Bumping this re-prompts everyone: it means what we share, or who we share it with, changed.
-export const CONSENT_VERSION = 1
+// 2: the notes about a workout are named, and the consent says which provider it was given for. The phone app has the same.
+export const CONSENT_VERSION = 2
 
 // Bounds. The whole state has to stay inside the server's 5 MB body limit, and a Coach log
 // that grows forever is exactly the kind of thing that eats it invisibly. Worst case here is
@@ -42,7 +43,11 @@ const coachOf = s => (s.coach = s.coach || emptyCoach())
 // choice. The mobile build stays out — there is no server there to fake anything with.
 export const coachAvailable = (config, user, { demo, mobile } = {}) =>
   mobile ? false : demo ? true : !!(config?.coach?.enabled && user)
-export const hasConsent = S => !!S?.coach?.consent?.agreedAt && S.coach.consent.version === CONSENT_VERSION
+// Given for one text and one AI provider. For anything else it is asked for again. (The demo has no provider.)
+export function hasConsent(S, config) {
+  const given = S?.coach?.consent
+  return !!given?.agreedAt && given.version >= CONSENT_VERSION && given.provider === config?.coach?.provider
+}
 
 /* ============================ plan fingerprint ============================ */
 
