@@ -45,6 +45,8 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     if (!result.replay) notify(clientOf().client_id, news);
     return result.data;
   };
+  const about = row => ({ name: (store.identities.findUser(row.client_id)?.name || 'Client').slice(0, 60), client: row.id });
+  const ofSession = sessionId => store.db.prepare('SELECT r.*,s.state AS session_state FROM assigned_sessions s JOIN client_relationships r ON r.id=s.relationship_id WHERE s.id=?').get(sessionId);
   return {
     'GET /api/coaching/bootstrap': ({ user }) => workspaces.bootstrap(requireUser(user)),
     'PUT /api/coaching/profile': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds); return mutate(user,body,'profile.save',()=>profiles.save(user.id,body),()=>config.trainerIds.has(user.id)); },
@@ -88,13 +90,33 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'POST /api/coaching/occurrences/cancel': ({ user, body }) => { user=requireUser(user);return announce(user,body,'occurrence.cancel',()=>occurrences.cancel(user,body.occurrenceId,body.expectedVersion),currentOccurrenceReplay(user,body.occurrenceId),()=>occurrenceRelationship(user,body.occurrenceId),'changed'); },
     'POST /api/coaching/occurrences/restore': ({ user, body }) => { user=requireUser(user);return announce(user,body,'occurrence.restore',()=>occurrences.restore(user,body.occurrenceId,body.expectedVersion,body.scheduledDate),currentOccurrenceReplay(user,body.occurrenceId),()=>occurrenceRelationship(user,body.occurrenceId),'changed'); },
     'POST /api/coaching/sessions/start': ({ user, body }) => sessions.start(requireUser(user),body),
-    'PUT /api/coaching/sessions/result': ({ user, body }) => sessions.finish(requireUser(user),body),
+    'PUT /api/coaching/sessions/result': ({ user, body }) => {
+      user = requireUser(user);
+      const before = typeof body.sessionId === 'string' ? ofSession(body.sessionId) : null, saved = sessions.finish(user, body);
+      // News only the first time, and not after coaching has ended: a phone may send its result late.
+      if (before?.session_state === 'started' && saved.state === 'finished' && before.status === 'active') {
+        const { completedSets, targetSets } = saved.summary, { dayName, planName } = saved.prescriptionSnapshot;
+        notify(before.trainer_id, 'finished', { ...about(before), workout: dayName || planName || 'Workout', done: Math.min(completedSets, targetSets), target: targetSets });
+      }
+      return saved;
+    },
     'GET /api/coaching/sessions/feedback': ({ user, url }) => sessionFeedback.get(requireUser(user),url.searchParams.get('sessionId')),
     'PUT /api/coaching/sessions/feedback': ({ user, body }) => sessionFeedback.save(requireUser(user),body.sessionId,body),
-    'POST /api/coaching/sessions/feedback/review': ({ user, body }) => sessionFeedback.review(requireUser(user),body.sessionId,body),
+    'POST /api/coaching/sessions/feedback/review': ({ user, body }) => {
+      user = requireUser(user);
+      const before = sessionFeedback.get(user, body.sessionId), saved = sessionFeedback.review(user, body.sessionId, body);
+      if (saved.version > before.version && saved.response) notify(ofSession(body.sessionId).client_id, 'feedback');
+      return saved;
+    },
     'GET /api/coaching/sessions': ({ user, url }) => sessions.list(requireUser(user),url.searchParams.get('relationshipId')),
     'GET /api/coaching/check-ins': ({ user, url }) => checkIns.list(requireUser(user), url.searchParams.get('relationshipId')),
-    'PUT /api/coaching/check-ins': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'check-in.save',()=>checkIns.save(user,body),()=>relationship(user,body.relationshipId,'write-client')); },
+    'PUT /api/coaching/check-ins': ({ user, body }) => {
+      user = requireUser(user);
+      const own = () => relationship(user, body.relationshipId, 'write-client');
+      const { data, replay } = withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'check-in.save', request: body, authorizeReplay: own }, () => checkIns.save(user, body));
+      if (!replay && data.version === 1) { const row = own(); notify(row.trainer_id, 'checkin', about(row)); }      // a correction is not news
+      return data;
+    },
     'PUT /api/coaching/check-ins/response': ({ user, body }) => { user=requireUser(user);const own=()=>checkInRelationship(user,body.checkInId);return announce(user,body,'check-in.respond',()=>checkIns.respond(user,body),own,own,'reply'); },
     'GET /api/coaching/progress': ({ user, url }) => {
       const weeks = url.searchParams.get('weeks');

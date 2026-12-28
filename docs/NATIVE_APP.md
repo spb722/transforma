@@ -38,7 +38,8 @@ echo 'AB:CD:...' | tr -d ':' | xxd -r -p | openssl base64 -A | tr '+/' '-_' | tr
 
 ## Android: notifications
 
-The app hears from the server when the trainer sends something. Google's Firebase delivers it, for free.
+The app hears from the server when the trainer sends something, or when a client joins, finishes a workout, sends a check-in
+or misses workouts. Google's Firebase delivers it, for free.
 
 1. In the Firebase console, make a project and add an Android app with the app's package name.
 2. `google-services.json` goes into the app when it is built.
@@ -46,8 +47,9 @@ The app hears from the server when the trainer sends something. Google's Firebas
    `data/firebase-key.json`, readable only by its owner, and never into git.
 4. Set `FIREBASE_KEY_FILE=/data/firebase-key.json` in `.env` and start the API again.
 
-Without the setting nothing is sent. If the file cannot be used, the log says so and the rest goes on. The message says
-only that something changed, because it passes through Google and is shown on a locked phone. `GET /api/config` has
+Without the setting nothing is sent. If the file cannot be used, the log says so and the rest goes on. A client's
+message says only that something changed, because it passes through Google and is shown on a locked phone. A trainer's has
+the client's name, and the name of a finished workout with its number of sets. `GET /api/config` has
 `phoneNews: true` when it is on.
 
 | Request | What it does |

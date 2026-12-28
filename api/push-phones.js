@@ -1,7 +1,7 @@
 /* Notifications for the phone app, through Firebase (docs/NATIVE_APP.md). Without a key nothing is sent. */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { PHONE_WORDS } from './phone-words.js';
+import { newsText, PHONE_WORDS } from './phone-words.js';
 
 const SIGN_IN = 'https://oauth2.googleapis.com/token', SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 const LIMIT_MS = 10_000, MOST = 10, HOUR = 3600;
@@ -63,18 +63,18 @@ export function phoneService({ db, save, key, fetch = globalThis.fetch, now = Da
     remove: (userId, token) => drop(phone => phone.userId === userId && phone.token === token),
     removeAll: userId => drop(phone => phone.userId === userId),
     has: userId => db.phones.some(phone => phone.userId === userId),
-    /** message: a text that is ready, for the trainer. `to` lets the app see that a tap is meant for somebody else. */
-    async send(userId, news, message) {
+    /** details: see newsText. `to` lets the app see that a tap is meant for somebody else, `client` which client it is about. */
+    async send(userId, news, details) {
       const phones = db.phones.filter(phone => phone.userId === userId);
       if (!key || !phones.length) return;
       const bearer = await permission();
       await Promise.all(phones.map(async ({ token, lang }) => {
-        const words = PHONE_WORDS[lang], tag = message ? `${news}-${crypto.randomUUID()}` : news;
+        const { title, body: text, tag } = newsText(lang, news, details);
         try {
           const { status, body } = await ask(`https://fcm.googleapis.com/v1/projects/${key.project_id}/messages:send`, {
             headers: { authorization: `Bearer ${bearer}`, 'content-type': 'application/json' },
             body: JSON.stringify({ message: {
-              token, notification: { title: message ? words.client : words.title, body: message || words[news] }, data: { news, to: userId },
+              token, notification: { title, body: text }, data: { news, to: userId, ...(details?.client && { client: details.client }) },
               android: { priority: 'HIGH', ttl: '259200s', notification: { channel_id: 'trainer', tag } }
             } })
           });

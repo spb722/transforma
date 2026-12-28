@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { phoneService, readPhoneKey } from '../push-phones.js';
-import { PHONE_WORDS } from '../phone-words.js';
+import { newsText, PHONE_WORDS } from '../phone-words.js';
 import { tempCoachingData, testUsers } from './coaching-helpers.mjs';
 import { boot, until } from './push-server.mjs';
 
@@ -40,6 +40,19 @@ test('each person who joins gets an alert of their own', async () => {
   await f.phones.send('tina', 'joined', 'Ann joined your coaching.'); await f.phones.send('tina', 'joined', 'Bob joined your coaching.');
   assert.deepEqual(f.sent.map(one => [one.notification.title, one.notification.body]), [['Nuevo cliente', 'Ann joined your coaching.'], ['Nuevo cliente', 'Bob joined your coaching.']]);
   assert.notEqual(f.sent[0].android.notification.tag, f.sent[1].android.notification.tag);
+});
+
+test('the trainer reads who it is about, in their language, and a tap knows the client', async () => {
+  const f = setup(), ann = { name: 'Ann', client: 'rel-1' }; f.phones.add('tina', { token: token('t'), lang: 'de' });
+  await f.phones.send('tina', 'finished', { ...ann, workout: 'Push $& {done}', done: 11, target: 12 });
+  await f.phones.send('tina', 'checkin', ann); await f.phones.send('tina', 'missed', { names: 'Ann (2), Ben (1)' });
+  assert.deepEqual(f.sent.map(one => [one.notification.title, one.notification.body, one.android.notification.tag]), [
+    ['Ann', 'Push $& {done} beendet, 11 von 12 Sätzen.', 'finished-rel-1'], ['Ann', 'Der Wochenbericht ist da.', 'checkin-rel-1'], ['Verpasste Trainings', 'Ann (2), Ben (1)', 'missed']]);
+  assert.deepEqual(f.sent.map(one => one.data), [{ news: 'finished', to: 'tina', client: 'rel-1' }, { news: 'checkin', to: 'tina', client: 'rel-1' }, { news: 'missed', to: 'tina' }]);
+});
+
+test('every place in a text is filled, in every language', () => {
+  for (const lang of Object.keys(PHONE_WORDS)) { const { body } = newsText(lang, 'finished', { name: 'Ann', client: 'r', workout: 'Push', done: 11, target: 12 }); for (const part of ['Push', '11', '12']) assert.ok(body.includes(part), lang); assert.ok(!/[{}]/.test(body), lang); }
 });
 
 test('every language has every text', () => {
