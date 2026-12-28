@@ -32,8 +32,9 @@ function shiftIso(value, amount) {
 // has nothing to say it renders nothing at all — and it only polls while Home is on screen.
 function CoachCard({ nav }) {
   const S = useStore(s => s.S)
-  const { job, pending } = useCoachStatus(hasConsent(S))
-  if (!hasConsent(S) || (!job && !pending)) return null
+  const config = useStore(s => s.config)
+  const { job, pending } = useCoachStatus(hasConsent(S, config))
+  if (!hasConsent(S, config) || (!job && !pending)) return null
   const ready = !!pending
   return <div className="card" style={ready ? { borderColor: 'var(--acc)' } : null}>
     <div className="today-row" onClick={() => nav(ready ? '/coach/proposal' : '/coach')}>
@@ -251,7 +252,7 @@ export default function Home() {
         description={t('Make a plan for your week, or start with our ready-made 3-day plan.')}
         action={
           <div style={{ width: '100%', display: 'grid', gap: 8, marginTop: 6 }}>
-            {coachOn && <Button variant="primary" icon="sparkles" onClick={() => nav(hasConsent(S) ? '/coach/intake' : '/coach')}>{t('Let the Coach build it')}</Button>}
+            {coachOn && <Button variant="primary" icon="sparkles" onClick={() => nav(hasConsent(S, config) ? '/coach/intake' : '/coach')}>{t('Let the Coach build it')}</Button>}
             <Button variant={coachOn ? 'plain' : 'primary'} icon="sparkles" onClick={loadStarterPlan}>{t('Load ready-made plan')}</Button>
             <Button onClick={() => nav('/plan')}>{t('Build my own plan')}</Button>
           </div>

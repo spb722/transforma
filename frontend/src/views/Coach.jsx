@@ -27,7 +27,7 @@ const GOALS = ['strength', 'muscle', 'general fitness', 'fat loss', 'endurance']
 // so the promise on screen cannot drift from what actually leaves the box.
 const CATEGORY_TEXT = {
   plan: ['Your plan', 'Routines, exercises, sets and reps, your weekly schedule and progression settings.'],
-  training: ['Your logged training', 'Sets you logged in the review window — weights, reps, times, effort ratings and how long sessions took.'],
+  training: ['Your logged training', 'Sets you logged in the review window — weights, reps, times, effort ratings and how long sessions took.', 'Also how each workout felt, and the note you wrote about it.'],
   bodyweight: ['Body weight', 'Weigh-ins from the same window, and your goal weight if you set one.'],
   profile: ['What you tell the Coach', 'Your intake answers, including any limitations or injuries you describe.'],
   prefs: ['A few preferences', 'Your unit, your language and which effort scale you log.']
@@ -49,7 +49,7 @@ export default function Coach() {
   useEffect(() => { if (!coachAvailable(config, user, { demo: DEMO, mobile: MOBILE })) nav('/home', { replace: true }) }, [config, user])
   if (!coachAvailable(config, user, { demo: DEMO, mobile: MOBILE })) return null
 
-  const consented = hasConsent(S)
+  const consented = hasConsent(S, config)
   const coach = S.coach || emptyCoach()
 
   const askReview = async () => {
@@ -154,7 +154,7 @@ function ConsentCard({ onDone }) {
   useEffect(() => { disclosure().then(setInfo).catch(() => {}) }, [])
 
   const agree = () => {
-    update(s => { s.coach = { ...(s.coach || emptyCoach()), consent: { agreedAt: new Date().toISOString(), version: CONSENT_VERSION } } })
+    update(s => { s.coach = { ...(s.coach || emptyCoach()), consent: { agreedAt: new Date().toISOString(), version: CONSENT_VERSION, provider: config?.coach?.provider } } })
     toast(t('The Coach is on'))
     onDone()
   }
@@ -167,10 +167,10 @@ function ConsentCard({ onDone }) {
     </div>
     <div className="sect-b">
       {(info?.categories || Object.keys(CATEGORY_TEXT)).map(k => {
-        const [title, sub] = CATEGORY_TEXT[k] || [k, '']
+        const [title, ...sub] = CATEGORY_TEXT[k] || [k]
         return <div key={k} className="lrow">
           <span className="lrow-i" style={{ '--tint': 'var(--acc)' }}><Icon name="check" /></span>
-          <span className="lrow-m"><span className="lrow-t">{t(title)}</span><span className="lrow-s">{t(sub)}</span></span>
+          <span className="lrow-m"><span className="lrow-t">{t(title)}</span><span className="lrow-s">{sub.map(line => t(line)).join(' ')}</span></span>
         </div>
       })}
     </div>

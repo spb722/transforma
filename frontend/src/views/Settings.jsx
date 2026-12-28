@@ -189,11 +189,11 @@ export default function Settings() {
     </Section>
 
     {!coachPlanActive && coachAvailable(config, user, { demo: DEMO, mobile: MOBILE }) && (
-      <Section title={t('Coach')} footer={hasConsent(S)
+      <Section title={t('Coach')} footer={hasConsent(S, config)
         ? t('The Coach designs and adjusts your plan; it never changes anything without your say-so.')
         : t('An AI coach that can build your plan and adjust it from what you log. Off until you turn it on.')}>
-        <Row icon="sparkles" iconTint="var(--acc)" title={hasConsent(S) ? t('Open the Coach') : t('Meet the Coach')}
-          subtitle={hasConsent(S) ? t('Reviews, plan design, history and controls') : t('See what it would use, then decide')}
+        <Row icon="sparkles" iconTint="var(--acc)" title={hasConsent(S, config) ? t('Open the Coach') : t('Meet the Coach')}
+          subtitle={hasConsent(S, config) ? t('Reviews, plan design, history and controls') : t('See what it would use, then decide')}
           accessory="chevron" onClick={() => nav('/coach')} />
       </Section>
     )}

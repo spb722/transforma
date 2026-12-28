@@ -50,8 +50,14 @@ describe('gating', () => {
   })
   it('treats an older consent version as no consent', () => {
     expect(hasConsent(state())).toBe(true)
-    expect(hasConsent(state({ coach: { consent: { agreedAt: 'x', version: 0 } } }))).toBe(false)
+    expect(hasConsent(state({ coach: { consent: { agreedAt: 'x', version: 1 } } }))).toBe(false)
     expect(hasConsent(state({ coach: {} }))).toBe(false)
+  })
+  it('a consent counts for the provider it was given for, also when the phone app wrote it', () => {
+    const given = provider => state({ coach: { consent: { agreedAt: 'x', version: 2, provider } } }), config = { coach: { provider: 'claude' } }
+    expect(hasConsent(given('claude'), config)).toBe(true)
+    expect(hasConsent(given('codex'), config)).toBe(false)
+    expect(hasConsent(given(undefined), config)).toBe(false)
   })
 })
 
