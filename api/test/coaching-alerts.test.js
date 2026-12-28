@@ -13,7 +13,7 @@ function fixture(overrides = {}) {
   const sent = [];
   const handlers = relationshipHandlers({
     store, config: { trainerIds: new Set([testUsers.trainerA.id]) }, notify: (...news) => sent.push(news),
-    plans: { publish: () => ({ id: 'plan' }) }, checkIns: { respond: () => ({ id: 'reply' }) }, fees: { create: () => ({ id: 'fee' }) }, ...overrides
+    plans: { publish: () => ({ id: 'plan' }) }, occurrences: Object.fromEntries(['create', 'move', 'reset', 'customize', 'cancel', 'restore'].map(name => [name, () => ({ id: 'day', version: 2 })])), checkIns: { respond: () => ({ id: 'reply' }) }, fees: { create: () => ({ id: 'fee' }) }, ...overrides
   });
   const call = (route, body) => handlers[route]({ user: testUsers.trainerA, body: { mutationId: testMutationId(route + JSON.stringify(body)), ...body } });
   return { store, sent, call, handlers };
@@ -26,6 +26,18 @@ test('the client hears about a new plan, diet, reply and fee', () => {
   call('PUT /api/coaching/check-ins/response', { checkInId: 'check' });
   call('POST /api/coaching/fees', { relationshipId: 'rel' });
   assert.deepEqual(sent, ['plan', 'diet', 'reply', 'fee'].map(news => [testUsers.clientA.id, news]));
+  store.close();
+});
+
+test('the client hears about a workout for one day, and about every change of the calendar', () => {
+  const { store, sent, call } = fixture();
+  store.db.prepare("INSERT INTO plan_assignments (id,relationship_id,kind,created_at,updated_at) VALUES ('plan','rel','workout','2026-09-07','2026-09-07')").run();
+  store.db.prepare("INSERT INTO plan_revisions (id,assignment_id,revision_number,content_json,published_by,published_at) VALUES ('rev','plan',1,'{}','trainer','2026-09-07')").run();
+  store.db.prepare(`INSERT INTO workout_occurrences (id,assignment_id,relationship_id,revision_id,recurrence_key,scheduled_date,original_date,prescription_json,is_one_time,created_at,updated_at)
+    VALUES ('day','plan','rel','rev','one-time:day','2026-09-08','2026-09-08','{}',1,'2026-09-07','2026-09-07')`).run();
+  call('POST /api/coaching/occurrences/create', { relationshipId: 'rel' });
+  for (const change of ['move', 'reset', 'customize', 'cancel', 'restore']) call(`POST /api/coaching/occurrences/${change}`, { occurrenceId: 'day' });
+  assert.deepEqual(sent, ['workout', ...Array(5).fill('changed')].map(news => [testUsers.clientA.id, news]));
   store.close();
 });
 
