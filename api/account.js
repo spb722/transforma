@@ -9,10 +9,9 @@ const OF_COACHING = [
   'client_contact_confirmations', 'client_contact_preferences', 'invitations',
   ['check_in_responses', 'check_in_id', 'weekly_check_ins'], 'weekly_check_ins',
   'assigned_sessions', ['occurrence_events', 'occurrence_id', 'workout_occurrences'], 'workout_occurrences',
-  ['plan_revisions', 'assignment_id', 'plan_assignments'], 'plan_assignments'
+  ['plan_revisions', 'assignment_id', 'plan_assignments'], 'plan_assignments', ['fee_events', 'fee_id', 'fees'], 'fees'
 ];
 const NAMELESS = ['contact-confirm'];
-const PAYMENTS = [['fee_events', 'fee_id', 'fees'], 'fees'];
 
 export function accountService({ db, save, store, states, endCoaching, forget = [] }) {
   const sql = store.db, run = (text, ...values) => sql.prepare(text).run(...values);
@@ -35,7 +34,7 @@ export function accountService({ db, save, store, states, endCoaching, forget = 
   }
 
   function removeCoaching(userId) {
-    const ghost = GHOST + crypto.randomBytes(9).toString('base64url'), at = new Date().toISOString();
+    const ghost = GHOST + crypto.randomBytes(9).toString('base64url');
     const own = sql.prepare('SELECT * FROM client_relationships WHERE client_id=?').all(userId);
     const clients = sql.prepare('SELECT * FROM client_relationships WHERE trainer_id=?').all(userId);
     // As if they had ended it themselves: what was planned for their clients is taken back.
@@ -48,17 +47,12 @@ export function accountService({ db, save, store, states, endCoaching, forget = 
     dropReceipts(gone, own.map(row => row.trainer_id));
 
     for (const row of own) {
+      // Fees, too: a trainer cannot open them any more once coaching has ended.
       dropRows(OF_COACHING, row.id);
-      // The trainer may need the amounts and dates. Nobody needs them once the trainer is gone, too.
-      const kept = !row.trainer_id.startsWith(GHOST) && ids('SELECT count(*) FROM fees WHERE relationship_id=?', row.id)[0] > 0;
-      if (!kept) { dropRows(PAYMENTS, row.id); run('DELETE FROM client_relationships WHERE id=?', row.id); continue; }
-      run(`UPDATE client_relationships SET client_id=?, status='ended', ended_at=coalesce(ended_at,?), ended_by=coalesce(ended_by,?), version=version+1 WHERE id=?`, ghost, at, ghost, row.id);
-      run("UPDATE fees SET payment_url='https://' || payment_host || '/' WHERE relationship_id=?", row.id);
-      run('UPDATE fee_events SET reason=NULL WHERE fee_id IN (SELECT id FROM fees WHERE relationship_id=?)', row.id);
+      run('DELETE FROM client_relationships WHERE id=?', row.id);
     }
 
     for (const row of clients) {
-      if (row.client_id.startsWith(GHOST)) { dropRows(PAYMENTS, row.id); run('DELETE FROM client_relationships WHERE id=?', row.id); continue; }
       dropRows(['client_contact_confirmations', 'client_contact_preferences', 'invitations'], row.id);
       run("UPDATE fees SET payment_url='https://' || payment_host || '/' WHERE relationship_id=?", row.id);
     }

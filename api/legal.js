@@ -2,7 +2,7 @@
    /delete-account, for the website and the phone app. They say what this software does. When it
    starts to keep, send or delete something else, change them here, and the version with it: the
    date below is what members agree to, and they are asked again when it is a new one. */
-export const VERSION = '2026-12-28';
+export const VERSION = '2026-12-29';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
@@ -94,7 +94,8 @@ ${list([
     'Trainers work for themselves. They are not our employees, and we do not check their training or certificates. What a trainer advises, promises or charges is between the trainer and the client.',
     'When you accept a trainer’s invitation, you agree that they can see your workout and weight history, plans, feedback, check-ins and fees while coaching is active. Either of you can end it at any time.',
     'Trainers use what they learn about clients only for coaching, keep it to themselves, and follow the law where they work.',
-    'Fees are paid outside Transforma. We take no payments, hold no money and give no refunds. A fee shows as paid when the trainer says so.'
+    'Fees are paid outside Transforma. We take no payments, hold no money and give no refunds. A fee shows as paid when the trainer says so.',
+    'Trainers keep their own records of what they were paid. The fees in Transforma are deleted when the client deletes their account.'
   ])}
 
 <h2>What you may not do</h2>
@@ -138,13 +139,12 @@ const DELETING = ({ mail }) => `
 ${list([
     'Your profile, name and passkey on our server.',
     'All workouts, plans, body weight, notes and settings.',
-    'Coaching: plans your trainer gave you, feedback, check-ins, messages, WhatsApp number and invitations.',
+    'Coaching: plans your trainer gave you, feedback, check-ins, messages, fees and payments, WhatsApp number and invitations.',
     'AI Coach answers, and the addresses for notifications.'
   ])}
 
 <h2>What stays</h2>
 ${list([
-    '<b>Payments, without your name:</b> if a trainer noted fees for you, the amounts, dates and status stay under a random number, until the trainer deletes their account.',
     '<b>If you are a trainer:</b> your clients keep their own workouts, the plans and answers you gave them, and their payments. Your name and contact data are removed there.',
     '<b>Safety copies</b> of the server, until newer ones have replaced them. The ten newest are kept, and one is made before each update.',
     '<b>If you shared a browser with somebody else:</b> a safety copy of an old page that also holds workouts which may be theirs, for up to 30 days.',

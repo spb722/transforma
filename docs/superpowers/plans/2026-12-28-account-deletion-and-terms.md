@@ -8,8 +8,8 @@ the service does with their data before and after they join.
 - **Deleting is confirmed with the passkey**, not only with the sign-in. The server deletes at once.
 - **Order:** coaching records, then the saved profile, then the member file. If something stops in
   between, the account still exists and the person can try again. Every step can be repeated.
-- **A client deletes:** everything of the coaching goes. Payments stay as amounts and dates under a
-  random ID, without name, notes or link, as long as the trainer has an account.
+- **A client deletes:** everything of the coaching goes, payments included. (Changed on 2026-12-29:
+  a trainer cannot open them once coaching has ended, so keeping them helped nobody.)
 - **A trainer deletes:** coaching ends for their clients. Clients keep their own workouts, plans,
   check-ins and payments; the trainer in them becomes a random ID. Templates, invitations, profile
   and contact data go.
