@@ -355,16 +355,16 @@ h4.sec{
 .trainer-quiet .icn{font-size:18px;flex:none}
 
 /* --- choosing the day to swap with (components/coaching/SwapDays.jsx) --- */
-.swap-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.sheet .swap-head h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.swap-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sheet .swap-head h3{flex:1;margin:0;min-width:min-content;max-width:100%;overflow-wrap:break-word}
 .swap-head button{flex:none;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;background:var(--surface-2)}
 .swap-list{display:grid;gap:2px;margin:8px 0 18px}
-.swap-day{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 12px;text-align:left;background:var(--surface-2)}
+.swap-day{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;width:100%;min-height:60px;padding:8px 14px 8px 12px;text-align:left;background:var(--surface-2)}
 .swap-date{width:3.5em;flex:none;font-size:12px;line-height:1.25;color:var(--label-2)}
 .swap-date b{display:block;font-size:17px;font-weight:600;color:var(--label)}
-.swap-name{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.swap-name{flex:1;min-width:min-content;max-width:100%;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:break-word}
 .swap-name small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--label-2)}
-.swap-day .icn{flex:none;font-size:20px}
+.swap-day .icn{flex:none;margin-left:auto;font-size:20px}
 .swap-free{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px;margin:8px 0 18px}
 .swap-free button{min-height:50px;padding:6px;font-size:16px;font-weight:600;background:var(--surface-3)}
 .swap-day:disabled,.swap-free button:disabled{opacity:.5}

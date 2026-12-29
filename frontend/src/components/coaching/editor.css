@@ -250,8 +250,8 @@ button.plan-card:active{background:var(--surface-2)}
 /* it takes the place of "This week", so the list stays where it is */
 .choosing .day-hint{position:sticky;top:0;z-index:2;padding-bottom:8px;background:var(--surface)}
 .choosing section:first-of-type h3{display:none}
-.day-back{display:flex;align-items:center;gap:12px;margin-top:8px;padding:6px 6px 6px 14px;min-height:56px;background:var(--label);color:var(--bg);font-size:15px;font-weight:500}
-.day-back span{flex:1;min-width:0;overflow-wrap:anywhere}
-.day-back button{flex:none;min-height:44px;padding:0 14px;font-weight:700;background:var(--bg);color:var(--label)}
+.day-back{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px;padding:6px 6px 6px 14px;min-height:56px;background:var(--label);color:var(--bg);font-size:15px;font-weight:500}
+.day-back span{flex:1;min-width:min-content;max-width:100%;overflow-wrap:break-word}
+.day-back button{flex:none;margin-left:auto;min-height:44px;padding:0 14px;font-weight:700;background:var(--bg);color:var(--label)}
 .workout-changes{margin:0 0 20px;padding-top:14px}
 .workout-changes p{width:100%;margin:0}

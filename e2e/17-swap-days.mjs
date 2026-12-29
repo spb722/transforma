@@ -29,6 +29,20 @@ const broken = (page, area) => page.locator(area).evaluateAll(all => {
   }
   return found;
 });
+// Every text of this area grows, as with a browser's text setting.
+async function large(page, area, name) {
+  await page.setViewportSize({ width: 360, height: 780 });
+  for (const [size, scale] of [['200 %', 2], ['130 %', 1.3], ['the usual size', 1]]) {
+    await page.locator(area).evaluate((area, scale) => {
+      const items = [area, ...area.querySelectorAll('*')]; for (const item of items) item.dataset.size ||= parseFloat(getComputedStyle(item).fontSize);
+      for (const item of items) item.style.fontSize = scale === 1 ? '' : `${item.dataset.size * scale}px`;
+    }, scale);
+    const words = await broken(page, area), tight = await small(page, area);
+    ok(`${name}, ${size}: no word is broken`, !words.length, words.join()); ok('and nothing is too wide', await wide(page) <= 0 && !tight.length, tight.join());
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-${scale}.png` });
+  }
+  await page.setViewportSize(phone.viewport);
+}
 const focus = page => page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent || '');
 
 // At 360 px in both themes, and then back.
@@ -90,6 +104,7 @@ try {
   ok('the choices fit a finger', !(await small(page, '[role=dialog]')).length, (await small(page, '[role=dialog]')).join());
   ok('three workouts and three free days', await sheet.locator('.swap-list button').count() === 3 && await sheet.locator('.swap-free button').count() === 3);
   ok('each says where Legs goes', (await sheet.locator('.swap-list button').allTextContents()).every(text => /Legs moves to \w+/.test(text)));
+  await large(page, '[role=dialog]', 'client-3-choose');
   await page.keyboard.press('Escape'); await sheet.waitFor({ state: 'detached' });
   ok('closed without a choice, the focus is on the button again', /^Swap day, Legs/.test(await focus(page)), await focus(page)); await is('and nothing has changed', START);
   await swapDay.tap(); await sheet.getByRole('button', { name: /Chest/ }).tap(); await toast.getByText('Chest is today.').waitFor(); await sheet.waitFor({ state: 'detached' });
@@ -130,6 +145,7 @@ try {
   const at = n => desk.locator(`[data-date="${day(n)}"]`), told = desk.locator('#toast'), hint = desk.locator('.day-hint'), weeks = desk.locator('.day-weeks');
   await at(0).getByText('Swapped by Asha').waitFor(); await weeks.scrollIntoViewIfNeeded(); await shot(desk, 'trainer-1-swapped-by-client');
   ok('both days say so', await weeks.getByText('Swapped by Asha').count() === 2); ok('every button of the week fits a finger', !(await small(desk, '.day-weeks')).length, (await small(desk, '.day-weeks')).join());
+  await large(desk, '.day-weeks', 'trainer-1-swapped-by-client'); await weeks.evaluate(list => list.scrollIntoView());
   const lower = at(7).locator('.day-act'), top = () => lower.evaluate(button => Math.round(button.getBoundingClientRect().top - button.closest('.day-weeks').getBoundingClientRect().top)), before = await top();
   await lower.tap(); await hint.getByText(/^Tap the day/).waitFor(); ok('nothing jumps while a day is chosen', await top() === before, `${before} ${await top()}`);
   await at(7).locator('.day-name').tap({ force: true }); await hint.getByText(/^Tap the day/).waitFor({ state: 'detached' }); ok('a tap anywhere on the day counts', true);
@@ -139,13 +155,7 @@ try {
   await at(0).getByRole('button', { name: /^Swap Legs/ }).tap(); await hint.getByText('Tap the day to swap Legs with').waitFor(); await weeks.evaluate(list => list.scrollIntoView()); await shot(desk, 'trainer-2-choose');
   ok('own row says Cancel, workouts "Swap here", rest days "Move here"', /Cancel$/.test(await at(0).textContent()) && /Swap here$/.test(await at(2).textContent()) && /Move here$/.test(await at(1).textContent()));
   ok('the focus is on Cancel', /^Cancel, Legs/.test(await focus(desk)), await focus(desk));
-  for (const [size, scale] of [['200 %', 2], ['130 %', 1.3], ['the usual size', 1]]) {   // every text grows, as with a browser's text setting
-    await desk.setViewportSize({ width: 360, height: 780 });
-    await weeks.evaluate((area, scale) => { for (const item of [area, ...area.querySelectorAll('*')]) { item.dataset.size ||= parseFloat(getComputedStyle(item).fontSize); } for (const item of [area, ...area.querySelectorAll('*')]) item.style.fontSize = scale === 1 ? '' : `${item.dataset.size * scale}px`; }, scale);
-    const words = await broken(desk, '.day-list'); ok(`choosing, ${size}: no word is broken`, !words.length, words.join()); ok('and nothing is too wide', await wide(desk) <= 0 && !(await small(desk, '.day-weeks')).length, (await small(desk, '.day-weeks')).join());
-    if (SHOTS) await desk.screenshot({ path: `${SHOTS}/trainer-2-choose-${scale}.png` });
-  }
-  await desk.setViewportSize(phone.viewport);
+  await large(desk, '.day-weeks', 'trainer-2-choose');
   await at(0).getByRole('button', { name: /^Cancel/ }).tap(); ok('Cancel ends it', await hint.textContent() === ''); await is('without a change', START);
   await at(0).getByRole('button', { name: /^Swap Legs/ }).tap(); const row = await at(2).boundingBox(); await desk.touchscreen.tap(row.x + 40, row.y + row.height / 2);   // the whole row, not only its word
   await told.getByText(/Legs is on .*Chest is on/).waitFor(); await at(2).getByText('Legs').waitFor(); await shot(desk, 'trainer-3-done'); await is('two taps swap two days', week('Chest', '-', 'Legs', LONG, '-', '-', 'Back'));
@@ -169,7 +179,9 @@ try {
   await page.reload(); await page.goto('/#/home'); await card.getByRole('heading', { name: 'Legs' }).waitFor(); await swapDay.waitFor();
   await card.getByRole('button', { name: 'Start workout' }).tap(); await page.getByText('Barbell squat').first().waitFor(); await page.goto('/#/home'); await card.getByRole('button', { name: 'Continue workout' }).waitFor();
   ok('the client is offered no swap', await card.getByRole('button', { name: /^Swap/ }).count() === 0);
-  await desk.reload(); await at(0).getByText('In progress').waitFor(); ok('the trainer neither', await at(0).getByRole('button', { name: /^Swap/ }).count() === 0);
+  await desk.reload(); await at(0).getByText('In progress').waitFor();
+  ok('and it is on the page only once', await desk.getByText('No past workouts yet.').count() === 1);
+  ok('the trainer neither', await at(0).getByRole('button', { name: /^Swap/ }).count() === 0);
 } catch (error) {
   ok('the flow goes on', false, error.message.split('\n').slice(0, 3).join(' '));
   for (const [i, page] of browser.contexts().flatMap(context => context.pages()).entries()) { if (SHOTS) await page.screenshot({ path: `${SHOTS}/stuck-${i}.png` }); console.log(page.url(), (await page.locator('body').innerText()).slice(0, 900).replaceAll('\n', ' | ')); }

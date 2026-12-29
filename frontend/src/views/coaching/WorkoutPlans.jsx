@@ -365,7 +365,8 @@ function ClientWorkoutPlans({ relationshipId }) {
     const rows = trainerWorkspace?.occurrences || trainerWorkspace?.workout?.occurrences || []
     return {
       canceled: rows.filter(item => item.state === 'canceled' && item.cancellationReason === 'explicit' && item.scheduledDate >= today).slice(0, 24),
-      past: rows.filter(item => item.scheduledDate < today || ['started', 'completed'].includes(item.state)).slice(-8).reverse()
+      // Today's is in the week, also when it is finished.
+      past: rows.filter(item => item.scheduledDate < today).slice(-8).reverse()
     }
   }, [trainerWorkspace, today])
 
