@@ -50,6 +50,7 @@
 .meal-item small,.meal-find small{display:block;color:var(--label-2);font-size:13px;margin-top:2px}
 .meals .meal-item .dm-step button,.meal-remove{width:44px;height:44px;display:grid;place-items:center}
 .meals .dm-step output{min-width:38px}
+.meals .dm-step [aria-disabled=true]{opacity:.38;cursor:default}
 .meal-remove{flex:none;margin-left:auto;font-size:18px}
 .meal-find input{width:100%;min-height:52px;border:0;background:var(--surface);padding:0 14px;font-size:17px}
 .meal-find .dm-label{margin:12px 0 4px}

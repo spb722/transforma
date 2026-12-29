@@ -31,7 +31,7 @@ export default function MyDiet() {
     {!workspace ? !error && <section className="coaching-panel"><p role="status">{t('Loading…')}</p></section>
       : !diet ? <section className="coaching-panel coaching-empty"><h2>{t('No diet yet')}</h2><p>{t('Contact your trainer if you expected one.')}</p><ContactTrainer number={workspace.trainer?.whatsAppNumber} /></section>
         : <>
-          {my && <Day key={day.date} {...{ my, day }} onDay={name => setParams(name ? { day: name } : {}, { replace: true })} />}
+          {my && <Day {...{ my, day }} onDay={name => setParams(name ? { day: name } : {}, { replace: true })} />}
           <section className="coaching-panel"><h2>{targets ? t('Daily targets') : diet.content.name}</h2><p>{t('Updated {0}', when(diet.publishedAt))}</p>{diet.content.notes && <p>{diet.content.notes}</p>}
             {targets && <><dl className="diet-targets">{NUTRIENTS.filter(([key]) => targets[key] > 0 && (showCalories || key !== 'calories')).map(([key, label, unit]) =>
               <div key={key}><dt>{t(label)}</dt><dd>{number(targets[key])} {unit}</dd></div>)}</dl><p>{t('These numbers are estimates. Home cooking differs.')}</p></>}</section>
@@ -70,13 +70,13 @@ function Day({ my, day, onDay }) {
         {day.kind && <span className="meal-kind">{t(day.kind === 'rest' ? 'Rest day' : 'Workout day')}</span>}
       </div>
       {showCalories && planned > 0 && <span className="dm-track"><i style={{ width: `${Math.min(100, eaten / planned * 100)}%` }} /></span>}
-      {showCalories && open && <p className="dm-sub">{t('Without what we have no calories for.')}</p>}
+      {showCalories && open && (planned != null || eaten > 0) && <p className="dm-sub">{t('Without what we have no calories for.')}</p>}
     </div>
     {smaller.length > 0 && <div className="dm-say"><span>{t('On rest days your trainer gives you a little less: {0}.', smaller.join(', '))}</span></div>}
     <div className="meal-list">
       {day.meals.map(meal => {
         const mark = markOf(day.marks, day.date, meal.id), place = `${day.date} ${meal.id}`
-        if (mark && opened !== meal.id) return <button key={meal.id} type="button" className="meal-done" data-meal={place} aria-label={`${nameOf(meal)}, ${wordOf(mark.kind)}. ${t('Change')}`} onClick={() => { setOpened(meal.id); keepFocus(`[data-open="${CSS.escape(meal.id)}"] [aria-pressed=true]`) }}>
+        if (mark && opened !== place) return <button key={meal.id} type="button" className="meal-done" data-meal={place} aria-label={`${nameOf(meal)}, ${wordOf(mark.kind)}. ${t('Change')}`} onClick={() => { setOpened(place); keepFocus(`[data-open="${CSS.escape(meal.id)}"] [aria-pressed=true]`) }}>
           {row(mark, nameOf(meal))}<span className="meal-change">{t('Change')}</span></button>
         return <section key={meal.id} className="coaching-panel meal-panel" data-open={meal.id}>
           <Food {...{ meal, showCalories }} />
@@ -94,7 +94,7 @@ function Day({ my, day, onDay }) {
 }
 
 function Reminder({ id, on }) {
-  const [busy, setBusy] = useState(false), setMealReminder = useCoachingStore(store => store.setMealReminder)
+  const [busy, setBusy] = useState(false), [silent, setSilent] = useState(false), setMealReminder = useCoachingStore(store => store.setMealReminder)
   const turn = async () => {
     if (busy) return
     setBusy(true)
@@ -102,9 +102,11 @@ function Reminder({ id, on }) {
     try {
       await setMealReminder(id, !on)
       // It is saved for every device; this one may still have to be allowed to show it.
-      if (!on && pushPermission() === 'default') await enablePush()
+      const shown = on || (pushPermission() === 'default' ? await enablePush().then(() => true, () => false) : pushPermission() === 'granted')
+      setSilent(!shown)
     } catch (error) { toast(t(loadProblem(error))) } finally { setBusy(false) }
   }
-  return <button type="button" className="meal-switch" role="switch" aria-checked={on} aria-busy={busy} onClick={turn}>
+  return <><button type="button" className="meal-switch" role="switch" aria-checked={on} aria-busy={busy} onClick={turn}>
     <span className="n"><b>{t('Remind me at 9 PM')}</b><span className="dm-sub">{t('Only when a meal of the day is not marked')}</span></span><span className={`sw${on ? ' on' : ''}`} aria-hidden="true"><span className="knob" /></span></button>
+    {silent && <p className="meal-trouble" role="status">{t('The reminder is on, but this browser may not show notifications.')}</p>}</>
 }

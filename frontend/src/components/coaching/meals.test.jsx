@@ -124,7 +124,7 @@ describe('the diet page', () => {
   it('marks a typed diet of 12 meals without calories', () => {
     const typed = { name: 'Typed', notes: '', meals: Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, name: `Meal number ${i + 1}`, notes: '', items: [food('Curd rice')] })) }
     const text = page({ ...space({ marks: [mark('2026-12-29', 'm0', 'ate', { calories: null, open: true, planned: { name: 'Meal number 1', time: '', foods: [], calories: null } })] }), diet: { publishedAt: '2026-12-01T06:00:00Z', content: typed } })
-    expect(text).toContain('Meal number 12'); expect(text).not.toMatch(/NaN|null|undefined|\d kcal/); expect(text).toContain('Without what we have no calories for.')
+    expect(text).toContain('Meal number 12'); expect(text).not.toMatch(/NaN|null|undefined|\d kcal/); expect(text).not.toContain('Without what we have no calories for.')
   })
 })
 

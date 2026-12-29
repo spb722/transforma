@@ -79,9 +79,17 @@ function NoteSheet({ line, note, onSave, close }) {
   </form>
 }
 
+// A second tap right after the first on the same place was not meant for the meal that has moved there.
+let last = {}
+function twice({ timeStamp, clientX, clientY }) {
+  const before = last
+  last = { timeStamp, clientX, clientY }
+  return timeStamp - before.timeStamp < 500 && Math.hypot(clientX - before.clientX, clientY - before.clientY) < 30
+}
+
 export function Answers({ my, date, meal, mark, onAnswer }) {
   return <div className="meal-answers" role="group" aria-label={nameOf(meal)}>{KINDS.map(([kind, icon]) =>
-    <button key={kind} type="button" aria-pressed={mark?.kind === kind} onClick={() => { my.tap(date, meal, kind); onAnswer?.() }}><Icon name={icon} /><span>{wordOf(kind)}</span></button>)}</div>
+    <button key={kind} type="button" aria-pressed={mark?.kind === kind} onClick={event => { if (twice(event)) return; my.tap(date, meal, kind); onAnswer?.() }}><Icon name={icon} /><span>{wordOf(kind)}</span></button>)}</div>
 }
 
 export const Mark = ({ kind }) => <span className={`meal-mark ${kind}`}><Icon name={KINDS.find(([id]) => id === kind)[1]} /></span>
