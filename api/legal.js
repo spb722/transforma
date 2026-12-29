@@ -2,7 +2,7 @@
    /delete-account, for the website and the phone app. They say what this software does. When it
    starts to keep, send or delete something else, change them here, and the version with it: the
    date below is what members agree to, and they are asked again when it is a new one. */
-export const VERSION = '2026-12-30';
+export const VERSION = '2026-12-31';
 
 const escape = value => String(value).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const list = items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`;
@@ -18,13 +18,13 @@ ${list([
     '<b>Your profile:</b> the name you type, when you joined, and the public half of your passkey. Your fingerprint, face or PIN never leaves your device, and we never receive them. We do not ask for your email address or phone number to sign up.',
     '<b>Your training:</b> plans, workouts, sets, weights, times, effort, body weight, your own exercises, notes and settings.',
     '<b>Your details, if you answer the questions:</b> goal, sex, year of birth, height, weight, daily activity, what you eat, allergies, meals, and health: conditions, pregnancy, medicine and injuries. You can skip every question. If you have a trainer, they can fill in or correct the copy you share with them.',
-    '<b>Coaching, if you join a trainer:</b> the plans they give you, workouts you do from them, your feedback on a workout (this can include pain you report), weekly check-ins with body weight and notes, diet plans with their daily targets, fees and whether they are paid, and a WhatsApp number if you choose to give one.',
+    '<b>Coaching, if you join a trainer:</b> the plans they give you, workouts you do from them, your feedback on a workout (this can include pain you report), weekly check-ins with body weight and notes, diet plans with their daily targets, the meals you mark (eaten, skipped or something else), what you ate instead with its estimated calories, and your notes on them, fees and whether they are paid, and a WhatsApp number if you choose to give one.',
     '<b>If you are a trainer:</b> your trainer name, time zone and WhatsApp number, your templates, your invitations with the names you type, and your payment links.',
     '<b>Notifications, if you allow them:</b> the address of your phone or browser that messages are sent to.',
     '<b>AI Coach, if this service offers it and you turn it on:</b> your answers to its questions, its suggestions, and when you agreed.',
     '<b>Technical records:</b> our web server notes the internet address, time and page of a request, to keep the service running and safe.'
   ])}
-<p>Body weight, training, pain and many of your details can count as health data. We keep them only because you, or your trainer for you, enter them, and only to show them to you and to your trainer. Your trainer uses your details to plan your training and food: the app works out suggested daily calories and meals from them, and leaves out foods with an allergy you ticked. With some health conditions it suggests no numbers. We never use any of this for advertising.</p>
+<p>Body weight, training, pain, what you eat and many of your details can count as health data. We keep them only because you, or your trainer for you, enter them, and only to show them to you and to your trainer. Your trainer uses your details to plan your training and food: the app works out suggested daily calories and meals from them, and leaves out foods with an allergy you ticked. With some health conditions it suggests no numbers. When a meal is often not eaten as planned, or no meals are marked for some days, the app points this out to your trainer. We never use any of this for advertising.</p>
 
 <h2>Why we may use it</h2>
 ${list([
@@ -35,18 +35,18 @@ ${list([
 
 <h2>Who can see it</h2>
 ${list([
-    '<b>Your trainer</b>, only after you accept their invitation and only while coaching is active: your workout and weight history, the plans they gave you, your feedback, check-ins and fees. When coaching ends, they can no longer see your records.',
+    '<b>Your trainer</b>, only after you accept their invitation and only while coaching is active: your workout and weight history, the plans they gave you, the meals you mark with your notes, your feedback, check-ins and fees. When coaching ends, they can no longer see your records.',
     '<b>Your details</b> stay with you until you press Send. Before that, your trainer does not see them and is not told that they exist. After that, your trainer can see and correct the copy you sent while coaching is active. When coaching ends, that copy is deleted and your own answers stay with you.',
     `<b>The people who run this service</b> can see accounts, workouts and details where they need to, for example to help you or to repair something. That is ${who}.`,
     `<b>Our hosting:</b> the data is stored on a server${hosting ? ` at ${hosting}` : ' that we rent or own'}.`,
-    '<b>Notifications</b> travel through Google Firebase for the Android app, and through the maker of your browser (such as Google, Apple or Mozilla) for the website. A client’s message says that something changed, for example “Your trainer sent you a workout.”, or that your trainer, by name, needs a few details. A trainer’s message can contain the client’s name and what they did, such as the workout and the number of sets. A message never contains your health answers.',
+    '<b>Notifications</b> travel through Google Firebase for the Android app, and through the maker of your browser (such as Google, Apple or Mozilla) for the website. A client’s message says that something changed, for example “Your trainer sent you a workout.”, or that your trainer, by name, needs a few details. If you switch on the reminder for meals, one says in the evening that some are not marked yet, and not which. A trainer’s message can contain the client’s name and what they did, such as the workout and the number of sets. A message never contains your health answers.',
     '<b>The AI Coach</b>, only if you turn it on, sends your training data to the AI company that is named on the screen where you agree. That screen also shows what is sent. The health answers in “Your details” are not sent.',
     '<b>WhatsApp and payment pages</b> open only when you tap them. What you do there is between you, them and your trainer. We do not process payments and never see your card.'
   ])}
 <p>These companies may handle data in other countries than yours. Apart from this we give data to nobody, unless a law forces us to.</p>
 
 <h2>On your device</h2>
-<p>The website and the app keep a copy of your training on your device, so you can train without internet. The website sets one cookie, which keeps you signed in. There are no advertising or tracking cookies.</p>
+<p>The website and the app keep a copy of your training on your device, so you can train without internet. Meals you mark without internet wait there until they can be sent. The website sets one cookie, which keeps you signed in. There are no advertising or tracking cookies.</p>
 
 <h2>How long we keep it</h2>
 ${list([
@@ -83,7 +83,7 @@ const TERMS = ({ who, mail }) => `
 <p>You must be 18 or older. Give a name your trainer can recognise, and do not pretend to be somebody else.</p>
 
 <h2>Your health comes first</h2>
-<p><b>Transforma is not a doctor and does not give medical advice.</b> Exercises, plans, diets, numbers, 3D lessons and AI suggestions are general information. Training can cause injuries. Ask a doctor before you start if you are ill, injured, pregnant or not sure. Stop when something hurts, and call your local emergency number in an emergency. You decide what you lift and eat.</p>
+<p><b>Transforma is not a doctor and does not give medical advice.</b> Exercises, plans, diets, numbers, calories, 3D lessons and AI suggestions are general information. Calories are estimates. Training can cause injuries. Ask a doctor before you start if you are ill, injured, pregnant or not sure. Stop when something hurts, and call your local emergency number in an emergency. You decide what you lift and eat.</p>
 
 <h2>Your account</h2>
 ${list([
@@ -95,7 +95,7 @@ ${list([
 <h2>Trainers and clients</h2>
 ${list([
     'Trainers work for themselves. They are not our employees, and we do not check their training or certificates. What a trainer advises, promises or charges is between the trainer and the client.',
-    'When you accept a trainer’s invitation, you agree that they can see your workout and weight history, plans, feedback, check-ins, fees and the details you send them while coaching is active. Either of you can end it at any time.',
+    'When you accept a trainer’s invitation, you agree that they can see your workout and weight history, plans, the meals you mark, feedback, check-ins, fees and the details you send them while coaching is active. Either of you can end it at any time.',
     'Trainers use what they learn about clients only for coaching, keep it to themselves, and follow the law where they work.',
     'Fees are paid outside Transforma. We take no payments, hold no money and give no refunds. A fee shows as paid when the trainer says so.',
     'Trainers keep their own records of what they were paid. The fees in Transforma are deleted when the client deletes their account.'
@@ -143,7 +143,7 @@ ${list([
     'Your profile, name and passkey on our server.',
     'All workouts, plans, body weight, notes and settings.',
     'Your details: your own answers, health included, and every copy shared with a trainer.',
-    'Coaching: plans your trainer gave you, feedback, check-ins, messages, fees and payments, WhatsApp number and invitations.',
+    'Coaching: plans your trainer gave you, the meals you mark, feedback, check-ins, messages, fees and payments, WhatsApp number and invitations.',
     'AI Coach answers, and the addresses for notifications.'
   ])}
 

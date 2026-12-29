@@ -300,4 +300,7 @@ test('the pages name whoever runs the server, as text', async t => {
     assert.doesNotMatch(data, /<Operator>|undefined|\$\{/);
   }
   assert.match((await call('/privacy', { text: true })).data, /Your details[^<]*<\/b> stay with you until you press Send/);
+  // Every page that names what is kept or shown also names the marked meals.
+  for (const page of ['/privacy', '/terms', '/delete-account']) assert.match((await call(page, { text: true })).data, /meals you mark/, page);
+  assert.ok((await call('/api/config')).data.terms > '2026-12-30', 'members are asked again');
 });
