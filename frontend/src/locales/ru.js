@@ -1133,7 +1133,7 @@ export default {
   'About {0} of {1} kcal': 'Около {0} из {1} ккал',
   'About {0} kcal, without your note': 'Около {0} ккал, без вашей заметки',
   'planned {0}': 'по плану {0}',
-  'Without what we have no calories for.': 'Без того, для чего у нас нет калорий.',
+  'Some food is not counted, because we have no calories for it.': 'Часть еды не учтена, потому что у нас нет данных о её калориях.',
   'On rest days your trainer gives you a little less: {0}.': 'В дни отдыха тренер даёт вам немного меньше: {0}.',
   'Change': 'Изменить',
   'Change what you ate': 'Изменить, что вы съели',

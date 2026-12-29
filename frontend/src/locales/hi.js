@@ -1133,7 +1133,7 @@ export default {
   'About {0} of {1} kcal': '{1} में से लगभग {0} kcal',
   'About {0} kcal, without your note': 'लगभग {0} kcal, आपके नोट के बिना',
   'planned {0}': 'योजना {0}',
-  'Without what we have no calories for.': 'जिनकी कैलोरी हमें नहीं पता, वे इसमें नहीं हैं।',
+  'Some food is not counted, because we have no calories for it.': 'कुछ खाना इसमें नहीं गिना गया है, क्योंकि हमारे पास उसकी कैलोरी नहीं है।',
   'On rest days your trainer gives you a little less: {0}.': 'आराम के दिन आपके ट्रेनर थोड़ा कम देते हैं: {0}।',
   'Change': 'बदलें',
   'Change what you ate': 'जो खाया उसे बदलें',

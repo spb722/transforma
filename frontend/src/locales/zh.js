@@ -1133,7 +1133,7 @@ export default {
   'About {0} of {1} kcal': '约 {0} / {1} kcal',
   'About {0} kcal, without your note': '约 {0} kcal，不含备注',
   'planned {0}': '计划 {0}',
-  'Without what we have no calories for.': '不含我们没有热量数据的食物。',
+  'Some food is not counted, because we have no calories for it.': '有些食物没有计入，因为我们没有它们的热量数据。',
   'On rest days your trainer gives you a little less: {0}.': '休息日教练会给你少一点：{0}。',
   'Change': '修改',
   'Change what you ate': '修改吃了什么',

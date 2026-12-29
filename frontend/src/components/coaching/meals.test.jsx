@@ -93,7 +93,7 @@ describe('the right day', () => {
 describe('the diet page', () => {
   it('says how the day goes, and shows what is marked in one line', () => {
     const text = page(space({ marks: [mark('2026-12-29', 'breakfast', 'ate'), mark('2026-12-29', 'lunch', 'other', { items: [{ foodId: 'x', name: 'Masala dosa', count: 1.5, calories: 390 }, { note: 'maggi' }], calories: 390, open: true, note: 'at work', planned: { name: 'Lunch', time: '', foods: ['Rice'], calories: 500 } })] }))
-    for (const part of ['About 690 of 1,200 kcal', 'Workout day', 'Without what we have no calories for.', 'Masala dosa ×1½, maggi · 390 kcal', '“at work”', 'about 400 kcal', 'Daily targets', '1,600 kcal', 'Drink water', 'Remind me at 9 PM']) expect(text).toContain(part)
+    for (const part of ['About 690 of 1,200 kcal', 'Workout day', 'Some food is not counted, because we have no calories for it.', 'Masala dosa ×1½, maggi · 390 kcal', '“at work”', 'about 400 kcal', 'Daily targets', '1,600 kcal', 'Drink water', 'Remind me at 9 PM']) expect(text).toContain(part)
     expect(text).not.toContain('does not tell your trainer')
   })
   it('has smaller servings and targets on a rest day, and follows a workout that is swapped onto it', () => {
@@ -124,7 +124,7 @@ describe('the diet page', () => {
   it('marks a typed diet of 12 meals without calories', () => {
     const typed = { name: 'Typed', notes: '', meals: Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, name: `Meal number ${i + 1}`, notes: '', items: [food('Curd rice')] })) }
     const text = page({ ...space({ marks: [mark('2026-12-29', 'm0', 'ate', { calories: null, open: true, planned: { name: 'Meal number 1', time: '', foods: [], calories: null } })] }), diet: { publishedAt: '2026-12-01T06:00:00Z', content: typed } })
-    expect(text).toContain('Meal number 12'); expect(text).not.toMatch(/NaN|null|undefined|\d kcal/); expect(text).not.toContain('Without what we have no calories for.')
+    expect(text).toContain('Meal number 12'); expect(text).not.toMatch(/NaN|null|undefined|\d kcal/); expect(text).not.toContain('Some food is not counted, because we have no calories for it.')
   })
 })
 

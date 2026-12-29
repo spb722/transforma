@@ -1133,7 +1133,7 @@ export default {
   'About {0} of {1} kcal': 'Cerca de {0} de {1} kcal',
   'About {0} kcal, without your note': 'Cerca de {0} kcal, sem a tua nota',
   'planned {0}': 'previsto {0}',
-  'Without what we have no calories for.': 'Sem aquilo de que não temos as calorias.',
+  'Some food is not counted, because we have no calories for it.': 'Alguns alimentos não são contados, porque não temos as calorias deles.',
   'On rest days your trainer gives you a little less: {0}.': 'Nos dias de descanso o teu treinador dá-te um pouco menos: {0}.',
   'Change': 'Alterar',
   'Change what you ate': 'Alterar o que comeste',

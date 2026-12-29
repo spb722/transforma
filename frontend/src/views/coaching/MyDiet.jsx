@@ -70,7 +70,7 @@ function Day({ my, day, onDay }) {
         {day.kind && <span className="meal-kind">{t(day.kind === 'rest' ? 'Rest day' : 'Workout day')}</span>}
       </div>
       {showCalories && planned > 0 && <span className="dm-track"><i style={{ width: `${Math.min(100, eaten / planned * 100)}%` }} /></span>}
-      {showCalories && open && (planned != null || eaten > 0) && <p className="dm-sub">{t('Without what we have no calories for.')}</p>}
+      {showCalories && open && (planned != null || eaten > 0) && <p className="dm-sub">{t('Some food is not counted, because we have no calories for it.')}</p>}
     </div>
     {smaller.length > 0 && <div className="dm-say"><span>{t('On rest days your trainer gives you a little less: {0}.', smaller.join(', '))}</span></div>}
     <div className="meal-list">

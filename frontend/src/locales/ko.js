@@ -1133,7 +1133,7 @@ export default {
   'About {0} of {1} kcal': '{1} kcal 중 약 {0} kcal',
   'About {0} kcal, without your note': '약 {0} kcal, 메모 제외',
   'planned {0}': '계획 {0}',
-  'Without what we have no calories for.': '칼로리를 모르는 음식은 빠져 있어요.',
+  'Some food is not counted, because we have no calories for it.': '일부 음식은 칼로리 정보가 없어서 계산에 넣지 않았어요.',
   'On rest days your trainer gives you a little less: {0}.': '휴식일에는 트레이너가 조금 적게 정했어요: {0}.',
   'Change': '바꾸기',
   'Change what you ate': '먹은 것 바꾸기',

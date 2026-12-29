@@ -1133,7 +1133,7 @@ export default {
   'About {0} of {1} kcal': '{1} kcal içinden yaklaşık {0}',
   'About {0} kcal, without your note': 'Yaklaşık {0} kcal, notun hariç',
   'planned {0}': 'planlanan {0}',
-  'Without what we have no calories for.': 'Kalorisini bilmediklerimiz hariç.',
+  'Some food is not counted, because we have no calories for it.': 'Bazı yiyecekler sayılmadı, çünkü kalorilerini bilmiyoruz.',
   'On rest days your trainer gives you a little less: {0}.': 'Dinlenme günlerinde antrenörün biraz daha az veriyor: {0}.',
   'Change': 'Değiştir',
   'Change what you ate': 'Ne yediğini değiştir',
