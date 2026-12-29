@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { coachingApi, coachingMutation, mutationId } from '../../lib/coaching/api.js'
+import { openWhatsApp } from '../../lib/coaching/contact.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { niceDay, niceTime } from '../../lib/coaching/words.js'
 import { Button } from '../ui.jsx'
@@ -62,20 +63,11 @@ export default function ContactClient({ workspace, mode }) {
   }
   const open = async () => {
     if (!current() || busy || !active) return
-    // Reserve the tab during the click; consent is rechecked before its destination is set.
-    const tab = window.open('about:blank', '_blank')
-    if (tab) tab.opener = null
     setBusy(true); setError('')
+    const message = `Hi ${workspace.client?.name || 'there'}, checking in about ${occurrence?.prescription?.dayName || 'your workout'} on ${date}. How did it go?`
     try {
-      const fresh = await load()
-      if (!current()) { tab?.close(); return }
-      setData(fresh)
-      if (!fresh.enabled) throw new Error('The client has not shared a WhatsApp contact number.')
-      if (!tab) throw new Error('Allow a new tab in your browser, then try again.')
-      const message = `Hi ${workspace.client?.name || 'there'}, checking in about ${occurrence?.prescription?.dayName || 'your workout'} on ${date}. How did it go?`
-      tab.location.href = `https://wa.me/${fresh.whatsAppNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
-      setOpened(true)
-    } catch (e) { tab?.close(); if (current()) { setOpened(false); setError(e.message) } }
+      if (await openWhatsApp(id, message, fresh => { if (!current()) return false; setData(fresh); return true })) setOpened(true)
+    } catch (e) { if (current()) { setOpened(false); setError(e.message) } }
     finally { if (current()) setBusy(false) }
   }
   const mark = async () => {
