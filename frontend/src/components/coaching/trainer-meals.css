@@ -23,13 +23,13 @@
 
 /* Many meals scroll inside the table; the day stays where it is. */
 .mw-week{overflow-x:auto;display:grid;grid-template-columns:minmax(min-content,1fr);gap:2px}
-.mw-row,.mw-head{display:grid;grid-template-columns:5.2em repeat(var(--meals),minmax(3.4em,1fr));align-items:stretch;width:100%;text-align:center;font-size:15px;line-height:1.2}
+.mw-row,.mw-head{display:grid;grid-template-columns:5.35em repeat(var(--meals),minmax(3.4em,1fr));align-items:stretch;width:100%;text-align:center;font-size:15px;line-height:1.2}
 .mw-row{min-height:54px;background:var(--surface)}
-.mw-head{font-size:13px;color:var(--label-2)}
-.mw-row>span,.mw-head>span{display:grid;place-items:center;min-width:0;padding:6px 2px}
+.mw-head{color:var(--label-2)}
+.mw-row>span,.mw-head>span{display:grid;place-items:center;min-width:0;padding:6px 1px}
 .mw-head>span{hyphens:auto;align-content:end}
-.mw-head>span>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.mw-row>.mw-day,.mw-head>.mw-day{position:sticky;left:0;z-index:1;justify-items:start;align-content:center;text-align:left;padding-left:12px;background:var(--surface)}
+.mw-head>span>span{font-size:12px;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.mw-row>.mw-day,.mw-head>.mw-day{position:sticky;left:0;z-index:1;justify-items:start;align-content:center;text-align:left;padding-left:10px;background:var(--surface)}
 .mw-head>.mw-day{background:var(--bg)}
 .mw-day small{font-size:13px;color:var(--label-2)}
 .mw-hot{background:color-mix(in srgb,var(--orange) 18%,var(--surface))}
@@ -38,6 +38,7 @@
 
 .mw-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:8px 12px;font-size:14px}
 .mw-legend>span{display:flex;align-items:center;gap:8px}
+.mw h2+.mw-list{margin-top:8px}
 .mw-list>*{padding:10px 0;border-top:var(--hair) solid var(--sep)}
 .mw-list .mw-sub{display:block}
 .mw-meal{display:flex;gap:10px;align-items:flex-start}
