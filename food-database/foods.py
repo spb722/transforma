@@ -167,6 +167,19 @@ def build(db):
     book.save(HERE / 'transforma-foods.xlsx'); print('transforma-foods.xlsx written')
 
 
+def app_list(db):
+    """The short list the diet maker uses: five values for 100 g and one usual serving."""
+    out = {}
+    for _, x in load(sorted((HERE / 'foods').glob('*.json'))):
+        value, _ = calculate(x, db)
+        sizes = ('medium', 'katori', 'glass', '1 cup', 'piece')
+        usual = next((p for size in sizes for p in x['portions'] if size in p['name'].lower()), x['portions'][0])
+        out[x['id']] = {'name': x['name'], 'malayalam': x['malayalam'], 'words': ' '.join(x['other_names']), 'diet': x['diet'], 'allergens': x['allergens'], 'group': x['group'],
+                        'per100': {k: round(value[v] or 0, 1) for k, v in (('calories', 'calories'), ('protein', 'protein'), ('carbs', 'carbs'), ('fat', 'fat'), ('fibre', 'fibre'))},
+                        'serving': {'name': usual['name'], 'grams': usual['grams']}}
+    return out
+
+
 if __name__ == '__main__':
     db, (what, *rest) = usda(), sys.argv[1:] or ['help']
     if what == 'find':
@@ -176,4 +189,5 @@ if __name__ == '__main__':
         for i in rest: print(i, db[i]['name'], '|', db[i]['from'], '\n ', {k: v for k, v in db[i]['per100'].items()}, '\n ', db[i]['portions'])
     elif what == 'check': sys.exit(1 if check(rest, db) else 0)
     elif what == 'build': build(db)
+    elif what == 'app': (HERE.parent / 'api/coaching/foods.json').write_text(json.dumps(app_list(db), ensure_ascii=False, separators=(',', ':')) + '\n')
     else: print(__doc__)
