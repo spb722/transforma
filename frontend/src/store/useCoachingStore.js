@@ -1,7 +1,8 @@
 import { create } from 'zustand'
-import { coachingApi, sendResults } from '../lib/coaching/api.js'
+import { coachingApi, mutationId, retryableCoachingMutation, sendResults } from '../lib/coaching/api.js'
 import { assignedOutbox } from '../lib/coaching/outbox.js'
 import { activeOwnRelationship } from '../lib/coaching/schedule.js'
+import { swapBody, withSwapped } from '../lib/coaching/swap.js'
 
 const ownCacheKey = userId => `coaching_v1_${userId}`
 const browserStorage = () => typeof localStorage === 'undefined' ? null : localStorage
@@ -34,6 +35,7 @@ async function fetchOwnWorkspace(relationshipId) {
   return { ...workspace, startedSession, cachedAt: Date.now() }
 }
 
+let unanswered = null     // a swap nobody knows the end of; trying again sends the same request
 let refreshTimer = null
 let focusListener = null
 let ownRefreshTimer = null
@@ -209,6 +211,28 @@ export const useCoachingStore = create((set, get) => {
       return result
     } catch (error) {
       if (current(request)) set({ saving: false, error })
+      throw error
+    }
+  },
+
+  // Two days trade their workouts. Nothing changes here before the server has agreed; then the pages show it at once.
+  async swapDays(swap) {
+    const { userId } = get(), generation = userGeneration, body = swapBody(swap), what = JSON.stringify([userId, body])
+    if (unanswered?.what !== what) unanswered = { what, id: mutationId() }
+    const again = () => Promise.all([get().ownWorkspace && get().refreshOwnCoaching(), ...['ownViewedWorkspace', 'trainerWorkspace'].map(key => {
+      const id = get()[key]?.relationship?.id
+      return id && get()[key === 'trainerWorkspace' ? 'loadTrainerWorkspace' : 'loadOwnWorkspace'](id)
+    })]).catch(() => {})
+    try {
+      const saved = await retryableCoachingMutation('/occurrences/swap', { ...body, mutationId: unanswered.id }, { owner: userId })
+      unanswered = null
+      if (get().userId !== userId || generation !== userGeneration) return saved
+      set(state => ({ ownWorkspace: withSwapped(state.ownWorkspace, saved), ownViewedWorkspace: withSwapped(state.ownViewedWorkspace, saved), trainerWorkspace: withSwapped(state.trainerWorkspace, saved) }))
+      if (get().ownWorkspace) writeOwnCache(userId, get().ownWorkspace)
+      again()
+      return saved
+    } catch (error) {
+      if (error.status && error.status < 500) { unanswered = null; if (!error.away) await again() }
       throw error
     }
   },

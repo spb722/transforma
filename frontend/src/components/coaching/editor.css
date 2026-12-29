@@ -223,3 +223,35 @@ button.plan-card:active{background:var(--surface-2)}
 .coaching-import-row-main{flex-wrap:wrap}
 .coaching-import-row-main>.badge{flex:none;white-space:nowrap}
 .coaching-import-row-main>span{flex:1 1 200px;min-width:0}
+
+/* The coming days, by week (PlanWeeks.jsx). While a day is being chosen, the whole row is its button. */
+.day-weeks{margin-top:14px}
+.day-weeks h3{font-size:14px;margin:18px 0 8px}
+.day-weeks section:first-of-type h3{margin-top:0}
+.day-weeks>.btn{margin-top:14px}
+.day-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+/* With large letters the button goes below the name, so that no word is broken. Only one wider than the whole row is. */
+.day-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:60px;padding:6px 8px 6px 12px;background:var(--surface-2)}
+.day-name{flex:1;min-width:min-content;max-width:100%;overflow-wrap:break-word}
+.day-name button{display:block;width:100%;min-height:44px;text-align:left;overflow-wrap:inherit}
+.day-name strong{font-size:16px;font-weight:600}
+.day-name small{display:block;margin-top:2px;font-size:13px;color:var(--label-2)}
+.day-row.rest strong{font-weight:400;color:var(--label-2)}
+.day-row.hit{background:color-mix(in srgb,var(--trainer-text) 16%,var(--surface))}
+.day-act{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;margin-left:auto;padding:4px 12px;font-size:15px;font-weight:600;background:var(--surface-3);color:var(--label)}
+.day-act .icn{font-size:16px}
+.day-act.go{background:var(--trainer-fill);color:var(--trainer-on-fill)}
+.choosing .day-act::after{content:'';position:absolute;inset:0}
+.choosing .day-row:focus-within{outline:2px solid var(--trainer-text);outline-offset:-2px}
+.day-row.from{background:var(--trainer-fill);color:var(--trainer-on-fill)}
+.day-row.from small,.day-row.from .swap-date,.day-row.from .swap-date b{color:var(--trainer-on-fill)}
+.day-row.from .day-act{background:color-mix(in srgb,var(--trainer-on-fill) 18%,transparent);color:var(--trainer-on-fill)}
+.coaching-panel .day-hint{margin:0;font-size:15px;line-height:1.2;font-weight:700;color:var(--trainer-text)}
+/* it takes the place of "This week", so the list stays where it is */
+.choosing .day-hint{position:sticky;top:0;z-index:2;padding-bottom:8px;background:var(--surface)}
+.choosing section:first-of-type h3{display:none}
+.day-back{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px;padding:6px 6px 6px 14px;min-height:56px;background:var(--label);color:var(--bg);font-size:15px;font-weight:500}
+.day-back span{flex:1;min-width:min-content;max-width:100%;overflow-wrap:break-word}
+.day-back button{flex:none;margin-left:auto;min-height:44px;padding:0 14px;font-weight:700;background:var(--bg);color:var(--label)}
+.workout-changes{margin:0 0 20px;padding-top:14px}
+.workout-changes p{width:100%;margin:0}

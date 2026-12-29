@@ -16,4 +16,4 @@ export function isoWeekday(iso) {
 
 export function mondayOf(iso) { return addDays(iso, 1 - isoWeekday(iso)); }
 
-export const validIsoDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+export const validIsoDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && addDays(value, 0) === value;

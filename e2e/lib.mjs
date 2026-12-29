@@ -15,8 +15,8 @@ export async function launch() {
 }
 
 /** A browser context with a virtual authenticator already attached. */
-export async function newIdentity(browser, label) {
-  const context = await browser.newContext({ baseURL: BASE });
+export async function newIdentity(browser, label, options) {
+  const context = await browser.newContext({ baseURL: BASE, ...options });
   const page = await context.newPage();
   page.on('console', m => { if (m.type() === 'error') console.log(`   [${label} console] ${m.text()}`); });
   await page.goto('/');
@@ -64,6 +64,7 @@ export async function register(identity, name) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Create new profile' }).click();
   await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check();
   await page.getByRole('button', { name: 'Create passkey' }).click();
   return signedIn(page);
 }

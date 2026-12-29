@@ -27,7 +27,7 @@ export function workoutStatus(occurrence, today, daySummary) {
   return { label: 'Scheduled', key: 'scheduled' }
 }
 
-export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = dateInZone(new Date(), timeZone), daySummary, onEdit, onClose }) {
+export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = dateInZone(new Date(), timeZone), daySummary, onEdit, onClose, children }) {
   const heading = useRef(null)
   useEffect(() => {
     heading.current?.focus({ preventScroll: true })
@@ -51,6 +51,7 @@ export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = d
     {occurrence.overrideDate && <p>Moved from {niceDay(occurrence.originalDate)}</p>}
     {(started || finished) && <dl className="workout-details-times">{started && <div><dt>Started</dt><dd>{started}</dd></div>}{finished && <div><dt>Finished</dt><dd>{finished}</dd></div>}</dl>}
     {day?.syncStatus === 'awaiting_result' && <p className="workout-details-notice">This workout was started, but no finished result has reached the server yet. Training may still be going on, or the phone has not synced.</p>}
+    {children}
     <ol className="workout-details-exercises">{exercises.map((exercise, index) => <li key={exercise.entryId || `${exercise.exerciseId}-${index}`}>
       <h3><span aria-hidden="true">{index + 1}.</span> {exercise.name}</h3>
       <p className="workout-details-rest">{exercise.sets?.length || 0} sets · Rest: {number(exercise.restSec)} sec{findsWeight(exercise) ? ' · App finds the weight' : ''}</p>
@@ -58,7 +59,7 @@ export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = d
       {exercise.notes && <p className="workout-details-notes"><strong>Coach notes</strong>{exercise.notes}</p>}
     </li>)}</ol>
     {!exercises.length && <p>No exercises were recorded for this workout.</p>}
-    {onEdit && canEditWorkout(occurrence, today) && <div className="coaching-actions"><Button onClick={() => onEdit(occurrence)}>Edit this workout</Button><span>Changes apply to this date only.</span></div>}
+    {onEdit && !children && canEditWorkout(occurrence, today) && <div className="coaching-actions"><Button onClick={() => onEdit(occurrence)}>Edit this workout</Button><span>Changes apply to this date only.</span></div>}
     {onEdit && !canEditWorkout(occurrence, today) && <p className="workout-details-notice">Only upcoming, unstarted workouts can be edited.</p>}
   </section>
 }

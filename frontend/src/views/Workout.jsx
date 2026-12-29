@@ -21,6 +21,7 @@ import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
 import { zoneNote } from '../lib/coaching/words.js'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
+import { SwapButton, useSwaps } from '../components/coaching/SwapDays.jsx'
 
 /* ---------- start chooser (no active workout) ---------- */
 function StartChooser() {
@@ -34,6 +35,7 @@ function StartChooser() {
   const catchUp = assignedSchedule.catchUp.filter(item => !S.workouts.some(w => w.assignedSessionId && w.d === item.scheduledDate))
   const [assignedError, setAssignedError] = useState('')
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
+  const swaps = useSwaps(coachPlanActive ? ownWorkspace : null)
   const todayR = effectiveRoutine(S, todayISO())
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const others = S.routines.filter(r => r !== todayR)
@@ -45,9 +47,13 @@ function StartChooser() {
     {assignedToday ? <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
       <h2 className="accent">{assignedToday.state === 'started' ? t('Coach workout in progress') : t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      {swaps.line && <p className="muted small" style={{ marginBottom: 12 }}>{swaps.line}</p>}
       <Button variant="primary" icon="play" onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
+      <SwapButton swaps={swaps} className="btn plain" style={{ marginTop: 8 }} />
     </div> : <div className="card">
       <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} description={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Your trainer has given you a day off today.') : t('No coach workout is scheduled for today.')} />
+      {swaps.line && <p className="muted small" style={{ marginBottom: 12, textAlign: 'center' }}>{swaps.line}</p>}
+      <SwapButton swaps={swaps} className="btn plain" style={{ marginBottom: 8 }} />
       <Button onClick={() => nav('/plan')}>{t('View coach schedule')}</Button>
     </div>}
     {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}

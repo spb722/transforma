@@ -30,6 +30,18 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     if (!current || current.version !== saved.version) throw new HttpError(409, 'VERSION_CONFLICT', 'Reload this occurrence before changing it');
     return true;
   };
+  // Both of a coaching can swap: the client their own days, the trainer the client's.
+  const swapRelationship = (user, relationshipId) => {
+    const row = store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(relationshipId);
+    return authorizeRelationship(user, row, row?.client_id === user.id ? 'write-client' : 'write-trainer');
+  };
+  const swapReplay = user => receipt => {
+    const saved = JSON.parse(receipt.response_json);
+    swapRelationship(user, saved.relationshipId);
+    const version = store.db.prepare('SELECT version FROM workout_occurrences WHERE id=?').pluck();
+    if ((saved.occurrences || []).some(row => version.get(row.id) !== row.version)) throw new HttpError(409, 'VERSION_CONFLICT', 'Reload the schedule before changing it');
+    return true;
+  };
   const checkInRelationship = (user, checkInId) => {
     const row = store.db.prepare('SELECT r.* FROM weekly_check_ins c JOIN client_relationships r ON r.id=c.relationship_id WHERE c.id=?').get(checkInId);
     return authorizeRelationship(user, row, 'write-trainer');
@@ -85,6 +97,17 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'POST /api/coaching/plans/remove': ({ user, body }) => { user=requireTrainer(requireUser(user),config.trainerIds);return mutate(user,body,'plan.remove',()=>plans.remove(user.id,body),()=>relationship(user,body.relationshipId,'write-trainer')); },
     'POST /api/coaching/occurrences/create': ({ user, body }) => { user=requireUser(user);return announce(user,body,'occurrence.create',()=>occurrences.create(user,body),receipt=>currentOccurrenceReplay(user,receipt.resource_id)(receipt),()=>relationship(user,body.relationshipId,'write-trainer'),'workout'); },
     'POST /api/coaching/occurrences/move': ({ user, body }) => { user=requireUser(user);return announce(user,body,'occurrence.move',()=>occurrences.move(user,body.occurrenceId,body.expectedVersion,body.scheduledDate),currentOccurrenceReplay(user,body.occurrenceId),()=>occurrenceRelationship(user,body.occurrenceId),'changed'); },
+    'POST /api/coaching/occurrences/swap': ({ user, body }) => {
+      user = requireUser(user);
+      const { data, replay } = withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'occurrence.swap', request: body, authorizeReplay: swapReplay(user) }, () => occurrences.swap(user, body));
+      if (replay) return data;
+      const row = swapRelationship(user, data.relationshipId);
+      if (row.client_id !== user.id) { notify(row.client_id, 'changed'); return data; }
+      const [today, later] = [true, false].map(now => data.occurrences.find(item => (item.scheduledDate === data.today) === now));
+      const name = item => (item ? item.prescription.dayName || 'Workout' : null);
+      notify(row.trainer_id, 'swapped', { ...about(row), today: name(today), later: name(later), date: later?.scheduledDate });
+      return data;
+    },
     'POST /api/coaching/occurrences/reset': ({ user, body }) => { user=requireUser(user);return announce(user,body,'occurrence.reset',()=>occurrences.reset(user,body.occurrenceId,body.expectedVersion),currentOccurrenceReplay(user,body.occurrenceId),()=>occurrenceRelationship(user,body.occurrenceId),'changed'); },
     'POST /api/coaching/occurrences/customize': ({ user, body }) => { user=requireUser(user);return announce(user,body,'occurrence.customize',()=>occurrences.customize(user,body.occurrenceId,body.expectedVersion,body.prescription),currentOccurrenceReplay(user,body.occurrenceId),()=>occurrenceRelationship(user,body.occurrenceId),'changed'); },
     'POST /api/coaching/occurrences/cancel': ({ user, body }) => { user=requireUser(user);return announce(user,body,'occurrence.cancel',()=>occurrences.cancel(user,body.occurrenceId,body.expectedVersion),currentOccurrenceReplay(user,body.occurrenceId),()=>occurrenceRelationship(user,body.occurrenceId),'changed'); },
