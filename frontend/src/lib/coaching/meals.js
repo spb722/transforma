@@ -5,6 +5,10 @@ import { half, unitOf } from './diet-maker.js'
 
 const r10 = value => Math.round(value / 10) * 10
 const tenths = value => Math.round(value * 10) / 10
+// Takes only the noise of computing away, so that changing a serving back and forth never moves the weight of one.
+const fine = value => Math.round(value * 1e6) / 1e6
+// As the server counts: the weight to 0.1 g, then the calories of each food to 0.1.
+const caloriesIn = (per100, grams) => Math.round(per100 * tenths(grams) / 10) / 10
 
 /* ---------- the day ---------- */
 
@@ -63,19 +67,20 @@ export const tapsToSend = taps => [...taps || []].sort((a, b) => a.at.localeComp
 // A tap that was replaced while it was being sent stays.
 export const withoutTap = (taps, sent) => (taps || []).filter(tap => !(sameMeal(tap, sent) && tap.at === sent.at))
 
+const caloriesNow = ({ calories, grams }) => Number.isFinite(calories) ? caloriesIn(fine(calories / grams * 100), grams) : null
 // The calories the foods add up to; open: something in it has none.
 export function plateSum(items) {
-  const known = items.filter(item => Number.isFinite(item.calories))
-  return { calories: known.length ? r10(known.reduce((sum, item) => sum + item.calories, 0)) : null, open: !known.length || known.length < items.length }
+  const known = items.map(caloriesNow).filter(calories => calories != null)
+  return { calories: known.length ? r10(known.reduce((sum, calories) => sum + calories, 0)) : null, open: !known.length || known.length < items.length }
 }
 
 const plainName = food => food.name.replace(/ \(.*?\)/g, '')
 function eatenItem(foods, item) {
   if (item.note) return { note: item.note }
-  const food = foods?.[item.foodId], grams = tenths(item.grams)
+  const food = foods?.[item.foodId]
   return {
-    foodId: item.foodId, name: food ? plainName(food) : item.name || '', count: item.count, unit: item.unit, grams,
-    calories: food ? tenths(food.per100.calories * grams / 100) : Number.isFinite(item.calories) ? tenths(item.calories) : null
+    foodId: item.foodId, name: food ? plainName(food) : item.name || '', count: item.count, unit: item.unit, grams: tenths(item.grams),
+    calories: food ? caloriesIn(food.per100.calories, item.grams) : caloriesNow(item)
   }
 }
 function plannedOn(content, days, { date, mealId }) {
@@ -129,8 +134,6 @@ export function oftenFoods(foods, marks) {
   return [...new Set([...Object.keys(times).sort((a, b) => times[b] - times[a]), ...USUAL])].slice(0, 4).map(id => hit(foods, id))
 }
 
-// Not rounded to what is shown, so that changing a serving back and forth never moves the weight of one.
-const fine = value => Math.round(value * 1000) / 1000
 const counted = (item, count) => ({ ...item, count, grams: fine(item.grams / item.count * count), calories: Number.isFinite(item.calories) ? fine(item.calories / item.count * count) : null })
 const changeItem = (plate, index, by) => plate.flatMap((item, i) => {
   if (i !== index) return [item]
@@ -161,12 +164,17 @@ export const textOf = mark => mark.items.map(item => item.note || `${item.name} 
 /* ---------- the trainer's week ---------- */
 
 // meals is workspace.meals: its first seven days are the past ones and today. hot: the meal went wrong three times, also after "Seen".
+// leftOut of a row: ids of meals that are not eaten on that rest day, so an empty cell there does not mean "Not marked".
 export function weekOf(meals, content) {
   const days = meals.days.slice(0, 7), marks = meals.marks.filter(mark => mark.kind && days.some(day => day.date === mark.date))
   const columns = [...content?.meals || [], ...marks.map(mark => ({ id: mark.mealId, name: mark.planned.name }))]
     .filter(({ id }, i, all) => all.findIndex(other => other.id === id) === i)
     .map(({ id, name }) => ({ id, name, hot: marks.filter(mark => mark.mealId === id && mark.kind !== 'ate').length >= 3 }))
-  const rows = days.map(day => ({ ...day, cells: columns.map(({ id }) => markOf(marks, day.date, id)) })).reverse()
+  const rows = days.map(day => {
+    const eaten = mealsOn(content, day.kind).map(meal => meal.id)
+    const leftOut = (content?.meals || []).map(meal => meal.id).filter(id => !eaten.includes(id) && !markOf(marks, day.date, id))
+    return { ...day, cells: columns.map(({ id }) => markOf(marks, day.date, id)), leftOut }
+  }).reverse()
   return {
     columns, rows, asPlanned: marks.filter(mark => mark.kind === 'ate').length, marked: marks.length,
     different: rows.flatMap(({ date, cells }) => cells.flatMap((mark, i) => mark && (mark.note || mark.items.length) ? [{ date, name: columns[i].name, mark }] : []))

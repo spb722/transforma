@@ -440,30 +440,33 @@ function smallerCounts(foods, items, want, room) {
 
 const sameAs = items => items.map(item => `${item.foodId} ${item.count}`).join()
 
-// The rest day as a state of its own: every function for a day works on it. It has the same foods in smaller servings, or what the trainer
-// chose for a meal (restPicks), as long as that meal is still the same on workout days. workMeals remembers those for keepRestDay.
+// The rest day as a state of its own: every function for a day works on it. A meal the trainer changed by hand (restPicks) stays, as long as that
+// meal is still the same on workout days and the cut is the one it was made for. The other meals have the same foods in smaller servings, and save
+// what those do not. workMeals and ownMeals are for keepRestDay and toContent.
 export function restDay(foods, answers, state) {
   const cut = restCutOf(answers, state)
   if (!cut) return state
   const { calories, protein, fat, fibre } = targetsOf(answers, state)
   const plan = planOf(foods, answers, state), eaten = totalOf(plan).calories
-  const counts = smallerCounts(foods, plan.flatMap(meal => meal.items), eaten * cut / calories, eaten - atRest(answers))
-  const picks = {}, workMeals = {}
-  for (const { slot, items } of plan) {
-    const smaller = items.map(item => ({ ...item, count: counts.shift() })), own = state.restPicks?.[slot]
-    workMeals[slot] = sameAs(items)
-    picks[slot] = items.length && own?.of === workMeals[slot] && own.items.every(item => allowedFood(foods, state, item.foodId)) ? own.items : pickOf(smaller)
-  }
-  return { ...state, set: { calories: calories - cut, protein, fat, fibre }, picks, restCut: 0, restPicks: {}, workMeals }
+  const workMeals = Object.fromEntries(plan.map(({ slot, items }) => [slot, sameAs(items)]))
+  const own = Object.fromEntries(plan.flatMap(({ slot, items }) => {
+    const kept = cut === state.restCut && items.length ? state.restPicks?.[slot] : null
+    return kept?.of === workMeals[slot] && kept.items.every(item => allowedFood(foods, state, item.foodId)) ? [[slot, kept.items]] : []
+  }))
+  const others = plan.filter(meal => !own[meal.slot])
+  const saved = eaten - totalOf([...others, ...Object.values(own).flat().map(item => portion(foods, item, item.count))]).calories
+  const counts = smallerCounts(foods, others.flatMap(meal => meal.items), eaten * cut / calories - saved, eaten - atRest(answers) - saved)
+  const smaller = Object.fromEntries(others.map(({ slot, items }) => [slot, pickOf(items.map(item => ({ ...item, count: counts.shift() })))]))
+  return { ...state, set: { calories: calories - cut, protein, fat, fibre }, picks: { ...smaller, ...own }, restCut: 0, restPicks: {}, workMeals, ownMeals: Object.keys(own) }
 }
 
-// changed: the rest day after one of its meals was changed. The other meals stay as they are.
+// changed: the rest day after the trainer changed one of its meals. The other meals are worked out again around it.
 export const keepRestDay = (state, changed, slot) => ({ ...state, restPicks: { ...state.restPicks, [slot]: { of: changed.workMeals[slot], items: changed.picks[slot] } } })
 
 /* ---------- the diet that is sent ---------- */
 
 // name and portion are what every app version and the old diet page show. A meal without food is not sent. rest holds only the meals that are
-// different on rest days; one without food is not eaten then.
+// different on rest days, or that the trainer changed by hand (own); one without food is not eaten then.
 export function toContent(foods, answers, state, name) {
   const { goal, diet, leaveOut, groups, useOften } = state
   const plan = planOf(foods, answers, state), filled = plan.filter(meal => meal.items.length)
@@ -472,13 +475,14 @@ export function toContent(foods, answers, state, name) {
     foodId: item.foodId, count: item.count, unit: item.unit, grams: item.grams, nutrition: nutrients(key => tenths(item.nutrition[key]))
   }))
   const cut = restCutOf(answers, state), rest = cut ? restDay(foods, answers, state) : null
-  const other = rest ? planOf(foods, answers, rest).filter(meal => filled.some(before => before.slot === meal.slot && sameAs(before.items) !== sameAs(meal.items))) : []
+  const isOwn = meal => rest.ownMeals.includes(meal.slot)
+  const other = rest ? planOf(foods, answers, rest).filter(meal => isOwn(meal) || sameAs(meal.items) !== rest.workMeals[meal.slot]) : []
   return {
     name, notes: '',
     targets: targetsOf(answers, state),
     setup: { goal, diet, leaveOut, groups, useOften, meals: plan.map(meal => meal.slot) },
     meals: filled.map(meal => ({ id: meal.slot, slot: meal.slot, name: meal.name, time: meal.time, notes: '', items: itemsOf(meal) })),
-    ...(rest && { rest: { cut, targets: targetsOf(answers, rest), meals: other.map(meal => ({ id: meal.slot, items: itemsOf(meal) })) } })
+    ...(rest && { rest: { cut, targets: targetsOf(answers, rest), meals: other.map(meal => ({ id: meal.slot, ...(isOwn(meal) && { own: true }), items: itemsOf(meal) })) } })
   }
 }
 
@@ -489,10 +493,11 @@ export function fromContent(content, answers) {
   const { calories, protein, fat, fibre } = content.targets
   const picksOf = items => items.filter(item => item.foodId).map(({ foodId, count, unit, grams }) => ({ foodId, count, unit, each: grams / count, step: COUNTED[foodId]?.step || .5 }))
   const picks = Object.fromEntries(meals.map(slot => [slot, picksOf(content.meals.find(meal => meal.slot === slot)?.items || [])]))
-  const restItems = slot => { const meal = content.rest?.meals.find(meal => meal.id === slot); return meal ? picksOf(meal.items) : picks[slot] }
+  // The other rest-day meals are worked out again from the diet as it is then.
+  const own = (content.rest?.meals || []).filter(meal => meal.own && picks[meal.id])
   const state = {
     goal: goal || 'keep', set: { calories, protein, fat, ...(fibre && { fibre }) }, diet: diet || 'all', leaveOut, groups, useOften, allergies: [], meals, picks,
-    restCut: content.rest?.cut || 0, restPicks: content.rest ? Object.fromEntries(meals.map(slot => [slot, { of: sameAs(picks[slot]), items: restItems(slot) }])) : {}
+    restCut: content.rest?.cut || 0, restPicks: Object.fromEntries(own.map(({ id, items }) => [id, { of: sameAs(picks[id]), items: picksOf(items) }]))
   }
   return answers ? withLatestAnswers(state, answers) : state
 }
