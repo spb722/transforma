@@ -1,0 +1,3518 @@
+[
+ {
+  "id": "kadala-curry",
+  "name": "Kadala curry",
+  "malayalam": "കടലക്കറി",
+  "other_names": [
+   "black chickpea curry",
+   "kadala kari",
+   "varutharacha kadala curry"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Black chickpeas (kadala), dry",
+    "fdc": 173756,
+    "grams": 172,
+    "note": "USDA value is for chickpeas in general, not only the small black kind"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Coriander seeds or powder",
+    "fdc": 170922,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Fennel seeds",
+    "fdc": 171323,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cinnamon",
+    "fdc": 171320,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cloves",
+    "fdc": 171321,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 650,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 870,
+  "cooked_weight_basis": "The dry chickpeas grow to about 380 g, coconut and the rest are 170 g, and about 320 g of gravy stays. That is 15 % less than everything that goes in.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kadala-curry-recipe-kadala-kari/",
+   "https://www.indianhealthyrecipes.com/kadala-curry/",
+   "https://pachakam.com/recipes/varutharacha-kadala-curry-black-chickpeas-curry"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/kadalakkaara-kari/",
+    "kcal_per_100g": 146.1
+   },
+   {
+    "site": "FatSecret",
+    "url": "https://m.fatsecret.com.sg/calories-nutrition/generic/kadala-curry",
+    "kcal_per_100g": 127
+   }
+  ],
+  "confidence": "medium",
+  "notes": "With roasted coconut, medium thick, as eaten with puttu or appam. Black chickpeas have twice as much fibre (25 g in the Indian food table IFCT 2017) as the USDA chickpea (12 g), so our fibre is about 2.5 g too low in 100 g and the calories may be a little too high."
+ },
+ {
+  "id": "kerala-sambar",
+  "name": "Kerala sambar",
+  "malayalam": "സാമ്പാർ",
+  "other_names": [
+   "varutharacha sambar",
+   "sambar with roasted coconut",
+   "sambhar"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Toor dal, dry",
+    "fdc": 172436,
+    "grams": 85,
+    "note": "pigeon peas, whole"
+   },
+   {
+    "name": "Ash gourd, peeled",
+    "fdc": 170069,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Pumpkin, peeled",
+    "fdc": 168448,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Brinjal",
+    "fdc": 169228,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Okra",
+    "fdc": 169260,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Drumstick, part that is eaten",
+    "fdc": 170483,
+    "grams": 50,
+    "note": "only the inside is counted"
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Tamarind, pulp",
+    "fdc": 167763,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Coriander seeds or powder",
+    "fdc": 170922,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Chana dal",
+    "fdc": 173756,
+    "grams": 5,
+    "note": "chickpeas"
+   },
+   {
+    "name": "Urad dal",
+    "fdc": 174259,
+    "grams": 4,
+    "note": "mungo beans, whole with skin"
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 3,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 5,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 900,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1480,
+  "cooked_weight_basis": "Vegetables and dal are 820 g, water 900 g. About 14 % boils away; sambar stays pourable.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/varutharacha-sambar-recipe/",
+   "https://www.vegrecipesofindia.com/kerala-sambar-recipe-kerala-sambar/",
+   "https://www.whiskaffair.com/kerala-style-sambar/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (without coconut)",
+    "url": "https://clearcals.com/recipes/mixed-vegetable-sambar/",
+    "kcal_per_100g": 69.5
+   },
+   {
+    "site": "FatSecret",
+    "url": "https://mobile.fatsecret.co.in/calories-nutrition/generic/sambar",
+    "kcal_per_100g": 114
+   },
+   {
+    "site": "Indian Nutrient Databank",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 96.9
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Vegetables change from home to home. Usually contains hing (asafoetida), which often has wheat in it; it is not in the calculation."
+ },
+ {
+  "id": "rasam",
+  "name": "Kerala rasam",
+  "malayalam": "രസം",
+  "other_names": [
+   "tomato rasam",
+   "thakkali rasam"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "mustard",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Tamarind, pulp",
+    "fdc": 167763,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Coriander seeds or powder",
+    "fdc": 170922,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 900,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1000,
+  "cooked_weight_basis": "A thin soup: 900 g water, short boiling, about 15 % boils away.",
+  "recipe_sources": [
+   "https://www.chitrasfoodbook.com/2016/09/tomato-rasam-recipekerala-style.html",
+   "https://www.sharmispassions.com/tomato-rasam-recipe-kerala-style-rasam/",
+   "https://www.keralatourism.org/kerala-food/rasam/181/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 244,
+    "basis": "web",
+    "source": "https://mobile.fatsecret.co.in/calories-nutrition/generic/rasam"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret",
+    "url": "https://mobile.fatsecret.co.in/calories-nutrition/generic/rasam",
+    "kcal_per_100g": 19
+   },
+   {
+    "site": "SnapCalorie",
+    "url": "https://www.snapcalorie.com/nutrition/rasam_nutrition.html",
+    "kcal_per_100g": 24
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without dal. Eaten with all the spices in it, not strained. Usually contains hing (asafoetida), which often has wheat in it; it is not in the calculation."
+ },
+ {
+  "id": "avial",
+  "name": "Avial",
+  "malayalam": "അവിയൽ",
+  "other_names": [
+   "aviyal"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Ash gourd, peeled",
+    "fdc": 170069,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Pumpkin, peeled",
+    "fdc": 168448,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Drumstick, part that is eaten",
+    "fdc": 170483,
+    "grams": 60,
+    "note": "only the inside is counted"
+   },
+   {
+    "name": "Elephant foot yam, peeled",
+    "fdc": 169308,
+    "grams": 130,
+    "note": "USDA has no elephant foot yam: taro used, a root of the same plant family with the same fibre"
+   },
+   {
+    "name": "Cucumber, peeled",
+    "fdc": 169225,
+    "grams": 80,
+    "note": "Kerala yellow cucumber: normal cucumber used"
+   },
+   {
+    "name": "Raw banana (nendran), peeled",
+    "fdc": 168215,
+    "grams": 120,
+    "note": "green plantain"
+   },
+   {
+    "name": "Green beans",
+    "fdc": 169961,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Carrot",
+    "fdc": 170393,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Curd, whole milk",
+    "fdc": 171284,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 6,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 200,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1080,
+  "cooked_weight_basis": "Vegetables, coconut and curd are about 1000 g. Little water is added and most of it boils away; the dish is thick, not watery.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/avial-recipe/",
+   "https://sharmispassions.com/aviyal-recipe",
+   "https://onmanorama.com/food/mrs-k-m-mathews/avial-aviyal-kerala-sadya-feast-onam-recipes.html"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 60,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Kerala-Sadhya"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 130,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 210,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret",
+    "url": "https://mobile.fatsecret.co.uk/calories-nutrition/generic/avial",
+    "kcal_per_100g": 108
+   },
+   {
+    "site": "Arise",
+    "url": "https://www.arise-app.com/dish/Kerala-Sadhya",
+    "kcal_per_100g": 142
+   },
+   {
+    "site": "Indian Nutrient Databank",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 124.6
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Vegetables change from home to home. Elephant foot yam (about 13 % of the vegetables and coconut) is replaced by taro."
+ },
+ {
+  "id": "cabbage-thoran",
+  "name": "Cabbage thoran",
+  "malayalam": "കാബേജ് തോരൻ",
+  "other_names": [
+   "cabbage poriyal with coconut",
+   "muttakos thoran"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Cabbage",
+    "fdc": 169975,
+    "grams": 400,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 455,
+  "cooked_weight_basis": "Dry dish. The cabbage loses about a fifth of its weight as steam; everything else stays.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/cabbage-thoran/",
+   "https://www.vegrecipesofindia.com/cabbage-thoran/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Kerala-Sadhya"
+   },
+   {
+    "name": "1 usual serving (3-4 tablespoons)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 160,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret",
+    "url": "https://mobile.fatsecret.co.in/calories-nutrition/generic/cabbage-thoran",
+    "kcal_per_100g": 75
+   },
+   {
+    "site": "Arise",
+    "url": "https://www.arise-app.com/dish/Kerala-Sadhya-Meal",
+    "kcal_per_100g": 130
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Coconut and oil decide the calories: with half of both it is about 30 % less."
+ },
+ {
+  "id": "payar-thoran",
+  "name": "Beans (payar) thoran",
+  "malayalam": "അച്ചിങ്ങാപ്പയർ തോരൻ",
+  "other_names": [
+   "achinga payar thoran",
+   "long beans thoran",
+   "beans thoran"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Long beans (achinga payar)",
+    "fdc": 168405,
+    "grams": 400,
+    "note": "young cowpea pods, the same plant; the USDA value for yardlong beans has no fibre"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 55,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 60,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 520,
+  "cooked_weight_basis": "Dry dish. The 60 g water and about 50 g from the beans boil away.",
+  "recipe_sources": [
+   "https://mariasmenu.com/kerala-recipes/achinga-thoran-long-beans-stir-fry-with-coconut",
+   "https://www.pachakam.com/recipes/achinga-payar-thoran",
+   "https://mildlyindian.com/achinga-payar-thoran-yard-long-beans/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Kerala-Sadhya"
+   },
+   {
+    "name": "1 usual serving (3-4 tablespoons)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 160,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (long beans without coconut)",
+    "url": "https://clearcals.com/recipes/payar-curry/",
+    "kcal_per_100g": 100.7
+   },
+   {
+    "site": "Indian Nutrient Databank (beans thoran)",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 131.6
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Made with long green beans, not with dry payar."
+ },
+ {
+  "id": "cheera-thoran",
+  "name": "Cheera (red amaranth) thoran",
+  "malayalam": "ചീര തോരൻ",
+  "other_names": [
+   "chuvanna cheera thoran",
+   "red amaranth thoran",
+   "red spinach thoran"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Red amaranth leaves (cheera)",
+    "fdc": 168385,
+    "grams": 400,
+    "note": "amaranth leaves; colour not stated"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 55,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 45,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 385,
+  "cooked_weight_basis": "Leaves shrink much: 400 g lose about 150 g of water in the pan, everything else stays.",
+  "recipe_sources": [
+   "https://mildlyindian.com/cheera-thoran-stirfry-amaranth/",
+   "https://www.paintthekitchenred.com/kerala-spinach-thoran-cheera-thoran-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Kerala-Sadhya"
+   },
+   {
+    "name": "1 usual serving (3-4 tablespoons)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 110,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 176,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Arise (thoran in general)",
+    "url": "https://www.arise-app.com/dish/Kerala-Sadhya",
+    "kcal_per_100g": 120
+   }
+  ],
+  "confidence": "medium",
+  "notes": "USDA has no fibre and sugar for amaranth leaves, so these are unknown. Weight of the leaves is after taking off thick stems. The web page is for thoran in general, not for cheera."
+ },
+ {
+  "id": "carrot-thoran",
+  "name": "Carrot thoran",
+  "malayalam": "കാരറ്റ് തോരൻ",
+  "other_names": [
+   "carrot poriyal with coconut"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Carrot",
+    "fdc": 170393,
+    "grams": 400,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 24,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 30,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 470,
+  "cooked_weight_basis": "Dry dish. The 30 g water and about 15 % of the carrot weight boil away.",
+  "recipe_sources": [
+   "https://www.newkerala.com/recipes/carrot-thoran.html",
+   "https://slurrp.com/recipes/carrot-thoran-1612539459"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Kerala-Sadhya"
+   },
+   {
+    "name": "1 usual serving (3-4 tablespoons)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 160,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Arise (beetroot thoran)",
+    "url": "https://www.arise-app.com/dish/Beetroot-Thoran",
+    "kcal_per_100g": 116
+   },
+   {
+    "site": "Arise (thoran in general)",
+    "url": "https://www.arise-app.com/dish/Kerala-Sadhya",
+    "kcal_per_100g": 120
+   }
+  ],
+  "confidence": "medium",
+  "notes": "No page for carrot thoran with a weight was found, so it is compared with beetroot thoran, a similar root vegetable."
+ },
+ {
+  "id": "beetroot-pachadi",
+  "name": "Beetroot pachadi",
+  "malayalam": "ബീറ്റ്റൂട്ട് പച്ചടി",
+  "other_names": [
+   "beetroot in curd and coconut"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "milk",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Beetroot, peeled",
+    "fdc": 169145,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Curd, whole milk",
+    "fdc": 171284,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 100,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 525,
+  "cooked_weight_basis": "The water to cook the beetroot mostly boils away (65 g); curd goes in at the end and is not boiled.",
+  "recipe_sources": [
+   "https://www.cookingandme.com/beetroot-pachadi-recipe",
+   "https://smithakalluraya.com/beetroot-pachadi-recipe-kerala-style/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 40,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret",
+    "url": "https://mobile.fatsecret.co.in/calories-nutrition/generic/beetroot-pachadi",
+    "kcal_per_100g": 78.3
+   }
+  ],
+  "confidence": "medium",
+  "notes": "With curd and coconut, no sugar."
+ },
+ {
+  "id": "cucumber-kichadi",
+  "name": "Cucumber kichadi",
+  "malayalam": "വെള്ളരിക്ക കിച്ചടി",
+  "other_names": [
+   "vellarikka kichadi",
+   "vellarikka pachadi"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "milk",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Cucumber, peeled",
+    "fdc": 169225,
+    "grams": 250,
+    "note": "Kerala yellow cucumber: normal cucumber used"
+   },
+   {
+    "name": "Curd, whole milk",
+    "fdc": 171284,
+    "grams": 230,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 3,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 60,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 540,
+  "cooked_weight_basis": "Cooked a few minutes only: about 55 g of water is lost, curd goes in at the end.",
+  "recipe_sources": [
+   "https://www.sharmispassions.com/cucumber-kichadi-recipe/",
+   "https://www.vegrecipesofindia.com/cucumber-pachadi-recipe/",
+   "https://mayuris-jikoni.com/2023/08/02/vellarika-kichadi/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 40,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Not the rice and dal khichdi. No page with calories and a clear weight was found, so the calories are not compared. Only for that reason the confidence is low."
+ },
+ {
+  "id": "moru-curry",
+  "name": "Moru curry",
+  "malayalam": "മോര് കറി",
+  "other_names": [
+   "pulissery",
+   "moru kachiyathu",
+   "kachiya moru",
+   "buttermilk curry"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Curd, whole milk",
+    "fdc": 171284,
+    "grams": 370,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 22,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 250,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 705,
+  "cooked_weight_basis": "Only heated, not boiled down: about 5 % of the weight is lost.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/moru-curry",
+   "https://www.whiskaffair.com/moru-curry/",
+   "https://chitrasfoodbook.com/kerala-moru-curry-recipe-with/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret",
+    "url": "https://mobile.fatsecret.co.in/calories-nutrition/generic/moru-curry",
+    "kcal_per_100g": 92
+   }
+  ],
+  "confidence": "medium",
+  "notes": "With a little coconut and no vegetables. Made with thin buttermilk or without coconut it has fewer calories."
+ },
+ {
+  "id": "olan",
+  "name": "Olan",
+  "malayalam": "ഓലൻ",
+  "other_names": [
+   "ash gourd and cowpea curry in coconut milk",
+   "kumbalanga olan"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Ash gourd, peeled",
+    "fdc": 170069,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Red cowpeas (vanpayar), dry",
+    "fdc": 173758,
+    "grams": 60,
+    "note": "common cowpeas"
+   },
+   {
+    "name": "Coconut milk, thick, fresh",
+    "fdc": 170172,
+    "grams": 230,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 300,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 800,
+  "cooked_weight_basis": "The cowpeas take up about 80 g of water; about 120 g of the rest boils away.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/olan-recipe/",
+   "https://www.sharmispassions.com/olan-recipe-kerala-olan-onam-sadya-menu/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Kerala-Sadhya"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Arise",
+    "url": "https://www.arise-app.com/dish/Kerala-Sadhya",
+    "kcal_per_100g": 110
+   }
+  ],
+  "confidence": "medium",
+  "notes": "The thickness of the coconut milk decides the calories. USDA gives ash gourd unusually much sodium and little potassium, so sodium here may be a little high and potassium too low."
+ },
+ {
+  "id": "koottu-curry",
+  "name": "Koottu curry",
+  "malayalam": "കൂട്ടുകറി",
+  "other_names": [
+   "kootu curry",
+   "koottukari"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Black chickpeas (kadala), dry",
+    "fdc": 173756,
+    "grams": 80,
+    "note": "USDA value is for chickpeas in general, not only the small black kind"
+   },
+   {
+    "name": "Raw banana (nendran), peeled",
+    "fdc": 168215,
+    "grams": 150,
+    "note": "green plantain"
+   },
+   {
+    "name": "Elephant foot yam, peeled",
+    "fdc": 169308,
+    "grams": 140,
+    "note": "USDA has no elephant foot yam: taro used, a root of the same plant family with the same fibre"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 65,
+    "note": ""
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 4,
+    "note": "brown sugar used"
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Urad dal",
+    "fdc": 174259,
+    "grams": 2,
+    "note": "mungo beans, whole with skin"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 400,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 700,
+  "cooked_weight_basis": "The dish is thick. The chickpeas take up about 95 g of water, about 125 g stays in the mash, the rest boils away.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kootu-curry-recipe/",
+   "https://sharmispassions.com/kootu-curry-recipe-kerala-onam-sadya"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 140,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 224,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "A main ingredient, elephant foot yam, is replaced by taro, which has a little more starch (112 kcal; the yam has 84 in the Indian food table IFCT 2017): the calories may be a few kcal too high. No page with calories and a clear weight was found, so the calories are not compared. Black chickpeas have twice as much fibre (25 g in the Indian food table IFCT 2017) as the USDA chickpea (12 g), so our fibre is about 1.5 g too low in 100 g and the calories may be a little too high."
+ },
+ {
+  "id": "erissery",
+  "name": "Pumpkin erissery",
+  "malayalam": "എരിശ്ശേരി",
+  "other_names": [
+   "mathanga erissery",
+   "pumpkin and cowpea curry"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Pumpkin, peeled",
+    "fdc": 168448,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Red cowpeas (vanpayar), dry",
+    "fdc": 173758,
+    "grams": 65,
+    "note": "common cowpeas"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 350,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 620,
+  "cooked_weight_basis": "The cowpeas take up about 85 g of water; the finished curry is thick, about 18 % of everything boils away.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/pumpkin-erissery-onam-sadya-recipe",
+   "https://www.sharmispassions.com/mathanga-erissery/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "With pumpkin and red cowpeas; with yam or raw banana it has more calories. No page with calories and a clear weight was found, so the calories are not compared. Only for that reason the confidence is low."
+ },
+ {
+  "id": "kaalan",
+  "name": "Kaalan",
+  "malayalam": "കാളൻ",
+  "other_names": [
+   "kurukku kalan",
+   "kalan"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Elephant foot yam, peeled",
+    "fdc": 169308,
+    "grams": 150,
+    "note": "USDA has no elephant foot yam: taro used, a root of the same plant family with the same fibre"
+   },
+   {
+    "name": "Raw banana (nendran), peeled",
+    "fdc": 168215,
+    "grams": 120,
+    "note": "green plantain"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Curd, whole milk",
+    "fdc": 171284,
+    "grams": 245,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 250,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 680,
+  "cooked_weight_basis": "The thick kind (kurukku kaalan): nearly all the cooking water boils away, about 22 % of the total.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kalan-recipe/",
+   "https://hebbarskitchen.com/kerala-sadya-kalan-recipe-kurukku-kalan/",
+   "https://www.keralatourism.org/kerala-food/kaalan-recipe/113/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 40,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "A main ingredient, elephant foot yam, is replaced by taro, which has a little more starch (112 kcal; the yam has 84 in the Indian food table IFCT 2017): the calories may be a few kcal too high. No page with calories and a clear weight was found, so the calories are not compared."
+ },
+ {
+  "id": "parippu-curry",
+  "name": "Parippu curry (moong dal with coconut)",
+  "malayalam": "പരിപ്പ് കറി",
+  "other_names": [
+   "cherupayar parippu curry",
+   "Kerala dal curry",
+   "nadan parippu curry"
+  ],
+  "region": "kerala",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Moong dal, split, no skin, dry",
+    "fdc": 174256,
+    "grams": 90,
+    "note": "mung beans with skin: no USDA value for the split dal"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.7,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 1.5,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 400,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 490,
+  "cooked_weight_basis": "Recipes use 3 to 6 parts water for 1 part dal; 4.4 taken. The dal is cooked soft and thick and loses about 17 % of the total.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kerala-parippu-curry-recipe/",
+   "https://www.sharmispassions.com/kerala-parippu-curry-recipe-onam-sadya/",
+   "https://www.gohealthyeverafter.com/kerala-parippu-curry/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (without coconut, thicker)",
+    "url": "https://clearcals.com/recipes/parippu-curry/",
+    "kcal_per_100g": 157.4
+   }
+  ],
+  "confidence": "low",
+  "notes": "USDA has no split moong dal without skin, so whole green gram is used: calories and protein fit, but fibre is about 1.3 g too high in 100 g (husked dal has 9 g fibre in the Indian food table IFCT 2017, whole gram 16 g at USDA), and calcium probably too. Lentils would fit the fibre better, but would give too little potassium, so they are not used. Often eaten with 1 teaspoon ghee, which is not included."
+ },
+ {
+  "id": "cherupayar-curry",
+  "name": "Cherupayar curry",
+  "malayalam": "ചെറുപയർ കറി",
+  "other_names": [
+   "green gram curry",
+   "cheru payar curry",
+   "whole moong curry"
+  ],
+  "region": "kerala",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole green gram, dry",
+    "fdc": 174256,
+    "grams": 225,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 75,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 5,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 27,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 750,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1000,
+  "cooked_weight_basis": "The dry gram grows to about 560 g, coconut and the rest are 195 g, about 245 g of gravy stays. About 15 % boils away.",
+  "recipe_sources": [
+   "https://www.newkerala.com/recipes/cherupayar-curry.html",
+   "https://www.butfirstchai.com/cherupayar-curry-recipe/",
+   "https://pachakam.com/wprm_print/kerala-cherupayar-curry-green-gram-curry"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "SnapCalorie (green gram curry)",
+    "url": "https://www.snapcalorie.com/nutrition/green_gram_curry_nutrition.html",
+    "kcal_per_100g": 75
+   }
+  ],
+  "confidence": "low",
+  "notes": "Our value is much higher than the web page. That page is for a general green gram curry; plain boiled green gram alone has 105 kcal per 100 g (USDA), and coconut and oil come on top. A thin curry with more water has fewer calories."
+ },
+ {
+  "id": "vegetable-stew",
+  "name": "Vegetable stew (ishtu)",
+  "malayalam": "വെജിറ്റബിൾ ഇഷ്ടു",
+  "other_names": [
+   "ishtu",
+   "ishtoo",
+   "Kerala veg stew"
+  ],
+  "region": "kerala",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Potato, peeled",
+    "fdc": 170026,
+    "grams": 150,
+    "note": "USDA value is with skin"
+   },
+   {
+    "name": "Carrot",
+    "fdc": 170393,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Green peas",
+    "fdc": 170419,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Green beans",
+    "fdc": 169961,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Cinnamon",
+    "fdc": 171320,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cloves",
+    "fdc": 171321,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk, thick, fresh",
+    "fdc": 170172,
+    "grams": 240,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 380,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1020,
+  "cooked_weight_basis": "Vegetables and coconut milk are 755 g. The stew stays pourable; about 10 % boils away.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kerala-vegetable-stew-recipe/",
+   "https://www.paintthekitchenred.com/kerala-vegetable-stew/",
+   "https://hebbarskitchen.com/veg-stew-kerala-style-vegetable-stew/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving with appam",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/vegetable-stew/",
+    "kcal_per_100g": 85.9
+   }
+  ],
+  "confidence": "medium",
+  "notes": "The thickness of the coconut milk decides the calories. The potato value is with skin."
+ },
+ {
+  "id": "boiled-kappa",
+  "name": "Boiled kappa (tapioca)",
+  "malayalam": "കപ്പ പുഴുങ്ങിയത്",
+  "other_names": [
+   "kappa puzhungiyathu",
+   "boiled cassava",
+   "boiled tapioca"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Cassava (kappa), peeled",
+    "fdc": 169985,
+    "grams": 500,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 2.5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 45,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 540,
+  "cooked_weight_basis": "Peeled kappa takes up a little water when boiled, taken as 8 %. The water that is poured away is left out; only the salt that stays in the kappa is counted (estimate).",
+  "recipe_sources": [
+   "https://www.mydiversekitchen.com/wprm_print/kappa-and-ulli-chammanthi",
+   "https://butfirstchai.com/tapioca-in-spicy-coconut-kappa-puzhukku/"
+  ],
+  "portions": [
+   {
+    "name": "1 small piece",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium piece",
+    "grams": 80,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large piece",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 110,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup of pieces (240 ml)",
+    "grams": 160,
+    "basis": "web",
+    "source": "https://fdc.nal.usda.gov/food-details/2709564/nutrients"
+   },
+   {
+    "name": "1 plate",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "patient.info",
+    "url": "https://patient.info/nutrition/foods/cassava-boiled-in-unsalted-water",
+    "kcal_per_100g": 130
+   },
+   {
+    "site": "CalorieKing",
+    "url": "https://www.calorieking.com/au/en/foods/f/calories-in-vegetables-cooked-cassava-peeled-boiled/v-kIns8YTT-NjQgDJZiCBQ",
+    "kcal_per_100g": 151
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Calculated from raw cassava, because the only cooked cassava at USDA has fat added. Some vitamins and potassium go away with the water, so these are too high. Chammanthi or fish curry not included. The Indian food table (IFCT 2017) has only 80 kcal for 100 g raw tapioca, from very watery roots; the two tables for boiled tapioca fit ours."
+ },
+ {
+  "id": "kappa-puzhukku",
+  "name": "Kappa puzhukku",
+  "malayalam": "കപ്പ പുഴുക്ക്",
+  "other_names": [
+   "kappa vevichathu",
+   "mashed tapioca with coconut"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Cassava (kappa), peeled",
+    "fdc": 169985,
+    "grams": 800,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 75,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 3,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 16,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 140,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1060,
+  "cooked_weight_basis": "The kappa takes up about 65 g of water when boiled, about 35 g stays from the coconut paste. Water that is poured away is left out.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kappa-puzhukku-recipe/",
+   "https://butfirstchai.com/tapioca-in-spicy-coconut-kappa-puzhukku/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 18,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 80,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 140,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 225,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate",
+    "grams": 300,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/tapioca-curry/",
+    "kcal_per_100g": 131.8
+   }
+  ],
+  "confidence": "low",
+  "notes": "Our value is about a quarter higher than the web page. The dish is mostly kappa, and boiled kappa alone has 130-150 kcal per 100 g, so ours is likely. Very watery tapioca (80 kcal raw in the Indian food table IFCT 2017) would give clearly less."
+ },
+ {
+  "id": "chakka-puzhukku",
+  "name": "Chakka puzhukku",
+  "malayalam": "ചക്കപ്പുഴുക്ക്",
+  "other_names": [
+   "chakka vevichathu",
+   "mashed raw jackfruit with coconut"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw jackfruit flesh",
+    "fdc": 174687,
+    "grams": 500,
+    "note": "USDA only has ripe jackfruit"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 3,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 250,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 780,
+  "cooked_weight_basis": "The jackfruit is cooked soft and mashed; about 135 g of the 250 g water boils away.",
+  "recipe_sources": [
+   "https://www.goya.in/blog/chakka-puzhukku-spiced-raw-jackfruit-mash-kerala",
+   "https://thasneen.com/cooking/easyrecipe-print/28001-0",
+   "https://www.pachakam.com/recipes/chakka-puzhukku-chakka-vevichathu"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 18,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 80,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 140,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 225,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "USDA only has ripe jackfruit. Raw jackfruit has starch where the ripe fruit has sugar, so our sugar is far too high. With full-grown raw jackfruit, the usual one for puzhukku, the calories are probably about right; with very young, tender jackfruit (about 40-50 instead of 95 kcal per 100 g) they are about 30 kcal too high. Without jackfruit seeds. No page with calories and a clear weight was found, so the calories are not compared."
+ },
+ {
+  "id": "kaya-mezhukkupuratti",
+  "name": "Raw banana mezhukkupuratti",
+  "malayalam": "കായ മെഴുക്കുപുരട്ടി",
+  "other_names": [
+   "vazhakka mezhukkupuratti",
+   "raw banana stir fry",
+   "kaya upperi"
+  ],
+  "region": "kerala",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw banana (nendran), peeled",
+    "fdc": 168215,
+    "grams": 400,
+    "note": "green plantain"
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 60,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 530,
+  "cooked_weight_basis": "The banana takes up water when boiled and loses it again when fried; the shallots lose about a third. Water that is poured away is left out.",
+  "recipe_sources": [
+   "https://www.sharmispassions.com/kaya-mezhukkupuratti-recipe-kerala",
+   "https://www.pachakam.com/wprm_print/86141"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving (3-4 tablespoons)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 110,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 176,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "SnapCalorie (raw banana fry)",
+    "url": "https://www.snapcalorie.com/nutrition/raw_banana_fry_nutrition.html",
+    "kcal_per_100g": 133.3
+   }
+  ],
+  "confidence": "low",
+  "notes": "Our value is higher than the web page, which gives no recipe. Boiled green plantain alone has 121 kcal per 100 g (USDA); shallots and 30 g oil for 400 g banana come on top. With half the oil it is about 25 kcal less. Vitamins A, D, E, K and B12 are unknown because USDA has none for green plantain. The Indian food table (IFCT 2017) has only 80 kcal for a watery kind of raw banana, USDA 152; nendran is a dry, starchy kind, so USDA is used. With another kind of raw banana the calories are much lower."
+ },
+ {
+  "id": "coconut-chutney",
+  "name": "Coconut chutney",
+  "malayalam": "തേങ്ങാ ചട്ണി",
+  "other_names": [
+   "thenga chutney",
+   "red coconut chutney",
+   "thenga chammanthi for dosa"
+  ],
+  "region": "kerala",
+  "group": "condiment",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 1.5,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Urad dal",
+    "fdc": 174259,
+    "grams": 1.5,
+    "note": "mungo beans, whole with skin"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 90,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 213,
+  "cooked_weight_basis": "Ground with water and not cooked, only the hot tempering goes on top: nearly nothing is lost.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/red-coconut-chutney-recipe-kerala-style/",
+   "https://www.cookingandme.com/red-coconut-chutney-for-idli-dosa/",
+   "https://butfirstchai.com/coconut-chutney-recipe-idli-dosa/"
+  ],
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15.4,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/coconut-chutney/"
+   },
+   {
+    "name": "1 serving with dosa or idli",
+    "grams": 30,
+    "basis": "web",
+    "source": "https://mobile.fatsecret.co.in/calories-nutrition/generic/coconut-chutney"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "SnapCalorie",
+    "url": "https://www.snapcalorie.com/nutrition/coconut_chutney_nutrition.html",
+    "kcal_per_100g": 200
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/coconut-chutney/",
+    "kcal_per_100g": 264.5
+   }
+  ],
+  "confidence": "medium",
+  "notes": "The Kerala kind with shallots and red chilli, medium thick. A thick chutney with less water has more calories, a thin one from a hotel fewer."
+ },
+ {
+  "id": "ulli-chammanthi",
+  "name": "Ulli chammanthi",
+  "malayalam": "ഉള്ളി ചമ്മന്തി",
+  "other_names": [
+   "onion chammanthi",
+   "shallot chutney"
+  ],
+  "region": "kerala",
+  "group": "condiment",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Shallots (small onion)",
+    "fdc": 170499,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Tamarind, pulp",
+    "fdc": 167763,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 188,
+  "cooked_weight_basis": "Pounded raw and mixed with oil: nearly nothing is lost.",
+  "recipe_sources": [
+   "https://www.mydiversekitchen.com/wprm_print/kappa-and-ulli-chammanthi",
+   "https://www.vegrecipesofindia.com/ulli-chammanthi-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/ulli-cammanthi/"
+   },
+   {
+    "name": "1 serving with kappa (2 tablespoons)",
+    "grams": 32,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (cooked, with water)",
+    "url": "https://clearcals.com/recipes/ulli-cammanthi/",
+    "kcal_per_100g": 111.8
+   },
+   {
+    "site": "SnapCalorie (onion chutney)",
+    "url": "https://www.snapcalorie.com/nutrition/onion_chutney_nutrition.html",
+    "kcal_per_100g": 80
+   }
+  ],
+  "confidence": "low",
+  "notes": "The raw kind eaten with kappa, without coconut. Recipes use 15 to 30 g oil for 100 g shallots; 20 g taken, and oil gives about two thirds of the calories. The web pages are for chutney cooked with water and less oil, so they are lower."
+ },
+ {
+  "id": "puli-inji",
+  "name": "Puli inji (inji curry)",
+  "malayalam": "പുളിയിഞ്ചി",
+  "other_names": [
+   "inji curry",
+   "inji puli",
+   "ginger tamarind chutney"
+  ],
+  "region": "kerala",
+  "group": "condiment",
+  "diet": "veg",
+  "allergens": [
+   "mustard",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Tamarind, pulp",
+    "fdc": 167763,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 35,
+    "note": "brown sugar used"
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA: ground mustard seed"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Dried red chilli",
+    "fdc": 168570,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 350,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 300,
+  "cooked_weight_basis": "Boiled down until thick like a sauce: about 270 g of the water is lost, so about 60 % of the finished puli inji is water (estimate).",
+  "recipe_sources": [
+   "https://aahaaramonline.com/puli-inji-kerala-ginger-tamarind-and-jaggery-chutney/",
+   "https://www.subbuskitchen.com/puli-inji/",
+   "https://www.saffrontrail.com/puli-inji-ginger-tamarind-chutney-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 6,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sadya leaf serving",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 18,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (ginger chutney)",
+    "url": "https://clearcals.com/recipes/ginger-chutney/",
+    "kcal_per_100g": 124.7
+   }
+  ],
+  "confidence": "low",
+  "notes": "Jaggery and thickness change much from home to home (sweeter in the north of Kerala), so the calories can be from about 120 to 300. The web page is for a ginger chutney with less jaggery and oil, so it is lower. Usually contains hing (asafoetida), which often has wheat in it; it is not in the calculation. Many homes use sesame (gingelly) oil instead of coconut oil (sesame allergy)."
+ },
+ {
+  "id": "fried-pappadam",
+  "name": "Pappadam, fried",
+  "malayalam": "പപ്പടം കാച്ചിയത്",
+  "other_names": [
+   "papad fried",
+   "pappad",
+   "poppadom",
+   "appalam",
+   "pappadam kachiyathu"
+  ],
+  "region": "kerala",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Pappadam, not fried",
+    "fdc": 168106,
+    "grams": 100,
+    "note": "papad"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 27,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 125,
+  "cooked_weight_basis": "Pappadam is already dry, so only about 2 % is lost when frying. It takes up much oil because it is very thin: 27 g for 100 g, estimate, so that about a quarter of the fried pappadam is fat.",
+  "recipe_sources": [
+   "https://www.nyonyacooking.com/recipes/fried-papadum",
+   "https://www.erivumpuliyumm.com/2012/07/pappadam-kerala-pappad-how-to-fry.html?m=0"
+  ],
+  "portions": [
+   {
+    "name": "1 small pappadam",
+    "grams": 5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium pappadam",
+    "grams": 8,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large pappadam",
+    "grams": 15,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Kerala-Sadhya"
+   }
+  ],
+  "web": [
+   {
+    "site": "patient.info (takeaway papadum)",
+    "url": "https://patient.info/nutrition/foods/papadums-takeaway",
+    "kcal_per_100g": 501
+   },
+   {
+    "site": "CalorieKing",
+    "url": "https://calorieking.com/au/en/foods/f/calories-in-appetisers-pappadum-fried/33eoUPGqS-GYgMI44zLCQQ",
+    "kcal_per_100g": 504
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Fried in coconut oil. Without oil (roasted on a flame) it has about 370 kcal per 100 g. Very salty. The oil taken up is an estimate."
+ }
+]
