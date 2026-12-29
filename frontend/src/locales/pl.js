@@ -1088,5 +1088,6 @@ export default {
   'They help {0} make your plan.': 'Dzięki nim {0} ułoży twój plan.',
   'Fill in my details': 'Uzupełnij moje dane',
   'Some answers come from your own details. {0} sees them only if you send them.': 'Niektóre odpowiedzi pochodzą z twoich własnych danych. {0} zobaczy je tylko, jeśli je wyślesz.',
-  'Coaching has ended. Your own answers are still in Settings.': 'Coaching się zakończył. Twoje własne odpowiedzi są nadal w Ustawieniach.'
+  'Coaching has ended. Your own answers are still in Settings.': 'Coaching się zakończył. Twoje własne odpowiedzi są nadal w Ustawieniach.',
+  'The text under “{0}” is too long. Tap that line and make it shorter.': 'Tekst w wierszu „{0}” jest za długi. Dotknij go i skróć tekst.'
 }

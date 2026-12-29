@@ -157,7 +157,7 @@ try {
   await hers.goto('/#/settings'); await hers.reload(); await hers.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?', hers);
   const note = hers.getByText('Some answers come from your own details. Rahul sees them only if you send them.'); await note.waitFor({ timeout: 4000 }).catch(() => {});
   ok('a line says that own answers are there too', await note.isVisible()); await look(hers, '20-own-too');
-  const lines = await hers.locator('.details-list').textContent(); for (const part of ['Build muscle', 'about 40 years, female', '162.6 cm, 60.8 kg', 'Active', 'milk', 'peanut', 'kiwi', 'iabetes', 'edicine every day', 'left knee']) ok(`the client reads ${part}`, lines.includes(part), lines);
+  const lines = await hers.locator('.details-list').textContent(); for (const part of ['Build muscle', 'about 40 years, female', '5 ft 4 in, 134 lb', 'Active', 'milk', 'peanut', 'kiwi', 'iabetes', 'edicine every day', 'left knee']) ok(`the client reads ${part}`, lines.includes(part), lines);
   const before = (await call(trainer, 'GET', theirs)).details; ok('nothing went to the trainer', before.version === 1 && before.answers.sex === null && !JSON.stringify(before).includes('peanut'));
   await button('Back', hers).tap(); await title('Settings', hers); ok('and leaving does not ask, nothing was typed', await hers.getByText('Leave without saving?').count() === 0);
   await hers.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?', hers); await button('Send to Rahul', hers).tap(); await title('Rahul has your answers', hers);
@@ -174,6 +174,14 @@ try {
   const reads = async (what, text, on) => { await on.getByText(text).waitFor({ timeout: 4000 }).catch(() => {}); ok(what, await on.getByText(text).isVisible(), (await on.getByRole('alert').allTextContents()).join(' ')); };
   await button('Done', desk).tap(); await reads('the trainer reads that coaching has ended', 'Coaching with Meera has ended.', desk);
   await button('Send to Rahul', hers).tap(); await reads('and the client that the own answers are still there', 'Coaching has ended. Your own answers are still in Settings.', hers);
+
+  console.log('\n== typed texts that are too long together ==');
+  const long = await person('Lena'), lena = long.page; await profile(long, 'Lena'); await title('A few questions about you', lena);
+  await call(long, 'PUT', '/api/coaching/details', { expectedVersion: 0, answers: { ...blank, otherAllergy: 'a'.repeat(90) } });
+  const { consentVersion } = await call(long, 'POST', '/api/coaching/invitations/preview', { token: await invite('Nobody') }), linked = (await call(long, 'POST', '/api/coaching/invitations/accept', { token: await invite('Lena'), consentVersion, confirmSharing: true })).id;
+  await call(trainer, 'PUT', '/api/coaching/client-details', { relationshipId: linked, expectedVersion: 0, answers: { ...blank, otherAllergy: 'b'.repeat(90) } });
+  await lena.reload(); await lena.goto(`/#/coaching/${linked}/details`); await title('Is this right?', lena); await desk.goto(`/#/studio/clients/${linked}/details`); await desk.getByText('Filled in by you').waitFor(); await look(desk, '22-trainer-long-word'); await button('Send to Rahul', lena).tap(); await reads('the page says which answer to shorten', 'The text under “Food” is too long. Tap that line and make it shorter.', lena); await look(lena, '21-too-long');
+  await lena.getByRole('button', { name: /^Food/ }).tap(); await lena.getByLabel('Another allergy').fill('kiwi, sesame'); await button('Done', lena).tap(); await title('Is this right?', lena); await button('Send to Rahul', lena).tap(); await title('Rahul has your answers', lena); ok('and then it can be sent', true);
 
   console.log('\n== in another language ==');
   await his.goto('/#/settings'); await his.getByRole('button', { name: /Language/ }).tap(); await his.getByRole('button', { name: 'हिन्दी' }).tap(); await his.goto(`/#/coaching/${relationships[0].id}/details`); await title('क्या यह सही है?', his); await look(his, '18-hindi');

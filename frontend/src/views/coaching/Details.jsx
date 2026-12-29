@@ -97,6 +97,8 @@ export default function Details({ mode }) {
 
   // Nobody may write the shared answers any more once coaching has ended, and the server then does not know them.
   const why = problem => !own && problem.code === 'NOT_FOUND' ? trainer ? `Coaching with ${name || 'this client'} has ended.` : t('Coaching has ended. Your own answers are still in Settings.')
+    // Two typed texts joined can be longer than the server takes.
+    : problem.fields?.otherAllergy || problem.fields?.injury ? say('The text under “{0}” is too long. Tap that line and make it shorter.', say(STEP_NAMES[problem.fields.otherAllergy ? 'food' : 'health']))
     : problem.status ? problem.message : say('Could not connect. Check your internet, then try again.')
   const save = async (what, after) => {
     const body = { ...(own ? {} : { relationshipId }), expectedVersion: details?.version || 0, answers: what }, print = JSON.stringify(body)

@@ -16,6 +16,8 @@
 .details-list .lrow{min-height:54px}
 .details-list .miss{color:var(--orange-text)}
 .details-list .chk{pointer-events:none}
+/* typed words can be long; the words on buttons stay whole */
+.details-list .lrow-s,.details-notes{overflow-wrap:anywhere}
 .details .seg-block{flex-wrap:wrap}
 .details .chip{max-width:100%;white-space:normal}
 .details .seg-block>button{min-height:50px;padding:6px;font-size:15px;letter-spacing:0;text-transform:none}

@@ -1088,5 +1088,6 @@ export default {
   'They help {0} make your plan.': 'Elles aident {0} à préparer ton programme.',
   'Fill in my details': 'Remplir mes informations',
   'Some answers come from your own details. {0} sees them only if you send them.': 'Certaines réponses viennent de tes propres informations. {0} ne les voit que si tu les envoies.',
-  'Coaching has ended. Your own answers are still in Settings.': 'Le coaching est terminé. Tes propres réponses sont toujours dans les Réglages.'
+  'Coaching has ended. Your own answers are still in Settings.': 'Le coaching est terminé. Tes propres réponses sont toujours dans les Réglages.',
+  'The text under “{0}” is too long. Tap that line and make it shorter.': 'Le texte sous « {0} » est trop long. Touche cette ligne et raccourcis-le.'
 }
