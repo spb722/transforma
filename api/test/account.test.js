@@ -56,6 +56,8 @@ function filled(t) {
     put('client_contact_confirmations', { id: of('contact'), trainer_id: T, scheduled_date: '2026-09-02', occurrence_id: of('occurrence'), workout_name: word(C), confirmed_at: AT, ...rel });
     put('own_details', { user_id: C, content_json: JSON.stringify({ injury: word(C) }), updated_at: AT });
     put('client_details', { content_json: JSON.stringify({ injury: word(C) }), filled_by: 'client', version: 1, updated_at: AT, ...rel });
+    put('meal_marks', { date: '2026-09-01', meal_id: 'dinner', kind: 'other', note: word(C), items_json: JSON.stringify([{ note: word(C) }]), planned_json: '{}', at: AT, ...rel });
+    put('meal_settings', { reminder: 1, ...rel });
     put('sync_receipts', { client_id: C, personal_state_received_at: AT });
     // What the trainer got back when they wrote to this client.
     put('mutation_receipts', { actor_id: T, mutation_id: of('reply'), operation: 'reply', request_hash: 'x', response_json: JSON.stringify({ id: of('response'), checkInId: of('checkin'), text: word(C) }), created_at: AT });
@@ -80,7 +82,7 @@ function filled(t) {
 test('every table is known here: a new one needs a decision about deleted accounts', t => {
   const { tables, rows } = filled(t);
   assert.deepEqual(tables, ['assigned_sessions', 'check_in_responses', 'client_contact_confirmations', 'client_contact_preferences', 'client_details', 'client_relationships', 'fee_events', 'fees',
-    'invitations', 'mutation_receipts', 'occurrence_events', 'own_details', 'plan_assignments', 'plan_revisions', 'plan_templates', 'state_displaced', 'state_files', 'state_old_versions', 'state_ops',
+    'invitations', 'meal_marks', 'meal_settings', 'mutation_receipts', 'occurrence_events', 'own_details', 'plan_assignments', 'plan_revisions', 'plan_templates', 'state_displaced', 'state_files', 'state_old_versions', 'state_ops',
     'state_versions', 'sync_receipts', 'trainer_profiles', 'weekly_check_ins', 'workout_occurrences'],
   'A table was added or removed. Decide in api/account.js what happens with it, fill it above, and correct this list and legal.js.');
   for (const table of tables) assert.ok(rows(table).length, `${table} is empty, so this test would not notice what stays in it`);
@@ -100,7 +102,7 @@ test('a client who deletes the account leaves nothing, payments included', t => 
 test('the others keep everything when a client deletes the account', t => {
   const { db, accounts, rows, states } = filled(t);
   const others = () => ({
-    rows: ['assigned_sessions', 'plan_revisions', 'weekly_check_ins', 'check_in_responses', 'fees', 'client_contact_preferences', 'plan_templates', 'trainer_profiles']
+    rows: ['assigned_sessions', 'plan_revisions', 'weekly_check_ins', 'meal_marks', 'meal_settings', 'check_in_responses', 'fees', 'client_contact_preferences', 'plan_templates', 'trainer_profiles']
       .map(table => rows(table).filter(row => !JSON.stringify(row).includes('-of-one'))),
     states: [trainerA.id, clientB.id].map(id => states.load(id)), users: db.users.filter(user => user.id !== clientA.id), creds: db.creds.filter(cred => cred.userId !== clientA.id)
   });
@@ -120,7 +122,7 @@ test('a trainer who deletes the account is gone, and the clients keep what is th
   assert.deepEqual(db.trainers, []);
   assert.deepEqual(db.missedTold, {});
   for (const row of rows('client_relationships')) assert.equal(row.status, 'ended');
-  for (const table of ['assigned_sessions', 'plan_revisions', 'weekly_check_ins', 'check_in_responses', 'fees']) assert.equal(rows(table).length, 2, table);
+  for (const table of ['assigned_sessions', 'plan_revisions', 'weekly_check_ins', 'check_in_responses', 'fees', 'meal_marks']) assert.equal(rows(table).length, 2, table);
   assert.ok(states.load(clientA.id).state.workouts.some(workout => workout.id === 'session-of-one'), 'the workout from the trainer is still in the history');
 });
 
