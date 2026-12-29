@@ -137,6 +137,48 @@ async function marking() {
   await page.goto('/#/home'); await card.getByText('3 von 4 markiert').waitFor(); await look(page, 'meals-13-german-home', '.meal-card');
 }
 
+// What goes wrong on the way: two taps at once, full storage, a blocked browser, a new diet while somebody types.
+async function trouble() {
+  const { client, page, relationshipId, diet, send, marks, server, button, card, sheet, row } = await start();
+  const again = () => page.evaluate(() => window.dispatchEvent(new Event('focus')));
+
+  console.log('\n== two taps, and full storage ==');
+  await page.goto('/#/home'); await page.reload(); await card.getByRole('heading', { name: 'Breakfast' }).waitFor();
+  const box = await card.getByRole('button', { name: 'Ate it' }).boundingBox(), spot = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.touchscreen.tap(...spot); await page.waitForTimeout(150); await page.touchscreen.tap(...spot); await page.waitForTimeout(600); await server('a double tap marks one meal', 'breakfast ate');
+  const fill = () => page.evaluate(() => { for (let part = 'x'.repeat(1 << 20); part;) try { localStorage.setItem(`fill${localStorage.length}`, part); } catch { part = part.slice(0, part.length >> 1); } });
+  await fill();
+  await card.getByRole('button', { name: 'Ate it' }).tap(); await server('with full storage a tap is sent all the same', 'breakfast ate, lunch ate'); await card.getByRole('heading', { name: 'Evening snack' }).waitFor();
+  await page.waitForTimeout(500); await fill(); await page.route('**/api/coaching/meal-marks', route => route.abort()); await card.getByRole('button', { name: 'Ate it' }).tap(); await card.getByText('This could not be saved.').waitFor();
+  ok('what can neither be stored nor sent is not shown as marked', await card.getByRole('heading', { name: 'Evening snack' }).count() === 1);
+  await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('fill')) localStorage.removeItem(key); });
+
+  console.log('\n== signing out with a tap that was not sent ==');
+  await card.getByRole('button', { name: 'Skipped' }).tap(); await card.getByText(/^No internet/).waitFor();
+  await page.goto('/#/settings'); await page.getByRole('button', { name: /^Sign out/ }).first().tap(); await sheet.getByRole('button', { name: /^Sign out/ }).tap();
+  await sheet.getByText('Only on this device: meals you marked. If you sign out now, you may lose it.').waitFor(); ok('it is named, and the person is asked', true);
+  await sheet.getByRole('button', { name: 'Stay signed in' }).tap(); await page.unroute('**/api/coaching/meal-marks'); await again(); await server('and it is sent later', 'breakfast ate, evening skip, lunch ate');
+
+  console.log('\n== a new diet while somebody types ==');
+  await page.goto(`/#/coaching/${relationshipId}/diet`); await row('Evening snack').tap(); await page.locator('[data-open=evening]').getByRole('button', { name: 'Something else' }).tap();
+  const search = page.getByLabel('Search a food'); await search.fill('masala dosa'); await button(/^Masala dosa/).tap(); await search.fill('masala dosa'); await button(/^Masala dosa/).tap();
+  ok('a food that is there already is found, and counts once more', await page.locator('.meal-item output').allTextContents().then(all => all.join()) === '2');
+  const more = button('More Masala dosa'); for (let i = 0; i < 14; i += 1) await more.click();
+  ok('at the most the plus says that it is the most', await page.locator('.meal-item output').textContent() === '9' && await more.getAttribute('aria-disabled') === 'true');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/meals-14-most.png` });
+  await search.fill('and tea'); await send({ ...diet, meals: diet.meals.filter(meal => meal.id !== 'evening') }); await again(); await row('Masala dosa ×9, and tea').waitFor();
+  for (let i = 0; i < 20 && !(await marks()).find(mark => mark.mealId === 'evening').items.length; i += 1) await page.waitForTimeout(100);
+  ok('what was entered is saved, although the meal has left the diet', (await marks()).find(mark => mark.mealId === 'evening').items.map(item => item.note || item.count).join() === '9,and tea');
+
+  console.log('\n== the day, and a browser that may not show messages ==');
+  await button('Yesterday', true).press('Enter'); await page.waitForTimeout(300); ok('the focus stays on the day', await focus(page) === 'Yesterday' && await button('Yesterday', true).getAttribute('aria-pressed') === 'true', await focus(page));
+  await page.addInitScript(() => { let now = 'default'; Object.defineProperty(Notification, 'permission', { get: () => now }); Notification.requestPermission = async () => (now = 'denied'); }); await page.reload();
+  const remind = page.getByRole('switch', { name: /^Remind me at 9 PM/ }), says = 'The reminder is on, but this browser may not show notifications.';
+  await remind.tap(); await page.locator('.meals').getByText(says).waitFor(); ok('the page says so, and the reminder stays on', await remind.getAttribute('aria-checked') === 'true');
+  await remind.tap(); await page.waitForFunction(() => document.querySelector('.meal-switch').getAttribute('aria-checked') === 'false'); await page.getByText(says).waitFor({ state: 'detached' });
+  await remind.tap(); await page.getByText(says).waitFor(); ok('also when they were blocked before', true); await look(page, 'meals-15-blocked', '.meals');
+}
+
 async function otherDays() {
   const { client, page, relationshipId, diet, send, server, button, card, row, mark } = await start();
   await mark('breakfast', 'ate'); await mark('evening', 'skip');
@@ -180,8 +222,8 @@ async function otherDays() {
 }
 
 try {
-  // At the same time: neither knows of the other.
-  const ends = await Promise.allSettled([marking(), otherDays()]), broken = ends.find(end => end.reason);
+  // At the same time: none knows of the others.
+  const ends = await Promise.allSettled([marking(), otherDays(), trouble()]), broken = ends.find(end => end.reason);
   if (broken) throw broken.reason;
 } catch (error) {
   ok('the flow goes on', false, error.message.split('\n').slice(0, 4).join(' '));
