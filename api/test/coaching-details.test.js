@@ -12,6 +12,7 @@ import { relationshipHandlers } from '../coaching/routes.js';
 import { workspaceService } from '../coaching/workspaces.js';
 import { newsPage, newsText, PHONE_WORDS } from '../phone-words.js';
 import { identityAuthority, tempCoachingData, testMutationId, testUsers } from './coaching-helpers.mjs';
+import { stateStore } from '../state/store.js';
 import { boot, phone, register } from './server-helpers.mjs';
 
 const { trainerA: trainer, trainerB, clientA: client, clientB, unlinked } = testUsers;
@@ -99,6 +100,34 @@ test('answers that were all removed are not filled in, and "none" or "rather not
     f.save(trainer, 3 + n, answers);
     assert.deepEqual(filled(), Array(4).fill(true), JSON.stringify(answers));
   }
+});
+
+test('a page that started from older own answers does not replace newer ones', t => {
+  const f = setup(t), send = (user, change, key) => f.call(user, 'PUT /api/coaching/client-details', { relationshipId: 'rel', expectedVersion: 0, answers: { goal: 'gain' }, ...change }, key);
+  f.saveOwn(client, 0); f.saveOwn(client, 1, { ...ANSWERS, injury: 'back' });
+  for (const ownVersion of [0, 1, 3]) assert.throws(() => send(client, { ownVersion }), code('VERSION_CONFLICT'));
+  assert.throws(() => send(client, { ownVersion: 'x' }), code('INVALID_VERSION'));
+  assert.deepEqual([f.shared(client).details, f.own(client).answers.injury, f.own(client).version, f.sent], [null, 'back', 2, []]);
+  const saved = send(client, { ownVersion: 2 }, 'send');
+  assert.deepEqual(send(client, { ownVersion: 2 }, 'send'), saved, 'repeated: the own answers are newer now, by this very save');
+  assert.deepEqual([f.own(client).answers.goal, f.own(client).version], ['gain', 3]);
+  const g = setup(t);
+  assert.equal(send(client, { ownVersion: 3, expectedVersion: 1 }).version, 2);
+  assert.equal(g.call(client, 'PUT /api/coaching/client-details', { relationshipId: 'rel', expectedVersion: 0, ownVersion: 0, answers: ANSWERS }).version, 1, '0 for none');
+});
+
+test('a trainer who names a version of the own answers gets the same refusal, whether there are any or not', t => {
+  const answers = [false, true].map(some => {
+    const f = setup(t), said = [];
+    if (some) f.saveOwn(client, 0);
+    for (const ownVersion of [0, 1, 2, null, 'x']) {
+      assert.throws(() => f.call(trainer, 'PUT /api/coaching/client-details', { relationshipId: 'rel', expectedVersion: 0, ownVersion, answers: ANSWERS }), error => !!said.push([error.status, error.code, error.message, error.fields]));
+    }
+    assert.equal(f.shared(trainer).details, null);
+    return said;
+  });
+  assert.deepEqual(answers[0], answers[1]);
+  assert.ok(answers[0].every(([status]) => status === 422));
 });
 
 test('when a condition was added, the weight changed and the food changed, for both to read', t => {
@@ -311,4 +340,17 @@ test('a removed answer is in no file of the server any more', async t => {
   assert.notDeepEqual(found(), []);
   assert.equal((await save(1, { ...ANSWERS, injury: '' })).status, 200);
   assert.deepEqual(found(), []);
+});
+
+test('ending a coaching leaves its answers in no file either', t => {
+  const dir = tempCoachingData(), store = openCoachingDb({ dataDir: dir, identities: identityAuthority() }), states = stateStore({ db: store.db, dataDir: dir }), { emptyLog } = states;
+  t.after(() => { states.close(); store.close(); });
+  store.insertRelationship({ id: 'rel', trainerId: trainer.id, clientId: client.id, timeZone: 'UTC', consentText: 'yes', now: NOW });
+  const details = detailsService(store, { emptyLog }), handlers = relationshipHandlers({ store, relationships: relationshipService(store), config: { trainerIds: new Set() }, emptyLog }), save = (user, expectedVersion, injury) => details.saveShared(user, { mutationId: testMutationId(user.id), relationshipId: 'rel', expectedVersion, answers: { ...ANSWERS, injury } });
+  save(client, 0, 'left knee'); save(trainer, 1, 'sore wrist');
+  const found = text => fs.readdirSync(dir, { recursive: true }).filter(name => fs.statSync(join(dir, name)).isFile() && fs.readFileSync(join(dir, name)).includes(text));
+  assert.notDeepEqual(found('sore wrist'), []);
+  handlers['POST /api/coaching/relationships/end']({ user: client, body: { mutationId: testMutationId('end'), relationshipId: 'rel', expectedVersion: 1 } });
+  assert.deepEqual(found('sore wrist'), []);
+  assert.notDeepEqual(found('left knee'), [], 'the own answers stay');
 });
