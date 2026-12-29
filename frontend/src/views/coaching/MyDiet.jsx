@@ -6,6 +6,10 @@ import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { loadProblem, niceTime } from '../../lib/coaching/words.js'
 import { Button } from '../../components/ui.jsx'
 import { useSeen } from '../../lib/coaching/use-seen.js'
+import { t } from '../../lib/i18n.js'
+
+const NUTRIENTS = [['calories', 'Calories', 'kcal'], ['protein', 'Protein', 'g'], ['carbs', 'Carbs', 'g'], ['fat', 'Fat', 'g'], ['fibre', 'Fibre', 'g']]
+const caloriesOf = meal => Math.round(meal.items.reduce((sum, item) => sum + (item.nutrition?.calories || 0), 0) / 10) * 10
 
 export default function MyDiet() {
   const { relationshipId } = useParams(), nav = useNavigate()
@@ -18,7 +22,7 @@ export default function MyDiet() {
   useEffect(() => { load() }, [load])
   // Without a connection, the copy saved on this device still says what to eat.
   const ownWorkspace = [ownViewedWorkspace, error && savedWorkspace].find(item => item?.relationship?.id === relationshipId) || null
-  const diet = ownWorkspace?.diet
+  const diet = ownWorkspace?.diet, targets = diet?.content.targets
   useSeen(ownWorkspace, 'diet')
 
   return <CoachingShell mode="client" title="My diet" eyebrow="Coaching" action={<Button icon="chevronLeft" onClick={() => nav(`/coaching/${relationshipId}`)}>Back</Button>}>
@@ -26,9 +30,11 @@ export default function MyDiet() {
     {!ownWorkspace ? !error && <section className="coaching-panel"><p role="status">Loading diet…</p></section>
       : !diet ? <section className="coaching-panel coaching-empty"><h2>No diet assigned</h2><p>Contact your trainer if you expected one.</p><ContactTrainer number={ownWorkspace?.trainer?.whatsAppNumber} /></section>
         : <>
-          <section className="coaching-panel"><h2>{diet.content.name}</h2><p>Updated {niceTime(diet.publishedAt)}</p>{diet.content.notes && <p>{diet.content.notes}</p>}</section>
+          <section className="coaching-panel"><h2>{diet.content.name}</h2><p>Updated {niceTime(diet.publishedAt)}</p>{diet.content.notes && <p>{diet.content.notes}</p>}
+            {targets && <><h3 className="diet-targets-title">{t('Daily targets')}</h3><dl className="diet-targets">{NUTRIENTS.filter(([key]) => targets[key] > 0).map(([key, label, unit]) =>
+              <div key={key}><dt>{t(label)}</dt><dd>{targets[key].toLocaleString('en-US')} {unit}</dd></div>)}</dl><p>{t('These numbers are estimates. Home cooking differs.')}</p></>}</section>
           {diet.content.meals.map(meal => <section className="coaching-panel" key={meal.id}>
-            <h2>{meal.name}</h2>{meal.notes && <p>{meal.notes}</p>}
+            <h2>{meal.name}</h2>{(meal.time || caloriesOf(meal) > 0) && <p>{[meal.time, caloriesOf(meal) > 0 && t('about {0} kcal', caloriesOf(meal))].filter(Boolean).join(' · ')}</p>}{meal.notes && <p>{meal.notes}</p>}
             {meal.items.map((item, i) => <div className="coaching-food" key={i}><div><strong>{item.name}</strong>{item.notes && <p className="coaching-muted">{item.notes}</p>}</div><span>{item.portion}</span></div>)}
           </section>)}
           <p className="coaching-muted">Reading this page does not tell your trainer what you ate. Use your weekly check-in to say how it went.</p>

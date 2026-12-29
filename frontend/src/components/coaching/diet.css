@@ -22,3 +22,9 @@
   .coaching-diet-item{grid-template-columns:minmax(0,1fr) 44px;padding-bottom:14px;border-bottom:var(--hair) solid var(--coach-border)}
   .coaching-diet-item>label:first-child{grid-column:1/-1}
 }
+/* What a diet that was made page by page says about its numbers. */
+.coaching-panel>.diet-targets-title{margin-top:18px}
+.diet-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:2px;margin-top:10px}
+.diet-targets>div{background:var(--surface-2);padding:10px 12px;min-width:0}
+.diet-targets dt{font-size:13px;color:var(--label-2)}
+.diet-targets dd{font-size:18px;font-weight:600}
