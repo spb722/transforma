@@ -53,7 +53,10 @@ export function useMyMeals(workspace) {
   const tap = (date, meal, kind) => {
     const before = markOf(marks, date, meal.id)
     if (before?.kind !== kind) save(date, meal.id, { kind })
-    if (kind === 'other') return nav(`/coaching/${id}/diet/${date}/${encodeURIComponent(meal.id)}`, { state: { inside: true } })
+    if (kind === 'other') {
+      useUI.setState({ toastMsg: '', toastAction: null })          // it would lie over the button of the next page
+      return nav(`/coaching/${id}/diet/${date}/${encodeURIComponent(meal.id)}`, { state: { inside: true } })
+    }
     keepFocus(placeOf(date, meal.id), '.meal-answers button', '.meal-card button')
     if (before?.kind === kind) return
     const undo = { label: t('Undo'), run: () => save(date, meal.id, before ? { kind: before.kind, note: before.note, items: before.items } : { kind: null }) }

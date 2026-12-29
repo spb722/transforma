@@ -2,7 +2,7 @@
 .meal-card,.meals{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
 .meal-card{background:var(--surface);padding:16px;gap:12px;margin-top:22px}
 .meal-card h2{font-size:14px;font-weight:600}
-.meal-card h3{font-size:22px;line-height:1.2;font-weight:700}
+.meal-card h3{font-size:22px;line-height:1.2;font-weight:700;hyphens:auto}
 .meal-card .dm-link{min-height:44px}
 .meals{gap:14px;margin-bottom:18px;max-width:640px}
 .meals .n,.meal-switch .n{flex:1 1 7em;min-width:0}
@@ -12,8 +12,8 @@
 .meal-line.all{justify-content:flex-start;align-items:center}
 .meal-trouble{background:var(--surface-3);padding:9px 14px;font-size:14px}
 
-.meal-answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.6em),1fr));gap:2px;font-size:15px}
-.meal-answers button{min-height:62px;padding:7px 4px;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;line-height:1.2;font-weight:600;text-align:center;background:var(--surface-3)}
+.meal-answers{display:flex;flex-wrap:wrap;gap:2px;font-size:15px}
+.meal-answers button{min-height:62px;padding:7px 4px;display:grid;justify-items:center;align-content:center;gap:4px;flex:1 1 auto;min-width:4em;max-width:100%;line-height:1.2;font-weight:600;text-align:center;background:var(--surface-3)}
 .meal-answers button[aria-pressed=true]{background:var(--label);color:var(--bg)}
 .meal-answers .icn{font-size:20px}
 .meal-mark{width:1.65em;height:1.65em;display:grid;place-items:center;flex:none;font-size:17px}
@@ -30,7 +30,11 @@
 .meal-sofar .dm-track{display:block}
 .meal-kind{background:var(--surface-3);padding:3px 8px;font-size:13px;font-weight:600;margin-left:auto}
 .meal-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.meal-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+.meal-list .meal-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+/* With large letters the serving goes under the food, before a word breaks. */
+.meal-panel .coaching-food{flex-wrap:wrap;gap:2px 15px}
+.meal-panel .coaching-food>div{flex:1 1 7em}
+.meal-panel .coaching-food>span{max-width:100%}
 .meal-panel .coaching-food:last-child{border-bottom:0;padding-bottom:0}
 .meal-done{width:100%;background:var(--surface);display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:64px;padding:9px 14px;text-align:left}
 .meal-change{font-size:15px;text-decoration:underline;text-underline-offset:4px}
