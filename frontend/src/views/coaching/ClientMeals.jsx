@@ -4,7 +4,6 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { MARK_WORDS, MealMark } from '../../components/coaching/MealMark.jsx'
 import { coachingApi } from '../../lib/coaching/api.js'
-import { openWhatsApp } from '../../lib/coaching/contact.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { mealsOn, signText, soFar, textOf, weekOf } from '../../lib/coaching/meals.js'
 import { shiftDay } from '../../lib/coaching/schedule.js'
@@ -77,21 +76,25 @@ function Week({ workspace, name, diet }) {
 function Signs({ meals: { signs }, name, diet, relationshipId }) {
   const [busy, setBusy] = useState(false), [problem, setProblem] = useState('')
   const missed = signs.filter(sign => sign.type === 'missed')
-  const run = (action, words) => { setBusy(true); setProblem(''); return action().catch(error => setProblem(words(error))).finally(() => setBusy(false)) }
-  const seen = () => run(async () => {
-    // Only what is on the page is seen; a new sign may have come meanwhile, and is in the answer.
-    const { signs: left } = await coachingApi('/meal-signs/seen', { method: 'POST', body: { relationshipId, signs: signs.map(sign => sign.id) } })
-    useCoachingStore.setState(({ trainerWorkspace: now }) => now?.relationship.id === relationshipId && now.meals ? { trainerWorkspace: { ...now, meals: { ...now.meals, signs: left } } } : {})
-    keepFocus('.mw-count')
-  }, loadProblem)
+  const seen = async () => {
+    setBusy(true); setProblem('')
+    try {
+      // Only what is on the page is seen; a new sign may have come meanwhile, and is in the answer.
+      const { signs: left } = await coachingApi('/meal-signs/seen', { method: 'POST', body: { relationshipId, signs: signs.map(sign => sign.id) } })
+      useCoachingStore.setState(({ trainerWorkspace: now }) => now?.relationship.id === relationshipId && now.meals ? { trainerWorkspace: { ...now, meals: { ...now.meals, signs: left } } } : {})
+      keepFocus('.mw-count')
+    } catch (error) { setProblem(loadProblem(error)) } finally { setBusy(false) }
+  }
   const text = missed.length ? `Hi ${name}, ${missed[0].name.toLowerCase()} did not go as planned a few times this week. Shall we change it?` : `Hi ${name}, how are your meals going?`
-  const message = () => run(() => openWhatsApp(relationshipId, text), error => error.status || error instanceof TypeError ? loadProblem(error) : error.message)
+  // The client shares their number for workout follow-up only, so this draft goes without it.
+  const message = () => window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
   return <section className="mw-alert">
     <div className="mw-alert-head"><Icon name="warning" /><h2>{signs.map(signText).join('. ')}</h2></div>
     <p>{!missed.length ? `Ask ${name} how it is going.` : missed.length > 1 ? `Maybe these meals don’t fit ${name}’s day.` : `Maybe this meal doesn’t fit ${name}’s day.`}</p>
     {problem && <p className="coaching-error" role="alert">{problem}</p>}
     <Button variant="primary" onClick={diet}>Change the diet</Button>
-    <div className="mw-two"><Button disabled={busy} onClick={message}>Message {name}</Button><Button disabled={busy} onClick={seen}>Seen</Button></div>
+    <div className="mw-two"><Button onClick={message}>Message {name}</Button><Button disabled={busy} onClick={seen}>Seen</Button></div>
+    <p className="mw-sub">“Message” opens WhatsApp with a draft. You choose {name} there.</p>
   </section>
 }
 

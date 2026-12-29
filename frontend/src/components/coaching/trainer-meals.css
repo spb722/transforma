@@ -15,7 +15,7 @@
 .mw-signs>span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-size:14px;font-weight:600;line-height:1.4;color:var(--label);background:color-mix(in srgb,var(--orange) 18%,var(--surface))}
 .mw-signs .icn{flex:none;color:var(--orange-text)}
 
-.mw-mark{width:28px;height:28px;display:grid;place-items:center;flex:none;font-size:18px}
+.mw-mark{width:1.55em;height:1.55em;display:grid;place-items:center;flex:none;font-size:18px}
 .mw-mark.ate{background:var(--green);color:#000}
 .mw-mark.other{border:2px solid var(--orange);color:var(--orange-text)}
 .mw-mark.skip{background:var(--label);color:var(--bg)}

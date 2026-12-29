@@ -77,7 +77,7 @@ describe('the page of one client', () => {
 
 describe('the week of meals', () => {
   it('says what goes wrong and what can be done', () => {
-    for (const part of ['Asha’s meals', 'Dinner not as planned 3 times', 'Maybe this meal doesn’t fit Asha’s day.', 'Change the diet', 'Message Asha', 'Seen', '1 of 4 marked meals were eaten as planned.']) expect(page()).toContain(part)
+    for (const part of ['Asha’s meals', 'Dinner not as planned 3 times', 'Maybe this meal doesn’t fit Asha’s day.', 'Change the diet', 'Message Asha', 'You choose Asha there.', 'Seen', '1 of 4 marked meals were eaten as planned.']) expect(page()).toContain(part)
   })
   it('lists seven days in the client’s time zone, newest first, with every rest day', () => {
     const out = html(<ClientMeals />), rows = [...out.matchAll(/<button[^>]*class="mw-row"[^>]*aria-label="([^"]*)"/g)].map(found => found[1])

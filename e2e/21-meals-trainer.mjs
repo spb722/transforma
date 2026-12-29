@@ -139,12 +139,10 @@ try {
   await page('', '.trainer-today-row'); await desk.getByText('Everyone else').waitFor(); ok('the list names it first', /Dinner not as planned 3 times/.test(await desk.locator('.trainer-today-row').first().textContent())); await look(desk, 'meals-10-attention', '.coaching-client-list');
   await page(`/clients/${relationshipId}/meals`, '.mw-alert'); await title('Dinner not as planned 3 times'); await look(desk, 'meals-11-sign', '.mw');
   ok('what was different is written down', await desk.getByText('Masala dosa ×1½, maggi').isVisible() && await desk.getByText('“Came home late, went straight to bed”').isVisible());
-  await button('Message Asha').tap(); await desk.getByText('The client has not shared a WhatsApp contact number.').waitFor(); ok('no message without a shared number', trainer.context.pages().length === 1);
-  await trainer.context.setOffline(true); await button('Message Asha').tap(); await desk.getByText('Could not connect. Check your internet, then try again.').first().waitFor(); ok('without internet it says so in plain words', await desk.getByText('Failed to fetch').count() === 0); await trainer.context.setOffline(false);
+  // Nothing leaves this test: the tab is a stand-in. The client shares a number for workout follow-up, so it is not used here.
   await call(client, 'POST', '/api/coaching/contact/preference', { relationshipId, expectedVersion: 0, enabled: true, whatsAppNumber: '+919876543210' });
-  // Nothing leaves this test: the tab is a stand-in.
-  await desk.evaluate(() => { window.open = () => (window.draft = { location: { href: '' }, close() {} }); }); await button('Message Asha').tap(); await desk.waitForFunction(() => window.draft.location.href);
-  ok('a draft opens in WhatsApp', /^https:\/\/wa\.me\/919876543210\?text=Hi%20Asha%2C%20dinner%20did%20not%20go%20as%20planned/.test(await desk.evaluate(() => window.draft.location.href)));
+  await desk.evaluate(() => { window.open = address => { window.draft = address; }; }); await button('Message Asha').tap(); const draft = await desk.evaluate(() => window.draft);
+  ok('a draft opens in WhatsApp, without the number that was shared for workouts', /^https:\/\/wa\.me\/\?text=Hi%20Asha%2C%20dinner%20did%20not%20go%20as%20planned/.test(draft), draft);
   await button('Seen').tap(); await title('Lunch skipped 3 times'); ok('Seen names the sign on the page, and a new one is shown', JSON.stringify(seen[0]) === JSON.stringify({ relationshipId, signs: ['dinner'] }), JSON.stringify(seen[0]));
   await button('Seen').focus(); await desk.keyboard.press('Enter'); await desk.locator('.mw-alert').waitFor({ state: 'detached' });
   ok('Seen takes the last sign away', seen.length === 2 && await button('Change the diet').isVisible()); await desk.waitForTimeout(80); ok('and the keyboard goes on below it', await desk.evaluate(() => document.activeElement.className === 'mw-count'));
