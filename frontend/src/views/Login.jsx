@@ -48,7 +48,8 @@ export function RegisterSheet({ close }) {
     setError(null); setBusy(true)
     try {
       const u = await passkeyRegister(n, code.trim(), coachingToken, agreed ? terms : undefined)
-      if (!coachingToken) nav('/details?welcome')           // somebody with an invitation is asked after joining
+      // There first, or signing in opens Home. Somebody with an invitation is asked after joining.
+      if (!coachingToken) await nav('/details?welcome', { flushSync: true })
       setUser(u, { created: true }); close()
       if (hasData(useStore.getState().S)) { await sync(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
       else { await sync(); useUI.getState().toast(t('Welcome, {0}', u.name)) }

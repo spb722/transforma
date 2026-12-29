@@ -7,12 +7,13 @@ export default function Wheel({ label, values, text, at, onChange }) {
   const row = () => box.current.firstElementChild.offsetHeight
   const to = (index, behavior = 'auto') => box.current.scrollTo({ top: Math.max(0, Math.min(values.length - 1, index)) * row(), behavior })
   useLayoutEffect(() => { box.current.scrollTop = at * row() }, [values])
+  const onLine = () => Math.max(0, Math.min(values.length - 1, Math.round(box.current.scrollTop / row())))
   const turned = () => {
-    const index = Math.max(0, Math.min(values.length - 1, Math.round(box.current.scrollTop / row())))
+    const index = onLine()
     if (index !== at) onChange(index)
   }
   const key = event => {
-    const index = { ArrowUp: at - 1, ArrowDown: at + 1, PageUp: at - 10, PageDown: at + 10, Home: 0, End: values.length - 1 }[event.key]
+    const now = onLine(), index = { ArrowUp: now - 1, ArrowDown: now + 1, PageUp: now - 10, PageDown: now + 10, Home: 0, End: values.length - 1 }[event.key]
     if (index === undefined) return
     event.preventDefault()
     to(index)

@@ -71,6 +71,7 @@ try {
   await height.focus(); for (const key of ['ArrowDown', 'ArrowDown', 'PageDown']) await page.keyboard.press(key); await is('arrow keys and Page Down', 'Height', '172 cm');
   await page.keyboard.press('Home'); await is('Home', 'Height', '120 cm'); await page.keyboard.press('ArrowUp'); await is('it ends there', 'Height', '120 cm'); await page.keyboard.press('End'); await is('End', 'Height', '220 cm');
   await height.evaluate(list => { list.scrollTop = 42 * list.firstElementChild.offsetHeight; }); await is('scrolling', 'Height', '162 cm');
+  await weight.focus(); await Promise.all(Array.from({ length: 8 }, () => page.keyboard.press('ArrowDown'))); await page.waitForTimeout(500); await is('eight quick presses are eight steps', 'Weight', '64 kg');
   await weight.getByText('61 kg', { exact: true }).tap(); await is('a tap on a number', 'Weight', '61 kg');
   await button('ft').tap(); await is('the same height in feet', 'Height', '5 ft 4 in'); await button('lb').tap(); await is('and weight in pounds', 'Weight', '134 lb');
   await button('cm').tap(); await is('and back, unchanged', 'Height', '162 cm'); await button('kg').tap(); await is('both', 'Weight', '61 kg');
@@ -88,11 +89,12 @@ try {
   for (const line of ['Lose fat', 'about 29 years, female', '162 cm, 61 kg', 'On my feet sometimes', 'Eats all, allergy: peanut, kiwi', 'Breakfast, lunch, dinner', 'Injury or pain when moving (left knee)']) ok(`it says ${line}`, await page.getByText(line, { exact: true }).isVisible());
   await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await title('Is this right?'); ok('one page left without Done changes nothing', await page.getByText('Lose fat').isVisible());
   await page.getByRole('button', { name: /^Usual meals/ }).tap(); await button('Remove this answer').tap(); await page.getByText('Not answered').waitFor();
-  await page.evaluate(() => { location.hash = '#/home'; }); await page.getByText('Leave without saving?').waitFor(); await button('Stay here').tap(); await title('Is this right?');
   await button('Save').tap(); await page.getByText('Your details are saved. You find them in Settings.').waitFor(); await page.waitForURL(/#\/home$/);
   const own = (await call(asha, 'GET', '/api/coaching/details')).details;
   ok('the server has them', own.answers.heightCm === 162 && own.answers.weightKg === 61 && own.answers.meals === null && own.version === 1, JSON.stringify(own.answers));
-  await page.goto('/#/settings'); await page.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?'); ok('Settings opens the own ones', /#\/details/.test(page.url())); await button('Back').tap(); await title('Settings');
+  await page.goto('/#/settings'); await page.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?'); ok('Settings opens the own ones', /#\/details/.test(page.url()));
+  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Stay healthy').tap(); await button('Done').tap(); await title('Is this right?'); await button('Back').tap(); await page.getByText('Leave without saving?').waitFor(); await button('Stay here').tap(); await page.getByText('Stay healthy').waitFor();
+  await button('Back').tap(); await button('Leave').tap(); await title('Settings');
 
   console.log('\n== an invitation ==');
   await profile(trainer, 'Rahul'); await title('A few questions about you', desk); await button('Later', desk).tap(); await desk.waitForURL(/#\/home$/);
@@ -107,7 +109,7 @@ try {
   ok('nothing was sent', (await call(trainer, 'GET', shared)).details === null);
 
   console.log('\n== the trainer sees nothing, asks, and sees the answers ==');
-  await desk.reload(); await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText('Not filled in yet.').waitFor(); await button('Ask again or fill them in', desk).tap();
+  await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText('Not filled in yet.').waitFor(); await button('Ask again or fill them in', desk).tap();
   await title('Not filled in yet', desk); await look(desk, '12-trainer-empty');
   ok('nothing says that there are answers already', !/before|already|own/.test(await desk.locator('.coaching-main').textContent()));
   await button('Ask Asha again', desk).tap(); await desk.getByText('Asha gets a message on the phone.').waitFor(); await desk.getByText(/You asked Asha on/).waitFor(); ok('asked once a day', await button('Ask Asha again', desk).isDisabled());
@@ -125,7 +127,7 @@ try {
   await page.getByText(/Somebody else changed these answers/).waitFor(); ok('both answers are there', await page.getByText('Very active').isVisible() && await page.getByText('Stay healthy').isVisible()); await look(page, '15-conflict');
   ok('nothing is saved over the trainer', (await call(trainer, 'GET', shared)).details.answers.goal === 'lose'); await button('Send to Rahul').tap(); await title('Rahul has your answers');
   const both = (await call(trainer, 'GET', shared)).details; ok('then both are saved', both.answers.goal === 'keep' && both.answers.activity === 3 && both.filledBy === 'both');
-  await desk.goto(`/#/studio/clients/${relationshipId}/details?edit=goal&back=diet`); await title('What does Asha want most?', desk); await button('Lose fat', desk).tap(); await button('Done', desk).tap(); await desk.waitForURL(/\/diet$|\/details$/);
+  await desk.goto(`/#/studio/clients/${relationshipId}/details?edit=goal&back=diet`); await desk.reload(); await title('What does Asha want most?', desk); await button('Lose fat', desk).tap(); await button('Done', desk).tap(); await desk.waitForURL(/\/diet$|\/details$/);
 
   console.log('\n== joining without answers, and the trainer fills them in ==');
   const ravi = await person('Ravi'), his = ravi.page; await his.goto(`/#/join/${await invite('Ravi')}`); await profile(ravi, 'Ravi');

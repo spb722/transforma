@@ -128,9 +128,8 @@ export default function Details({ mode }) {
     alone.current = null
     setMine(now => ({ ...now, answers: next })); setTurned(null); back()
   }
-  const next = event => {
-    event?.preventDefault()
-    if (busy || !step || !answers) return
+  const next = () => {
+    if (busy) return
     const problem = problemOf(step, answers, YEAR)
     if (problem) { setError(say(problem)); document.getElementById('birth-year')?.focus(); return }
     leaveStep(step === 'body' ? withAnswer('body', answers, stands) : answers)
@@ -185,10 +184,10 @@ export default function Details({ mode }) {
   const has = !!step && !!answers && answered(step, answers)
   const first = params.has('welcome') || params.has('joined')          // right after making a profile or joining: there is no page to go back to
 
-  return <form className="narrow details" noValidate onSubmit={next}>
+  return <div className="narrow details" onKeyDown={event => event.key === 'Enter' && event.target.tagName === 'INPUT' && next()}>
     <div className="details-bar">
       {page !== 'sent' && !(first && page === 'start') &&
-        <button type="button" className="iconbtn" aria-label={say('Back')} onClick={() => params.has('page') || edit ? back() : first ? later() : nav(home)}><Icon name="chevronLeft" /></button>}
+        <button className="iconbtn" aria-label={say('Back')} onClick={() => params.has('page') || edit ? back() : first ? later() : nav(home)}><Icon name="chevronLeft" /></button>}
       <p>{saved ? bar : say('Your details')}{step && !edit && <small>{say('Step {0} of {1}', at + 1, STEPS.length)}</small>}</p>
     </div>
     {at >= 0 && !edit && !asking && saved && <div className="details-steps" aria-hidden="true">{[...STEPS, 'check'].map((one, i) => <i key={one} className={i <= at ? 'on' : undefined} />)}</div>}
@@ -196,8 +195,8 @@ export default function Details({ mode }) {
 
     {!saved ? failed ? <>
       <p className="details-error" role="alert">{failed.status ? failed.message : say('Could not connect. Check your internet, then try again.')}</p>
-      <Button type="button" variant="primary" onClick={load}>{say('Try again')}</Button>
-      <Button type="button" onClick={later}>{say('Later')}</Button>
+      <Button variant="primary" onClick={load}>{say('Try again')}</Button>
+      <Button onClick={later}>{say('Later')}</Button>
     </> : <div role="status" aria-label={say('Loading…')}><Skeleton style={{ height: 28, width: '70%' }} /></div>
 
       : page === 'start' ? <>
@@ -211,8 +210,8 @@ export default function Details({ mode }) {
           <Row title={t('Changed your mind?')} subtitle={t('Change or delete an answer at any time.')} />
         </div>
         <div className="details-foot">
-          <Button type="button" variant="primary" onClick={() => nav({ pathname, search: '?page=goal' }, { state: { ...from, welcome: first } })}>{t('Start')}</Button>
-          <Button type="button" onClick={first ? later : () => nav(home)}>{t('Later')}</Button>
+          <Button variant="primary" onClick={() => nav({ pathname, search: '?page=goal' }, { state: { ...from, welcome: first } })}>{t('Start')}</Button>
+          <Button onClick={first ? later : () => nav(home)}>{t('Later')}</Button>
         </div>
       </>
 
@@ -220,8 +219,8 @@ export default function Details({ mode }) {
         <div className="details-joined"><Icon name="checkCircle" /><span>{t('Thank you, {0}', user?.name)}</span></div>
         {heading(t('{0} has your answers and can start on your plan.', name))}
         <div className="details-foot">
-          <Button type="button" variant="primary" onClick={() => nav(`/coaching/${relationshipId}`)}>{t('Done')}</Button>
-          <Button type="button" onClick={() => go('?page=check')}>{t('See or change my answers')}</Button>
+          <Button variant="primary" onClick={() => nav(`/coaching/${relationshipId}`)}>{t('Done')}</Button>
+          <Button onClick={() => go('?page=check')}>{t('See or change my answers')}</Button>
         </div>
       </>
 
@@ -234,8 +233,8 @@ export default function Details({ mode }) {
         {rows(one => go(`?edit=${one}`))}
         <div className="details-foot">
           {problem}
-          <Button type="button" variant="primary" disabled={busy || (!details && !STEPS.some(one => answered(one, answers)))} onClick={send}>{own || trainer ? say('Save') : t('Send to {0}', name)}</Button>
-          {asking && <Button type="button" onClick={later}>{t('Not now')}</Button>}
+          <Button variant="primary" disabled={busy || (!details && !STEPS.some(one => answered(one, answers)))} onClick={send}>{own || trainer ? say('Save') : t('Send to {0}', name)}</Button>
+          {asking && <Button onClick={later}>{t('Not now')}</Button>}
         </div>
       </>
 
@@ -243,22 +242,22 @@ export default function Details({ mode }) {
         <Question {...{ step, answers, change, stands, setTurned, name, own, trainer, say, heading, problem }} />
         <div className="details-foot">
           {step !== 'about' && problem}
-          <Button type="submit" variant={edit || has || step === 'body' ? 'primary' : 'secondary'} disabled={busy}>{edit ? say('Done') : has || step === 'body' ? say('Next') : say('Skip')}</Button>
-          {edit ? has && <Button type="button" disabled={busy} onClick={drop}>{say('Remove this answer')}</Button> : step === 'body' && <Button type="button" onClick={drop}>{say('Skip')}</Button>}
+          <Button variant={edit || has || step === 'body' ? 'primary' : 'secondary'} disabled={busy} onClick={next}>{edit ? say('Done') : has || step === 'body' ? say('Next') : say('Skip')}</Button>
+          {edit ? has && <Button disabled={busy} onClick={drop}>{say('Remove this answer')}</Button> : step === 'body' && <Button onClick={drop}>{say('Skip')}</Button>}
         </div>
       </>}
-  </form>
+  </div>
 }
 
 // `say` translates, except on a trainer's pages, which are English like the rest of the studio.
 function Question({ step, answers: a, change, stands, setTurned, name, own, trainer, say, heading, problem }) {
   const one = (list, key) => <div className="sect-b details-list">{list.map(item => {
     const sub = trainer && item.theirSub || item.sub, on = a[key] === item.id
-    return <button type="button" key={item.id} className="lrow tap" aria-pressed={on} onClick={() => change({ [key]: item.id })}>
+    return <button key={item.id} className="lrow tap" aria-pressed={on} onClick={() => change({ [key]: item.id })}>
       <span className="lrow-m"><span className="lrow-t">{say(trainer && item.theirLabel || item.label)}</span>{sub && <span className="lrow-s">{say(sub)}</span>}</span>{on && <Icon name="check" className="lrow-k" />}
     </button>
   })}</div>
-  const box = (label, on, patch) => <button type="button" key={label} role="checkbox" aria-checked={on} className="lrow tap" onClick={() => change(patch)}>
+  const box = (label, on, patch) => <button key={label} role="checkbox" aria-checked={on} className="lrow tap" onClick={() => change(patch)}>
     <span className={'chk' + (on ? ' on' : '')}><Icon name="check" /></span><span className="lrow-m"><span className="lrow-t">{label}</span></span>
   </button>
   const choice = (label, options, value, onChange) => <div role="group" aria-label={label}><Segmented options={options} value={value} onChange={onChange} /></div>
@@ -283,7 +282,7 @@ function Question({ step, answers: a, change, stands, setTurned, name, own, trai
   </>
   if (step === 'act') return <>{heading(trainer ? `What is a normal day like for ${name}?` : t('What is a normal day like?'))}{one(ACTIVITIES, 'activity')}</>
   if (step === 'food') {
-    const chip = (id, label, on) => <button type="button" key={id} className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => change({ allergies: id })}>{on && <Icon name="check" />}{label}</button>
+    const chip = (id, label, on) => <button key={id} className={'chip' + (on ? ' on' : '')} aria-pressed={on} onClick={() => change({ allergies: id })}>{on && <Icon name="check" />}{label}</button>
     return <>
       {heading(trainer ? `What does ${name} eat?` : t('What do you eat?'))}
       {choice(say('Kind of food'), DIETS.map(diet => ({ value: diet.id, label: say(!trainer && diet.ownLabel || diet.label) })), a.diet, diet => change({ diet }))}
