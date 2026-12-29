@@ -154,16 +154,21 @@ it('leaves nothing of a deleted account, whether the session has ended by then o
   }
 })
 
-it('takes the diets a trainer was making off the device when they sign out or somebody else signs in', async () => {
+it('takes the diets a trainer was making off the device when they sign out, delete the account or somebody else signs in', async () => {
   globalThis.localStorage = new Proxy(globalThis.localStorage, { ownKeys: () => [...values.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) })
   const { keepDietDraft } = await import('../lib/coaching/diet-draft.js'), { blankAnswers } = await import('../lib/coaching/details.js')
+  const draft = { version: 0, answers: { ...blankAnswers(), health: ['kidney'] }, state: {} }
   const drafts = () => [...values.keys()].filter(key => key.includes('_diet_'))
-  for (const leave of [store => { api.mockResolvedValue({ ok: true }); return store.signOut(true) }, store => store.setUser({ id: 'b' }), store => store.setUser(null)]) {
+  for (const leave of [store => { api.mockResolvedValue({ ok: true }); return store.signOut(true) }, store => store.setUser({ id: 'b' }), store => store.setUser(null), store => store.forgetDeleted('a'),
+    store => { store.setUser(null); keepDietDraft('a', 'r1', draft); store.forgetDeleted('a') }]) {
     const store = useStore.getState()
     store.setUser({ id: 'a' })
-    for (const who of ['a', 'other']) keepDietDraft(who, 'r1', { version: 0, answers: blankAnswers(), state: {} })
+    for (const who of ['a', 'other']) keepDietDraft(who, 'r1', draft)
     expect(drafts()).toHaveLength(2)
     await leave(store)
     expect(drafts()).toEqual(['transforma_diet_v1_other_r1'])
+    expect([...values.values()].join()).toContain('kidney')
+    values.delete('transforma_diet_v1_other_r1')
+    expect([...values.values()].join()).not.toContain('kidney')
   }
 })

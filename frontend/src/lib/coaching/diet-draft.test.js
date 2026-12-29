@@ -38,6 +38,15 @@ describe('a diet that is being made', () => {
     expect(startDiet(null, sick, '2026-12-21T10:00:00Z', diet).set).toEqual({})
     expect(startDiet(null, sick, '2026-12-19T10:00:00Z', diet).set.calories).toBeGreaterThan(0)
   })
+  it('drops the numbers and the kept meals of a draft or a sent diet when a condition is new', () => {
+    const state = { ...newDiet(asha), set: { calories: 1700 }, picks: { lunch: [] } }, one = { ...asha, health: ['diabetes'] }, two = { ...asha, health: ['diabetes', 'kidney'] }
+    keepDietDraft('t1', 'r1', { version: 0, answers: one, state })
+    expect(startDiet(dietDraft('t1', 'r1'), one)).toMatchObject({ set: { calories: 1700 }, picks: { lunch: [] } })
+    expect(startDiet(dietDraft('t1', 'r1'), two)).toMatchObject({ set: {}, picks: {} })
+    const diet = { publishedAt: '2026-12-20T10:00:00Z', content: toContent(foods, one, state, 'x') }
+    expect(startDiet(null, one, '2026-12-19T10:00:00Z', diet)).toMatchObject({ set: { calories: 1700 } })
+    expect(startDiet(null, one, '2026-12-21T10:00:00Z', diet)).toMatchObject({ set: {}, picks: {} })
+  })
   it('starts anew for somebody whose diet was typed', () => expect(startDiet(null, asha, null, { content: { name: 'x', meals: [] } })).toEqual(newDiet(asha)))
 })
 

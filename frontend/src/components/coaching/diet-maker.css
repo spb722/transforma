@@ -42,6 +42,8 @@
 .dm-step{display:flex;align-items:center;flex:none;margin-left:auto}
 .dm-step button,.dm-calories button{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:20px;background:var(--surface-3)}
 .dm button:disabled{opacity:.38;cursor:default}
+.dm-step output,.dm-fixed,.dm-sum span{white-space:nowrap}
+.dm-seg button:disabled{color:var(--label-3)}
 .dm-step output{min-width:62px;text-align:center;font-weight:700;font-size:18px}
 .dm-fixed{width:158px;text-align:center;font-weight:700;font-size:18px}
 
@@ -50,7 +52,7 @@
 .dm-big>.icn{font-size:34px}
 .dm-calories{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
 .dm-calories output{min-width:0}
-.dm-calories output b{font-size:clamp(34px,11vw,46px);line-height:1;letter-spacing:-.03em;font-weight:700}
+.dm-calories output b{font-size:clamp(30px,calc(20vw - 34px),46px);white-space:nowrap;line-height:1;letter-spacing:-.03em;font-weight:700}
 .dm-calories button{background:color-mix(in srgb,var(--trainer-on-fill) 18%,transparent)}
 
 .dm-chips{display:flex;flex-wrap:wrap;gap:6px}
