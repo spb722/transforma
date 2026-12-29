@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import foods from '../../../../api/coaching/foods.json'
+import { blankAnswers } from './details.js'
+import { newDiet, toContent, withRestCut } from './diet-maker.js'
 import {
   addFoodTo, addNoteTo, caloriesOf, changePlate, findFoods, markOf, mealsOn, nextMeal, oftenFoods, otherMarks, PLATE_MOST, plateSum, putTap, signText, soFar, tapsToSend, textOf,
   weekOf, withoutTap, withTaps
@@ -38,6 +40,14 @@ describe('the meals of a day', () => {
     expect(more).toEqual([])
     expect(breakfast).toEqual({ ...DIET.meals[0], smaller: [] })
     expect(dinner).toMatchObject({ id: 'dinner', name: 'Dinner', time: '8:30 PM', items: DIET.rest.meals[0].items, smaller: [{ name: 'Chapati', count: 2, before: 3 }] })
+  })
+  it('come from a diet that was made page by page', () => {
+    const answers = { ...blankAnswers(), sex: 'f', weightKg: 68, heightCm: 162, birthYear: new Date().getFullYear() - 29, activity: 1, goal: 'lose', diet: 'all' }
+    const content = toContent(foods, answers, withRestCut(newDiet(answers), 150), 'Diet')
+    const less = mealsOn(content, 'rest'), usual = mealsOn(content, 'workout')
+    expect(less.map(meal => meal.id)).toEqual(usual.map(meal => meal.id))
+    expect(less.flatMap(meal => meal.smaller).length).toBeGreaterThan(0)
+    expect(soFar(content, rest, []).planned).toBeLessThan(soFar(content, work, []).planned)
   })
   it('are the same every day without rest-day servings, and none without a diet', () => {
     expect(mealsOn(TYPED, 'rest').map(meal => meal.id)).toEqual(['a1', 'a2'])
