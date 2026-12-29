@@ -1,7 +1,8 @@
 /* What a person tells about themselves: who reads it, who writes it, and what a trainer never learns. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dirname } from 'node:path';
+import fs from 'node:fs';
+import { dirname, join } from 'node:path';
 import { accountService } from '../account.js';
 import { openCoachingDb } from '../coaching/db.js';
 import { detailsService, validateAnswers } from '../coaching/details.js';
@@ -83,6 +84,21 @@ test('sent answers: the trainer reads them, the own ones follow, and everybody s
   assert.equal(f.save(trainer, 1, { ...ANSWERS, weightKg: 62 }).filledBy, 'both');
   assert.equal(f.own(client).answers.weightKg, 60.5);
   assert.equal(f.save(client, 2).filledBy, 'both');
+});
+
+test('answers that were all removed are not filled in, and "none" or "rather not say" is an answer', t => {
+  const f = setup(t), filled = () => [f.call(client, 'GET /api/coaching/bootstrap').relationships[0], f.call(trainer, 'GET /api/coaching/overview').items[0], f.call(client, 'GET /api/coaching/workspace'), f.call(trainer, 'GET /api/coaching/workspace')].map(it => it.detailsFilled);
+  f.save(client, 0, { units: { height: 'ft', weight: 'lb' } });
+  assert.deepEqual([filled(), f.sent], [Array(4).fill(false), []], 'nothing was answered, so there is no news');
+  f.save(client, 1);
+  assert.deepEqual([filled(), f.sent.length], [Array(4).fill(true), 1]);
+  f.save(client, 2, { units: { height: 'ft', weight: 'lb' } });
+  assert.deepEqual(filled(), Array(4).fill(false));
+  assert.equal(f.shared(trainer).details.version, 3, 'the row and its version stay');
+  for (const [n, answers] of [{ allergies: [] }, { health: [] }, { healthHidden: true }, { activity: 0 }, { otherAllergy: 'kiwi' }].entries()) {
+    f.save(trainer, 3 + n, answers);
+    assert.deepEqual(filled(), Array(4).fill(true), JSON.stringify(answers));
+  }
 });
 
 test('two who save at the same moment: the second is told, and nothing is lost', t => {
@@ -216,11 +232,11 @@ test('answers: what is refused', () => {
   const at = new Date(NOW);
   for (const [field, values] of Object.entries({
     goal: ['slim', 1, {}], sex: ['x'], birthYear: [2009, 1925, 1997.5, '1997', NaN], heightCm: [119, 221, '163', Infinity], weightKg: [29.9, 200.1, '60', -1], units: [{ height: 'inch' }, { weight: 'st' }],
-    activity: [4, -1, 1.5], diet: ['vegan'], allergies: ['peanut', ['dust'], [null], {}], meals: [['brunch']], health: [['flu'], 'none'], otherAllergy: ['x'.repeat(61), 5], injury: []
+    activity: [4, -1, 1.5], diet: ['vegan'], allergies: ['peanut', ['dust'], [null], {}], meals: [['brunch']], health: [['flu'], 'none'], otherAllergy: ['x'.repeat(126), 5], injury: []
   })) for (const value of values) assert.throws(() => validateAnswers({ [field]: value }, at), error => error.status === 422 && field in error.fields, `${field} ${JSON.stringify(value)}`);
   for (const value of [null, undefined, 'x', []]) assert.throws(() => validateAnswers(value, at), code('VALIDATION_ERROR'));
   assert.throws(() => validateAnswers({ sex: 'm', health: ['preg'] }, at), code('VALIDATION_ERROR'));
-  assert.throws(() => validateAnswers({ health: ['pain'], injury: 'x'.repeat(61) }, at), code('VALIDATION_ERROR'));
+  assert.throws(() => validateAnswers({ health: ['pain'], injury: 'x'.repeat(126) }, at), code('VALIDATION_ERROR'));
 });
 
 test('answers: what is kept', () => {
@@ -233,6 +249,8 @@ test('answers: what is kept', () => {
   assert.deepEqual([keep({ allergies: [] }).allergies, keep({ health: [] }).health, keep({ meals: [] }).meals], [[], [], []], 'none is an answer');
   assert.deepEqual([keep({ healthHidden: true, health: ['diabetes'], injury: 'knee' })], [{ ...BLANK, healthHidden: true }]);
   assert.equal(keep({ health: ['heart'], injury: 'knee' }).injury, '');
+  const both = `${'a'.repeat(60)}, ${'b'.repeat(60)}`, joined = keep({ otherAllergy: both, health: ['pain'], injury: both });
+  assert.deepEqual([joined.otherAllergy, joined.injury], [both, both], 'the own and the shared text, joined');
 });
 
 test('deleting an account takes the details with it; the client of a trainer who leaves keeps their own', t => {
@@ -259,4 +277,14 @@ test('the server serves these routes, to who is signed in', async t => {
   assert.equal((await call('/api/coaching/client-details?relationshipId=x', { cookie })).status, 404);
   assert.equal((await call('/api/coaching/client-details', { cookie })).status, 404);
   assert.equal((await call('/api/coaching/foods', { cookie })).status, 403);
+});
+
+test('a removed answer is in no file of the server any more', async t => {
+  const dir = tempCoachingData(), call = await boot(t, { DATA_DIR: dir }), cookie = (await register(call, phone())).setCookie.split(';')[0];
+  const found = () => fs.readdirSync(dir, { recursive: true }).filter(name => fs.statSync(join(dir, name)).isFile() && fs.readFileSync(join(dir, name)).includes('left knee'));
+  const save = (expectedVersion, answers) => call('/api/coaching/details', { cookie, method: 'PUT', body: { mutationId: testMutationId(`file${expectedVersion}`), expectedVersion, answers } });
+  assert.equal((await save(0, ANSWERS)).status, 200);
+  assert.notDeepEqual(found(), []);
+  assert.equal((await save(1, { ...ANSWERS, injury: '' })).status, 200);
+  assert.deepEqual(found(), []);
 });

@@ -692,5 +692,5 @@ export function stateStore({ db, dataDir, limits: own = {}, now = Date.now }) {
 
   const coachOffAt = userId => sql.row.get(userId)?.coach_off_at || 0;
 
-  return { load, save, coachOffAt, keepOldPage, forgetCoach, sweep, listDisplaced, showDisplaced, oldPages, restore, purge, close: () => lock.close() };
+  return { load, save, coachOffAt, keepOldPage, forgetCoach, sweep, listDisplaced, showDisplaced, oldPages, restore, purge, emptyLog, close: () => lock.close() };
 }
