@@ -143,7 +143,7 @@ const trainerSteps = [
   {
     name: '10-manage-one-workout',
     before: async page => {
-      const manage = page.getByRole('button', { name: 'Change', exact: true }).first()
+      const manage = page.locator('.day-name button').first()
       if (await manage.count()) {
         await manage.click()
         await page.waitForTimeout(250)

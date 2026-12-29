@@ -16,6 +16,8 @@ import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { LATE_DAYS, canCatchUp, hasActiveCoachPlan, occurrenceOnDate, ownAssignmentSchedule, shiftDay } from '../lib/coaching/schedule.js'
 import { clientNews } from '../lib/coaching/news.js'
+import { movedByTrainer } from '../lib/coaching/swap.js'
+import { exercisesSheet, SwapButton, useSwaps } from '../components/coaching/SwapDays.jsx'
 import { enablePush, pushPermission } from '../lib/push.js'
 import { coachingDoor } from '../lib/coaching/doors.js'
 import { useSyncBadge } from '../lib/sync-badge.js'
@@ -78,6 +80,7 @@ export default function Home() {
   const selectedOccurrence = coachPlanActive ? withLocalState(occurrenceOnDate(ownWorkspace, coachDate)) : null
   const selectedIsToday = coachDate === assigned.relationshipDate
   const selectedIsLate = canCatchUp(selectedOccurrence, assigned.relationshipDate)
+  const swaps = useSwaps(coachPlanActive ? ownWorkspace : null), toToday = !selectedIsToday && swaps.toToday(selectedOccurrence)
   const news = clientNews(ownWorkspace, S.coachSeen)
   const hasNews = news.plan || news.diet || news.reply
   // Asked only where it is useful, and only until the phone has an answer.
@@ -137,6 +140,7 @@ export default function Home() {
   const onPrimary = async () => {
     if (S.active) { nav('/workout'); return }
     if (coachPlanActive && doneWorkout) { workoutDetailSheet(doneWorkout); return }
+    if (toToday) { if (await swaps.send(toToday)) { setSelectedCoachDate(null); setWeekOffset(0) } return }
     if (coachPlanActive) {
       if (selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state))) {
         try { await beginAssignedWorkout(selectedOccurrence) } catch (error) { useUI.getState().toast(error.message || 'Reconnect and try again') }
@@ -147,16 +151,16 @@ export default function Home() {
     if (routine) startFlow(routine.id); else dayOverrideSheet(todayISO())
   }
 
-  const coachTitle = selectedOccurrence?.state === 'canceled' ? t('Day off') : selectedOccurrence?.prescription?.dayName || t('No coach workout scheduled')
+  const coachTitle = selectedOccurrence?.state === 'canceled' ? t('Day off') : selectedOccurrence?.prescription?.dayName || (selectedIsToday && swaps.line ? t('Rest day') : t('No coach workout scheduled'))
   // Only notes the client needs; "given by your trainer" is already in the line above the title.
   // A finished workout reads "Done ✓", unless the server knows it was partial or had no sets.
   // (Not the server label in general: a workout finished here may still be "Scheduled" there.)
   const coachStateLabel = selectedOccurrence?.state === 'completed'
     ? (['partial', 'zero'].includes(selectedOccurrence.day?.state) && selectedOccurrence.day.label ? t(selectedOccurrence.day.label) : t('Done ✓'))
     : selectedOccurrence?.state !== 'scheduled' ? null
-      : selectedOccurrence.customized && selectedOccurrence.overrideDate ? t('Changed and moved by your trainer')
+      : selectedOccurrence.customized && movedByTrainer(selectedOccurrence) ? t('Changed and moved by your trainer')
         : selectedOccurrence.customized ? t('Changed by your trainer')
-          : selectedOccurrence.overrideDate ? t('Moved by your trainer') : null
+          : movedByTrainer(selectedOccurrence) ? t('Moved by your trainer') : null
   const doneWorkout = selectedOccurrence?.state === 'completed' ? finishedHere(selectedOccurrence) : null
   const nextOccurrence = coachPlanActive ? (ownWorkspace.workout?.occurrences || []).filter(row => row.state === 'scheduled' && row.scheduledDate > coachDate && !finishedHere(row)).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))[0] : null
   const exerciseCount = selectedOccurrence?.prescription?.exercises?.length || 0
@@ -166,7 +170,7 @@ export default function Home() {
   // self-directed day is plain surface, with the primary action itself carrying green.
   const primaryLabel = S.active ? t('Continue workout')
     : coachPlanActive && (selectedIsToday || selectedIsLate) && selectedOccurrence?.state === 'started' ? t('Continue workout')
-      : selectedIsLate ? t('Do it today')
+      : selectedIsLate || toToday ? t('Do it today')
       : coachPlanActive && selectedIsToday && selectedOccurrence?.state === 'scheduled' ? t('Start workout')
         : coachPlanActive && doneWorkout ? t('See what you did')
           : coachPlanActive && selectedOccurrence ? t('See the full plan')
@@ -200,11 +204,17 @@ export default function Home() {
         {coachMeta && <div className="meta">{coachMeta}</div>}
         {selectedIsLate && selectedOccurrence.state === 'scheduled' && <div className="meta">{t('Missed. You can still do it until {0}.', fmtDate(shiftDay(selectedOccurrence.scheduledDate, LATE_DAYS), true))}</div>}
         {selectedOccurrence?.state === 'completed' && nextOccurrence && <div className="meta">{t('Next: {0}', `${fmtDate(nextOccurrence.scheduledDate, true)} · ${nextOccurrence.prescription?.dayName || ''}`)}</div>}
+        {selectedIsToday && swaps.line && <div className="meta">{swaps.line}</div>}
+        {toToday?.other && <div className="meta">{t('{0} moves to {1}', toToday.other.prescription?.dayName, fmtDate(coachDate, true))}</div>}
         {primaryLabel && (
           <button className="trainer-cta" onClick={onPrimary}>
-            <span>{primaryLabel}</span><Icon name="arrowRight" />
+            <span>{primaryLabel}</span><Icon name={toToday ? 'swap' : 'arrowRight'} />
           </button>
         )}
+        {(toToday || (selectedIsToday && (swaps.row || swaps.back))) && <div className="trainer-quiet">
+          {selectedOccurrence && <button type="button" onClick={() => exercisesSheet(selectedOccurrence)}>{t('See exercises')}</button>}
+          {selectedIsToday && <SwapButton swaps={swaps} />}
+        </div>}
       </div>
     ) : (
       // The whole block stays tappable (not just the accessory) — a rest day with

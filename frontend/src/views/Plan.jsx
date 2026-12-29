@@ -12,6 +12,7 @@ import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { movedByTrainer } from '../lib/coaching/swap.js'
 import { useSeen } from '../lib/coaching/use-seen.js'
 import { zoneNote } from '../lib/coaching/words.js'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
@@ -89,9 +90,8 @@ function CoachAssignedPlan({ workspace, assigned }) {
         <div>
           <div className="eyebrow eyebrow-trainer"><Icon name="personCircle" />{t('Coach-assigned plan')}</div>
           <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-.02em', marginTop: 2 }}>{plan.name}</div>
-          <div style={{ fontSize: 13, color: 'var(--label-2)', marginTop: 4 }}>{t('Your trainer manages this plan and its schedule.')}</div>
+          <div style={{ fontSize: 13, color: 'var(--label-2)', marginTop: 4 }}>{t('Your trainer plans this. You can swap days.')}</div>
         </div>
-        <StatusBadge status="read-only" label={t('Read only')} />
       </div>
       {workspace.cachedAt && <p className="small dim" style={{ marginTop: 10 }}>{t('Last refreshed')}: {new Date(workspace.cachedAt).toLocaleString()}</p>}
     </div>
@@ -130,13 +130,13 @@ function CoachAssignedPlan({ workspace, assigned }) {
     <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Coach schedule')}</h4>
     {assigned.upcoming.length ? <div className="blocklist">{assigned.upcoming.slice(0, 12).map(item => {
       const label = item.state === 'started' ? t('In progress')
-        : item.customized && item.overrideDate ? t('Customized · Rescheduled')
+        : item.customized && movedByTrainer(item) ? t('Customized · Rescheduled')
           : item.customized ? t('Customized')
-            : item.overrideDate ? t('Rescheduled')
+            : movedByTrainer(item) ? t('Rescheduled')
               : item.scheduledDate === assigned.relationshipDate ? t('Today') : t('Scheduled')
       const statusKey = item.state === 'started' ? 'in-progress'
         : item.customized ? 'customized'
-          : item.overrideDate ? 'rescheduled' : 'scheduled'
+          : movedByTrainer(item) ? 'rescheduled' : 'scheduled'
       return <div className="row between" key={item.id}>
         <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone}</div></div>
         <StatusBadge status={statusKey} label={label} />
