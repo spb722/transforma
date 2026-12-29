@@ -85,7 +85,8 @@ export default function DietMaker({ workspace, load, onType }) {
   }, [page, meal?.id, sent, !state])
 
   // With fewer calories on rest days the last page shows one kind of day, rest days first.
-  const twoDays = page === 5 && restCutOf(data.answers, state) > 0, day = twoDays ? params.get('day') === 'workout' ? 'workout' : 'rest' : null
+  const restDays = restDaysOf(workspace), cut = state && restDays !== undefined ? restCutOf(data.answers, state) : 0
+  const twoDays = page === 5 && cut > 0, day = twoDays ? params.get('day') === 'workout' ? 'workout' : 'rest' : null
   const place = (page, meal) => ({ page, ...(meal && { meal }), ...(page === 5 && day && { day }) })
   const go = (page, meal) => nav({ search: `?${new URLSearchParams(place(page, meal))}` }, { state: { inside: true } })
   const back = () => {
@@ -157,10 +158,10 @@ export default function DietMaker({ workspace, load, onType }) {
       <div className="dm-progress" aria-hidden="true">{PAGES.map((label, i) => <i key={label} className={i < page ? 'on' : ''} />)}</div>
       {draftOf !== null && draftOf !== version && !sent && <ConflictBanner className="coaching-draft-notice" message={`A newer diet was sent to ${name} while you were editing. Sending yours replaces it.`} reloadLabel="Use the newer one"
         onReload={() => { dropDietDraft(userId, relationshipId); if (fromContent(workspace.diet?.content)) open(data, workspace.diet); else onType() }} />}
-      {sent ? <Sent name={name} title={title} rest={restCutOf(answers, state) > 0} />
+      {sent ? <Sent name={name} title={title} rest={cut > 0} />
         : meal ? <MealPage {...shared} {...shown} day={day} usual={usual} meal={meal} change={day === 'rest' ? next => change(keepRestDay(state, next, meal.id)) : change} />
           : page === 1 ? <ClientPage {...shared} ask={ask} editDetails={editDetails} onType={type} doubt={dietDoubt(data.foods, data.details, workspace.diet)} />
-            : page === 2 ? <TargetsPage {...shared} restDays={restDaysOf(workspace)} />
+            : page === 2 ? <TargetsPage {...shared} restDays={restDays} cut={cut} />
               : page === 3 ? <FoodsPage {...shared} editDetails={editDetails} />
                 : page === 4 ? <MealsPage {...shared} />
                   : <DayPage {...shared} {...shown} day={day} usual={usual} other={day && (day === 'rest' ? work : rest)} openMeal={id => go(5, id)}
@@ -204,7 +205,7 @@ function ClientPage({ data, state, change, name, careful, title, ask, editDetail
 }
 
 const ROWS = [['protein', 'Protein'], ['fat', 'Fat'], ['fibre', 'Fibre']]
-function TargetsPage({ data, state, change, name, targets, careful, title, restDays }) {
+function TargetsPage({ data, state, change, name, targets, careful, title, restDays, cut }) {
   const { answers } = data
   if (careful) return <>
     <Title title={title}>Daily targets</Title>
@@ -223,7 +224,7 @@ function TargetsPage({ data, state, change, name, targets, careful, title, restD
   return <>
     <Title title={title}>Daily targets</Title>
     {!answers.health && <Say tone="warn">Health is open. Ask {name} before you set targets.</Say>}
-    <div className="dm-big"><div className="dm-calories">{step('calories', -50)}<output><b>{fmt(targets.calories)}</b> kcal</output>{step('calories', 50)}</div>{note('calories', 'kcal')}</div>
+    <div className="dm-big">{cut > 0 && <b>Workout days</b>}<div className="dm-calories">{step('calories', -50)}<output><b>{fmt(targets.calories)}</b> kcal</output>{step('calories', 50)}</div>{note('calories', 'kcal')}</div>
     {targets.calories <= limits.calories[0] && <Say tone="warn">This is the lowest. {name}’s body needs about {fmt(r10(suggested.rest))} kcal even at rest.</Say>}
     <RestDays {...{ name, answers, state, restDays, change }} />
     <div className="dm-list">

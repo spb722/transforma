@@ -17,7 +17,7 @@ describe('fewer calories on rest days', () => {
   })
   it('shows the calories of a rest day and of the whole week', () => {
     const text = visible(html(withRestCut(state, cut))), full = targetsOf(answers, state).calories
-    for (const part of [`${kcal(full - cut)} kcal`, '150 less than on workout days', 'protein stays nearly the same', 'Over the whole week that is about']) expect(text).toContain(part)
+    for (const part of [`${kcal(full - cut)} kcal`, '150 less than on workout days', 'You see each one on the day, and how much protein is left.', 'Over the whole week that is about']) expect(text).toContain(part)
   })
   it('stops at what the body needs at rest, and says so', () => {
     let low = state
@@ -39,7 +39,7 @@ describe('fewer calories on rest days', () => {
   it('is not offered with an older server', () => expect(html(state, { restDays: undefined })).toBe(''))
   it('cannot be switched on without a workout plan, or without a rest day in it', () => {
     for (const [restDays, words] of [[null, 'Asha has no workout plan yet, so there are no rest days.'], [0, 'Asha’s workout plan has no rest days.']]) {
-      const out = html(state, { restDays }); expect(out).toMatch(/role="switch"[^>]*disabled/); expect(visible(out)).toContain(words)
+      const out = html(state, { restDays }); expect(out).toMatch(/role="switch"[^>]*aria-disabled="true"/); expect(out).not.toMatch(/ disabled/); expect(visible(out)).toContain(words)
       const on = html(withRestCut(state, cut), { restDays }); expect(on).toMatch(/aria-checked="true"/); expect(on).not.toMatch(/role="switch"[^>]*disabled/)
     }
   })

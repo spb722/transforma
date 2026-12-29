@@ -67,7 +67,7 @@ describe('the list of clients', () => {
 describe('the page of one client', () => {
   it('leads to the meals and names what goes wrong', () => {
     const text = visible(html(<ClientWorkspace mode="trainer" />))
-    expect(text).toContain('Dinner not as planned 3 times'); expect(text).toContain('See meals')
+    for (const part of ['Dinner not as planned 3 times', 'See meals', 'the plans you gave them, the meals they mark, check-ins and fees']) expect(text).toContain(part)
   })
   it('says nothing about meals with an older server', () => {
     state.trainerWorkspace = { ...workspace, meals: undefined }
@@ -85,6 +85,19 @@ describe('the week of meals', () => {
     expect(rows[0]).toBe('Today, 29 Dec, rest day: Breakfast Ate it, Dinner Not marked')
     expect(rows[1]).toBe('Yesterday, 28 Dec, Pull Day: Breakfast Not marked, Dinner Skipped')
     expect(rows[6]).toBe('Wed, 23 Dec, rest day: Breakfast Not marked, Dinner Not marked')
+  })
+  const rowOf = (day, more) => { state.trainerWorkspace = { ...workspace, ...more }; const found = html(<ClientMeals />).split('<button').find(part => part.includes(`aria-label="${day}`)); return { words: found.match(/aria-label="([^"]*)"/)[1], signs: found.split('mw-mark').length - 1 } }
+  it('claims nothing about a meal that is not eaten on rest days', () => {
+    const rest = { cut: 100, targets: {}, meals: [{ id: 'dinner', items: [] }] }, more = { diet: { ...workspace.diet, content: { ...content, rest } } }
+    expect(rowOf('Today', more)).toEqual({ words: 'Today, 29 Dec, rest day: Breakfast Ate it', signs: 1 })
+    expect(rowOf('Yesterday', more).words).toContain('Dinner Skipped')
+  })
+  it('claims nothing about the days before the first diet', () => {
+    const more = { diet: { ...workspace.diet, publishedAt: '2026-12-26T06:30:00Z' } }
+    expect(rowOf('Thu, 24 Dec', more)).toEqual({ words: 'Thu, 24 Dec, Pull Day: no diet yet', signs: 0 })
+    expect(rowOf('Sat, 26 Dec', more).words).toContain('Breakfast Not marked')
+    // Before a later diet there was another one, so there were meals to mark.
+    expect(rowOf('Thu, 24 Dec', { diet: { ...more.diet, version: 2 } }).words).toContain('Breakfast Not marked')
   })
   it('writes down what was different, with the gaps', () => {
     const text = page()
@@ -115,8 +128,12 @@ describe('one day', () => {
     expect(text).not.toContain('Dinner')
   })
   it('does not say that today’s diet was planned before it was sent', () => {
+    const text = day('2026-12-24', { diet: { ...workspace.diet, version: 2, publishedAt: '2026-12-26T06:30:00Z' } })
+    expect(text).toContain('Not marked'); expect(text).not.toContain('Planned'); expect(text).not.toContain('kcal')
+  })
+  it('says that there was no diet yet', () => {
     const text = day('2026-12-24', { diet: { ...workspace.diet, publishedAt: '2026-12-26T06:30:00Z' } })
-    expect(text).not.toContain('Planned'); expect(text).not.toContain('kcal')
+    expect(text).toContain('There was no diet yet.'); expect(text).not.toMatch(/Not marked|Breakfast/)
   })
   it('leaves calories out where a typed diet has none', () => {
     const typed = { name: 'Typed', notes: '', meals: [{ id: 'm1', name: 'Dosa time', notes: '', items: [{ name: 'Dosa', portion: '2', notes: '' }] }] }

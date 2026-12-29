@@ -79,9 +79,10 @@ try {
   console.log('\n== fewer calories on rest days ==');
   await diet(); ok('not without a workout plan', await rest.isDisabled() && await desk.getByText('Asha has no workout plan yet, so there are no rest days.').isVisible());
   await plan(['Every day', 1, 2, 3, 4, 5, 6, 7]); await diet(); ok('nor with one that has no rest days', await rest.isDisabled() && await desk.getByText('Asha’s workout plan has no rest days.').isVisible());
+  ok('nothing happens when it is pressed', await rest.press('Space').then(() => rest.getAttribute('aria-checked')) === 'false');
   await plan(['Pull Day', weekday(0), weekday(3)], ['Shoulders, arms and mobility', weekday(2)], ['Legs', weekday(5)]);
   await diet(); await desk.getByText('Asha has 3 rest days a week').waitFor(); ok('off at first', await rest.getAttribute('aria-checked') === 'false');
-  const full = await kcal(); await rest.press('Space'); const rested = '.dm-rest output';
+  const full = await kcal(); ok('one number for every day', await desk.getByText('Workout days', { exact: true }).count() === 0); await rest.press('Space'); await desk.getByText('Workout days', { exact: true }).waitFor(); const rested = '.dm-rest output';
   ok('about 10 % less is suggested', Math.abs((full - await kcal(rested)) - full * .1) <= 25 && await desk.getByText(/less than on workout days \(suggested\)/).isVisible()); await look(desk, 'meals-2-targets');
   const low = await kcal(rested); await button('More calories on rest days').tap(); ok('plus adds 50 kcal', await kcal(rested) === low + 50);
   while (await button('Fewer calories on rest days', true).isEnabled()) await button('Fewer calories on rest days', true).tap();
@@ -103,6 +104,10 @@ try {
   await send(); ok('it says from when it counts', await desk.getByText(/count from today, on every rest day/).isVisible()); await look(desk, 'meals-7-sent');
   const sent = (await workspace()).diet.content; ok('the diet holds the servings of rest days', sent.rest?.cut === full - least && sent.rest.meals.some(meal => meal.id === 'evening' && !meal.items.length) && sent.rest.targets.calories === least, JSON.stringify(sent.rest)?.slice(0, 90));
   await diet(); ok('and opens with them again', await rest.getAttribute('aria-checked') === 'true' && await kcal(rested) === least);
+  await plan(['Every day', 1, 2, 3, 4, 5, 6, 7]); await diet(); await rest.press('Space');
+  ok('without rest days it can be switched off, and the keyboard stays', await rest.getAttribute('aria-checked') === 'false' && await desk.evaluate(() => document.activeElement.getAttribute('role') === 'switch'));
+  await page(`/clients/${relationshipId}`, '.coaching-panel'); await desk.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('transforma_diet_v1_')) localStorage.removeItem(key); });
+  await plan(['Pull Day', weekday(0), weekday(3)], ['Shoulders, arms and mobility', weekday(2)], ['Legs', weekday(5)]);
   await tell({ health: ['diabetes'] }); await diet(); ok('with diabetes it is not offered', await rest.count() === 0 && await desk.getByText(/A doctor or dietitian should set these numbers/).isVisible()); await tell({});
 
   console.log('\n== what the client marked ==');
@@ -122,24 +127,27 @@ try {
 
   console.log('\n== a meal that goes wrong ==');
   // Older days cannot be marked, so the answer of the server is filled in.
-  let more = data => data, seen = 0;
+  const seen = [], second = { id: 'lunch', type: 'missed', name: 'Lunch', count: 3, skipped: true };
+  let more = data => data;
   const filled = change => { more = change; };
   await desk.route('**/api/coaching/workspace?*', async route => { const answer = await route.fetch(), body = await answer.json(); body.data = more(body.data); await route.fulfill({ response: answer, json: body }); });
   await desk.route('**/api/coaching/overview', async route => { const answer = await route.fetch(), body = await answer.json(); for (const item of body.data.items) if (item.relationship.id === relationshipId) item.meals.signs = [sign]; await route.fulfill({ response: answer, json: body }); });
-  await desk.route('**/api/coaching/meal-signs/seen', route => { seen += 1; return route.continue(); });
+  await desk.route('**/api/coaching/meal-signs/seen', async route => { seen.push(route.request().postDataJSON()); ok('the server takes it', (await route.fetch()).ok()); return route.fulfill({ json: { data: { signs: seen.length > 1 ? [] : [second] } } }); });
   const sign = { id: 'dinner', type: 'missed', name: 'Dinner', count: 3, skipped: false }, of = (date, mealId, kind, extra) => ({ date, mealId, kind, note: '', items: [], calories: kind === 'skip' ? 0 : 400, open: false, planned: { name: mealId === 'dinner' ? 'Dinner' : 'Lunch', time: '8:30 PM', foods: ['Chapati', 'Chicken curry'], calories: 470 }, at: `${date}T20:00:00Z`, ...extra });
-  filled(data => ({ ...data, meals: { ...data.meals, days: data.meals.days.map((day, i) => i === 4 ? { ...day, kind: 'workout', workout: 'Shoulders, arms and mobility' } : day), signs: seen ? [] : [sign], marks: [...data.meals.marks, of(day(-1), 'dinner', 'skip', { note: 'Came home late, went straight to bed' }), of(day(-2), 'lunch', 'ate'),
+  filled(data => ({ ...data, meals: { ...data.meals, days: data.meals.days.map((day, i) => i === 4 ? { ...day, kind: 'workout', workout: 'Shoulders, arms and mobility' } : day), signs: seen.length > 1 ? [] : seen.length ? [second] : [sign], marks: [...data.meals.marks, of(day(-1), 'dinner', 'skip', { note: 'Came home late, went straight to bed' }), of(day(-2), 'lunch', 'ate'),
     of(day(-3), 'dinner', 'other', { items: [{ foodId: 'masala-dosa', name: 'Masala dosa', count: 1.5, unit: 'dosa', grams: 225, calories: 390 }, { note: 'maggi' }], calories: 390, open: true }), of(day(-5), 'dinner', 'skip')] } }));
   await page('', '.trainer-today-row'); await desk.getByText('Everyone else').waitFor(); ok('the list names it first', /Dinner not as planned 3 times/.test(await desk.locator('.trainer-today-row').first().textContent())); await look(desk, 'meals-10-attention', '.coaching-client-list');
   await page(`/clients/${relationshipId}/meals`, '.mw-alert'); await title('Dinner not as planned 3 times'); await look(desk, 'meals-11-sign', '.mw');
   ok('what was different is written down', await desk.getByText('Masala dosa ×1½, maggi').isVisible() && await desk.getByText('“Came home late, went straight to bed”').isVisible());
   await button('Message Asha').tap(); await desk.getByText('The client has not shared a WhatsApp contact number.').waitFor(); ok('no message without a shared number', trainer.context.pages().length === 1);
+  await trainer.context.setOffline(true); await button('Message Asha').tap(); await desk.getByText('Could not connect. Check your internet, then try again.').first().waitFor(); ok('without internet it says so in plain words', await desk.getByText('Failed to fetch').count() === 0); await trainer.context.setOffline(false);
   await call(client, 'POST', '/api/coaching/contact/preference', { relationshipId, expectedVersion: 0, enabled: true, whatsAppNumber: '+919876543210' });
   // Nothing leaves this test: the tab is a stand-in.
   await desk.evaluate(() => { window.open = () => (window.draft = { location: { href: '' }, close() {} }); }); await button('Message Asha').tap(); await desk.waitForFunction(() => window.draft.location.href);
   ok('a draft opens in WhatsApp', /^https:\/\/wa\.me\/919876543210\?text=Hi%20Asha%2C%20dinner%20did%20not%20go%20as%20planned/.test(await desk.evaluate(() => window.draft.location.href)));
+  await button('Seen').tap(); await title('Lunch skipped 3 times'); ok('Seen names the sign on the page, and a new one is shown', JSON.stringify(seen[0]) === JSON.stringify({ relationshipId, signs: ['dinner'] }), JSON.stringify(seen[0]));
   await button('Seen').focus(); await desk.keyboard.press('Enter'); await desk.locator('.mw-alert').waitFor({ state: 'detached' });
-  ok('Seen takes the sign away', seen === 1 && await button('Change the diet').isVisible()); await desk.waitForTimeout(80); ok('and the keyboard goes on below it', await desk.evaluate(() => document.activeElement.className === 'mw-count'));
+  ok('Seen takes the last sign away', seen.length === 2 && await button('Change the diet').isVisible()); await desk.waitForTimeout(80); ok('and the keyboard goes on below it', await desk.evaluate(() => document.activeElement.className === 'mw-count'));
 
   console.log('\n== a typed diet with twelve meals ==');
   const names = Array.from({ length: 12 }, (_, i) => i ? `Meal number ${i + 1} with a very long name` : 'Verylongmealnamewithoutanyspaces');
@@ -154,6 +162,10 @@ try {
   filled(({ meals, ...data }) => data); await desk.goto('/#/home'); await desk.goto(`/#/studio/clients/${relationshipId}/meals`); await button('Edit diet').waitFor(); ok('the page leads to the client', await button('See meals').count() === 0);
   await page(`/clients/${otherId}`, '.coaching-section-grid'); ok('another client is as before', true);
   await page(`/clients/${relationshipId}/diet`, '.coaching-panel'); await button('Make a diet page by page').tap(); await button('Next: targets').tap(); await title('Daily targets'); ok('and there is no switch for rest days', await rest.count() === 0);
+  // A draft from the time when the server knew rest days.
+  await button('More calories').tap(); const drafted = await desk.evaluate(() => { const key = Object.keys(localStorage).find(key => key.startsWith('transforma_diet_v1_')), draft = JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify({ ...draft, state: { ...draft.state, restCut: 150 } })); return draft.state.restCut; });
+  await desk.reload(); await title('Daily targets'); for (const next of ['Next: foods', 'Next: meals', 'See the day']) await button(next).tap();
+  await title('Asha’s day'); ok('nor a second kind of day', drafted === 0 && await desk.getByRole('group', { name: 'Kind of day' }).count() === 0);
 } catch (error) {
   ok('the test ran to its end', false, error.message);
   if (SHOTS) for (const [n, context] of browser.contexts().entries()) for (const page of context.pages()) await page.screenshot({ path: `${SHOTS}/error-${n}.png` });
