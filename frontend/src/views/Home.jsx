@@ -21,6 +21,7 @@ import { exercisesSheet, SwapButton, useSwaps } from '../components/coaching/Swa
 import { enablePush, pushPermission } from '../lib/push.js'
 import { coachingDoor } from '../lib/coaching/doors.js'
 import DetailsCard from '../components/coaching/DetailsCard.jsx'
+import MealCard from '../components/coaching/Meals.jsx'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { beginAssignedWorkout } from '../sheets.jsx'
 import { useUI } from '../store/useUI.js'
@@ -197,6 +198,8 @@ export default function Home() {
         <Icon name="chevronRight" className="chev" />
       </button>
     )}
+
+    <MealCard workspace={ownWorkspace} />
 
     {coachPlanActive ? (
       <div className="trainer-block" style={{ marginTop: 22 }}>
