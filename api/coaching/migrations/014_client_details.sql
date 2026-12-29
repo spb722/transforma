@@ -12,5 +12,9 @@ CREATE TABLE client_details (
   filled_by TEXT CHECK(filled_by IN ('client','trainer','both')),
   version INTEGER NOT NULL DEFAULT 0,
   asked_at TEXT,
+  -- When a condition that stops suggested numbers was last added, and when the weight and the food last changed.
+  care_at TEXT,
+  weight_at TEXT,
+  food_at TEXT,
   updated_at TEXT NOT NULL
 );
