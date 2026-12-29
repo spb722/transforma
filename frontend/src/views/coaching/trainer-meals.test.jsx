@@ -99,6 +99,12 @@ describe('the week of meals', () => {
     // Before a later diet there was another one, so there were meals to mark.
     expect(rowOf('Thu, 24 Dec', { diet: { ...more.diet, version: 2 } }).words).toContain('Breakfast Not marked')
   })
+  it('claims nothing about a meal of an older diet on the days of the new one', () => {
+    const breakfast = { ...content, meals: content.meals.slice(0, 1) }, more = { diet: { ...workspace.diet, version: 2, publishedAt: '2026-12-28T06:30:00Z', content: breakfast }, meals: { ...workspace.meals, marks: [mark('2026-12-28', 'dinner', 'skip')] } }
+    expect(rowOf('Today, 29 Dec', more).words).toBe('Today, 29 Dec, rest day: Breakfast Not marked')
+    expect(rowOf('Yesterday, 28 Dec', more).words).toMatch(/: Breakfast Not marked, Dinner Skipped$/)
+    expect(rowOf('Sun, 27 Dec', more).words).toMatch(/: Breakfast Not marked, Dinner Not marked$/)
+  })
   it('writes down what was different, with the gaps', () => {
     const text = page()
     for (const part of ['What was different', 'Yesterday, dinner · Skipped', '“Came home late”', 'Sat 26, dinner · Something else', 'Masala dosa ×1½, maggi', 'about 390 kcal, not everything is known, planned 600']) expect(text).toContain(part)

@@ -24,6 +24,8 @@ const kindWord = (day, rest, workout = '') => day.kind === 'rest' ? rest : day.k
 
 // Before the first diet nothing could be marked. Of a later one it is not known what was there before.
 const beforeDiet = ({ diet, relationship }, date) => diet?.version === 1 && date < dateInZone(new Date(diet.publishedAt), relationship.timeZone)
+// The meals the diet of now has on that day, or null when an earlier one counted then.
+const planOn = ({ diet, relationship }, { date, kind }) => diet && date >= dateInZone(new Date(diet.publishedAt), relationship.timeZone) ? mealsOn(diet.content, kind) : null
 
 export default function ClientMeals() {
   const { relationshipId } = useParams(), nav = useNavigate()
@@ -55,7 +57,8 @@ function Week({ workspace, name, diet }) {
     <div className="mw-week" lang="en" style={{ '--meals': columns.length }}>
       <div className="mw-head" aria-hidden="true"><span className="mw-day" />{columns.map(column => <span key={column.id} className={hot(column)}><span>{column.name}</span></span>)}</div>
       {rows.map(({ cells, leftOut, ...day }) => {
-        const none = beforeDiet(workspace, day.date), claimed = (column, i) => cells[i] || (!none && !leftOut.includes(column.id))
+        const none = beforeDiet(workspace, day.date), plan = planOn(workspace, day)
+        const claimed = (column, i) => cells[i] || (plan ? plan.some(meal => meal.id === column.id) : !none && !leftOut.includes(column.id))
         const words = columns.flatMap((column, i) => claimed(column, i) ? [`${column.name} ${MARK_WORDS[cells[i]?.kind] || 'Not marked'}`] : []).join(', ')
         return <button type="button" className="mw-row" key={day.date} onClick={() => open(day.date)}
         aria-label={`${[longDay(day.date, today), kindWord(day, 'rest day')].filter(Boolean).join(', ')}: ${words || (none ? 'no diet yet' : 'no meals')}`}>
@@ -99,11 +102,11 @@ function Signs({ meals: { signs }, name, diet, relationshipId }) {
 }
 
 export function DaySheet({ workspace, date, today, close }) {
-  const { meals, diet, relationship } = workspace, none = beforeDiet(workspace, date)
+  const { meals, diet } = workspace, none = beforeDiet(workspace, date)
   const day = meals.days.find(day => day.date === date), { columns, rows } = weekOf(meals, diet?.content), { cells, leftOut } = rows.find(row => row.date === date)
   // What an earlier diet had planned is only known for a meal that was marked.
-  const known = !!diet && date >= dateInZone(new Date(diet.publishedAt), relationship.timeZone), plan = known ? mealsOn(diet.content, day.kind) : []
-  const shown = columns.map((column, i) => ({ ...column, mark: cells[i], foods: cells[i]?.planned.foods || plan.find(meal => meal.id === column.id)?.items.map(item => item.name) }))
+  const plan = planOn(workspace, day), known = !!plan
+  const shown = columns.map((column, i) => ({ ...column, mark: cells[i], foods: cells[i]?.planned.foods || plan?.find(meal => meal.id === column.id)?.items.map(item => item.name) }))
     .filter(({ id, mark, foods }) => mark || foods || (!known && !none && !leftOut.includes(id)))
   const { eaten, planned, open } = soFar(diet?.content, day, meals.marks)
   const sum = known && planned ? `about ${fmt(eaten)} of ${fmt(planned)} kcal` : eaten ? `about ${fmt(eaten)} kcal` : ''
