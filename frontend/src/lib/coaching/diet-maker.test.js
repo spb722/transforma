@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import foods from '../../../../api/coaching/foods.json'
 import { blankAnswers } from './details.js'
 import {
-  addFood, allowedFood, canChangeTarget, canSuggest, changeCount, changeTarget, checkDay, fromContent, limitsOf, lineOf, newDiet, noLongerFits, offersFor, pickOffer,
+  addFood, allowedFood, canChangeTarget, canChooseDiet, canSuggest, changeCount, changeTarget, checkDay, fromContent, limitsOf, lineOf, newDiet, noLongerFits, offersFor, pickOffer,
   planOf, proteinHint, recommend, resetTarget, searchFoods, shareOf, shortName, targetsOf, targetsReady, titleOf, toContent, toggleLeaveOut, toggleMeal, toggleUseOften,
   totalOf, typeTarget, withLatestAnswers
 } from './diet-maker.js'
@@ -238,6 +238,41 @@ describe('the diet that is sent', () => {
     expect(noLongerFits(foods, asha({ diet: 'egg' }), content)).toEqual(['fish curry'])
     expect(withLatestAnswers(newDiet(asha()), asha({ diet: 'veg', allergies: null }))).toMatchObject({ diet: 'veg', allergies: [] })
     expect(withLatestAnswers(newDiet(asha({ diet: 'veg' })), asha()).diet).toBe('veg')
+  })
+})
+
+describe("a doctor's numbers", () => {
+  const kidney = asha({ health: ['kidney'] })
+  const typed = { ...newDiet(kidney), set: { calories: 1700, protein: 45, fat: 50 } }
+
+  it('are watched from both sides', () => {
+    const targets = targetsOf(kidney, typed), nutrition = { calories: 1700, protein: 99, carbs: 290, fat: 54, fibre: 20 }
+    expect(targets.carbs).toBe(268)
+    expect(checkDay(targets, nutrition, kidney)).toMatchObject({ over: [{ key: 'protein', grams: 54 }], low: { protein: true, carbs: false, fat: false }, proteinShort: 0 })
+    expect(checkDay(targets, { ...nutrition, fat: 56, carbs: 300 }, kidney).over.map(item => item.key)).toEqual(['protein', 'fat', 'carbs'])
+    // The app's own numbers are a direction, not a limit.
+    expect(checkDay(targets, nutrition, asha())).toMatchObject({ over: [], low: { protein: false } })
+  })
+  it('get meals that keep nearer to them', () => {
+    const grams = answers => totalOf(planOf(foods, answers, typed)).protein
+    expect(grams(kidney)).toBeLessThan(grams(asha()))
+    expect(grams(kidney)).toBeLessThan(60)
+  })
+  it('replace the numbers and meals from before the condition was known', () => {
+    const before = addFood(foods, asha(), { ...newDiet(asha()), set: { calories: 1500 } }, 'dinner', 'egg-boiled')
+    expect(withLatestAnswers(before, kidney, [])).toMatchObject({ set: {}, picks: {} })
+    expect(withLatestAnswers(before, asha({ health: ['kidney', 'med'] }), ['kidney'])).toMatchObject({ set: {}, picks: {} })
+    for (const known of [undefined, ['kidney'], ['med', 'kidney']]) expect(withLatestAnswers(before, kidney, known)).toEqual(before)
+    expect(withLatestAnswers(before, asha({ health: ['pain'] }), [])).toEqual(before)
+  })
+})
+
+describe('the kind of food', () => {
+  it('is never wider than what the client eats', () => {
+    const open = answers => ['veg', 'egg', 'all'].filter(diet => canChooseDiet(answers, diet))
+    expect(['veg', 'egg', 'all', null].map(diet => open(asha({ diet })))).toEqual([['veg'], ['veg', 'egg'], ['veg', 'egg', 'all'], ['veg', 'egg', 'all']])
+    expect(withLatestAnswers({ ...newDiet(asha()), diet: 'all' }, asha({ diet: null })).diet).toBe('all')
+    expect(fromContent(toContent(foods, asha(), newDiet(asha()), 'Diet'), asha({ diet: 'egg' })).diet).toBe('egg')
   })
 })
 

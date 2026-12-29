@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACTIVITIES, ALLERGIES, DIETS, GOALS, HEALTH, MEALS, STEPS, STEP_NAMES, answered, blankAnswers, careOf, listed, missingForDiet, problemOf, startValue, summaryOf, wheel, withAnswer, without } from './details.js'
+import { ACTIVITIES, ALLERGIES, DIETS, GOALS, HEALTH, MEALS, STEPS, STEP_NAMES, answered, blankAnswers, careOf, listed, measure, missingForDiet, problemOf, startValue, summaryOf, wheel, withAnswer, without } from './details.js'
 
 const YEAR = 2026
 const asha = () => ({
@@ -162,6 +162,14 @@ describe('one line for the check page', () => {
     expect(line('food', { ...asha(), diet: null, allergies: [] })).toBe('no allergy')
     expect(line('food', { ...asha(), diet: null, allergies: ['tree-nut'], otherAllergy: ' Kiwi ' })).toBe('allergy: other nuts, Kiwi')
     expect(line('food', { ...asha(), allergies: null })).toBe('Eats all')
+  })
+
+  it('shows height and weight in the unit that was chosen', () => {
+    const answers = { ...asha(), heightCm: 163, weightKg: 60.3 }
+    expect(line('body', answers)).toBe('163 cm, 60.3 kg')
+    expect(line('body', { ...answers, units: { height: 'ft', weight: 'lb' } })).toBe('5 ft 4 in, 133 lb')
+    expect(line('body', { ...answers, heightCm: null, units: { height: 'ft', weight: 'lb' } })).toBe('133 lb')
+    expect(measure('height', { ...answers, heightCm: null })).toBe('')
   })
 
   it('names health answers', () => {
