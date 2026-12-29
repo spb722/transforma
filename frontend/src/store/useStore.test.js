@@ -146,6 +146,7 @@ it('leaves nothing of a deleted account, whether the session has ended by then o
     const store = useStore.getState()
     store.setUser({ id: 'gone' })
     store.update(s => Object.assign(s, privateState))
+    values.set('transforma_meal_taps_v1_gone', '{}')
     if (ended) store.setUser(null)
     expect([...values.keys()].some(key => key.includes('gone'))).toBe(true)
     store.forgetDeleted('gone')
