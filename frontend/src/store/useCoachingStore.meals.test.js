@@ -5,7 +5,7 @@ import { bindPage } from '../lib/request.js'
 const nativeFetch = globalThis.fetch, store = () => useCoachingStore.getState()
 const answer = (data, status = 200) => new Response(JSON.stringify(status < 400 ? { data } : { error: { code: 'X', message: 'x' } }), { status, headers: { 'Content-Type': 'application/json' } })
 const KEY = 'transforma_meal_taps_v1_asha', DAY = '2026-12-29'
-let disk, server, sent
+let disk, server, sent, full
 
 // A server that keeps the later tap of each meal, as the real one does.
 function online() {
@@ -32,8 +32,8 @@ const soon = () => vi.advanceTimersByTimeAsync(1000)
 
 beforeEach(() => {
   vi.useFakeTimers(); vi.setSystemTime(new Date(`${DAY}T20:00:00Z`))
-  disk = new Map(); server = { marks: [], refuses: 0 }; sent = []
-  globalThis.localStorage = { getItem: key => disk.get(key) ?? null, setItem: (key, value) => disk.set(key, value), removeItem: key => disk.delete(key) }
+  full = false; disk = new Map(); server = { marks: [], refuses: 0 }; sent = []
+  globalThis.localStorage = { getItem: key => disk.get(key) ?? null, setItem: (key, value) => { if (full && value.length > (disk.get(key) || '').length) throw new Error('full'); disk.set(key, value) }, removeItem: key => disk.delete(key) }
   bindPage({ whose: () => ({ id: store().userId }), lost: () => {} })
   online(); store().bindUser(null); store().bindUser({ id: 'asha' })
   useCoachingStore.setState({ ownWorkspace: space(), ownViewedWorkspace: space() })
@@ -95,6 +95,34 @@ describe('meals that are marked', () => {
   it.each([500, 503, 429, 403])('any other failure (%i) keeps it, and the others are still tried', async status => {
     server.refuses = status; await tap('ate'); await tap('ate', 'lunch')
     expect(kept().rel).toHaveLength(2); expect(store().mealTrouble).toBe('waiting'); expect(new Set(sent.map(({ mealId }) => mealId)).size).toBe(2)
+  })
+  it('with full storage they are sent all the same', async () => {
+    full = true; await tap('ate')
+    expect(marks()).toEqual(['dinner ate']); expect(store().mealTaps).toEqual({}); expect(store().mealTrouble).toBeNull()
+  })
+  it('what can neither be stored nor sent goes away, and the page says so; what was stored before stays', async () => {
+    offline(); await tap('ate', 'lunch'); full = true; await soon(); await tap('ate')
+    expect(store().mealTrouble).toBe('refused'); expect(store().mealTaps.rel.map(({ mealId }) => mealId)).toEqual(['lunch'])
+    online(); await store().sendMeals(); expect(sent.map(({ mealId }) => mealId)).toEqual(['lunch']); expect(store().mealTaps).toEqual({})
+  })
+  it('a tap that is older than an Undo on another device is not saved, and the page says so', async () => {
+    server.marks = [{ date: DAY, mealId: 'dinner', kind: null, note: '', items: [], at: `${DAY}T20:03:00.000Z` }]
+    await tap('ate'); expect(marks()).toEqual([]); expect(store().mealTrouble).toBe('refused')
+    server.marks = [{ date: DAY, mealId: 'lunch', kind: null, note: '', items: [], at: `${DAY}T20:03:00.000Z` }]
+    await tap(null, 'lunch'); expect(store().mealTrouble).toBeNull()
+  })
+  it('nothing is said to wait after another tab has sent it, but a refusal stays', async () => {
+    offline(); await tap('ate'); expect(store().mealTrouble).toBe('offline')
+    disk.delete(KEY); online(); await store().refreshOwnCoaching(); await soon(); expect(store().mealTrouble).toBeNull()
+    server.refuses = 422; await tap('ate'); await store().refreshOwnCoaching(); await soon(); expect(store().mealTrouble).toBe('refused')
+  })
+  it('a request without an answer ends after a while, and its tap waits like any other', async () => {
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => { const end = new AbortController(); setTimeout(() => end.abort(new DOMException('', 'TimeoutError')), ms); return end.signal })
+    globalThis.fetch = vi.fn((_, { signal } = {}) => new Promise((_, fail) => signal?.addEventListener('abort', () => fail(signal.reason))))
+    const first = tap('ate'); tap('skip', 'lunch'); await vi.advanceTimersByTimeAsync(20_000); await first
+    expect(store().mealTrouble).toBe('waiting'); expect(kept().rel).toHaveLength(2)
+    online(); await store().sendMeals(); expect(marks().sort()).toEqual(['dinner ate', 'lunch skip']); expect(kept()).toEqual({})
+    AbortSignal.timeout.mockRestore()
   })
 })
 

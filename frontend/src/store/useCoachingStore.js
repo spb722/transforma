@@ -65,12 +65,14 @@ export const useCoachingStore = create((set, get) => {
   const late = error => { if (error.away) return null; throw error }
   // The page is not this person's any more. It locks by itself; what is on the screen may be being typed.
   const forget = (request, { status }) => { if (status === 401) writeOwnCache(request.userId, null) }
+  // Taps the storage had no room for: { userId, mealTaps }, until the server has answered once.
+  let unstored = null
   // Other tabs write there too, so it is read again before every change.
-  const readTaps = userId => (userId && parse(stored(mealTapsOf(userId)))) || {}
+  const readTaps = userId => unstored?.userId === userId ? unstored.mealTaps : (userId && parse(stored(mealTapsOf(userId)))) || {}
   const changeTaps = (userId, relationshipId, change) => {
     const all = readTaps(userId), mealTaps = { ...all, [relationshipId]: change(all[relationshipId] || []) }
     if (!mealTaps[relationshipId].length) delete mealTaps[relationshipId]
-    isStored(mealTapsOf(userId), JSON.stringify(mealTaps))
+    unstored = isStored(mealTapsOf(userId), JSON.stringify(mealTaps)) ? null : { userId, mealTaps }
     set({ mealTaps })
   }
   const agree = change => {
@@ -91,7 +93,7 @@ export const useCoachingStore = create((set, get) => {
   error: null,
   lastLoadedAt: null,
   mealTaps: {},          // meals marked here that the server does not have yet: { relationshipId: taps }
-  mealTrouble: null,     // 'offline' or 'waiting': why they are still here. 'refused': one that the server does not take
+  mealTrouble: null,     // 'offline' or 'waiting': why they are still here. 'refused': one that could not be saved
 
   bindUser(user) {
     const nextId = user?.id || null
@@ -140,19 +142,22 @@ export const useCoachingStore = create((set, get) => {
     if (!userId || sendingMeals === generation) return
     sendingMeals = generation
     const next = () => Object.entries(readTaps(userId)).flatMap(([relationshipId, taps]) => tapsToSend(taps).map(tap => ({ relationshipId, tap, key: [relationshipId, tap.date, tap.mealId, tap.at].join() }))).find(one => !tried.has(one.key))
-    let trouble = null, refused = false
+    let trouble = null, refused = false, lost = false
     try {
       for (let one; (one = next());) {
         const { relationshipId, tap, key } = one
         tried.add(key)
         try {
-          const { mark } = await coachingApi('/meal-marks', { method: 'PUT', owner: userId, body: { relationshipId, ...tap } })
+          const { mark } = await coachingApi('/meal-marks', { method: 'PUT', owner: userId, body: { relationshipId, ...tap }, signal: AbortSignal.timeout?.(20_000) })
           if (generation !== userGeneration) return
           agree(withMark(relationshipId, tap, mark))
+          if (tap.kind && !mark) lost = true              // it was taken away later, on another device
         } catch (error) {
           if (error.away || generation !== userGeneration) return
           if (!REFUSED.includes(error.status)) {
-            trouble = error.status ? 'waiting' : 'offline'
+            trouble = error.status || error.name === 'TimeoutError' ? 'waiting' : 'offline'
+            // Neither stored nor sent: only what was stored before still waits.
+            if (unstored) { unstored = null; lost = true; set({ mealTaps: readTaps(userId) }) }
             if (error.status) continue
             break
           }
@@ -160,7 +165,8 @@ export const useCoachingStore = create((set, get) => {
         }
         changeTaps(userId, relationshipId, taps => withoutTap(taps, tap))
       }
-      if (tried.size) set({ mealTrouble: refused ? 'refused' : trouble })
+      if (tried.size) set({ mealTrouble: refused || lost ? 'refused' : trouble })
+      else if (get().mealTrouble !== 'refused') set({ mealTrouble: null })       // another tab has sent them
     } finally { if (sendingMeals === generation) sendingMeals = null }
     // What it does not take is not on the page any more either.
     if (refused) await Promise.all([get().ownWorkspace && get().refreshOwnCoaching(), get().ownViewedWorkspace && get().loadOwnWorkspace(get().ownViewedWorkspace.relationship.id)]).catch(() => {})
