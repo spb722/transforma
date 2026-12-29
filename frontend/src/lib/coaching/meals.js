@@ -165,6 +165,7 @@ export const textOf = mark => mark.items.map(item => item.note || `${item.name} 
 
 // meals is workspace.meals: its first seven days are the past ones and today. hot: the meal went wrong three times, also after "Seen".
 // leftOut of a row: ids of meals that are not eaten on that rest day, so an empty cell there does not mean "Not marked".
+// different names a meal as it was called when it was marked.
 export function weekOf(meals, content) {
   const days = meals.days.slice(0, 7), marks = meals.marks.filter(mark => mark.kind && days.some(day => day.date === mark.date))
   const columns = [...content?.meals || [], ...marks.map(mark => ({ id: mark.mealId, name: mark.planned.name }))]
@@ -177,7 +178,7 @@ export function weekOf(meals, content) {
   }).reverse()
   return {
     columns, rows, asPlanned: marks.filter(mark => mark.kind === 'ate').length, marked: marks.length,
-    different: rows.flatMap(({ date, cells }) => cells.flatMap((mark, i) => mark && (mark.note || mark.items.length) ? [{ date, name: columns[i].name, mark }] : []))
+    different: rows.flatMap(({ date, cells }) => cells.flatMap(mark => mark && (mark.note || mark.items.length) ? [{ date, name: mark.planned.name, mark }] : []))
   }
 }
 
