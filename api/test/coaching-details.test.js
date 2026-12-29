@@ -67,7 +67,7 @@ test('a trainer sees the same whether or not a client has own answers that were 
   assert.deepEqual(f.shared(client), { details: null, askedAt: null });
   assert.deepEqual(f.sent, []);
   // Filling them in does not tell it either, and leaves the own answers alone.
-  assert.deepEqual(f.save(trainer, 0, { goal: 'gain' }), { answers: { ...BLANK, goal: 'gain' }, version: 1, filledBy: 'trainer', updatedAt: NOW });
+  assert.deepEqual(f.save(trainer, 0, { goal: 'gain' }), { answers: { ...BLANK, goal: 'gain' }, version: 1, filledBy: 'trainer', updatedAt: NOW, changed: { care: null, weight: null, food: null } });
   assert.deepEqual([f.own(client).answers.injury, f.own(client).version], ['back', 2]);
   assert.deepEqual(f.sent, []);
 });
@@ -78,7 +78,7 @@ test('sent answers: the trainer reads them, the own ones follow, and everybody s
   const filled = user => [f.call(user, 'GET /api/coaching/workspace').detailsFilled];
   assert.deepEqual([filled(client), filled(trainer), f.call(client, 'GET /api/coaching/bootstrap').relationships[0].detailsFilled, f.call(trainer, 'GET /api/coaching/overview').items[0].detailsFilled], [[false], [false], false, false]);
   assert.equal(f.save(client, 0).filledBy, 'client');
-  assert.deepEqual(f.shared(trainer).details, { answers: ANSWERS, version: 1, filledBy: 'client', updatedAt: NOW });
+  assert.deepEqual(f.shared(trainer).details, { answers: ANSWERS, version: 1, filledBy: 'client', updatedAt: NOW, changed: { care: NOW, weight: NOW, food: NOW } });
   assert.deepEqual([f.own(client).answers, f.own(client).version], [ANSWERS, 2]);
   assert.deepEqual([filled(client), filled(trainer), f.call(client, 'GET /api/coaching/bootstrap').relationships[0].detailsFilled, f.call(trainer, 'GET /api/coaching/overview').items[0].detailsFilled], [[true], [true], true, true]);
   assert.equal(f.save(trainer, 1, { ...ANSWERS, weightKg: 62 }).filledBy, 'both');
@@ -99,6 +99,30 @@ test('answers that were all removed are not filled in, and "none" or "rather not
     f.save(trainer, 3 + n, answers);
     assert.deepEqual(filled(), Array(4).fill(true), JSON.stringify(answers));
   }
+});
+
+test('when a condition was added, the weight changed and the food changed, for both to read', t => {
+  const f = setup(t), day = n => new Date(Date.parse(NOW) + n * 24 * HOUR).toISOString();
+  let version = 0, answers = {};
+  const save = (user, change) => { answers = { ...answers, ...change }; f.save(user, version, answers); version += 1; const { changed } = f.shared(trainer).details; assert.deepEqual(f.shared(client).details.changed, changed); f.later(24 * HOUR); return changed; };
+  const steps = [
+    [client, { goal: 'lose', health: ['pain'] }, [null, null, null]],
+    [trainer, { weightKg: 60 }, [null, 1, null]],
+    [client, { allergies: [] }, [null, 1, 2]],
+    [client, { health: ['pain', 'diabetes'] }, [3, 1, 2]],
+    [trainer, { otherAllergy: 'kiwi' }, [3, 1, 4]],
+    [client, { health: ['diabetes', 'med'], weightKg: 61 }, [5, 5, 4]],
+    [client, { health: ['med'], diet: 'veg' }, [5, 5, 6]],        // one less is not one more
+    [client, { goal: 'keep', activity: 2 }, [5, 5, 6]],
+    [client, { health: [] }, [null, 5, 6]],                        // none is left, so nothing tells that there was one
+    [client, { health: ['med'], weightKg: null }, [9, 9, 6]]
+  ];
+  for (const [user, change, days] of steps) {
+    const [care, weight, food] = days.map(n => (n === null ? null : day(n)));
+    assert.deepEqual(save(user, change), { care, weight, food }, JSON.stringify(change));
+  }
+  const g = setup(t);
+  assert.deepEqual(g.save(client, 0).changed, { care: NOW, weight: NOW, food: NOW });
 });
 
 test('two who save at the same moment: the second is told, and nothing is lost', t => {

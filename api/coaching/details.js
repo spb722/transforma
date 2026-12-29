@@ -10,6 +10,7 @@ const DIETS = ['veg', 'egg', 'all'];
 export const MEALS = ['breakfast', 'mid', 'lunch', 'evening', 'after', 'dinner', 'bed'];
 const ALLERGIES = ['milk', 'egg', 'peanut', 'tree-nut', 'fish', 'shellfish', 'gluten', 'soy'];
 const HEALTH = ['diabetes', 'heart', 'kidney', 'preg', 'eating', 'med', 'pain'];
+const CARE = HEALTH.filter(id => id !== 'pain');           // with one of these no numbers are suggested
 const HOUR = 3_600_000, ASK_AGAIN_MS = 24 * HOUR;
 
 const invalid = (field, message) => { throw new HttpError(422, 'VALIDATION_ERROR', 'Please correct the highlighted fields', { [field]: message }); };
@@ -54,6 +55,18 @@ export function validateAnswers(value, now = new Date()) {
 const anyAnswer = json => !!json && Object.entries(JSON.parse(json)).some(([key, value]) => key !== 'units' && value !== null && value !== '' && value !== false);
 export const detailsFilled = (store, relationshipId) => anyAnswer(store.db.prepare('SELECT content_json FROM client_details WHERE relationship_id=?').pluck().get(relationshipId));
 
+/** When a diet made before has to be looked at again. A condition counts when it was added, not when it was removed. */
+function changesOf(row, answers, at) {
+  const old = row?.content_json ? JSON.parse(row.content_json) : {}, care = answers.health?.filter(id => CARE.includes(id)) || [];
+  const other = key => JSON.stringify(old[key] || null) !== JSON.stringify(answers[key] || null);
+  return {
+    // Nothing tells of conditions that were all removed.
+    care: !care.length ? null : care.some(id => !old.health?.includes(id)) ? at : row.care_at,
+    weight: other('weightKg') ? at : row?.weight_at || null,
+    food: ['allergies', 'otherAllergy', 'diet'].some(other) ? at : row?.food_at || null
+  };
+}
+
 /** Coaching ends: the shared answers go, and only the person's own ones stay. Somebody whose trainer typed them all has none
     yet, so these become their own. Inside the transaction that ends the coaching, after which nobody may write them any more. */
 export function endSharedDetails(store, relationship) {
@@ -68,7 +81,8 @@ export function detailsService(store, { now = () => new Date(), notify = () => {
   const ownRow = userId => store.db.prepare('SELECT * FROM own_details WHERE user_id=?').get(userId);
   const sharedRow = id => store.db.prepare('SELECT * FROM client_details WHERE relationship_id=?').get(id);
   const own = row => ({ answers: JSON.parse(row.content_json), version: row.version, updatedAt: row.updated_at });
-  const shared = row => ({ answers: JSON.parse(row.content_json), version: row.version, filledBy: row.filled_by, updatedAt: row.updated_at });
+  const shared = row => ({ answers: JSON.parse(row.content_json), version: row.version, filledBy: row.filled_by, updatedAt: row.updated_at,
+    changed: { care: row.care_at, weight: row.weight_at, food: row.food_at } });
   const access = (user, id, permission) => authorizeRelationship(user, store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(id), permission);
   // The client may write, and the trainer: each with their own right.
   const writer = (user, id) => { const row = access(user, id, 'read'); return access(user, id, row.client_id === user.id ? 'write-client' : 'write-trainer'); };
@@ -109,11 +123,13 @@ export function detailsService(store, { now = () => new Date(), notify = () => {
         authorizeReplay: receipt => { writer(user, id); sameVersion(sharedRow(id), savedVersion(receipt)); return true; } }, () => {
         const relationship = writer(user, id), before = sharedRow(id), by = relationship.client_id === user.id ? 'client' : 'trainer';
         sameVersion(before, expectedVersion(body.expectedVersion));
-        const content = JSON.stringify(validateAnswers(body.answers, now())), at = now().toISOString();
+        const answers = validateAnswers(body.answers, now()), content = JSON.stringify(answers), at = now().toISOString();
+        const changed = changesOf(before, answers, at);
         const filledBy = !before?.filled_by || before.filled_by === by ? by : 'both';
-        store.db.prepare(`INSERT INTO client_details(relationship_id,content_json,filled_by,version,updated_at) VALUES(?,?,?,1,?)
-          ON CONFLICT(relationship_id) DO UPDATE SET content_json=excluded.content_json,filled_by=excluded.filled_by,version=version+1,updated_at=excluded.updated_at`)
-          .run(id, content, filledBy, at);
+        store.db.prepare(`INSERT INTO client_details(relationship_id,content_json,filled_by,version,updated_at,care_at,weight_at,food_at) VALUES(?,?,?,1,?,?,?,?)
+          ON CONFLICT(relationship_id) DO UPDATE SET content_json=excluded.content_json,filled_by=excluded.filled_by,version=version+1,updated_at=excluded.updated_at,
+          care_at=excluded.care_at,weight_at=excluded.weight_at,food_at=excluded.food_at`)
+          .run(id, content, filledBy, at, changed.care, changed.weight, changed.food);
         cleared = tookAway(before, content) || (by === 'client' && tookAway(ownRow(user.id), content));
         if (by === 'client') {
           saveOwn(user.id, content, at);
