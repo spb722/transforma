@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -7,6 +7,7 @@ import { DAYN } from '../lib/format.js'
 import { EXDB } from '../lib/exercises.js'
 import { emptyCoach, coachAvailable } from '../lib/coach.js'
 import { requestPlan } from '../lib/coach-api.js'
+import { coachingApi } from '../lib/coaching/api.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { same } from '../lib/state.js'
@@ -27,6 +28,7 @@ const GOALS = [
   ['fatloss', 'Lose fat'],
   ['endurance', 'Endurance']
 ]
+const GOAL_OF = { lose: 'fatloss', gain: 'muscle', fit: 'strength', keep: 'general' }          // the goals of "Your details"
 const EXPERIENCE = [
   ['new', 'New to lifting'],
   ['returning', 'Coming back after a break'],
@@ -55,7 +57,7 @@ export default function CoachIntake() {
   const toast = useUI(s => s.toast)
   const [step, setStep] = useState(0)
   const [busy, setBusy] = useState(false)
-  const [first] = useState(() => ({
+  const [first, setFirst] = useState(() => ({
     goal: null, experience: null, daysPerWeek: 3, preferredDays: [1, 3, 5],
     sessionMin: 45, equipment: [], limitations: '', likes: '', dislikes: '', notes: '',
     ...(S.coach?.profile || {})
@@ -63,6 +65,14 @@ export default function CoachIntake() {
   const [p, setP] = useState(first)
   const [saved, setSaved] = useState(false)
   useHold(!saved && !same(p, first))
+  // The goal is the only thing taken from "Your details"; no other answer goes to the Coach.
+  useEffect(() => {
+    if (DEMO || !user || first.goal) return
+    coachingApi('/details').then(({ details }) => {
+      const goal = GOAL_OF[details?.answers.goal]
+      if (goal) { setFirst(v => ({ ...v, goal })); setP(v => (v.goal ? v : { ...v, goal })) }
+    }).catch(() => {})
+  }, [])
   const set = patch => { setP(v => ({ ...v, ...patch })); setSaved(false) }
 
   if (!coachAvailable(config, user, { demo: DEMO, mobile: MOBILE })) { nav('/home', { replace: true }); return null }

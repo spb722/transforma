@@ -13,3 +13,10 @@ export function coachingDoor(ownWorkspace, bootstrap) {
   const active = own?.status === 'active' && !ended ? own : activeOwnRelationship(bootstrap)
   return { active: !!active, relationshipId: active?.id || null, any: !!(own || bootstrap?.relationships?.length) }
 }
+
+// Settings opens the answers the trainer sees while there are any, and otherwise the person's own.
+export function detailsPath(ownWorkspace, bootstrap) {
+  const { active, relationshipId } = coachingDoor(ownWorkspace, bootstrap)
+  const shared = active && (bootstrap?.relationships?.find(item => item.id === relationshipId) || ownWorkspace)?.detailsFilled
+  return shared ? `/coaching/${relationshipId}/details` : '/details'
+}

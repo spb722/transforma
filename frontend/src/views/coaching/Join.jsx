@@ -41,7 +41,7 @@ export default function Join() {
     try {
       const relationship = await coachingMutation('/invitations/accept', buildAcceptance({ token, consentVersion: preview.consentVersion, confirmSharing: accepted }))
       clearJoinIntent()
-      nav(`/coaching/${relationship.id}`, { replace: true })
+      nav(`/coaching/${relationship.id}/details?joined`, { replace: true })
     } catch (e) { setError(e) } finally { setBusy(false) }
   }
 

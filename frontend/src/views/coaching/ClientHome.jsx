@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import TodayWorkoutCard from '../../components/coaching/TodayWorkoutCard.jsx'
+import DetailsCard from '../../components/coaching/DetailsCard.jsx'
 import { Button, EmptyState, Skeleton } from '../../components/ui.jsx'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { niceDay } from '../../lib/coaching/words.js'
@@ -57,6 +58,7 @@ export default function ClientHome() {
         action={<Button onClick={() => nav('/home')}>Open my workouts</Button>}
       />
     ) : <>
+      <DetailsCard workspace={activeWorkspace} />
       {activeWorkspace ? <TodayWorkoutCard key={`${userId}:${active.id}`} workspace={activeWorkspace} onProgress={() => nav(`/coaching/${active.id}/progress`)} /> : <section className="coaching-panel"><p role="status">{homeError ? 'Today’s workout is unavailable. Try loading your coaching again.' : 'Loading today’s workout…'}</p>{!homeError && <Skeleton style={{ height: 24, width: '65%' }} />}</section>}
       <section className="coaching-hero"><div><span>With your trainer</span><h2>{activeWorkspace?.workout?.content?.name || 'Your plan and progress'}</h2><p>See your diet, send your weekly check-in, look at your fees and follow your progress.</p></div><Button variant="primary" onClick={() => nav(`/coaching/${active.id}`)}>Diet, check-ins and fees</Button></section>
       <div className="coaching-stat-grid"><article><span>Coaching</span><strong>Active</strong></article><article><span>Unpaid fees</span><strong>{activeWorkspace ? activeWorkspace.fees?.filter(item=>item.status==='unpaid').length || 0 : '—'}</strong></article><article><span>Coaching time zone</span><strong className="coaching-small-value">{active.timeZone.replaceAll('_', ' ')}</strong></article></div>

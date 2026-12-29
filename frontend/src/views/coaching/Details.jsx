@@ -16,7 +16,6 @@ import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import Icon from '../../components/Icon.jsx'
 import Wheel from '../../components/Wheel.jsx'
 import { Button, ConflictBanner, Row, Segmented, Skeleton } from '../../components/ui.jsx'
-import './details.css'
 
 const YEAR = new Date().getFullYear()
 const DAY = 24 * 60 * 60 * 1000
@@ -50,7 +49,9 @@ export default function Details({ mode }) {
   const load = async () => {
     setFailed(null)
     try {
-      const [data] = await Promise.all([coachingApi(path + query), !own && store[trainer ? 'loadTrainerWorkspace' : 'loadOwnWorkspace'](relationshipId)])
+      const [data, coaching] = await Promise.all([coachingApi(path + query), !own && store[trainer ? 'loadTrainerWorkspace' : 'loadOwnWorkspace'](relationshipId)])
+      // The shared answers went with the coaching; a client's own are still there.
+      if (mode === 'client' && coaching?.relationship.status === 'ended') return alive.current && nav('/details', { replace: true, state: from })
       const blank = { ...blankAnswers(), units: { height: 'cm', weight: S.unit === 'lb' ? 'lb' : 'kg' } }
       // What this person has filled in alone is offered to the trainer; nothing is sent before they say so.
       const alreadyMine = mode === 'client' && !data.details ? (await coachingApi('/details')).details : null

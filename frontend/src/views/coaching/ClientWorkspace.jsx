@@ -6,6 +6,7 @@ import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import ContactTrainer from '../../components/coaching/ContactTrainer.jsx'
 import ContactClient from '../../components/coaching/ContactClient.jsx'
 import TodayWorkoutCard from '../../components/coaching/TodayWorkoutCard.jsx'
+import DetailsCard from '../../components/coaching/DetailsCard.jsx'
 import WorkoutDetails from '../../components/coaching/WorkoutDetails.jsx'
 import OneTimeWorkout from '../../components/coaching/OneTimeWorkout.jsx'
 import { dateInZone, mondayInZone } from '../../lib/coaching/dates.js'
@@ -123,10 +124,12 @@ export default function ClientWorkspace({ mode }) {
       </section>
     ) : <>
       {workspace.relationship.status === 'ended' && <div className="coaching-banner"><div><strong>Coaching has ended</strong><p>Nothing here can be changed. The client keeps these records.</p></div></div>}
+      {!trainer && <DetailsCard workspace={workspace} />}
       {workspace.relationship.status === 'active' && <TodayWorkoutCard key={`${accountId}:${relationshipId}`} workspace={workspace} mode={mode} onAssign={setAssignDate} onManage={manageWorkout} onProgress={progress} />}
       {mode === 'trainer' && workspace.relationship.status === 'active' && assignDate && <OneTimeWorkout key={`${accountId}:${relationshipId}:${assignDate}`} workspace={workspace} initialDate={assignDate} onPublished={refreshWorkspace} onClose={() => setAssignDate(null)} />}
       {selectedOccurrence && <WorkoutDetails occurrence={selectedOccurrence} timeZone={workspace.relationship.timeZone} today={dateInZone(new Date(), workspace.relationship.timeZone)} daySummary={selectedOccurrence.day} onClose={() => setSelectedOccurrenceId(null)} onEdit={mode === 'trainer' && workspace.relationship.status === 'active' ? () => manageWorkout(selectedOccurrence, true) : undefined} />}
       {workspace.relationship.status === 'ended' && workspace.workout && <section className="coaching-panel"><h2>Workout plan you received</h2>{workspace.workout.content.days.map(day => <div key={day.id}><h3>{day.name}</h3>{day.exercises.map(exercise => <p key={exercise.entryId}>{exercise.name}: {exercise.sets.map(set => exercise.mode === 'reps' ? `${set.weight || 0} ${workspace.workout.content.unit} × ${set.reps}` : exercise.mode === 'time' ? `${set.seconds} seconds` : `${set.minutes} minutes`).join(', ')}</p>)}</div>)}</section>}
+      {trainer && active && <section className="coaching-panel"><h2>Details</h2><p>{workspace.detailsFilled ? 'Goal, body, food and health.' : 'Not filled in yet.'}</p><Button onClick={() => open('details')}>{workspace.detailsFilled ? 'See details' : 'Ask again or fill them in'}</Button></section>}
       <div className={`coaching-section-grid${trainer ? '' : ' coaching-client-grid'}`}>
         {trainer ? <>{planPanel()}{dietPanel()}{checkInPanel()}{feesPanel()}</> : <>{checkInPanel()}{dietPanel()}{feesPanel()}</>}
       </div>

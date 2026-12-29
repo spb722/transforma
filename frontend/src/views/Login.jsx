@@ -10,6 +10,7 @@ import { Button } from '../components/ui.jsx'
 import { AgreeBox, LegalLinks } from '../components/Agreement.jsx'
 import { guestSheet } from '../sheets.jsx'
 import { joinIntent } from '../lib/coaching/join.js'
+import { nav } from '../lib/nav.js'
 
 // The browser reports a cancelled, failed and missing passkey the same way, without saying which.
 export const passkeyStopped = e => e.name === 'NotAllowedError' || e.name === 'AbortError'
@@ -47,6 +48,7 @@ export function RegisterSheet({ close }) {
     setError(null); setBusy(true)
     try {
       const u = await passkeyRegister(n, code.trim(), coachingToken, agreed ? terms : undefined)
+      if (!coachingToken) nav('/details?welcome')           // somebody with an invitation is asked after joining
       setUser(u, { created: true }); close()
       if (hasData(useStore.getState().S)) { await sync(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
       else { await sync(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
