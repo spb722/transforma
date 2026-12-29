@@ -297,4 +297,5 @@ test('the pages name whoever runs the server, as text', async t => {
     assert.match(data, /mailto:help@example\.com/);
     assert.doesNotMatch(data, /<Operator>|undefined|\$\{/);
   }
+  assert.match((await call('/privacy', { text: true })).data, /Your details[^<]*<\/b> stay with you until you press Send/);
 });
