@@ -336,7 +336,8 @@ test('the server serves these routes, to who is signed in', async t => {
   assert.deepEqual((await call(get, { cookie })).data.data.details.answers, ANSWERS);
   assert.equal((await call('/api/coaching/client-details?relationshipId=x', { cookie })).status, 404);
   assert.equal((await call('/api/coaching/client-details', { cookie })).status, 404);
-  assert.equal((await call('/api/coaching/foods', { cookie })).status, 403);
+  assert.equal((await call('/api/coaching/foods')).status, 401);
+  assert.ok((await call('/api/coaching/foods', { cookie })).data.data.foods.idli);
 });
 
 test('a removed answer is in no file of the server any more', async t => {

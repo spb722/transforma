@@ -30,6 +30,7 @@ import { sessionService } from './coaching/sessions.js';
 import { sessionFeedbackService } from './coaching/session-feedback.js';
 import { contactService } from './coaching/contact.js';
 import { detailsService } from './coaching/details.js';
+import { mealService } from './coaching/meals.js';
 import { validateDietContent } from './coaching/diets.js';
 import { checkInService } from './coaching/check-ins.js';
 import { progressService } from './coaching/progress.js';
@@ -181,6 +182,8 @@ function coachingNews(userId, news, details) {
   sendPush(userId, { title, body, tag: `coaching-${tag}`, url: newsPage(news, details) }).catch(error => console.error('coaching push failed', error.message));
   phones.send(userId, news, details).catch(error => console.error('phone push failed', error.message));
 }
+const coachingMeals = mealService(coachingStore, { notify: coachingNews });
+setInterval(coachingMeals.remind, 60 * 1000).unref();
 const coachingHandlers = relationshipHandlers({
   store: coachingStore,
   profiles: coachingProfiles,
@@ -194,6 +197,7 @@ const coachingHandlers = relationshipHandlers({
   sessionFeedback: sessionFeedbackService(coachingStore),
   contacts: contactService(coachingStore),
   details: detailsService(coachingStore, { notify: coachingNews, emptyLog: () => states.emptyLog() }),
+  meals: coachingMeals,
   checkIns: coachingCheckIns,
   progress: coachingProgress,
   history: coachingHistory,

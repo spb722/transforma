@@ -1,8 +1,7 @@
-import { addDays, dateInZone } from './dates.js';
+import { addDays, dateInZone, hourIn } from './dates.js';
 import { relationshipDaySummary } from './day-summary.js';
 
 const FROM = 9, UNTIL = 21, MOST_NAMES = 5;
-const hourIn = (date, timeZone) => Number(new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(date));
 
 /** One message a day for each trainer, in the daytime there, when a client missed yesterday's workout. It counts the last
     seven days, as long as a missed workout can still be done. `told`: { trainerId: date }, kept over a restart. */
