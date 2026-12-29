@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 
 const GHOST = 'deleted-';                // stands where the ID of somebody deleted was
 const OF_COACHING = [
-  'client_contact_confirmations', 'client_contact_preferences', 'client_details', 'invitations',
+  'client_contact_confirmations', 'client_contact_preferences', 'client_details', 'meal_marks', 'meal_settings', 'invitations',
   ['check_in_responses', 'check_in_id', 'weekly_check_ins'], 'weekly_check_ins',
   'assigned_sessions', ['occurrence_events', 'occurrence_id', 'workout_occurrences'], 'workout_occurrences',
   ['plan_revisions', 'assignment_id', 'plan_assignments'], 'plan_assignments', ['fee_events', 'fee_id', 'fees'], 'fees'

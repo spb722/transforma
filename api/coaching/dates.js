@@ -6,6 +6,8 @@ export function dateInZone(date, timeZone) {
   return `${get('year')}-${get('month')}-${get('day')}`;
 }
 
+export const hourIn = (date, timeZone) => Number(new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' }).format(date));
+
 export function addDays(iso, count) {
   const date = new Date(`${iso}T12:00:00.000Z`); date.setUTCDate(date.getUTCDate() + count); return isoDate(date);
 }

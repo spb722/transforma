@@ -22,12 +22,30 @@ function setupOf(value) {
     leaveOut: some('leaveOut', FOOD_IDS), groups: some('groups', GROUPS), useOften: some('useOften', FOOD_IDS), meals: some('meals', MEALS) };
 }
 // A food of the list: what is in it comes from the list, never from the request.
-function foodOf(item) {
+export function foodOf(item) {
   if (!Object.hasOwn(FOODS, String(item.foodId))) refuse('This food is not in the food list');
   const count = numberIn(item.count, 0.1, 100, 'count'), grams = numberIn(item.grams, 0.1, 5000, 'grams');
   if (grams == null) refuse('Each food of the list needs its weight in grams');
   const nutrition = Object.fromEntries(Object.entries(FOODS[item.foodId].per100).map(([key, value]) => [key, Math.round(value * grams / 10) / 10]));
   return { foodId: item.foodId, ...(count != null && { count }), ...(item.unit != null && { unit: String(item.unit).trim().slice(0, 40) }), grams, nutrition };
+}
+
+function itemOf(item) {
+  if (!String(item?.name || '').trim() || !String(item?.portion || '').trim()) refuse('Each food needs a name and portion');
+  return { name: String(item.name).trim().slice(0, 100), portion: String(item.portion).trim().slice(0, 100), notes: String(item.notes || '').slice(0, 300),
+    ...(item.foodId != null && foodOf(item)) };
+}
+// Smaller servings on rest days. A meal that is not in it stays as it is. own: the trainer changed it by hand.
+function restOf(value, ids) {
+  object(value, 'rest days');
+  const cut = numberIn(value.cut, 1, MOST.calories, 'rest.cut'), seen = new Set();
+  if (cut == null || !Array.isArray(value.meals)) refuse('The rest days of this diet are invalid');
+  return { cut, targets: targetsOf(value.targets), meals: value.meals.map(meal => {
+    const id = String(meal?.id);
+    if (!ids.has(id) || seen.has(id) || !Array.isArray(meal.items)) refuse('The rest days of this diet are invalid');
+    seen.add(id);
+    return { id, ...(meal.own === true && { own: true }), items: meal.items.map(itemOf) };
+  }) };
 }
 
 export function validateDietContent(value) {
@@ -45,12 +63,9 @@ export function validateDietContent(value) {
         id: String(meal.id), name: String(meal.name).trim().slice(0, 100), notes: String(meal.notes || '').slice(0, 500),
         ...(meal.time != null && { time: String(meal.time).trim().slice(0, 20) }),
         ...(meal.slot != null && { slot: oneOf(meal.slot, MEALS, 'slot') }),
-        items: meal.items.map(item => {
-          if (!String(item?.name || '').trim() || !String(item?.portion || '').trim()) refuse('Each food needs a name and portion');
-          return { name: String(item.name).trim().slice(0, 100), portion: String(item.portion).trim().slice(0, 100), notes: String(item.notes || '').slice(0, 300),
-            ...(item.foodId != null && foodOf(item)) };
-        })
+        items: meal.items.map(itemOf)
       };
-    })
+    }),
+    ...(value.rest != null && { rest: restOf(value.rest, new Set(value.meals.map(meal => String(meal.id)))) })
   };
 }
