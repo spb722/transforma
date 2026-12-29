@@ -69,6 +69,10 @@
 .dm-meal>.icn{flex:none;font-size:16px;color:var(--label-2)}
 .dm-meal .sw.on{background:var(--trainer-data)}
 
+.dm-rest-switch{display:grid;gap:8px}
+.dm-rest output b{font-size:clamp(28px,calc(16vw - 24px),36px)}
+.dm-less{display:block;font-size:14px;font-weight:600;color:var(--trainer-text)}
+
 .dm-sum{display:grid;gap:8px;font-size:14px}
 .dm-sum>div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
 .dm-sum>div>span:first-child{flex:none;width:4.8em}
