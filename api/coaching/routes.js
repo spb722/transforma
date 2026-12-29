@@ -17,7 +17,7 @@ function limiter({ max, windowMs }) {
   };
 }
 
-export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, details, checkIns, progress, history, fees, config, notify = () => {} }) {
+export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, details, checkIns, progress, history, fees, config, notify = () => {}, emptyLog = () => {} }) {
   const limitPreview = limiter({ max: 30, windowMs: 60_000 });
   const relationship = (user, relationshipId, permission) => authorizeRelationship(user, store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(relationshipId), permission);
   const occurrenceRelationship = (user, occurrenceId) => {
@@ -84,7 +84,12 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
       if (firstJoin) notify(joined.trainerId, 'joined', invitations.joinedMessage(joined.id));
       return joined;
     },
-    'POST /api/coaching/relationships/end': ({ user, body }) => { user=requireUser(user);return mutate(user,body,'relationship.end',()=>relationships.end(user,body.relationshipId,body.expectedVersion)); },
+    'POST /api/coaching/relationships/end': ({ user, body }) => {
+      user = requireUser(user);
+      const ended = mutate(user, body, 'relationship.end', () => relationships.end(user, body.relationshipId, body.expectedVersion));
+      emptyLog();                            // the shared answers went with it (details.js)
+      return ended;
+    },
     'GET /api/coaching/overview': ({ user }) => workspaces.overview(requireUser(user)),
     'GET /api/coaching/contact': ({ user, url }) => contacts.get(requireUser(user),url.searchParams.get('relationshipId')),
     'POST /api/coaching/contact/preference': ({ user, body }) => contacts.savePreference(requireUser(user),body.relationshipId,body),

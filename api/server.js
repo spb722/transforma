@@ -199,6 +199,7 @@ const coachingHandlers = relationshipHandlers({
   history: coachingHistory,
   fees: coachingFees,
   notify: coachingNews,
+  emptyLog: () => states.emptyLog(),
   config: coachingConfig
 });
 const readCoachingSession = req => {
