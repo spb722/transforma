@@ -35,7 +35,7 @@ function itemOf(item) {
   return { name: String(item.name).trim().slice(0, 100), portion: String(item.portion).trim().slice(0, 100), notes: String(item.notes || '').slice(0, 300),
     ...(item.foodId != null && foodOf(item)) };
 }
-// Smaller servings on rest days. A meal that is not in it stays as it is.
+// Smaller servings on rest days. A meal that is not in it stays as it is. own: the trainer changed it by hand.
 function restOf(value, ids) {
   object(value, 'rest days');
   const cut = numberIn(value.cut, 1, MOST.calories, 'rest.cut'), seen = new Set();
@@ -44,7 +44,7 @@ function restOf(value, ids) {
     const id = String(meal?.id);
     if (!ids.has(id) || seen.has(id) || !Array.isArray(meal.items)) refuse('The rest days of this diet are invalid');
     seen.add(id);
-    return { id, items: meal.items.map(itemOf) };
+    return { id, ...(meal.own === true && { own: true }), items: meal.items.map(itemOf) };
   }) };
 }
 

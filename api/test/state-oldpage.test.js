@@ -20,16 +20,16 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
     const { state } = await s.save('ana', null, { workouts: [workout('a')] });
     assert.equal((await tab(s, { workouts: hers, customEx, _rev: state._rev }, s.cookie('ben'))).status, 426);
     const [{ id }] = pages(s, 'ben');
-    assert.match(s.owner('list').out, /^ben {2}ben .*sent by an old page, its version is of ana \(ana\); same workouts: ben \(ben\) 1; in no profile: 1$/m);
-    assert.match(s.owner('list', 'ben').out, /its version is of ana/);
+    assert.match((await s.owner('list')).out, /^ben {2}ben .*sent by an old page, its version is of ana \(ana\); same workouts: ben \(ben\) 1; in no profile: 1$/m);
+    assert.match((await s.owner('list', 'ben')).out, /its version is of ana/);
     for (const args of [[], ['--record', 'workouts:x1'], ['--owner', 'ben'], ['--owner', 'ben', '--record', 'workouts:x1'], ['--replace'], ['--owner', 'ben', '--replace'], ['--owner', 'nobody']]) {
-      const { code, err } = s.owner('restore', 'ben', id, ...args);
+      const { code, err } = await s.owner('restore', 'ben', id, ...args);
       assert.equal(code, 1, args.join(' '));
       if (!args.length) for (const shown of [/of ana \(ana\)/, /2026-08-03 to 2026-08-20/, /3\/4 sit-up/, /Sandbag carry/, /--owner ana$/m]) assert.match(err, shown);
     }
     for (const user of ['ana', 'ben']) assert.ok(!JSON.stringify(await s.get(user)).includes('"x2"'), 'never answered to a client');
     assert.equal((await s.get('ben', ben.rev)).rev, ben.rev);
-    const { out } = s.owner('restore', 'ben', id, '--owner', 'ana');
+    const { out } = await s.owner('restore', 'ben', id, '--owner', 'ana');
     assert.match(out, /put back: .*workouts:x2/);
     assert.doesNotMatch(out, /none of its workouts/);
     assert.ok(ids((await s.get('ana')).state).includes('x2'));
@@ -50,16 +50,16 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
       const s = await startServer(t, USERS);
       await prepare(s);
       await tab(s, { workouts: [...hers, workout('plan', 100, { assignedSessionId: 'plan' })], customEx }, s.cookie('ben'));
-      const [{ id }] = pages(s, 'ben'), refused = s.owner('restore', 'ben', id), before = await s.get('ben');
+      const [{ id }] = pages(s, 'ben'), refused = await s.owner('restore', 'ben', id), before = await s.get('ben');
       assert.equal(refused.code, 1);
-      for (const out of [refused.err, s.owner('list').out, s.owner('list', 'ben').out]) { assert.match(out, /owner not proven/); assert.match(out, shown); }
+      for (const out of [refused.err, (await s.owner('list')).out, (await s.owner('list', 'ben')).out]) { assert.match(out, /owner not proven/); assert.match(out, shown); }
       for (const text of [/Kept under ben \(ben\)/, /2026-08-03 to 2026-09-01/, /3\/4 sit-up, Sandbag carry/]) assert.match(refused.err, text);
       assert.match(refused.err, suggested ? /--owner ben$/m : /--owner <person>$/m);
       assert.equal((await s.get('ben')).rev, before.rev);
       // Any person can be named, and nothing more is needed.
-      const other = s.owner('restore', 'ben', id, '--owner', 'cleo');
+      const other = await s.owner('restore', 'ben', id, '--owner', 'cleo');
       assert.deepEqual([other.code, /none of its workouts .*cleo \(cleo\)/.test(other.out), /put back: .*workouts:x1/.test(other.out)], [0, true, true], other.out + other.err);
-      const own = s.owner('restore', 'ben', id, '--owner', 'ben');
+      const own = await s.owner('restore', 'ben', id, '--owner', 'ben');
       assert.deepEqual([own.code, /none of its workouts/.test(own.out)], [0, !shown.source.includes('ben')], own.err);
       for (const user of ['cleo', 'ben']) assert.ok(ids((await s.get(user)).state).includes('x2'));
     });
@@ -69,15 +69,15 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
     const s = await startServer(t);
     await tab(s, { workouts: hers }, s.cookie('ben'));
     const [{ id }] = pages(s, 'ben');
-    assert.match(s.owner('restore', 'ben', id, '--owner').err, /--owner needs/);
-    assert.match(s.owner('restore', 'ben', id, '--owner', 'nobody').err, /no person with the ID nobody/);
-    assert.match(s.owner('restore', 'ben', id, '--owner', 'ben', '--record', 'workouts:x1').out, /put back: workouts:x1/);
+    assert.match((await s.owner('restore', 'ben', id, '--owner')).err, /--owner needs/);
+    assert.match((await s.owner('restore', 'ben', id, '--owner', 'nobody')).err, /no person with the ID nobody/);
+    assert.match((await s.owner('restore', 'ben', id, '--owner', 'ben', '--record', 'workouts:x1')).out, /put back: workouts:x1/);
     assert.deepEqual(ids((await s.get('ben')).state), ['x1']);
     // Other copies need no name, and take none.
     await s.save('ben', (await s.get('ben')).rev, { workouts: [workout('b')] });
     const n = s.displaced('ben').at(-1).id;
-    assert.match(s.owner('restore', 'ben', n, '--owner', 'ben').err, /only for a copy of an old page/);
-    assert.equal(s.owner('restore', 'ben', n).code, 0);
+    assert.match((await s.owner('restore', 'ben', n, '--owner', 'ben')).err, /only for a copy of an old page/);
+    assert.equal((await s.owner('restore', 'ben', n)).code, 0);
   });
 
   test('the store refuses by itself as well', t => {
@@ -94,8 +94,8 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
     const s = await startServer(t);
     await tab(s, { workouts: hers, _rev: `${'x'.repeat(22)}.${'y'.repeat(8)}` }, s.cookie('ben'));
     const [{ id }] = pages(s, 'ben');
-    assert.match(s.owner('restore', 'ben', id).err, /an account that is not known here/);
-    assert.equal(s.owner('restore', 'ben', id, '--owner', 'ben').code, 1);
+    assert.match((await s.owner('restore', 'ben', id)).err, /an account that is not known here/);
+    assert.equal((await s.owner('restore', 'ben', id, '--owner', 'ben')).code, 1);
     assert.equal((await s.get('ben')).state, null);
   });
 
@@ -117,13 +117,13 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
     test(`purge${how} stops at copies whose owner is not certain`, async t => {
       const { s, left, listed, args } = await several(t, all), before = left(), rows = () => s.sql(db => db.prepare("SELECT count(*) FROM state_displaced WHERE user_id='ben'").pluck().get());
       s.sql(db => db.prepare("INSERT INTO state_displaced (user_id,at,reason,hash,size,body) SELECT 'ben',1,'changed','h',1,body FROM state_displaced LIMIT 1").run());
-      const stopped = s.owner('purge', 'ben', ...args);
+      const stopped = await s.owner('purge', 'ben', ...args);
       assert.equal(stopped.code, 1);
       assert.deepEqual(listed(stopped.err).sort(), ['both', 'herVersion', 'nobody', 'plain']);   // Ana has all of "hers"
       assert.match(stopped.err, /^Nothing was deleted/);
       assert.match(stopped.err, all ? /purge ben --all --old-pages$/m : /purge ben --old-pages$/m);
       assert.deepEqual([left(), rows(), fs.existsSync(s.file('ben'))], [before, before.length + 1, true]);
-      const done = s.owner('purge', 'ben', ...args, '--old-pages');
+      const done = await s.owner('purge', 'ben', ...args, '--old-pages');
       assert.deepEqual([done.code, rows()], [0, 0], done.err);
       assert.match(done.out, /4 copies of old pages/);
       assert.equal(fs.existsSync(s.file('ben')), !all);
@@ -131,9 +131,9 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
 
     test(`purge${how} stops at copies under other accounts that match only this person`, async t => {
       const { s, left, listed, args } = await several(t, all), before = left();
-      const stopped = s.owner('purge', 'ana', ...args);
+      const stopped = await s.owner('purge', 'ana', ...args);
       assert.deepEqual([stopped.code, listed(stopped.err), left()], [1, ['hers'], before]);
-      const done = s.owner('purge', 'ana', ...args, '--old-pages');
+      const done = await s.owner('purge', 'ana', ...args, '--old-pages');
       assert.deepEqual([done.code, left()], [0, ['nobody', 'both', 'own', 'version', 'plain']], done.err);
       assert.match(done.out, /3 copies of old pages .*stay/);  // nobody, both, plain: could hold something of hers
       assert.equal(fs.existsSync(s.file('ana')), !all);
@@ -145,12 +145,12 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
     const { state } = await s.save('ana', null, { workouts: [workout('a')] });
     await s.old('ana', { ...state, workouts: [workout('p')] });
     await s.old('ana', { workouts: [workout('a')], targetW: 60 });
-    assert.equal(s.owner('purge', 'ana').code, 0);
+    assert.equal((await s.owner('purge', 'ana')).code, 0);
     assert.equal(pages(s, 'ana').length, 0);
     await s.old('ana', { workouts: [workout('q')] });
-    assert.equal(s.owner('purge', 'ana').code, 1);
-    assert.equal(s.owner('restore', 'ana', pages(s, 'ana')[0].id, '--owner', 'ana').code, 0);
-    assert.equal(s.owner('purge', 'ana').code, 0);
+    assert.equal((await s.owner('purge', 'ana')).code, 1);
+    assert.equal((await s.owner('restore', 'ana', pages(s, 'ana')[0].id, '--owner', 'ana')).code, 0);
+    assert.equal((await s.owner('purge', 'ana')).code, 0);
     assert.equal(pages(s, 'ana').length, 0);
   });
 
@@ -162,15 +162,15 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
       await tab(s, { workouts: hers, targetW: 60 }, s.cookie('ben'));
       const [{ id }] = pages(s, 'ben');
       if (all) await s.disable('ben');
-      assert.equal(s.owner('purge', 'ben', ...args).code, 1);
-      assert.equal(s.owner('restore', 'ben', id, '--owner', 'ana', '--record', 'workouts:x1').code, 0);
-      assert.equal(s.owner('purge', 'ben', ...args).code, 1);     // only one of two
-      assert.equal(s.owner('restore', 'ben', id, '--owner', 'ana').code, 0);
+      assert.equal((await s.owner('purge', 'ben', ...args)).code, 1);
+      assert.equal((await s.owner('restore', 'ben', id, '--owner', 'ana', '--record', 'workouts:x1')).code, 0);
+      assert.equal((await s.owner('purge', 'ben', ...args)).code, 1);     // only one of two
+      assert.equal((await s.owner('restore', 'ben', id, '--owner', 'ana')).code, 0);
       const { state } = await s.get('ana');
       await s.save('ana', state._rev, { ...state, workouts: state.workouts.map(w => (w.id === 'x2' ? real('x2', 'cx1', '2026-08-20', 99) : w)) });
-      assert.equal(s.owner('purge', 'ben', ...args).code, 1);     // not what the copy has
+      assert.equal((await s.owner('purge', 'ben', ...args)).code, 1);     // not what the copy has
       await s.save('ana', (await s.get('ana')).rev, state);
-      const done = s.owner('purge', 'ben', ...args);
+      const done = await s.owner('purge', 'ben', ...args);
       assert.deepEqual([done.code, pages(s, 'ben').length], [0, 0], done.err);
       assert.deepEqual(ids((await s.get('ana')).state), ['a', 'x1', 'x2']);
     });
@@ -182,19 +182,19 @@ describe('whose copy is it?', { concurrency: 6 }, () => {
     await tab(s, { workouts: [workout('both')], targetW: 1 }, s.cookie('ben'));
     await s.save('ben', null, { workouts: [workout('both')], targetW: 1 });
     await s.disable('ben');
-    assert.equal(s.owner('purge', 'ben', '--all').code, 1);
-    assert.equal(s.owner('purge', 'ben').code, 0);                // that profile stays
+    assert.equal((await s.owner('purge', 'ben', '--all')).code, 1);
+    assert.equal((await s.owner('purge', 'ben')).code, 0);                // that profile stays
   });
 
   test('a copy that cannot be read stops neither the list nor a purge', async t => {
     const s = await startServer(t);
     await s.old('ana', { workouts: hers });
     s.sql(db => db.prepare("UPDATE state_displaced SET body=x'00'").run());
-    assert.match(s.owner('list').out, /cannot be read/);
-    assert.equal(s.owner('purge', 'ana').code, 1);
-    assert.equal(s.owner('purge', 'ana', '--old-pages').code, 0);
+    assert.match((await s.owner('list')).out, /cannot be read/);
+    assert.equal((await s.owner('purge', 'ana')).code, 1);
+    assert.equal((await s.owner('purge', 'ana', '--old-pages')).code, 0);
     assert.equal(pages(s, 'ana').length, 0);
-    assert.equal(s.owner('list', 'ana', '--old-pages').code, 1);
+    assert.equal((await s.owner('list', 'ana', '--old-pages')).code, 1);
   });
 });
 

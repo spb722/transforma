@@ -69,6 +69,12 @@ test('rest days: smaller servings of the same meals, and the server works out wh
   assert.ok(!('rest' in validateDietContent({ ...made(), rest: null })));
 });
 
+test('a rest-day meal that the trainer changed by hand says so, and only with true', () => {
+  const ownOf = own => { const diet = withRest(); diet.rest.meals[0].own = own; return validateDietContent(diet).rest.meals[0]; };
+  assert.equal(ownOf(true).own, true);
+  for (const own of [undefined, null, false, 1, 'true', {}]) assert.ok(!('own' in ownOf(own)), String(own));
+});
+
 test('rest days that do not fit the diet are refused', () => {
   const wrong = change => { const diet = withRest(); change(diet.rest, diet); assert.throws(() => validateDietContent(diet), error => error.status === 422, String(change)); };
   for (const cut of [undefined, null, 0, -50, '150', 20_000]) wrong(rest => { rest.cut = cut; });

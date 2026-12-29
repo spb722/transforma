@@ -48,7 +48,7 @@ function setup(t, { diet = DIET, timeZone = 'Asia/Kolkata' } = {}) {
     mark: (kind, more = {}) => call(client, 'PUT /api/coaching/meal-marks', { date: TODAY, mealId: 'dinner', kind, at: now().toISOString(), ...more }).mark,
     see: (user = client, relationshipId = 'rel') => call(user, 'GET /api/coaching/workspace', { relationshipId }).meals,
     list: () => call(trainer, 'GET /api/coaching/overview').items[0].meals,
-    seen: () => call(trainer, 'POST /api/coaching/meal-signs/seen')
+    seen: signs => call(trainer, 'POST /api/coaching/meal-signs/seen', { signs })
   };
   if (diet) f.publish('diet', diet);
   return f;
@@ -157,6 +157,27 @@ test('workout days and rest days: from one week back to one week ahead', t => {
   assert.equal(f.list().kind, null, 'without a plan there are no rest days');
 });
 
+test('a plan after a time without one begins with its own first workout', t => {
+  const f = setup(t, { diet: WITH_REST }), rests = () => f.see().days.filter(item => item.kind === 'rest').map(item => item.date);
+  const remove = () => f.call(trainer, 'POST /api/coaching/plans/remove', { expectedVersion: f.store.db.prepare("SELECT version FROM plan_assignments WHERE kind='workout'").pluck().get() });
+  f.at('2026-12-14T12:00:00.000Z'); f.train(day('Old', 1, 3));
+  f.at('2026-12-26T12:00:00.000Z'); remove(); assert.deepEqual(rests(), []);
+  f.at(NOW); f.train(day('New', 5));
+  assert.deepEqual([rests(), f.list().kind], [['2027-01-02', '2027-01-03', '2027-01-04', '2027-01-05'], null], 'the first workout is on 1 January');
+  f.later(HOUR); f.train(day('New', 6));
+  assert.equal(rests()[0], '2027-01-03', 'a correction before it has begun');
+});
+
+test('a plan that replaces another one goes on without a gap, also when that was taken away first', t => {
+  const replaced = change => {
+    const f = setup(t, { diet: WITH_REST }); f.at('2026-12-14T12:00:00.000Z'); f.train(day('Old', 1, 3)); f.at(YESTERDAY + 'T12:00:00.000Z'); change(f); f.at(NOW); f.train(day('New', 5));
+    return f.see().days.slice(0, 8).map(item => item.workout || item.kind);
+  };
+  const week = ['Old', 'rest', 'rest', 'rest', 'rest'];
+  assert.deepEqual(replaced(() => {}), [...week, 'Old', 'rest', 'rest']);
+  assert.deepEqual(replaced(f => f.call(trainer, 'POST /api/coaching/plans/remove', { expectedVersion: 1 })), [...week, 'rest', 'rest', 'rest'], 'no whole day without a plan');
+});
+
 test('a day off is a rest day, and so is the day a workout was swapped away from: the servings follow', t => {
   const f = setup(t, { diet: WITH_REST });
   f.train(day('Push Day', 2), day('Pull Day', 4));        // today and Thursday
@@ -259,6 +280,20 @@ test('"Seen" hides a sign until the meal goes wrong on one more day, also when a
   f.later(1); f.mark('skip', { date: '2026-12-30' });
   assert.deepEqual([ids(), f.see(trainer).signs[0].count], [['dinner'], 3], 'the 23rd is gone and the 30th came');
   f.seen(); assert.deepEqual(ids(), []);
+});
+
+test('"Seen" with a list hides only the signs that were on the page', t => {
+  const f = longAgo(t), days = { '2026-12-26': 'skip', '2026-12-27': 'skip', [YESTERDAY]: 'skip' }, ids = () => f.see(trainer).signs.map(sign => sign.id);
+  past(f, days, 'lunch'); past(f, days);
+  assert.deepEqual(f.seen(['dinner']).signs.map(sign => sign.id), ['lunch'], 'the answer is what is left');
+  assert.deepEqual([ids(), f.list().signs.map(sign => sign.id)], [['lunch'], ['lunch']]);
+  assert.deepEqual(f.seen([]).signs.length, 1);
+  past(f, { [TODAY]: 'skip' }, 'breakfast');
+  assert.deepEqual([f.seen(['lunch', 'supper']), ids()], [{ signs: [] }, []], 'dinner stays hidden');
+  f.later(1); f.mark('skip'); assert.deepEqual(ids(), ['dinner'], 'one more such day');
+  f.later(4 * DAY); assert.deepEqual(ids(), ['dinner', 'quiet']);
+  f.seen(['quiet']); assert.deepEqual(ids(), ['dinner']);
+  for (const signs of ['dinner', {}, 1]) assert.throws(() => f.seen(signs), code('VALIDATION_ERROR'));
 });
 
 test('no marks for three days is a sign, for a diet that is older than that and was marked before', t => {
