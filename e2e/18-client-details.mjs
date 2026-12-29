@@ -61,7 +61,7 @@ try {
   console.log('\n== making a profile without an invitation ==');
   await profile(asha, 'Asha'); await title('A few questions about you'); await page.getByText('Your profile is ready').waitFor(); await look(page, '1-welcome');
   ok('it says who sees it', await page.getByText('Only you. If a trainer invites you later').isVisible());
-  await button('Start').tap(); await title('What do you want most?'); await look(page, '2-goal');
+  await button('Start now').tap(); await title('What do you want most?'); await look(page, '2-goal');
   ok('the focus is on the question', await focus(page) === 'What do you want most?', await focus(page));
   ok('without an answer the button says Skip', await button('Skip').isVisible() && !await button('Next').isVisible());
   await button('Lose fat').tap(); await next(); await title('About you');
@@ -166,6 +166,19 @@ try {
   await button('See or change my answers', hers).tap(); await title('Is this right?', hers); ok('the line is gone', !await note.isVisible());
   await call(trainer, 'PUT', '/api/coaching/client-details', { relationshipId: third, expectedVersion: 2, answers: { ...all, units: { height: 'ft', weight: 'lb' } } });
   await desk.goto(`/#/studio/clients/${third}/details`); const hersLine = desk.getByRole('button', { name: /^Height and weight/ }); await hersLine.waitFor(); ok('the trainer reads the unit chosen too', (await hersLine.textContent()).includes('5 ft 4 in, 134 lb'), await hersLine.textContent());
+
+  console.log('\n== the own answers change in a second tab ==');
+  await hers.goto('/#/home'); await hers.goto(`/#/coaching/${third}/details`); await title('Is this right?', hers);
+  const mineNow = async () => (await call(meera, 'GET', '/api/coaching/details')).details, atFirst = await mineNow();
+  const second = await meera.context.newPage(); second.setDefaultTimeout(8000); await second.goto('/#/details'); await title('Is this right?', second);
+  await second.getByRole('button', { name: /^Food/ }).tap(); await button('Fish', second).tap(); await button('Done', second).tap(); await title('Is this right?', second); await button('Save', second).tap(); await second.getByText('Your details are saved.').waitFor(); await second.close();
+  await hers.getByRole('button', { name: /^Daily activity/ }).tap(); await hers.getByRole('button', { name: /^Very active/ }).tap(); await button('Done', hers).tap(); await title('Is this right?', hers); await button('Send to Rahul', hers).tap();
+  await hers.getByText(/Somebody else changed these answers/).waitFor({ timeout: 4000 }).catch(() => {}); const shown = await hers.locator('.details').textContent();
+  ok('it says that something changed, and shows both changes', shown.includes('Somebody else changed') && shown.includes('fish') && shown.includes('Very active'), shown); ok('and that own answers are there too', await note.isVisible());
+  ok('nothing was sent, and the own ones are as the second tab left them', !(await call(trainer, 'GET', theirs)).details.answers.allergies.includes('fish') && (await mineNow()).version === atFirst.version + 1);
+  await button('Send to Rahul', hers).tap(); await title('Rahul has your answers', hers); const sentNow = (await call(trainer, 'GET', theirs)).details.answers, keptNow = (await mineNow()).answers;
+  ok('then both have both', [sentNow, keptNow].every(one => one.activity === 3 && ['milk', 'peanut', 'fish'].every(x => one.allergies.includes(x)) && one.health.includes('diabetes')), JSON.stringify([sentNow, keptNow]));
+  await button('See or change my answers', hers).tap(); await title('Is this right?', hers); await hers.getByRole('button', { name: /^Goal/ }).tap(); await button('Stay healthy', hers).tap(); await button('Done', hers).tap(); await title('Is this right?', hers); await button('Send to Rahul', hers).tap(); await title('Rahul has your answers', hers); ok('sending again from the same page works at once', true);
 
   console.log('\n== coaching ends while both are typing ==');
   await desk.getByRole('button', { name: /^Goal/ }).tap(); await title('What does Meera want most?', desk); await button('Lose fat', desk).tap();

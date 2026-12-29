@@ -1103,5 +1103,6 @@ export default {
   'Fill in my details': 'Bilgilerimi doldur',
   'Some answers come from your own details. {0} sees them only if you send them.': 'Bazı yanıtlar kendi bilgilerinden geliyor. {0} bunları yalnızca sen gönderirsen görür.',
   'Coaching has ended. Your own answers are still in Settings.': 'Koçluk sona erdi. Kendi yanıtların hâlâ Ayarlar\'da.',
-  'The text under “{0}” is too long. Tap that line and make it shorter.': '“{0}” altındaki metin çok uzun. O satıra dokunup kısalt.'
+  'The text under “{0}” is too long. Tap that line and make it shorter.': '“{0}” altındaki metin çok uzun. O satıra dokunup kısalt.',
+  'Start now': 'Şimdi başla'
 }

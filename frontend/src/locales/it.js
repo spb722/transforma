@@ -1103,5 +1103,6 @@ export default {
   'Fill in my details': 'Compila i miei dati',
   'Some answers come from your own details. {0} sees them only if you send them.': 'Alcune risposte vengono dai tuoi dati personali. {0} le vede solo se le invii.',
   'Coaching has ended. Your own answers are still in Settings.': 'Il coaching è terminato. Le tue risposte sono ancora nelle Impostazioni.',
-  'The text under “{0}” is too long. Tap that line and make it shorter.': 'Il testo in “{0}” è troppo lungo. Tocca quella riga e accorcialo.'
+  'The text under “{0}” is too long. Tap that line and make it shorter.': 'Il testo in “{0}” è troppo lungo. Tocca quella riga e accorcialo.',
+  'Start now': 'Inizia ora'
 }
