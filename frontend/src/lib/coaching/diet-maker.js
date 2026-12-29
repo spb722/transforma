@@ -1,7 +1,7 @@
 // Makes a day of food from a person's answers: the numbers, the suggested meals and the diet to send.
 // The website and the phone app use this same file. foods is the list of api/coaching/foods.json, by food id.
 // state is plain JSON, so it can be kept as a draft; every change gives a new one.
-import { careOf, missingForDiet } from './details.js'
+import { careIds, missingForDiet } from './details.js'
 
 const nearest = (value, step) => Math.round(value / step) * step
 const within = (value, low, high) => Math.min(high, Math.max(low, value))
@@ -114,11 +114,17 @@ export function newDiet(answers, previousContent) {
   }
 }
 
-// Call this when a draft or a sent diet is opened: allergies and the kind of food may have changed since.
+// The trainer can choose a narrower kind of food than the client eats, never a wider one.
 const KINDS = ['veg', 'egg', 'all']
-export function withLatestAnswers(state, answers) {
-  const diet = answers.diet && KINDS.indexOf(answers.diet) < KINDS.indexOf(state.diet) ? answers.diet : state.diet
-  return { ...state, diet, allergies: answers.allergies || [] }
+export const canChooseDiet = (answers, diet) => !answers.diet || KINDS.indexOf(diet) <= KINDS.indexOf(answers.diet)
+
+// Call this when a draft or a sent diet is opened: allergies, the kind of food and health may have changed since.
+// knownCare: careIds(answers) of when the choices were made. With a new condition the numbers and
+// the kept meals go, because they were not made for the doctor's numbers.
+export function withLatestAnswers(state, answers, knownCare = careIds(answers)) {
+  const diet = canChooseDiet(answers, state.diet) ? state.diet : answers.diet
+  const next = { ...state, diet, allergies: answers.allergies || [] }
+  return careIds(answers).every(id => knownCare.includes(id)) ? next : { ...next, set: {}, picks: {} }
 }
 
 export const toggleMeal = (state, slot) => ({ ...state, meals: flip(state.meals, slot) })
@@ -128,7 +134,7 @@ export const toggleUseOften = (state, foodId) => ({ ...state, useOften: flip(sta
 
 /* ---------- the numbers ---------- */
 
-export const canSuggest = answers => !missingForDiet(answers).length && !careOf(answers).length
+export const canSuggest = answers => !missingForDiet(answers).length && !careIds(answers).length
 
 const atRest = answers => 10 * answers.weightKg + 6.25 * answers.heightCm - 5 * (new Date().getFullYear() - answers.birthYear) + (answers.sex === 'm' ? 5 : -161)
 // Never fewer calories than the body needs at rest.
@@ -260,6 +266,7 @@ function portion(foods, { foodId, unit, each, step }, count) {
 const mealOf = items => ({ items, nutrition: totalOf(items) })
 
 // Tries every serving of the foods; the one nearest to the calories and the protein wins.
+// With a doctor's numbers (want.strict) too much protein, carbs or fat counts as much as too little protein.
 function bestServings(foods, foodIds, want) {
   const choices = foodIds.map(id => {
     const { least, most, step } = COUNTED[id]
@@ -269,10 +276,11 @@ function bestServings(foods, foodIds, want) {
   const tryFrom = (index, items) => {
     if (index < choices.length) return choices[index].forEach(item => tryFrom(index + 1, [...items, item]))
     const sum = key => items.reduce((total, item) => total + item.nutrition[key], 0)
-    const calories = sum('calories'), protein = sum('protein'), fat = sum('fat')
+    const over = key => Math.max(0, sum(key) - want[key]) / want[key]
+    const calories = sum('calories'), protein = sum('protein')
     const score = Math.abs(calories - want.calories) / want.calories
-      + 1.3 * Math.max(0, want.protein - protein) / want.protein + .25 * Math.max(0, protein - want.protein) / want.protein
-      + .3 * Math.max(0, fat - want.fat) / want.fat + .02 * items.reduce((total, item) => total + item.count, 0) / items.length
+      + 1.3 * Math.max(0, want.protein - protein) / want.protein + (want.strict ? 1.3 : .25) * over('protein')
+      + (want.strict ? 1.3 : .3) * over('fat') + (want.strict ? 1.3 * over('carbs') : 0) + .02 * items.reduce((total, item) => total + item.count, 0) / items.length
     if (!best || score < best.score) best = { items, score }
   }
   tryFrom(0, [])
@@ -291,7 +299,9 @@ function suggestions(foods, answers, state, slot, used) {
   const targets = targetsOf(answers, state)
   if (!targets.calories || !targets.protein) return []
   const share = shareOf(state)[slot] || .1
-  const want = { calories: targets.calories * share, protein: targets.protein * share, fat: (targets.fat || 50) * share }
+  const want = {
+    calories: targets.calories * share, protein: targets.protein * share, fat: (targets.fat || 50) * share, carbs: (targets.carbs || 1) * share, strict: !canSuggest(answers)
+  }
   const sets = state.diet === 'all' ? SETS[slot] : [...SETS[slot], ...(MEATLESS[slot] || [])]
   return sets.filter(foodIds => foodIds.every(id => allowedFood(foods, state, id))).map(foodIds => {
     const { items, score } = bestServings(foods, foodIds, want)
@@ -349,11 +359,14 @@ export function addFood(foods, answers, state, slot, foodId) {
 }
 
 // What to say about the day. low: the numbers to mark, { protein: true }; caloriesOver and proteinShort are 0 when it is fine.
-export function checkDay(targets, nutrition) {
+// Give the answers too: with a doctor's numbers, over is [{ key: 'protein', grams: 54 }], what is more than 10 % too much.
+export function checkDay(targets, nutrition, answers) {
   const over = nutrition.calories > targets.calories * 1.08
   const short = key => targets[key] > 0 && nutrition[key] < targets[key] * .9
+  const tooMuch = !answers || canSuggest(answers) ? [] : ['protein', 'fat', 'carbs'].filter(key => targets[key] > 0 && nutrition[key] > targets[key] * 1.1)
   return {
-    low: nutrients(key => short(key) || (key === 'calories' && over)),
+    low: nutrients(key => short(key) || (key === 'calories' && over) || tooMuch.includes(key)),
+    over: tooMuch.map(key => ({ key, grams: Math.round(nutrition[key] - targets[key]) })),
     caloriesOver: over ? nearest(nutrition.calories - targets.calories, 10) : 0,
     proteinShort: short('protein') ? Math.round(targets.protein - nutrition.protein) : 0
   }
