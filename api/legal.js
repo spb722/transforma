@@ -36,7 +36,7 @@ ${list([
 <h2>Who can see it</h2>
 ${list([
     '<b>Your trainer</b>, only after you accept their invitation and only while coaching is active: your workout and weight history, the plans they gave you, your feedback, check-ins and fees. When coaching ends, they can no longer see your records.',
-    '<b>Your details</b> stay with you until you press Send. Before that, your trainer does not see them and is not told that they exist. After that, your trainer can see and correct the copy you sent while coaching is active. When coaching ends, only you can still read that copy.',
+    '<b>Your details</b> stay with you until you press Send. Before that, your trainer does not see them and is not told that they exist. After that, your trainer can see and correct the copy you sent while coaching is active. When coaching ends, that copy is deleted and your own answers stay with you.',
     `<b>The people who run this service</b> can see accounts, workouts and details where they need to, for example to help you or to repair something. That is ${who}.`,
     `<b>Our hosting:</b> the data is stored on a server${hosting ? ` at ${hosting}` : ' that we rent or own'}.`,
     '<b>Notifications</b> travel through Google Firebase for the Android app, and through the maker of your browser (such as Google, Apple or Mozilla) for the website. A client’s message says that something changed, for example “Your trainer sent you a workout.”, or that your trainer, by name, needs a few details. A trainer’s message can contain the client’s name and what they did, such as the workout and the number of sets. A message never contains your health answers.',
@@ -59,7 +59,7 @@ ${list([
 ${list([
     '<b>See and take your data:</b> it is all in the app, and Settings → Export backup gives you a file.',
     '<b>Correct it:</b> you can change what you entered in the app.',
-    '<b>Remove your details:</b> Settings → Your details. You can change or remove every answer there. While you have a trainer, the copy you sent changes with it. A copy from coaching that has ended goes when you delete your account.',
+    '<b>Remove your details:</b> Settings → Your details. You can change or remove every answer there. While you have a trainer, the copy you sent changes with it.',
     '<b>Delete your account:</b> Settings → Delete my account. See <a href="/delete-account">what is deleted and what stays</a>.',
     `<b>Anything else</b>, such as a copy, a correction, an objection, or help after you lost your passkey: write to ${mail}. You may also complain to the data protection authority where you live.`
   ])}
