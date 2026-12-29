@@ -106,6 +106,9 @@ try {
   const at = n => desk.locator(`[data-date="${day(n)}"]`), told = desk.locator('#toast'), hint = desk.locator('.day-hint'), weeks = desk.locator('.day-weeks');
   await at(0).getByText('Swapped by Asha').waitFor(); await weeks.scrollIntoViewIfNeeded(); await shot(desk, 'trainer-1-swapped-by-client');
   ok('both days say so', await weeks.getByText('Swapped by Asha').count() === 2); ok('every button of the week fits a finger', !(await small(desk, '.day-weeks')).length, (await small(desk, '.day-weeks')).join());
+  const lower = at(7).locator('.day-act'), top = () => lower.evaluate(button => Math.round(button.getBoundingClientRect().top - button.closest('.day-weeks').getBoundingClientRect().top)), before = await top();
+  await lower.tap(); await hint.getByText(/^Tap the day/).waitFor(); ok('nothing jumps while a day is chosen', await top() === before, `${before} ${await top()}`);
+  await at(7).locator('.day-name').tap({ force: true }); await hint.getByText(/^Tap the day/).waitFor({ state: 'detached' }); ok('a tap anywhere on the day counts', true);
   await desk.getByRole('button', { name: /^Put back/ }).tap(); await told.getByText(/Legs is on/).waitFor(); await at(0).getByText('Legs').waitFor(); await is('one tap puts it back', START);
 
   console.log('\n== the trainer swaps in the week ==');

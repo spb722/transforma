@@ -81,7 +81,7 @@ export default function PlanWeeks({ workspace, today, clientName, onView }) {
           {button(day)}
         </li>
       })}</ul>
-      {i === 0 && active && !source && clientSwapsOf(workspace, today).map((swap, _, every) => <div className="day-back" key={swap.row.id}>
+      {i === 0 && active && clientSwapsOf(workspace, today).map((swap, _, every) => <div className="day-back" key={swap.row.id}>
         <span>{!swap.other ? `${clientName} moved ${nameOf(swap.row)} to ${niceDay(swap.row.scheduledDate)}.` : every.length > 1 ? `${clientName} swapped ${nameOf(swap.row)} and ${nameOf(swap.other)}.` : `${clientName} swapped these two days.`}</span>
         <button type="button" aria-label={`Put back: ${nameOf(swap.row)} on ${niceDay(swap.date)}${swap.other ? `, ${nameOf(swap.other)} on ${niceDay(swap.row.scheduledDate)}` : ''}`} aria-busy={!!saving} onClick={() => {
           go('back', swap, false).then(() => list.current?.querySelector(`[data-date="${swap.date}"] .day-act`)?.focus())
