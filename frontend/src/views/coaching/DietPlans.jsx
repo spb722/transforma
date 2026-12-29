@@ -8,7 +8,7 @@ import { fromContent } from '../../lib/coaching/diet-maker.js'
 import { dietDraft, dropDietDraft } from '../../lib/coaching/diet-draft.js'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { coachingMutation } from '../../lib/coaching/api.js'
-import { saveProblem, useDraft } from '../../lib/coaching/check-in-form.js'
+import { dietProblem, useDraft } from '../../lib/coaching/check-in-form.js'
 import { loadProblem } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
 import { Button, ConflictBanner } from '../../components/ui.jsx'
@@ -75,7 +75,7 @@ function TypedDiet({ workspace, load, onMake }) {
       setStatus(sentStatus)
       await load()
     } catch (error) {
-      setStatus(saveProblem(error))
+      setStatus(dietProblem(error, clientName))
       // Someone else sent a diet first: load it, so the choice below appears.
       if (error.status === 409) await load()
     } finally { setSending(false) }

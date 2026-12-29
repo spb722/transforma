@@ -71,6 +71,7 @@ try {
   await desk.goto(`/#/studio/clients/${relationshipId}/diet?page=5`); await title('Who is it for?'); ok('an address cannot jump over what is missing', true);
 
   console.log('\n== the five pages ==');
+  await tell({ units: { height: 'ft', weight: 'lb' } }); await open(); await button(/^Height\s*5 ft 4 in/).waitFor(); await button(/^Weight\s*150 lb/).waitFor(); ok('height and weight are in the units that were chosen', true);
   await tell({}); await open(); await desk.getByText('Asha filled this in.').waitFor(); await look(desk, 'web-2-client');
   for (const [name, step] of [['Age', 'about'], ['Weight', 'body'], ['Daily activity', 'act']]) {
     const there = desk.waitForURL(new RegExp(`/details\\?edit=${step}&back=diet`)); await button(new RegExp(`^${name}`)).tap(); await there; await open(); await title('Who is it for?');
@@ -121,8 +122,13 @@ try {
   console.log('\n== changing it later ==');
   await open(); await title('Who is it for?'); await button('Next: targets').tap(); await button('Next: foods').tap(); await title('Which foods?');
   ok('the choices are still known', await button('Seafood').getAttribute('aria-pressed') === 'true' && await button('Puttu').getAttribute('aria-pressed') === 'true');
+  ok('a wider kind of food than Asha eats cannot be chosen', await button('Eats all', true).isDisabled() && await button('Veg', true).isEnabled() && await button('Veg + egg', true).isEnabled());
+  await look(desk, 'web-5b-kinds'); await button('Asha eats veg + egg. Change it in their details.').tap(); await desk.waitForURL(/\/details\?edit=food&back=diet/); ok('that line leads to the answer', true);
+  await tell({ diet: 'veg' }); await open(); await title('Who is it for?'); await button('Next: targets').tap(); await button('Next: foods').tap(); await title('Which foods?');
+  ok('an open diet follows a narrower kind', await button('Veg', true).getAttribute('aria-pressed') === 'true' && await button('Veg + egg', true).isDisabled());
+  const drafts = () => desk.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('transforma_diet_v1_')).length);
   await tell({ diet: 'egg', allergies: ['peanut', 'egg', 'milk', 'gluten'] });
-  await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText(/holds food that no longer fits/).waitFor(); ok('a sent diet that no longer fits is pointed out', true);
+  await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText(/Asha’s details changed after this diet was sent\. Check the diet\. It holds /).waitFor(); ok('a sent diet that no longer fits is pointed out', true); if (SHOTS) await desk.screenshot({ path: `${SHOTS}/web-15-doubt.png`, fullPage: true });
   await tell({ health: ['diabetes', 'med'] }); await open(); await desk.getByText(/Asha’s details say: Diabetes, medicine every day/).waitFor(); await look(desk, 'web-12-care');
   await button('Next: targets').tap(); await title('Daily targets');
   const typed = ['Calories (kcal)', 'Protein (g)', 'Fat (g)'].map(name => desk.getByLabel(name));
@@ -130,13 +136,59 @@ try {
   for (const [i, number] of ['1800', '90', '50'].entries()) await typed[i].fill(number);
   await desk.getByText('That leaves 248 g of carbs.').waitFor(); await look(desk, 'web-13-typed-targets'); ok('with the doctor’s numbers it goes on', await button('Next: foods').isEnabled());
 
+  await typed[1].fill('20'); await button('Next: foods').tap(); await button('Next: meals').tap(); await button('See the day').tap(); await title('Asha’s day');
+  await desk.getByText(/\d+ g of protein over the doctor’s number\./).waitFor(); await look(desk, 'web-13b-over'); ok('too much of a doctor’s number is pointed out', await desk.locator('.dm-sum div', { hasText: 'Protein' }).locator('.off').count() === 1);
+  await button(/^Lunch/).tap(); await title('Lunch');
+  const foodsLeft = () => desk.locator('.dm-item').count();
+  for (let left = await foodsLeft(); left; left = await foodsLeft()) {
+    const less = desk.locator('.dm-item').last().getByRole('button', { name: /^Less/ }); await less.focus();
+    while (await foodsLeft() === left) await desk.keyboard.press('Enter');
+    await desk.waitForTimeout(60);
+    ok(`the keyboard stays in the list with ${left - 1} foods left`, await desk.evaluate(() => !!document.activeElement.closest('.dm-item, .dm-add')));
+  }
+
   console.log('\n== a typed diet ==');
   await call(trainer, 'POST', '/api/coaching/plans/publish', { relationshipId, kind: 'diet', expectedVersion: (await sentDiet()).version, content: { name: 'Typed diet', notes: '', meals: [{ id: 'm1', name: 'Breakfast', notes: '', items: [{ name: 'Dosa', portion: '2', notes: '' }] }] } });
   await open(); await desk.getByText(/A newer diet was sent to Asha/).waitFor(); await look(desk, 'web-14-newer'); await button('Use the newer one').tap();
   await desk.getByLabel('Diet name').waitFor(); ok('it opens in the editor for typing', await desk.getByLabel('Diet name').inputValue() === 'Typed diet');
-  await button('Make a diet page by page').tap(); await title('Who is it for?'); await button('Type a diet yourself').tap(); await desk.getByLabel('Diet name').waitFor(); ok('and either way leads to the other', true);
+  await button('Make a diet page by page').tap(); await title('Who is it for?'); await button('Type a diet yourself').tap(); await desk.getByLabel('Diet name').waitFor(); ok('nothing is asked when nothing is lost, and either way leads to the other', true);
   await client.page.goto('/#/coaching'); await client.page.goto(`/#/coaching/${relationshipId}/diet`); await client.page.getByText('Typed diet').waitFor();
   ok('the client sees a typed diet as before', await client.page.getByText(/kcal|Daily targets/).count() === 0);
+
+  console.log('\n== from the pages to a typed diet ==');
+  await tell({}); await button('Make a diet page by page').tap(); await title('Who is it for?'); await button('Gain muscle').tap(); await button('Type a diet yourself').tap();
+  const sheet = desk.getByRole('dialog'); await sheet.getByText('This makes it a typed diet. Targets and calories go away.').waitFor(); await sheet.getByRole('button', { name: 'Keep the pages' }).tap(); await sheet.waitFor({ state: 'detached' });
+  ok('“Keep the pages” keeps the draft', await button('Gain muscle').getAttribute('aria-pressed') === 'true' && await drafts() === 1);
+  await button('Type a diet yourself').tap(); await sheet.getByRole('button', { name: 'Type it myself' }).tap(); await desk.getByLabel('Diet name').waitFor(); ok('“Type it myself” opens the editor', await drafts() === 0);
+
+  console.log('\n== every language on a small phone ==');
+  await button('Make a diet page by page').tap(); await title('Who is it for?'); await button('Next: targets').tap(); await button('Next: foods').tap(); await button('Next: meals').tap(); await button('See the day').tap(); await send(); await title('Sent to Asha');
+  const own = client.page, over = [], english = [];
+  const words = async () => (await own.locator('.coaching-main, .coaching-nav nav').allInnerTexts()).join('\n');
+  let shown = 'English';
+  for (const language of ['English', 'Deutsch', 'Español', 'Français', 'Italiano', 'Português', 'Polski', 'Türkçe', 'Русский', '中文', '한국어', 'हिन्दी']) {
+    for (const page of [own, desk]) {
+      await page.setViewportSize({ width: 320, height: 780 });
+      if (language !== shown) { await page.goto('/#/settings'); await page.getByRole('button', { name: shown }).tap(); await page.getByRole('dialog').getByRole('button', { name: language }).tap(); await page.getByRole('dialog').waitFor({ state: 'detached' }); }
+    }
+    shown = language;
+    await own.goto('/#/home'); await own.goto(`/#/coaching/${relationshipId}/diet`); await own.locator('.diet-targets').waitFor();
+    const cut = await own.evaluate(() => [...document.querySelectorAll('.coaching-app *')].filter(item => item.getClientRects().length && item.getBoundingClientRect().right > innerWidth + 1).map(item => item.textContent.slice(0, 30)));
+    if (await wide(own) > 0 || cut.length) over.push(`${language}: client ${cut}`);
+    if (SHOTS) await own.screenshot({ path: `${SHOTS}/lang-${language}.png`, fullPage: true });
+    if (language !== 'English') for (const text of ['My diet', 'My workouts', 'Coaching', 'Back', 'Updated', 'Daily targets', 'Breakfast', 'Lunch', 'Evening snack', 'Dinner', 'estimates', 'Reading this page', ' AM', ' PM']) if (new RegExp(`(^|\\W)${text}`, 'm').test(await words()) && !(text === 'Coaching' && language === 'Deutsch')) english.push(`${language}: ${text}`);
+    await desk.goto('/#/home'); await desk.goto(`/#/studio/clients/${relationshipId}/diet`); await desk.locator('.dm-tiles').waitFor();
+    for (const page of [1, 2, 3, 4, 5]) { if (page > 1) await desk.locator('.dm-foot button').tap(); await desk.waitForTimeout(40); if (await wide(desk) > 0) over.push(`${language}: page ${page}`); }
+    await desk.locator('.dm-meal').first().tap(); await desk.locator('.dm-item').first().waitFor(); if (await wide(desk) > 0) over.push(`${language}: meal`);
+  }
+  ok('nothing is wider than 320 px in any language', !over.length, over.join(' | ')); ok('the client’s page has no English words left', !english.length, english.join(' | '));
+
+  console.log('\n== the end of coaching ==');
+  await open(); await title('Who is it for?'); await button('Lose fat').tap(); await button('Gain muscle').tap(); ok('a draft is on the device', await drafts() === 1);
+  for (const next of ['Next: targets', 'Next: foods', 'Next: meals', 'See the day']) await button(next).tap();
+  const { version } = (await call(client, 'GET', '/api/coaching/bootstrap')).relationships.find(one => one.id === relationshipId);
+  await call(client, 'POST', '/api/coaching/relationships/end', { relationshipId, expectedVersion: version });
+  await send(); await desk.getByText('Coaching with Asha has ended.').waitFor(); ok('sending says that coaching has ended', await drafts() === 0);
 } catch (error) {
   ok('the test ran to its end', false, error.message);
   if (SHOTS) for (const [n, context] of browser.contexts().entries()) for (const page of context.pages()) await page.screenshot({ path: `${SHOTS}/error-${n}.png` });

@@ -13,7 +13,7 @@
 .coaching-food{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:var(--hair) solid var(--coach-border)}
 .coaching-food span{color:var(--label-2)}
 .coaching-food>div{min-width:0;overflow-wrap:anywhere}
-.coaching-food>span{max-width:45%;overflow-wrap:anywhere}
+.coaching-food>span{max-width:45%;text-align:right;overflow-wrap:anywhere}
 .coaching-food p{margin-top:5px}
 
 @media(max-width:520px){
@@ -23,8 +23,7 @@
   .coaching-diet-item>label:first-child{grid-column:1/-1}
 }
 /* What a diet that was made page by page says about its numbers. */
-.coaching-panel>.diet-targets-title{margin-top:18px}
-.diet-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:2px;margin-top:10px}
+.diet-targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5em),1fr));gap:2px;margin-top:10px}
 .diet-targets>div{background:var(--surface-2);padding:10px 12px;min-width:0}
 .diet-targets dt{font-size:13px;color:var(--label-2)}
-.diet-targets dd{font-size:18px;font-weight:600}
+.diet-targets dd{white-space:nowrap;font-size:18px;font-weight:600}
