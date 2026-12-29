@@ -4,11 +4,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { doubtText } from '../../components/coaching/DietMisfit.jsx'
 import FoodSheet from '../../components/coaching/FoodSheet.jsx'
+import RestDays, { restDaysOf } from '../../components/coaching/RestDays.jsx'
 import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
 import { ACTIVITIES, ALLERGIES, blankAnswers, careOf, DIETS, listed, measure, missingForDiet } from '../../lib/coaching/details.js'
 import {
-  addFood, allowedFood, canChangeTarget, canChooseDiet, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, limitsOf, lineOf, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
-  recommend, resetTarget, shareOf, shortName, targetsOf, targetsReady, titleOf, toContent, toggleGroup, toggleLeaveOut, toggleMeal, toggleUseOften, totalOf, typeTarget, unitName
+  addFood, allowedFood, canChangeTarget, canChooseDiet, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, keepRestDay, limitsOf, lineOf, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
+  recommend, resetTarget, restCutOf, restDay, shareOf, shortName, targetsOf, targetsReady, titleOf, toContent, toggleGroup, toggleLeaveOut, toggleMeal, toggleUseOften, totalOf, typeTarget, unitName
 } from '../../lib/coaching/diet-maker.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { dietDoubt, dietDraft, dropDietDraft, keepDietDraft, startDiet, withWeighIn } from '../../lib/coaching/diet-draft.js'
@@ -83,12 +84,16 @@ export default function DietMaker({ workspace, load, onType }) {
     moved.current = true
   }, [page, meal?.id, sent, !state])
 
-  const go = (page, meal) => nav({ search: `?page=${page}${meal ? `&meal=${meal}` : ''}` }, { state: { inside: true } })
+  // With fewer calories on rest days the last page shows one kind of day, rest days first.
+  const restDays = restDaysOf(workspace), cut = state && restDays !== undefined ? restCutOf(data.answers, state) : 0
+  const twoDays = page === 5 && cut > 0, day = twoDays ? params.get('day') === 'workout' ? 'workout' : 'rest' : null
+  const place = (page, meal) => ({ page, ...(meal && { meal }), ...(page === 5 && day && { day }) })
+  const go = (page, meal) => nav({ search: `?${new URLSearchParams(place(page, meal))}` }, { state: { inside: true } })
   const back = () => {
     if (ended) nav('/studio')
     else if (sent || (page === 1 && !meal)) nav(`/studio/clients/${relationshipId}`)
     else if (window.history.state?.usr?.inside) nav(-1)
-    else setParams({ page: meal ? 5 : page - 1 }, { replace: true })
+    else setParams(place(meal ? 5 : page - 1), { replace: true })
   }
   const store = state => setKept(keepDietDraft(userId, relationshipId, { version: draftOf ?? version, careAt: data.details?.changed?.care, state }))
   const change = next => {
@@ -140,10 +145,11 @@ export default function DietMaker({ workspace, load, onType }) {
       : <p role="status">Loading {name}’s details…</p>}</section>
   </CoachingShell>
 
-  const plan = page === 5 ? planOf(data.foods, data.answers, state) : []
-  const empty = plan.filter(entry => !entry.items.length)
+  const { foods, answers } = data
+  const planFor = state => { const plan = planOf(foods, answers, state), targets = targetsOf(answers, state); return { state, plan, targets, check: checkDay(targets, totalOf(plan), answers) } }
+  const work = page === 5 && planFor(state), rest = twoDays && planFor(restDay(foods, answers, state)), shown = day === 'rest' ? rest : work, usual = day === 'rest' ? work.plan : null
   const next = ['Next: targets', 'Next: foods', 'Next: meals', 'See the day', `Send to ${name}`][page - 1]
-  const stop = page === 1 ? !careful && !ready : page === 2 ? !ready : page === 4 ? !state.meals.length : page === 5 ? sending || empty.length === plan.length : false
+  const stop = page === 1 ? !careful && !ready : page === 2 ? !ready : page === 4 ? !state.meals.length : page === 5 ? sending || [work, rest].some(day => day && day.plan.every(entry => !entry.items.length)) : false
   const shared = { data, state, change, name, targets, careful, title }
   const eyebrow = sent ? 'Sent' : meal ? 'Change a meal' : `${page} of 5${draftOf !== null && kept ? ', saved as a draft' : ''}`
 
@@ -152,13 +158,14 @@ export default function DietMaker({ workspace, load, onType }) {
       <div className="dm-progress" aria-hidden="true">{PAGES.map((label, i) => <i key={label} className={i < page ? 'on' : ''} />)}</div>
       {draftOf !== null && draftOf !== version && !sent && <ConflictBanner className="coaching-draft-notice" message={`A newer diet was sent to ${name} while you were editing. Sending yours replaces it.`} reloadLabel="Use the newer one"
         onReload={() => { dropDietDraft(userId, relationshipId); if (fromContent(workspace.diet?.content)) open(data, workspace.diet); else onType() }} />}
-      {sent ? <Sent name={name} title={title} />
-        : meal ? <MealPage {...shared} meal={meal} plan={plan} />
+      {sent ? <Sent name={name} title={title} rest={cut > 0} />
+        : meal ? <MealPage {...shared} {...shown} day={day} usual={usual} meal={meal} change={day === 'rest' ? next => change(keepRestDay(state, next, meal.id)) : change} />
           : page === 1 ? <ClientPage {...shared} ask={ask} editDetails={editDetails} onType={type} doubt={dietDoubt(data.foods, data.details, workspace.diet)} />
-            : page === 2 ? <TargetsPage {...shared} />
+            : page === 2 ? <TargetsPage {...shared} restDays={restDays} cut={cut} />
               : page === 3 ? <FoodsPage {...shared} editDetails={editDetails} />
                 : page === 4 ? <MealsPage {...shared} />
-                  : <DayPage {...shared} plan={plan} empty={empty} openMeal={id => go(5, id)} />}
+                  : <DayPage {...shared} {...shown} day={day} usual={usual} other={day && (day === 'rest' ? work : rest)} openMeal={id => go(5, id)}
+                    onDay={day => setParams({ page: 5, day }, { replace: true, state: window.history.state?.usr })} />}
       {problem && !sent && <p className="coaching-error" role="alert">{problem}</p>}
       <div className="dm-foot">{sent || meal ? <Button variant="primary" onClick={back}>Done</Button>
         : <Button variant="primary" disabled={stop} onClick={() => page === 5 ? confirmSend() : go(page + 1)}>{sending ? 'Sending…' : next}</Button>}</div>
@@ -168,8 +175,8 @@ export default function DietMaker({ workspace, load, onType }) {
 
 const Title = ({ title, children }) => <h2 ref={title} tabIndex={-1}>{children}</h2>
 
-function Sent({ name, title }) {
-  return <><div className="dm-big"><Icon name="check" /><Title title={title}>Sent to {name}</Title><p>{name} sees the new diet now and gets a message on their phone.</p></div>
+function Sent({ name, title, rest }) {
+  return <><div className="dm-big"><Icon name="check" /><Title title={title}>Sent to {name}</Title><p>{name} sees the new diet now and gets a message on their phone.{rest && ' The smaller servings count from today, on every rest day.'}</p></div>
     <p className="dm-sub">You can change it any time from {name}’s page.</p></>
 }
 
@@ -198,7 +205,7 @@ function ClientPage({ data, state, change, name, careful, title, ask, editDetail
 }
 
 const ROWS = [['protein', 'Protein'], ['fat', 'Fat'], ['fibre', 'Fibre']]
-function TargetsPage({ data, state, change, name, targets, careful, title }) {
+function TargetsPage({ data, state, change, name, targets, careful, title, restDays, cut }) {
   const { answers } = data
   if (careful) return <>
     <Title title={title}>Daily targets</Title>
@@ -217,8 +224,9 @@ function TargetsPage({ data, state, change, name, targets, careful, title }) {
   return <>
     <Title title={title}>Daily targets</Title>
     {!answers.health && <Say tone="warn">Health is open. Ask {name} before you set targets.</Say>}
-    <div className="dm-big"><div className="dm-calories">{step('calories', -50)}<output><b>{fmt(targets.calories)}</b> kcal</output>{step('calories', 50)}</div>{note('calories', 'kcal')}</div>
+    <div className="dm-big">{cut > 0 && <b>Workout days</b>}<div className="dm-calories">{step('calories', -50)}<output><b>{fmt(targets.calories)}</b> kcal</output>{step('calories', 50)}</div>{note('calories', 'kcal')}</div>
     {targets.calories <= limits.calories[0] && <Say tone="warn">This is the lowest. {name}’s body needs about {fmt(r10(suggested.rest))} kcal even at rest.</Say>}
+    <RestDays {...{ name, answers, state, restDays, change }} />
     <div className="dm-list">
       {ROWS.map(([key, label]) => <div className="dm-row" key={key}><div><b>{label}</b>{note(key, 'g')}</div><div className="dm-step">{step(key, -5)}<output>{targets[key]} g</output>{step(key, 5)}</div></div>)}
       <div className="dm-row"><div><b>Carbs</b><span className="dm-note">Fills what is left</span></div><output className="dm-fixed">{targets.carbs} g</output></div>
@@ -278,29 +286,38 @@ function MealsPage({ state, change, targets, title }) {
 }
 
 const NUTRIENTS = [['calories', 'Calories', ''], ['protein', 'Protein', ' g'], ['carbs', 'Carbs', ' g'], ['fat', 'Fat', ' g'], ['fibre', 'Fibre', ' g']]
-function DayPage({ data, state, name, targets, title, plan, empty, openMeal }) {
-  const { foods, answers } = data
-  const day = totalOf(plan), { low, over, caloriesOver, caloriesShort, proteinShort } = checkDay(targets, day, answers)
+// Something on this day is pointed out below.
+const doubtful = ({ check }) => check.over.length > 0 || check.caloriesOver > 0 || check.caloriesShort > 0 || check.proteinShort > 0
+// usual: the meals of a workout day, beside those of a rest day.
+function DayPage({ data, state, name, targets, title, plan, check, openMeal, day: kind, usual, other, onDay }) {
+  const { foods, answers } = data, before = slot => usual?.find(entry => entry.slot === slot)?.items
+  // What has no food on workout days has none on rest days either, and food is added there.
+  const empty = plan.filter(entry => !entry.items.length && (!usual || before(entry.slot)?.length))
+  const day = totalOf(plan), { low, over, caloriesOver, caloriesShort, proteinShort } = check
+  const smaller = entry => entry.items.flatMap(item => { const full = before(entry.slot)?.find(({ foodId }) => foodId === item.foodId); return full && full.count !== item.count ? [`${capital(shortName(foods, item.foodId))}: ${half(item.count)} instead of ${half(full.count)}`] : [] })
   return <>
     <Title title={title}>{name}’s day</Title>
+    {kind && <Choices label="Kind of day" options={[{ id: 'workout', label: 'Workout day' }, { id: 'rest', label: 'Rest day' }]} value={kind} onChange={onDay} />}
+    {other && (doubtful(other) || (usual && usual.some(entry => !entry.items.length))) && <Say tone="warn">Look at the {kind === 'rest' ? 'workout' : 'rest'} day too. Something there needs a change.</Say>}
     <div className="dm-sum">{NUTRIENTS.filter(([key]) => targets[key] > 0).map(([key, label, unit]) =>
       <div key={key}><span>{label}</span><span className="dm-track" aria-hidden="true"><i className={low[key] ? 'off' : ''} style={{ width: `${Math.min(100, day[key] / targets[key] * 100)}%` }} /></span><span><b>{fmt(day[key])}</b> of {fmt(targets[key])}{unit}</span></div>)}</div>
     {answers.otherAllergy && <Say tone="warn">{name} also wrote this allergy: <b>{answers.otherAllergy}</b>. The app cannot check it, so look at each meal yourself.</Say>}
-    {empty.length > 0 && <Say tone="warn"><b>{listed(empty.map(entry => entry.name))}: no food.</b> A meal without food is not sent. Tap it to add some.</Say>}
+    {empty.length > 0 && <Say tone="warn"><b>{listed(empty.map(entry => entry.name))}: no food.</b> {kind === 'rest' ? 'It is left out on rest days.' : 'A meal without food is not sent.'} Tap it to add some.</Say>}
     {caloriesOver > 0 && <Say tone="warn"><b>{fmt(caloriesOver)} kcal over.</b> Tap a meal and make a serving smaller.</Say>}
     {caloriesShort > 0 && <Say tone="warn"><b>{fmt(caloriesShort)} kcal short.</b> Tap a meal and make a serving bigger.</Say>}
     {over.map(({ key, grams }) => <Say tone="warn" key={key}><b>{grams} g of {key} over the doctor’s number.</b> Tap a meal and make a serving smaller.</Say>)}
     {proteinShort > 0 && <Say tone="warn"><b>{proteinShort} g of protein short.</b> Tap a meal and add {proteinHint(foods, state)}.</Say>}
     <div className="dm-list">{plan.map(entry => <button className="dm-meal" key={entry.slot} onClick={() => openMeal(entry.slot)}>
-      <span className="n"><b>{entry.name}</b><span className="dm-sub">{entry.items.length ? lineOf(foods, entry.items) : 'Nothing fits. Tap to add food'}</span></span><span className="k">{fmt(r10(entry.nutrition.calories))} kcal</span><Icon name="chevronRight" />
+      <span className="n"><b>{entry.name}</b><span className="dm-sub">{entry.items.length ? lineOf(foods, entry.items) : kind === 'rest' ? 'Not on rest days' : 'Nothing fits. Tap to add food'}</span>{smaller(entry).map(line => <span className="dm-less" key={line}>{line}</span>)}</span><span className="k">{fmt(r10(entry.nutrition.calories))} kcal</span><Icon name="chevronRight" />
     </button>)}</div>
     <p className="dm-sub">Calories are estimates. Home cooking differs.</p>
   </>
 }
 
-function MealPage({ data, state, change, targets, title, meal, plan }) {
+// usual: the meals of a workout day, when this is one of a rest day.
+function MealPage({ data, state, change, targets, title, meal, plan, day, usual }) {
   const { foods, answers } = data, now = plan.find(entry => entry.slot === meal.id), share = shareOf(state)[meal.id]
-  const others = offersFor(foods, answers, state, meal.id)
+  const closed = usual && !usual.find(entry => entry.slot === meal.id).items.length, others = closed ? [] : offersFor(foods, answers, state, meal.id)
   const head = ({ items, nutrition }) => <><span className="dm-dot" aria-hidden="true" /><span className="n"><b>{titleOf(foods, items)}</b><span className="dm-sub">{fmt(r10(nutrition.calories))} kcal, {Math.round(nutrition.protein)} g protein</span></span></>
   const add = () => useUI.getState().openSheet(close => <FoodSheet {...{ foods, state, close }} onPick={id => change(addFood(foods, answers, state, meal.id, id))} />)
   // With its last piece a food leaves the list, and the button that was used with it.
@@ -310,7 +327,8 @@ function MealPage({ data, state, change, targets, title, meal, plan }) {
     keepFocus(...(near ? [`[data-food="${near.foodId}"] button`] : []), '.dm-add')
   }
   return <>
-    <Title title={title}>{meal.name}</Title>
+    <Title title={title}>{meal.name}{day === 'rest' && ' on rest days'}</Title>
+    {day && <p className="dm-sub">{day === 'rest' ? 'What you change here counts on rest days only.' : 'Rest days follow what you change here, with smaller servings.'}</p>}
     <p className="dm-sub">Aim for about {fmt(r10(targets.calories * share))} kcal and {Math.round(targets.protein * share)} g of protein.</p>
     {now.items.length ? <div className="dm-offer on"><div className="dm-offer-head">{head(now)}</div>
       {now.items.map((item, i) => { const label = shortName(foods, item.foodId); return <div className="dm-item" key={item.foodId} data-food={item.foodId}>
@@ -319,7 +337,8 @@ function MealPage({ data, state, change, targets, title, meal, plan }) {
           <button aria-label={`More ${label}`} disabled={item.count >= 9} onClick={() => change(changeCount(foods, answers, state, meal.id, i, 1))}><Icon name="plus" /></button></span>
       </div> })}
       <button className="dm-link dm-add" onClick={add}><Icon name="plus" />Add a food</button></div>
-      : <><Say>No suggestion fits what is left out.</Say><Button className="dm-add" onClick={add}>Add a food</Button></>}
+      : closed ? <Say>This meal has no food on workout days. Add it there, then rest days follow.</Say>
+        : <><Say>{day === 'rest' ? 'This meal is left out on rest days.' : 'No suggestion fits what is left out.'}</Say><Button className="dm-add" onClick={add}>Add a food</Button></>}
     {others.length > 0 && <><div className="dm-label">Or pick another</div><div className="dm-list">{others.map(offer =>
       <button className="dm-offer dm-offer-head" key={offer.id} onClick={() => change(pickOffer(state, meal.id, offer))}>{head(offer)}</button>)}</div></>}
   </>

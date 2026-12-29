@@ -42,6 +42,7 @@ import TrainerSettings from './views/coaching/TrainerSettings.jsx'
 import Invitations from './views/coaching/Invitations.jsx'
 import WorkoutPlans from './views/coaching/WorkoutPlans.jsx'
 import DietPlans from './views/coaching/DietPlans.jsx'
+import ClientMeals from './views/coaching/ClientMeals.jsx'
 import MyDiet from './views/coaching/MyDiet.jsx'
 import WhatDidYouEat from './views/coaching/WhatDidYouEat.jsx'
 import WeeklyCheckIn from './views/coaching/WeeklyCheckIn.jsx'
@@ -208,6 +209,7 @@ function Shell() {
               <Route path="/studio/clients/:relationshipId" element={user?.capabilities?.trainer ? <ClientWorkspace mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/workout" element={user?.capabilities?.trainer ? <WorkoutPlans /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/diet" element={user?.capabilities?.trainer ? <DietPlans /> : <Navigate to="/home" replace />} />
+              <Route path="/studio/clients/:relationshipId/meals" element={user?.capabilities?.trainer ? <ClientMeals /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/check-in" element={user?.capabilities?.trainer ? <WeeklyCheckIn mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/progress" element={user?.capabilities?.trainer ? <Progress mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/fees" element={user?.capabilities?.trainer ? <Fees mode="trainer" /> : <Navigate to="/home" replace />} />
