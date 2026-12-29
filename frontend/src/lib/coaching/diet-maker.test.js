@@ -340,24 +340,59 @@ describe('fewer calories on rest days', () => {
     expect(toContent(foods, kidney, typed, 'Diet')).not.toHaveProperty('rest')
     expect(withLatestAnswers(on, kidney, { care: '2026-12-22' }, '2026-12-21')).toMatchObject({ restCut: 0, restPicks: {} })
   })
-  it("keep the trainer's own change of one meal, and leave the others alone", () => {
-    const lunch = meal(rest(on), 'lunch')
-    const own = keepRestDay(on, changeCount(foods, asha(), rest(on), 'dinner', 0, -1), 'dinner')
-    expect(meal(rest(own), 'dinner')).toEqual([['chapati', 1], ['chicken-breast-cooked', 1], ['cucumber-raita', 1]])
-    expect(meal(rest(own), 'lunch')).toEqual(lunch)
+  it("keep the trainer's own change of one meal, and the others save what it does not", () => {
+    const own = keepRestDay(on, changeCount(foods, asha(), rest(on), 'dinner', 0, 1), 'dinner')
+    expect(meal(rest(own), 'dinner')).toEqual(meal(day, 'dinner'))
     expect(meal(own, 'dinner')).toEqual(meal(day, 'dinner'))
+    const saved = state => totalOf(planOf(foods, asha(), state)).calories - totalOf(planOf(foods, asha(), rest(state))).calories
+    expect(Math.abs(saved(own) - 150)).toBeLessThan(40)
+    // Saves enough alone, so everything else is as on workout days.
+    const less = keepRestDay(on, changeCount(foods, asha(), changeCount(foods, asha(), rest(on), 'dinner', 0, -1), 'dinner', 2, -1), 'dinner')
+    expect(meal(rest(less), 'lunch')).toEqual(meal(day, 'lunch'))
     const added = keepRestDay(own, addFood(foods, asha(), rest(own), 'evening', 'egg-boiled'), 'evening')
     expect(meal(rest(added), 'evening')).toEqual([['greek-yoghurt-plain', 1], ['guava', 1], ['egg-boiled', 1]])
-    expect(meal(rest(added), 'dinner')[0]).toEqual(['chapati', 1])
+    expect(meal(rest(added), 'dinner')).toEqual(meal(day, 'dinner'))
     const [offer] = offersFor(foods, asha(), rest(on), 'dinner')
     expect(meal(rest(keepRestDay(on, pickOffer(rest(on), 'dinner', offer), 'dinner')), 'dinner')).toEqual(counts(offer.items))
+  })
+  it('are worked out again when a sent diet is opened and changed, but for the own changes', () => {
+    // A woman whose rest day was no smaller than her workout day after one dinner was replaced.
+    const who = { ...person('f', 61, 154, 58, 3), goal: 'gain', allergies: ['fish'] }, before = newDiet(who)
+    const open = state => fromContent(JSON.parse(JSON.stringify(toContent(foods, who, state, 'Diet'))), who)
+    const both = state => [state, restDay(foods, who, state)].map(state => totalOf(planOf(foods, who, state)).calories)
+    const again = open(withRestCut(before, restLimits(who, before).suggested))
+    expect(again.restPicks).toEqual({})
+    for (const offer of offersFor(foods, who, again, 'dinner')) {
+      const [work, less] = both(pickOffer(again, 'dinner', offer))
+      expect(Math.abs(work - less - 200)).toBeLessThan(60)
+    }
+  })
+  it('keep an own change after sending, also one that is the same as on workout days', () => {
+    const own = keepRestDay(on, changeCount(foods, asha(), rest(on), 'dinner', 0, 1), 'dinner'), content = sent(own)
+    expect(content.rest.meals.filter(meal => meal.own).map(meal => meal.id)).toEqual(['dinner'])
+    expect(content.rest.meals.find(meal => meal.id === 'dinner').items).toEqual(content.meals.find(meal => meal.id === 'dinner').items)
+    const again = fromContent(content, asha())
+    expect(Object.keys(again.restPicks)).toEqual(['dinner'])
+    expect(sent(again)).toEqual(content)
+    expect(meal(rest(changeCount(foods, asha(), again, 'lunch', 1, 1)), 'dinner')).toEqual(meal(day, 'dinner'))
+    expect(sent(on).rest.meals.some(meal => 'own' in meal)).toBe(false)
+  })
+  it('have servings for the number that is shown, when the calories or the weight changed since', () => {
+    const again = fromContent(sent(keepRestDay(withRestCut(day, 200), changeCount(foods, asha(), rest(withRestCut(day, 200)), 'evening', 1, -1), 'evening')), asha())
+    const lower = { ...again, set: { ...again.set, calories: 1500 } }
+    expect(restCutOf(asha(), lower)).toBe(100)
+    expect(planOf(foods, asha(), rest(lower))).toEqual(planOf(foods, asha(), rest(withRestCut(lower, 100))))
+    const heavier = asha({ weightKg: 74 }), less = totalOf(planOf(foods, heavier, restDay(foods, heavier, again))).calories
+    expect(restCutOf(heavier, again)).toBe(150)
+    expect(less).toBeGreaterThanOrEqual(recommend(heavier, again).rest)
   })
   it('drop that change when the same meal changes on workout days, or the number', () => {
     const own = keepRestDay(on, changeCount(foods, asha(), rest(on), 'dinner', 0, -1), 'dinner')
     const lunchChanged = changeCount(foods, asha(), own, 'lunch', 1, 1)
+    expect(own.restPicks.dinner.items[0].count).toBe(1)
     expect(meal(rest(lunchChanged), 'dinner')[0]).toEqual(['chapati', 1])
     const dinnerChanged = changeCount(foods, asha(), own, 'dinner', 1, 1)
-    expect(meal(rest(dinnerChanged), 'dinner')).toEqual([['chapati', 2], ['chicken-breast-cooked', 1.5], ['cucumber-raita', 1]])
+    expect(rest(dinnerChanged)).toEqual(rest({ ...dinnerChanged, restPicks: {} }))
     expect(withRestCut(own, 100).restPicks).toEqual({})
   })
   it('never keep a food that is not allowed any more', () => {
@@ -370,9 +405,9 @@ describe('fewer calories on rest days', () => {
     const own = keepRestDay(on, changeCount(foods, asha(), rest(on), 'evening', 1, -1), 'evening')
     const content = sent(own)
     expect(content.rest).toMatchObject({ cut: 150, targets: { calories: 1450, protein: 110, carbs: 140, fat: 50, fibre: 25 } })
-    expect(content.rest.meals.map(meal => meal.id)).toEqual(['lunch', 'evening', 'dinner'])
-    expect(content.rest.meals[2].items[0]).toEqual({
-      name: 'Chapati', portion: '2 medium (80 g)', notes: '', foodId: 'chapati', count: 2, unit: 'medium', grams: 80, nutrition: content.rest.meals[2].items[0].nutrition
+    expect(content.rest.meals.map(({ id, own }) => [id, own])).toEqual([['lunch', undefined], ['evening', true]])
+    expect(content.rest.meals[0].items[0]).toEqual({
+      name: 'Matta rice', portion: '1 katori (105 g)', notes: '', foodId: 'matta-rice-cooked', count: 1, unit: 'katori', grams: 105, nutrition: content.rest.meals[0].items[0].nutrition
     })
     expect(content.meals).toEqual(sent(day).meals)
     const again = fromContent(content, asha())
@@ -466,6 +501,28 @@ describe('the rest day of thousands of people', () => {
       expect(toContent(foods, answers, fromContent(JSON.parse(JSON.stringify(content)), answers), 'Diet')).toEqual(content)
       expect(content.rest.meals.every(meal => content.meals.some(other => other.id === meal.id))).toBe(true)
     }
+  })
+})
+
+describe('a sent diet with rest days that is changed later', () => {
+  it('still saves the chosen number and never goes below the calories at rest', () => {
+    let cases = 0, far = 0
+    for (const sex of ['f', 'm']) for (const weightKg of [48, 61, 74, 92]) for (const activity of [0, 1, 2, 3]) for (const goal of ['lose', 'keep', 'gain']) for (const meals of [THREE, FOUR, SEVEN]) {
+      const answers = { ...person(sex, weightKg, 165, 40, activity), goal, meals }, limits = restLimits(answers, newDiet(answers))
+      if (!limits) continue
+      const again = fromContent(toContent(foods, answers, withRestCut(newDiet(answers), limits.suggested), 'Diet'), answers)
+      for (const slot of ['breakfast', 'lunch', 'dinner']) {
+        const [offer] = offersFor(foods, answers, again, slot)
+        if (!offer) continue
+        const state = pickOffer(again, slot, offer), work = totalOf(planOf(foods, answers, state)).calories, less = totalOf(planOf(foods, answers, restDay(foods, answers, state))).calories
+        const { rest } = recommend(answers, state)
+        expect(less).toBeGreaterThanOrEqual(Math.min(work, rest) - .001)
+        cases++
+        if (work - limits.suggested > rest && Math.abs(work - less - limits.suggested) > 100) far++
+      }
+    }
+    expect(cases).toBeGreaterThan(400)
+    expect(far / cases).toBeLessThan(.01)
   })
 })
 
