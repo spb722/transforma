@@ -84,17 +84,14 @@ test('every table is known here: a new one needs a decision about deleted accoun
   for (const table of tables) assert.ok(rows(table).length, `${table} is empty, so this test would not notice what stays in it`);
 });
 
-test('a client who deletes the account leaves nothing but payments without a name', t => {
+test('a client who deletes the account leaves nothing, payments included', t => {
   const { db, accounts, where, rows } = filled(t);
   accounts.remove(clientA.id);
   assert.deepEqual(where(word(clientA.id)), []);
   assert.deepEqual(where(clientA.id), []);
   assert.deepEqual(where(clientA.name), []);
-  const kept = rows('fees').find(fee => fee.id === 'fee-of-one'), relationship = rows('client_relationships').find(row => row.id === 'rel-of-one');
-  assert.equal(kept.amount_minor, 5000);
-  assert.equal(kept.payment_url, 'https://pay.example.com/');
-  assert.equal(relationship.status, 'ended');
-  assert.match(relationship.client_id, /^deleted-[\w-]{12}$/);
+  assert.deepEqual(where('-of-one').filter(name => !name.includes('sqlite')), []);
+  for (const table of ['fees', 'fee_events', 'client_relationships']) assert.equal(rows(table).length, 1, `${table}: only the other client's`);
   assert.equal(db.invites.find(invite => invite.code === 'CODE-1').usedBy, 'deleted', 'the code cannot be used again');
 });
 
@@ -125,7 +122,7 @@ test('a trainer who deletes the account is gone, and the clients keep what is th
   assert.ok(states.load(clientA.id).state.workouts.some(workout => workout.id === 'session-of-one'), 'the workout from the trainer is still in the history');
 });
 
-test('payments go with the second of the two, whoever that is', t => {
+test('nothing of the coaching is left when all of them are gone, whoever goes first', t => {
   for (const order of [[clientA.id, clientB.id, trainerA.id], [trainerA.id, clientA.id, clientB.id]]) {
     const { accounts, rows } = filled(t);
     for (const id of order) accounts.remove(id);
