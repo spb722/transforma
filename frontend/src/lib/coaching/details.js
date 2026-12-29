@@ -76,6 +76,14 @@ export function wheel(kind, unit) {
   return { values, text, toStored, nearest }
 }
 
+// '5 ft 4 in': a stored height or weight in the unit the person chose.
+export function measure(kind, answers) {
+  const stored = kind === 'height' ? answers.heightCm : answers.weightKg, unit = answers.units[kind]
+  if (!stored) return ''
+  const { values, text, nearest } = wheel(kind, unit)
+  return text(unit === 'cm' || unit === 'kg' ? stored : values[nearest(stored)])
+}
+
 // A wheel starts at a usual value, never at zero.
 const USUAL = { height: { f: 160, m: 170, open: 165 }, weight: { f: 60, m: 70, open: 65 } }
 export function startValue(kind, answers, lastWeightKg) {
@@ -144,7 +152,7 @@ export function summaryOf(step, answers, { t = english, year = new Date().getFul
     answers.birthYear && t('about {0} years', year - answers.birthYear),
     answers.sex && t(answers.sex === 'f' ? 'female' : 'male')
   ])
-  if (step === 'body') return join([answers.heightCm && `${answers.heightCm} cm`, answers.weightKg && `${answers.weightKg} kg`])
+  if (step === 'body') return join([measure('height', answers), measure('weight', answers)])
   if (step === 'act') {
     const activity = ACTIVITIES[answers.activity]
     return t(!own && activity.theirLabel || activity.label)
@@ -166,4 +174,5 @@ export const missingForDiet = answers => [
   !answers.birthYear && 'age', !answers.sex && 'sex', !answers.heightCm && 'height', !answers.weightKg && 'weight', answers.activity == null && 'daily activity'
 ].filter(Boolean)
 
-export const careOf = answers => labelsOf(HEALTH, answers.health?.filter(id => CARE.includes(id)))
+export const careIds = answers => (answers.health || []).filter(id => CARE.includes(id))
+export const careOf = answers => labelsOf(HEALTH, careIds(answers))
