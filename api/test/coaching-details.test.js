@@ -232,11 +232,11 @@ test('answers: what is refused', () => {
   const at = new Date(NOW);
   for (const [field, values] of Object.entries({
     goal: ['slim', 1, {}], sex: ['x'], birthYear: [2009, 1925, 1997.5, '1997', NaN], heightCm: [119, 221, '163', Infinity], weightKg: [29.9, 200.1, '60', -1], units: [{ height: 'inch' }, { weight: 'st' }],
-    activity: [4, -1, 1.5], diet: ['vegan'], allergies: ['peanut', ['dust'], [null], {}], meals: [['brunch']], health: [['flu'], 'none'], otherAllergy: ['x'.repeat(61), 5], injury: []
+    activity: [4, -1, 1.5], diet: ['vegan'], allergies: ['peanut', ['dust'], [null], {}], meals: [['brunch']], health: [['flu'], 'none'], otherAllergy: ['x'.repeat(126), 5], injury: []
   })) for (const value of values) assert.throws(() => validateAnswers({ [field]: value }, at), error => error.status === 422 && field in error.fields, `${field} ${JSON.stringify(value)}`);
   for (const value of [null, undefined, 'x', []]) assert.throws(() => validateAnswers(value, at), code('VALIDATION_ERROR'));
   assert.throws(() => validateAnswers({ sex: 'm', health: ['preg'] }, at), code('VALIDATION_ERROR'));
-  assert.throws(() => validateAnswers({ health: ['pain'], injury: 'x'.repeat(61) }, at), code('VALIDATION_ERROR'));
+  assert.throws(() => validateAnswers({ health: ['pain'], injury: 'x'.repeat(126) }, at), code('VALIDATION_ERROR'));
 });
 
 test('answers: what is kept', () => {
@@ -249,6 +249,8 @@ test('answers: what is kept', () => {
   assert.deepEqual([keep({ allergies: [] }).allergies, keep({ health: [] }).health, keep({ meals: [] }).meals], [[], [], []], 'none is an answer');
   assert.deepEqual([keep({ healthHidden: true, health: ['diabetes'], injury: 'knee' })], [{ ...BLANK, healthHidden: true }]);
   assert.equal(keep({ health: ['heart'], injury: 'knee' }).injury, '');
+  const both = `${'a'.repeat(60)}, ${'b'.repeat(60)}`, joined = keep({ otherAllergy: both, health: ['pain'], injury: both });
+  assert.deepEqual([joined.otherAllergy, joined.injury], [both, both], 'the own and the shared text, joined');
 });
 
 test('deleting an account takes the details with it; the client of a trainer who leaves keeps their own', t => {

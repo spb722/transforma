@@ -24,9 +24,10 @@ export function numberIn(value, least, most, field) {
   return Math.round(value * 10) / 10;
 }
 const whole = (value, least, most, field) => (value == null || Number.isInteger(value) ? numberIn(value, least, most, field) : invalid(field, 'must be a whole number'));
+// A page takes 60 characters. Twice that, because joining the own and the shared answers keeps both texts ("kiwi, sesame").
 const short = (value, field) => {
   if (value == null) return '';
-  if (typeof value !== 'string' || value.trim().length > 60) invalid(field, 'must be up to 60 characters');
+  if (typeof value !== 'string' || value.trim().length > 125) invalid(field, 'must be up to 125 characters');
   return value.trim();
 };
 
