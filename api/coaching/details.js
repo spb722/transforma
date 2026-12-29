@@ -49,7 +49,9 @@ export function validateAnswers(value, now = new Date()) {
   };
 }
 
-export const detailsFilled = (store, relationshipId) => !!store.db.prepare('SELECT 1 FROM client_details WHERE relationship_id=? AND version>0').get(relationshipId);
+// "None of these" and "rather not say" are answers. The units are not.
+const anyAnswer = json => !!json && Object.entries(JSON.parse(json)).some(([key, value]) => key !== 'units' && value !== null && value !== '' && value !== false);
+export const detailsFilled = (store, relationshipId) => anyAnswer(store.db.prepare('SELECT content_json FROM client_details WHERE relationship_id=?').pluck().get(relationshipId));
 
 /** Coaching ends: the shared answers go, and only the person's own ones stay. Somebody whose trainer typed them all has none
     yet, so these become their own. Inside the transaction that ends the coaching, after which nobody may write them any more. */
@@ -60,7 +62,8 @@ export function endSharedDetails(store, relationship) {
   store.db.prepare('DELETE FROM client_details WHERE relationship_id=?').run(relationship.id);
 }
 
-export function detailsService(store, { now = () => new Date(), notify = () => {} } = {}) {
+/** emptyLog: what a save took away is still in the log of the database until this empties it (state/store.js). */
+export function detailsService(store, { now = () => new Date(), notify = () => {}, emptyLog = () => {} } = {}) {
   const ownRow = userId => store.db.prepare('SELECT * FROM own_details WHERE user_id=?').get(userId);
   const sharedRow = id => store.db.prepare('SELECT * FROM client_details WHERE relationship_id=?').get(id);
   const own = row => ({ answers: JSON.parse(row.content_json), version: row.version, updatedAt: row.updated_at });
@@ -71,6 +74,7 @@ export function detailsService(store, { now = () => new Date(), notify = () => {
   const sameVersion = (row, version) => { if ((row?.version || 0) !== version) throw new HttpError(409, 'VERSION_CONFLICT', 'These details have changed. Reload them before saving.'); };
   const saveOwn = (userId, content, at) => store.db.prepare(`INSERT INTO own_details(user_id,content_json,version,updated_at) VALUES(?,?,1,?)
     ON CONFLICT(user_id) DO UPDATE SET content_json=excluded.content_json,version=version+1,updated_at=excluded.updated_at`).run(userId, content, at);
+  const tookAway = (row, content) => !!row?.content_json && row.content_json !== content;
   const savedVersion = receipt => JSON.parse(receipt.response_json).version;
 
   return {
@@ -79,14 +83,16 @@ export function detailsService(store, { now = () => new Date(), notify = () => {
       return { details: row ? own(row) : null };
     },
     saveOwn(user, body) {
-      requireUser(user);
+      const old = ownRow(requireUser(user).id);
       withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'details.save-own', request: body,
         authorizeReplay: receipt => { sameVersion(ownRow(user.id), savedVersion(receipt)); return true; } }, () => {
         sameVersion(ownRow(user.id), expectedVersion(body.expectedVersion));
         saveOwn(user.id, JSON.stringify(validateAnswers(body.answers, now())), now().toISOString());
         return { version: ownRow(user.id).version };
       });
-      return own(ownRow(user.id));
+      const saved = ownRow(user.id);
+      if (tookAway(old, saved.content_json)) emptyLog();
+      return own(saved);
     },
     shared(user, relationshipId) {
       const id = String(relationshipId ?? '');
@@ -97,7 +103,7 @@ export function detailsService(store, { now = () => new Date(), notify = () => {
     saveShared(user, body) {
       requireUser(user);
       const id = String(body.relationshipId ?? '');
-      let news = null;
+      let news = null, cleared = false;
       withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'details.save-shared', request: body,
         authorizeReplay: receipt => { writer(user, id); sameVersion(sharedRow(id), savedVersion(receipt)); return true; } }, () => {
         const relationship = writer(user, id), before = sharedRow(id), by = relationship.client_id === user.id ? 'client' : 'trainer';
@@ -107,14 +113,16 @@ export function detailsService(store, { now = () => new Date(), notify = () => {
         store.db.prepare(`INSERT INTO client_details(relationship_id,content_json,filled_by,version,updated_at) VALUES(?,?,?,1,?)
           ON CONFLICT(relationship_id) DO UPDATE SET content_json=excluded.content_json,filled_by=excluded.filled_by,version=version+1,updated_at=excluded.updated_at`)
           .run(id, content, filledBy, at);
+        cleared = tookAway(before, content) || (by === 'client' && tookAway(ownRow(user.id), content));
         if (by === 'client') {
           saveOwn(user.id, content, at);
-          // A later correction is not news.
-          if (!before?.filled_by || before.filled_by === 'trainer') news = relationship;
+          // A later correction is not news, and neither is a page of empty answers.
+          if (anyAnswer(content) && (!anyAnswer(before?.content_json) || before.filled_by === 'trainer')) news = relationship;
         }
         return { id, version: sharedRow(id).version };
       });
       if (news) notify(news.trainer_id, 'details', { name: (store.identities.findUser(news.client_id)?.name || 'Client').slice(0, 60), client: news.id });
+      if (cleared) emptyLog();
       return shared(sharedRow(id));
     },
     ask(user, body) {
