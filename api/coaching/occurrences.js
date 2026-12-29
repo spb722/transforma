@@ -4,6 +4,10 @@ import { addDays, dateInZone, isoWeekday, validIsoDate } from './dates.js';
 import { expectedVersion, HttpError } from './validation.js';
 import { validateWorkoutPrescription } from './plans.js';
 
+export const swapOf = row => (row.swap_json ? JSON.parse(row.swap_json) : null);
+// How far ahead a client can swap. The screens offer the same days.
+const CLIENT_DAYS = 6;
+
 const shape = row => {
   const overridden = row.prescription_override_json || null;
   return ({
@@ -15,6 +19,7 @@ const shape = row => {
   prescription: JSON.parse(overridden || row.prescription_json),
   oneTime: !!row.is_one_time,
   customized: !!overridden, customizedAt: row.override_updated_at || null,
+  swap: swapOf(row),
   version: row.version
   });
 };
@@ -36,18 +41,21 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
     JOIN client_relationships c ON c.id=a.relationship_id
     WHERE a.id=? AND a.kind='workout'`).get(assignmentId);
 
-  const naturalCollision = (row, target) => {
-    const context = assignmentContext(row.assignment_id);
-    if (!context) return false;
-    const content = JSON.parse(context.content_json);
-    const matchingDay = content.days.find(day => day.weekdays.includes(isoWeekday(target)));
-    return !!matchingDay && `${matchingDay.id}:${target}` !== row.recurrence_key;
+  // Is the weekly plan's own workout for this date still to be written there? Once it was, the date is as free as the
+  // calendar says: that workout may have moved away, or be a day off.
+  const naturalCollision = (assignmentId, target) => {
+    const context = assignmentContext(assignmentId);
+    if (!context || !JSON.parse(context.content_json).days.some(day => day.weekdays.includes(isoWeekday(target)))) return false;
+    return !store.db.prepare(`SELECT id FROM workout_occurrences WHERE assignment_id=? AND original_date=? AND is_one_time=0
+      AND cancellation_reason IS NOT 'plan_removed'`).get(assignmentId, target);
   };
+  const onDate = (relationshipId, date) => store.db.prepare("SELECT * FROM workout_occurrences WHERE relationship_id=? AND scheduled_date=? AND state<>'canceled'").get(relationshipId, date);
 
-  const loadWritable = (user, occurrenceId) => {
+  const loadWritable = (user, occurrenceId, { byClient = false } = {}) => {
     const row = store.db.prepare(`SELECT o.*,r.trainer_id,r.client_id,r.status AS relationship_status,r.time_zone
       FROM workout_occurrences o JOIN client_relationships r ON r.id=o.relationship_id WHERE o.id=?`).get(occurrenceId);
-    authorizeRelationship(user, row && { ...row, id: row.relationship_id, status: row.relationship_status }, 'write-trainer');
+    const own = byClient && row?.client_id === user.id;
+    authorizeRelationship(user, row && { ...row, id: row.relationship_id, status: row.relationship_status }, own ? 'write-client' : 'write-trainer');
     return row;
   };
 
@@ -61,7 +69,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
 
   const assertAvailableDate = (row, target) => {
     const duplicate = store.db.prepare("SELECT id FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>? AND state<>'canceled'").get(row.assignment_id, target, row.id);
-    if (duplicate || naturalCollision(row, target)) throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned session uses this date');
+    if (duplicate || naturalCollision(row.assignment_id, target)) throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned session uses this date');
   };
 
   const service = {
@@ -76,10 +84,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         service.catchUpRelationship(relationshipId);
         let assignment = store.db.prepare("SELECT * FROM plan_assignments WHERE relationship_id=? AND kind='workout'").get(relationshipId);
         const occupied = store.db.prepare("SELECT id FROM workout_occurrences WHERE relationship_id=? AND scheduled_date=? AND state<>'canceled'").get(relationshipId, scheduledDate);
-        // Beyond the rolling calendar, consult the recurring rule as well. An explicit
-        // day off or a moved recurring session has already freed its original date.
-        const existingDate = assignment && store.db.prepare('SELECT id FROM workout_occurrences WHERE assignment_id=? AND original_date=? AND is_one_time=0').get(assignment.id, scheduledDate);
-        if (occupied || (assignment && !existingDate && naturalCollision({ assignment_id: assignment.id }, scheduledDate))) {
+        if (occupied || (assignment && naturalCollision(assignment.id, scheduledDate))) {
           throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned session uses this date. Choose an empty date or manage that workout.');
         }
         const at = now().toISOString();
@@ -103,7 +108,8 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
     },
     // When a trainer publishes, a date that is taken by a moved workout is refused, so that they can choose another.
     // refuseTaken false: the calendar is only extended, also while somebody opens the page. Then the moved workout
-    // keeps the date, as a one-time one does, and the plan's own comes once the date is free.
+    // keeps the date, as a one-time one does, and the plan's own comes once the date is free. A swapped workout always
+    // keeps it: the client can swap as well, and a plan must not be refused for that.
     reconcile(result, relationship, { refuseTaken = true } = {}) {
       if (result.kind !== 'workout') return;
       const today = dateInZone(now(), relationship.time_zone);
@@ -137,10 +143,27 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         matches.set(key, match);
       }
 
+      // After a swap, the workout of a date may be done, started or missed on another day already, and the one it traded
+      // with is on its date. That one stays there: a new plan gives it the workout of the weekday it comes from, or else
+      // the one of the date it is on. It goes when the plan has neither.
+      const planned = date => result.content.days.find(day => day.weekdays.includes(isoWeekday(date)));
+      const standIns = [], leaving = [];
+      for (const { id, state, original_date: date, scheduled_date: usedOn } of existingRows) {
+        if (usedOn === date || !(['started', 'completed'].includes(state) || usedOn < today)) continue;
+        const other = store.db.prepare(`SELECT * FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>?
+          AND (state<>'canceled' OR (cancellation_reason='plan_removed' AND is_one_time=0)) ORDER BY state='canceled',updated_at DESC`).get(result.id, date, id);
+        if (!other || other.is_one_time || claimed.has(other.id) || !(other.state === 'scheduled' || (other.state === 'canceled' && planned(date)))) continue;
+        const day = planned(other.original_date) || planned(date);
+        if (day) claimed.add(other.id);
+        if (refuseTaken && day) standIns.push({ row: other, day });
+        else if (refuseTaken && other.original_date < today) leaving.push(other);
+      }
+
       // Retire obsolete rows before inserting new dates. Explicit days off remain only
       // while their recurring training-day identity still exists in the revised plan.
-      for (const row of existingRows) {
-        if (claimed.has(row.id) || ['started', 'completed'].includes(row.state)) continue;
+      for (const row of [...existingRows, ...leaving]) {
+        // What is past, stays as it was: a workout may have come from a later date.
+        if (claimed.has(row.id) || ['started', 'completed'].includes(row.state) || row.scheduled_date < today) continue;
         const dayId = row.recurrence_key.slice(0, row.recurrence_key.lastIndexOf(':'));
         const retiresExplicitDayOff = row.state === 'canceled' && row.cancellation_reason === 'explicit' && !desiredDayIds.has(dayId);
         if (row.state !== 'scheduled' && !retiresExplicitDayOff) continue;
@@ -148,14 +171,21 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         event(row, relationship.trainer_id, 'plan_removed', row.scheduled_date, null, at);
       }
 
+      const overrideFor = (row, day) => (row.prescription_override_json
+        ? JSON.stringify({ ...JSON.parse(row.prescription_override_json), planName: result.content.name, dayId: day.id }) : null);
+      for (const { row, day } of standIns) {
+        store.db.prepare(`UPDATE workout_occurrences SET state='scheduled',cancellation_reason=NULL,revision_id=?,prescription_json=?,
+          prescription_override_json=?,updated_at=?,version=version+1 WHERE id=?`).run(result.revisionId, prescription(result, day), overrideFor(row, day), at, row.id);
+        if (row.state === 'canceled') event(row, relationship.trainer_id, 'plan_restored', row.scheduled_date, row.scheduled_date, at);
+      }
+
       for (const [key, wanted] of desired) {
         const existing = matches.get(key);
         const nextPrescription = prescription(result, wanted.day);
         if (!existing) {
-          const occupied = store.db.prepare("SELECT id FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND state<>'canceled'").get(result.id, wanted.date);
+          const occupied = store.db.prepare("SELECT * FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND state<>'canceled'").get(result.id, wanted.date);
           if (occupied) {
-            const oneTime = store.db.prepare('SELECT is_one_time FROM workout_occurrences WHERE id=?').get(occupied.id);
-            if (oneTime?.is_one_time || !refuseTaken) continue;
+            if (occupied.is_one_time || occupied.swap_json || !refuseTaken) continue;
             throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned session uses ${wanted.date}`);
           }
           store.db.prepare(`INSERT INTO workout_occurrences
@@ -164,9 +194,8 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
           continue;
         }
         if (['started', 'completed'].includes(existing.state)) continue;
-        const nextOverride = existing.prescription_override_json
-          ? JSON.stringify({ ...JSON.parse(existing.prescription_override_json), planName: result.content.name, dayId: wanted.day.id })
-          : null;
+        if (existing.scheduled_date < today && existing.cancellation_reason !== 'plan_removed') continue;
+        const nextOverride = overrideFor(existing, wanted.day);
         if (existing.state === 'scheduled') {
           const changed = existing.recurrence_key !== key || existing.revision_id !== result.revisionId
             || existing.prescription_json !== nextPrescription || (existing.prescription_override_json || null) !== nextOverride;
@@ -174,16 +203,18 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
             SET recurrence_key=?,revision_id=?,prescription_json=?,prescription_override_json=?,updated_at=?,version=version+1 WHERE id=?`)
             .run(key, result.revisionId, nextPrescription, nextOverride, at, existing.id);
         } else if (existing.cancellation_reason === 'plan_removed') {
-          const duplicate = store.db.prepare("SELECT id FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>? AND state<>'canceled'").get(result.id, existing.scheduled_date, existing.id);
-          if (duplicate) {
-            const oneTime = store.db.prepare('SELECT is_one_time FROM workout_occurrences WHERE id=?').get(duplicate.id);
-            if (oneTime?.is_one_time || !refuseTaken) continue;
-            throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned session uses ${existing.scheduled_date}`);
+          // To its own date. To the one it had been moved to, when its own is taken.
+          const taken = date => store.db.prepare("SELECT * FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>? AND state<>'canceled'").get(result.id, date, existing.id);
+          const target = [existing.original_date, existing.scheduled_date].find(date => date >= today && !taken(date));
+          if (!target) {
+            const other = taken(existing.original_date);
+            if (other.is_one_time || other.swap_json || !refuseTaken) continue;
+            throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned session uses ${existing.original_date}`);
           }
           store.db.prepare(`UPDATE workout_occurrences SET state='scheduled',cancellation_reason=NULL,recurrence_key=?,revision_id=?,
-            prescription_json=?,prescription_override_json=?,updated_at=?,version=version+1 WHERE id=?`)
-            .run(key, result.revisionId, nextPrescription, nextOverride, at, existing.id);
-          event(existing, relationship.trainer_id, 'plan_restored', existing.scheduled_date, existing.scheduled_date, at);
+            prescription_json=?,prescription_override_json=?,scheduled_date=?,override_date=?,swap_json=?,updated_at=?,version=version+1 WHERE id=?`)
+            .run(key, result.revisionId, nextPrescription, nextOverride, target, ...(target === existing.original_date ? [null, null] : [target, existing.swap_json]), at, existing.id);
+          event(existing, relationship.trainer_id, 'plan_restored', existing.scheduled_date, target, at);
         } else if (existing.cancellation_reason === 'explicit') {
           const changed = existing.recurrence_key !== key || existing.revision_id !== result.revisionId
             || existing.prescription_json !== nextPrescription || (existing.prescription_override_json || null) !== nextOverride;
@@ -225,10 +256,14 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       const rows = store.db.prepare(`SELECT * FROM workout_occurrences WHERE assignment_id=?
         AND is_one_time=0 AND scheduled_date>=? AND (state='scheduled' OR (state='canceled' AND cancellation_reason='explicit'))`)
         .all(assignment.id, today);
+      const used = store.db.prepare("SELECT id FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND state IN ('started','completed')");
       for (const row of rows) {
+        // Back to its own date, unless that is past or was used for the workout it traded with: then the date it is on
+        // is where the next plan needs it.
+        const date = row.original_date < today || used.get(assignment.id, row.original_date) ? row.scheduled_date : row.original_date;
         store.db.prepare(`UPDATE workout_occurrences SET state='canceled',cancellation_reason='plan_removed',
-          scheduled_date=original_date,override_date=NULL,prescription_override_json=NULL,
-          override_updated_at=NULL,version=version+1,updated_at=? WHERE id=?`).run(at, row.id);
+          scheduled_date=?,override_date=?,swap_json=?,prescription_override_json=NULL,
+          override_updated_at=NULL,version=version+1,updated_at=? WHERE id=?`).run(date, ...(date === row.original_date ? [null, null] : [date, row.swap_json]), at, row.id);
         event(row, relationship.trainer_id, 'plan_removed', row.scheduled_date, null, at);
       }
       return rows.length;
@@ -252,10 +287,49 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       if (target === row.scheduled_date && (scheduledDate !== null || row.override_date === null)) return shape(row);
       assertAvailableDate(row, target);
       const at = now().toISOString();
-      store.db.prepare('UPDATE workout_occurrences SET scheduled_date=?,override_date=?,version=version+1,updated_at=? WHERE id=?')
+      store.db.prepare('UPDATE workout_occurrences SET scheduled_date=?,override_date=?,swap_json=NULL,version=version+1,updated_at=? WHERE id=?')
         .run(target, scheduledDate === null ? null : target, at, row.id);
       event(row, user.id, scheduledDate === null ? 'reset' : 'moved', row.scheduled_date, target, at);
       return shape(store.db.prepare('SELECT * FROM workout_occurrences WHERE id=?').get(row.id));
+    },
+
+    /* Two days trade their workouts; to a free date the workout just moves. `other` is what the screen shows on that date,
+       { occurrenceId, expectedVersion } or null, so that nobody swaps with something they have not seen. */
+    swap(user, { occurrenceId, expectedVersion: requested, scheduledDate: target, other = null }) {
+      const version = expectedVersion(requested);
+      const row = loadWritable(user, occurrenceId, { byClient: true });
+      const by = row.client_id === user.id ? 'client' : 'trainer';
+      const today = assertMutable(row, version), from = row.scheduled_date;
+      if (!validIsoDate(target) || target < today || target === from) throw new HttpError(422, 'VALIDATION_ERROR', 'Choose today or a future date');
+      if (by === 'client' && ((from !== today && target !== today) || [from, target].some(date => date > addDays(today, CLIENT_DAYS)))) {
+        throw new HttpError(422, 'VALIDATION_ERROR', 'Choose today and one of the next six days');
+      }
+      const found = onDate(row.relationship_id, target);
+      if ((found?.id || null) !== (other?.occurrenceId || null)) throw new HttpError(409, 'VERSION_CONFLICT', 'Reload the schedule before changing it');
+      if (found) assertMutable({ ...found, time_zone: row.time_zone }, expectedVersion(other.expectedVersion));
+      else {
+        if (naturalCollision(row.assignment_id, target)) throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned session uses this date');
+        const dayOff = by === 'client' && store.db.prepare("SELECT id FROM workout_occurrences WHERE relationship_id=? AND scheduled_date=? AND cancellation_reason='explicit'").get(row.relationship_id, target);
+        if (dayOff) throw new HttpError(409, 'DAY_OFF', 'Your trainer gave you a day off on this date');
+      }
+      // Taken back: nobody has swapped then. A client who takes back what the trainer swapped, has.
+      const undoes = (item, partner, date) => {
+        const swap = swapOf(item);
+        return swap?.from === date && swap.with === (partner?.id || null) && (by === 'trainer' || swap.by === by);
+      };
+      const back = undoes(row, found, target) && (!found || undoes(found, row, from));
+      const at = now().toISOString();
+      const put = (item, date, partner) => {
+        store.db.prepare('UPDATE workout_occurrences SET scheduled_date=?,override_date=?,swap_json=?,version=version+1,updated_at=? WHERE id=?')
+          .run(date, date === item.original_date ? null : date, back ? null : JSON.stringify({ by, with: partner?.id || null, from: item.scheduled_date }), at, item.id);
+        event(item, user.id, 'moved', item.scheduled_date, date, at);
+      };
+      // A date holds one workout at any moment, so the other one steps aside first.
+      if (found) store.db.prepare("UPDATE workout_occurrences SET scheduled_date='' WHERE id=?").run(found.id);
+      put(row, target, found);
+      if (found) put(found, from, row);
+      const saved = id => shape(store.db.prepare('SELECT * FROM workout_occurrences WHERE id=?').get(id));
+      return { id: row.id, relationshipId: row.relationship_id, today, occurrences: [row, ...(found ? [found] : [])].map(item => saved(item.id)) };
     },
 
     reset(user, occurrenceId, requestedVersion) {
@@ -295,8 +369,8 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       if (!validIsoDate(target) || target < today) throw new HttpError(422, 'VALIDATION_ERROR', 'Choose today or a future date');
       assertAvailableDate(row, target);
       const at = now().toISOString();
-      store.db.prepare("UPDATE workout_occurrences SET state='scheduled',cancellation_reason=NULL,scheduled_date=?,override_date=CASE WHEN ?=original_date THEN NULL ELSE ? END,version=version+1,updated_at=? WHERE id=?")
-        .run(target, target, target, at, row.id);
+      store.db.prepare("UPDATE workout_occurrences SET state='scheduled',cancellation_reason=NULL,scheduled_date=?,override_date=CASE WHEN ?=original_date THEN NULL ELSE ? END,swap_json=?,version=version+1,updated_at=? WHERE id=?")
+        .run(target, target, target, target === row.scheduled_date ? row.swap_json : null, at, row.id);
       event(row, user.id, 'restored', row.scheduled_date, target, at);
       return shape(store.db.prepare('SELECT * FROM workout_occurrences WHERE id=?').get(row.id));
     },

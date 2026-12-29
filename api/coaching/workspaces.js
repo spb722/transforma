@@ -4,6 +4,7 @@ import { authorizeRelationship, requireUser } from './access.js';
 import { addDays, dateInZone, mondayOf } from './dates.js';
 import { completedOccurrenceCount } from './result-counts.js';
 import { relationshipDaySummary } from './day-summary.js';
+import { swapOf } from './occurrences.js';
 
 const rel = row => ({
   id: row.id, trainerId: row.trainer_id, clientId: row.client_id, status: row.status,
@@ -83,7 +84,7 @@ export function workspaceService(store, { config, identities, readPersonalState 
           overrideDate: item.override_date, state: item.state, cancellationReason: item.cancellation_reason,
           version: item.version, prescription: JSON.parse(item.prescription_override_json || item.prescription_json),
           customized: !!item.prescription_override_json, customizedAt: item.override_updated_at,
-          oneTime: !!item.is_one_time, day, displayState: day?.state, statusLabel: day?.label,
+          swap: swapOf(item), oneTime: !!item.is_one_time, day, displayState: day?.state, statusLabel: day?.label,
           startedAt: day?.startedAt, finishedAt: day?.finishedAt, receivedAt: day?.receivedAt
         };
       });

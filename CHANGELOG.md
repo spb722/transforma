@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Swapping workout days
+
+- A client can swap today's workout with one of the next six days, or rest today and do it on a free day.
+  The trainer gets a message, sees it in the week and can put it back with one tap.
+- A trainer swaps any two days in the client's week: tap Swap, then the other day.
+- Exercises changed for one date and one-time workouts go along. The weekly plan stays as it is.
+
 ### Deleting an account, privacy policy and terms
 
 - Settings → Delete my account removes the profile and everything kept about the person, after they
