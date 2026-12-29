@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import foods from '../../../../api/coaching/foods.json'
 import { blankAnswers } from './details.js'
 import {
-  addFood, allowedFood, canChangeTarget, canChooseDiet, canSuggest, changeCount, changeTarget, checkDay, fromContent, limitsOf, lineOf, newDiet, noLongerFits, offersFor, pickOffer,
+  addFood, allowedFood, canChangeTarget, canChooseDiet, canSuggest, careIsNew, changeCount, changeTarget, checkDay, fromContent, limitsOf, lineOf, newDiet, noLongerFits, offersFor, pickOffer,
   planOf, proteinHint, recommend, resetTarget, searchFoods, shareOf, shortName, targetsOf, targetsReady, titleOf, toContent, toggleLeaveOut, toggleMeal, toggleUseOften,
   totalOf, typeTarget, withLatestAnswers
 } from './diet-maker.js'
@@ -194,6 +194,9 @@ describe('changing a meal', () => {
     const plan = planOf(foods, asha(), start)
     expect(checkDay(targets, totalOf(plan))).toMatchObject({ caloriesOver: 0, proteinShort: 0, low: { calories: false, protein: false } })
     expect(checkDay(targets, { calories: 1800, protein: 80, carbs: 178, fat: 50, fibre: 25 })).toMatchObject({ caloriesOver: 200, proteinShort: 30, low: { calories: true, protein: true, carbs: false } })
+    const calories = calories => { const { caloriesShort, caloriesOver, low } = checkDay(targets, { calories, protein: 110, carbs: 178, fat: 50, fibre: 25 }); return [caloriesShort, caloriesOver, low.calories] }
+    expect([832, 1439, 1440, 1600].map(calories)).toEqual([[770, 0, true], [160, 0, true], [0, 0, false], [0, 0, false]])
+    expect(checkDay({ calories: 0, protein: 0, carbs: 0, fat: 0, fibre: 0 }, totalOf([])).caloriesShort).toBe(0)
   })
 })
 
@@ -260,10 +263,16 @@ describe("a doctor's numbers", () => {
   })
   it('replace the numbers and meals from before the condition was known', () => {
     const before = addFood(foods, asha(), { ...newDiet(asha()), set: { calories: 1500 } }, 'dinner', 'egg-boiled')
-    expect(withLatestAnswers(before, kidney, [])).toMatchObject({ set: {}, picks: {} })
-    expect(withLatestAnswers(before, asha({ health: ['kidney', 'med'] }), ['kidney'])).toMatchObject({ set: {}, picks: {} })
-    for (const known of [undefined, ['kidney'], ['med', 'kidney']]) expect(withLatestAnswers(before, kidney, known)).toEqual(before)
-    expect(withLatestAnswers(before, asha({ health: ['pain'] }), [])).toEqual(before)
+    const monday = '2026-12-21T10:00:00.000Z', tuesday = '2026-12-22T10:00:00.000Z'
+    const changed = care => ({ care, weight: tuesday, food: tuesday })
+    expect(withLatestAnswers(before, kidney, changed(tuesday), monday)).toMatchObject({ set: {}, picks: {} })
+    // Nothing was known when the choices were made.
+    expect(withLatestAnswers(before, kidney, changed(monday), null)).toMatchObject({ set: {}, picks: {} })
+    for (const [care, since] of [[monday, tuesday], [monday, monday], [null, monday], [null, null]]) expect(withLatestAnswers(before, kidney, changed(care), since)).toEqual(before)
+    expect(withLatestAnswers(before, kidney)).toEqual(before)
+    // The condition was added and taken away again.
+    expect(withLatestAnswers(before, asha({ health: ['pain'] }), changed(tuesday), monday)).toEqual(before)
+    expect([careIsNew(kidney, changed(tuesday), monday), careIsNew(kidney, changed(monday), tuesday), careIsNew(kidney, undefined, monday)]).toEqual([true, false, false])
   })
 })
 

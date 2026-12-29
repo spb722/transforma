@@ -118,13 +118,16 @@ export function newDiet(answers, previousContent) {
 const KINDS = ['veg', 'egg', 'all']
 export const canChooseDiet = (answers, diet) => !answers.diet || KINDS.indexOf(diet) <= KINDS.indexOf(answers.diet)
 
+// Was a condition added after `since`? changed comes with the shared answers from the server. since is the time a diet
+// was sent; for a draft it is the changed.care that was known when it was last kept, null when there was none.
+export const careIsNew = (answers, changed, since) => careIds(answers).length > 0 && !!changed?.care && changed.care > (since || '')
+
 // Call this when a draft or a sent diet is opened: allergies, the kind of food and health may have changed since.
-// knownCare: careIds(answers) of when the choices were made. With a new condition the numbers and
-// the kept meals go, because they were not made for the doctor's numbers.
-export function withLatestAnswers(state, answers, knownCare = careIds(answers)) {
+// With a new condition the numbers and the kept meals go, because they were not made for the doctor's numbers.
+export function withLatestAnswers(state, answers, changed, since) {
   const diet = canChooseDiet(answers, state.diet) ? state.diet : answers.diet
   const next = { ...state, diet, allergies: answers.allergies || [] }
-  return careIds(answers).every(id => knownCare.includes(id)) ? next : { ...next, set: {}, picks: {} }
+  return careIsNew(answers, changed, since) ? { ...next, set: {}, picks: {} } : next
 }
 
 export const toggleMeal = (state, slot) => ({ ...state, meals: flip(state.meals, slot) })
@@ -358,7 +361,7 @@ export function addFood(foods, answers, state, slot, foodId) {
   return withPick(state, slot, [...items, { ...counted, count: 1 }])
 }
 
-// What to say about the day. low: the numbers to mark, { protein: true }; caloriesOver and proteinShort are 0 when it is fine.
+// What to say about the day. low: the numbers to mark, { protein: true }; caloriesOver, caloriesShort and proteinShort are 0 when it is fine.
 // Give the answers too: with a doctor's numbers, over is [{ key: 'protein', grams: 54 }], what is more than 10 % too much.
 export function checkDay(targets, nutrition, answers) {
   const over = nutrition.calories > targets.calories * 1.08
@@ -368,6 +371,7 @@ export function checkDay(targets, nutrition, answers) {
     low: nutrients(key => short(key) || (key === 'calories' && over) || tooMuch.includes(key)),
     over: tooMuch.map(key => ({ key, grams: Math.round(nutrition[key] - targets[key]) })),
     caloriesOver: over ? nearest(nutrition.calories - targets.calories, 10) : 0,
+    caloriesShort: short('calories') ? nearest(targets.calories - nutrition.calories, 10) : 0,
     proteinShort: short('protein') ? Math.round(targets.protein - nutrition.protein) : 0
   }
 }
