@@ -1,0 +1,2541 @@
+[
+ {
+  "id": "puttu",
+  "name": "Puttu (rice)",
+  "malayalam": "പുട്ട്",
+  "other_names": [
+   "ari puttu",
+   "steamed rice cake",
+   "pittu"
+  ],
+  "region": "kerala",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 280,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 190,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 550,
+  "cooked_weight_basis": "About 160 g water is mixed into the flour and about 30 g is taken up from the steam; almost nothing is lost.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/puttu-recipe/",
+   "https://www.sailusfood.com/puttu-recipe-kerala-food"
+  ],
+  "portions": [
+   {
+    "name": "1 piece (half cylinder)",
+    "grams": 101,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/rice-puttu/"
+   },
+   {
+    "name": "1 full cylinder",
+    "grams": 220,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 chiratta puttu",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, crumbled (240 ml)",
+    "grams": 130,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori, crumbled (150 ml)",
+    "grams": 80,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/rice-puttu/",
+    "kcal_per_100g": 222
+   },
+   {
+    "site": "FatSecret (puttu, general)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/puttu",
+    "kcal_per_100g": 187
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without curry, banana or sugar. More coconut between the layers means clearly more fat. The Indian Nutrient Databank gives only 82 kcal; that is not possible with these amounts of flour and water, so it is not used as a check."
+ },
+ {
+  "id": "wheat-puttu",
+  "name": "Wheat puttu",
+  "malayalam": "ഗോതമ്പ് പുട്ട്",
+  "other_names": [
+   "gothambu puttu",
+   "godhumai puttu"
+  ],
+  "region": "kerala",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole wheat flour (atta)",
+    "fdc": 168893,
+    "grams": 240,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 150,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 470,
+  "cooked_weight_basis": "About 130 g water is mixed into the flour and about 20 g is taken up from the steam; almost nothing is lost.",
+  "recipe_sources": [
+   "https://niyasworld.blogspot.com/2012/07/gothambu-puttu-wholewheat-puttu.html",
+   "https://www.nirapara.com/recipies/gothambu-puttu"
+  ],
+  "portions": [
+   {
+    "name": "1 piece (half cylinder)",
+    "grams": 110,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 full cylinder",
+    "grams": 220,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, crumbled (240 ml)",
+    "grams": 130,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "SnapCalorie",
+    "url": "https://www.snapcalorie.com/nutrition/wheat_puttu_nutrition.html",
+    "kcal_per_100g": 120
+   },
+   {
+    "site": "FatSecret (puttu, general)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/puttu",
+    "kcal_per_100g": 187
+   }
+  ],
+  "confidence": "low",
+  "notes": "The web pages do not fit well: 120 kcal would need far more water than a puttu can hold. Our value follows from flour, coconut and water, but there is no good check for it."
+ },
+ {
+  "id": "appam",
+  "name": "Palappam (appam)",
+  "malayalam": "പാലപ്പം",
+  "other_names": [
+   "appam",
+   "vellayappam",
+   "hoppers",
+   "aappam"
+  ],
+  "region": "kerala",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 300,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Cooked white rice",
+    "fdc": 169757,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Dry yeast",
+    "fdc": 175043,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 340,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 640,
+  "cooked_weight_basis": "Water: about 90 g soaked up by the rice, 250 g for grinding. The batter of 795 g loses about 20 % in the pan. Gives about 15 appams.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/appam-recipe-kerala-appam/",
+   "https://www.cookingandme.com/kerala-appam-recipe-palappam-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 appam (small)",
+    "grams": 41,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/ari-appam/"
+   },
+   {
+    "name": "1 appam (medium)",
+    "grams": 50,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/appam"
+   },
+   {
+    "name": "1 appam (large)",
+    "grams": 75,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate (3 medium appams)",
+    "grams": 150,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/ari-appam/",
+    "kcal_per_100g": 226
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/appam",
+    "kcal_per_100g": 200
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Baked without oil. With coconut milk in the batter it has more fat. Egg appam is a different food."
+ },
+ {
+  "id": "idiyappam",
+  "name": "Idiyappam",
+  "malayalam": "ഇടിയപ്പം",
+  "other_names": [
+   "noolappam",
+   "nool puttu",
+   "string hoppers"
+  ],
+  "region": "kerala",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 400,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 640,
+  "cooked_weight_basis": "The flour takes up 1.6 times its weight in hot water. Steaming adds about as much water as is lost; a little stays in the press.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/idiyappam-recipe-nool-puttu/",
+   "https://clearcals.com/recipes/idiyappam/"
+  ],
+  "portions": [
+   {
+    "name": "1 idiyappam (small)",
+    "grams": 30,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/idiyappam/"
+   },
+   {
+    "name": "1 idiyappam (medium)",
+    "grams": 50,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/string-hoppers"
+   },
+   {
+    "name": "1 idiyappam (large)",
+    "grams": 75,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 serving (3 medium)",
+    "grams": 150,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/string-hoppers"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/string-hoppers",
+    "kcal_per_100g": 133
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/idiyappam/",
+    "kcal_per_100g": 203
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without the coconut that is often put between the layers: add about 35 kcal for 10 g (2 tablespoons) of fresh coconut. Some homes use sesame oil in the dough instead of coconut oil (sesame allergy)."
+ },
+ {
+  "id": "pathiri",
+  "name": "Pathiri",
+  "malayalam": "പത്തിരി",
+  "other_names": [
+   "ari pathiri",
+   "nice pathiri",
+   "rice roti"
+  ],
+  "region": "kerala",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 250,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 385,
+  "cooked_weight_basis": "The dough of 455 g loses about 15 % water on the hot plate.",
+  "recipe_sources": [
+   "https://cookingfromheart.com/ari-pathiri-rice-pathiri/",
+   "https://www.chefadora.com/recipe/malabar-rice-pathiri-ari-pathiri-bmiyknsq5t"
+  ],
+  "portions": [
+   {
+    "name": "1 pathiri (thin, small)",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 pathiri (medium)",
+    "grams": 49,
+    "basis": "web",
+    "source": "https://www.asknestle.in/recipes/malabar-pathiri"
+   },
+   {
+    "name": "1 pathiri (thick, large)",
+    "grams": 70,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 serving (3 medium)",
+    "grams": 147,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Nestle India",
+    "url": "https://www.asknestle.in/recipes/malabar-pathiri",
+    "kcal_per_100g": 186
+   },
+   {
+    "site": "Tarla Dalal (rice roti)",
+    "url": "https://tarladalal.com/calories-for-rice-roti-43037",
+    "kcal_per_100g": 166
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Plain pathiri from the hot plate. Pathiri dipped in coconut milk, fried (ney pathiri) or filled has many more calories."
+ },
+ {
+  "id": "kallappam",
+  "name": "Kallappam",
+  "malayalam": "കള്ളപ്പം",
+  "other_names": [
+   "vellayappam",
+   "toddy appam"
+  ],
+  "region": "kerala",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 400,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Cooked white rice",
+    "fdc": 169757,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Dry yeast",
+    "fdc": 175043,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 440,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 930,
+  "cooked_weight_basis": "Water: about 120 g soaked up by the rice, 320 g for grinding. The thick batter of 1138 g loses about 18 % on the plate.",
+  "recipe_sources": [
+   "https://mariasmenu.com/vegetarian/kallappam",
+   "https://www.keralatourism.org/kerala-food/kallappam/7/"
+  ],
+  "portions": [
+   {
+    "name": "1 kallappam (small)",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 kallappam (medium)",
+    "grams": 70,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 kallappam (large)",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (rice appam)",
+    "url": "https://clearcals.com/recipes/ari-appam/",
+    "kcal_per_100g": 226
+   },
+   {
+    "site": "Tarla Dalal (Kerala appam)",
+    "url": "https://www.tarladalal.com/calories-for-Appam-Appam-Kerala-Recipe-193",
+    "kcal_per_100g": 276
+   }
+  ],
+  "confidence": "low",
+  "notes": "Calculated with yeast instead of toddy. No page with calories and weight for kallappam itself was found; the two checks are for ordinary appam. Coconut and sugar differ much between homes."
+ },
+ {
+  "id": "idli",
+  "name": "Idli",
+  "malayalam": "ഇഡ്ഡലി",
+  "other_names": [
+   "iddali",
+   "idly"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Parboiled rice (idli rice)",
+    "fdc": 169758,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 100,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Rice flakes (poha/aval)",
+    "fdc": 169758,
+    "grams": 15,
+    "note": "no USDA rice flakes; parboiled rice, dry"
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 620,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1030,
+  "cooked_weight_basis": "Water: about 190 g soaked up by rice, dal and flakes, 405 g for grinding (as in the first recipe), 25 g from the steam. Steaming loses almost nothing. So about 64 % of the idli is water; a laboratory measured 66 % (https://pmc.ncbi.nlm.nih.gov/articles/PMC5583092/).",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/soft-idli-recipe-using-idli-rava/",
+   "https://clearcals.com/recipes/idli/"
+  ],
+  "portions": [
+   {
+    "name": "1 idli (small)",
+    "grams": 31,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/idli/"
+   },
+   {
+    "name": "1 idli (medium)",
+    "grams": 38,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2708346/nutrients"
+   },
+   {
+    "name": "1 idli (large, hotel)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate (3 medium)",
+    "grams": 114,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Indian Nutrient Databank",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 137.5
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/idli/",
+    "kcal_per_100g": 198
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without chutney and sambar. Fibre is about 0.6 g too high in 100 g, because USDA has only the whole urad bean (18 g fibre), not the husked dal (12 g in the Indian food table IFCT 2017). Batter ground with less water gives a firmer idli with more calories (up to about 160 kcal)."
+ },
+ {
+  "id": "plain-dosa",
+  "name": "Plain dosa",
+  "malayalam": "ദോശ",
+  "other_names": [
+   "dosha",
+   "sada dosa",
+   "dosai"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Parboiled rice (idli rice)",
+    "fdc": 169758,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 100,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 100,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Rice flakes (poha/aval)",
+    "fdc": 169758,
+    "grams": 15,
+    "note": "no USDA rice flakes; parboiled rice, dry"
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 25,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 615,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 800,
+  "cooked_weight_basis": "Water: about 215 g soaked up, 400 g for grinding and thinning. The batter of 1063 g with oil loses about 25 % on the hot plate. Gives about 16 soft home dosas.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/dosa-recipe-dosa-batter-recipe/",
+   "https://www.indianhealthyrecipes.com/dosa-recipe-dosa-batter/"
+  ],
+  "portions": [
+   {
+    "name": "1 dosa (small)",
+    "grams": 35,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2708347/nutrients"
+   },
+   {
+    "name": "1 dosa (home, medium)",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 dosa (large)",
+    "grams": 80,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2708347/nutrients"
+   },
+   {
+    "name": "1 dosa (very large, restaurant)",
+    "grams": 155,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2708347/nutrients"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/plain-dosa",
+    "kcal_per_100g": 209
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/plain-dosa/",
+    "kcal_per_100g": 246
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Soft home dosa with about 1/3 teaspoon of oil each. A thin crisp dosa has lost more water and has more calories in 100 g. Without chutney and sambar. Fibre is about 0.8 g too high in 100 g, because USDA has only the whole urad bean (18 g fibre), not the husked dal (12 g in the Indian food table IFCT 2017)."
+ },
+ {
+  "id": "masala-dosa",
+  "name": "Masala dosa",
+  "malayalam": "മസാലദോശ",
+  "other_names": [
+   "masala dosha",
+   "dosa with potato"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Parboiled rice (idli rice)",
+    "fdc": 169758,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 100,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 100,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Rice flakes (poha/aval)",
+    "fdc": 169758,
+    "grams": 15,
+    "note": "no USDA rice flakes; parboiled rice, dry"
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 695,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 40,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Potato, boiled and peeled",
+    "fdc": 170440,
+    "grams": 400,
+    "note": "weight after boiling"
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Chana dal",
+    "fdc": 173756,
+    "grams": 5,
+    "note": "USDA chickpeas"
+   },
+   {
+    "name": "Ginger, fresh",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves",
+    "fdc": 169997,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1330,
+  "cooked_weight_basis": "16 dosas (800 g, see plain dosa) and 530 g potato filling; the filling loses about 115 g water, from the onions and the 80 g water added.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/masala-dosa-recipe-how-to-make-masala-dosa-recipe/",
+   "https://www.indianhealthyrecipes.com/masala-dosa-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 masala dosa (home)",
+    "grams": 85,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 masala dosa (medium)",
+    "grams": 150,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/masala-dosa"
+   },
+   {
+    "name": "1 masala dosa (large, restaurant)",
+    "grams": 267,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2709129/nutrients"
+   }
+  ],
+  "web": [
+   {
+    "site": "Indian Nutrient Databank",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 164.6
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/masala-dosa",
+    "kcal_per_100g": 147
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/masala-dosa/",
+    "kcal_per_100g": 263
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Home style with little oil. Restaurants use much more oil or butter. Without chutney and sambar. Fibre is about 0.5 g too high in 100 g, because USDA has only the whole urad bean (18 g fibre), not the husked dal (12 g in the Indian food table IFCT 2017). If hing (asafoetida) is added: the powder often contains wheat."
+ },
+ {
+  "id": "ghee-roast-dosa",
+  "name": "Ghee roast dosa",
+  "malayalam": "നെയ് റോസ്റ്റ്",
+  "other_names": [
+   "ney roast",
+   "ghee roast",
+   "nei roast"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Parboiled rice (idli rice)",
+    "fdc": 169758,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 100,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 100,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Rice flakes (poha/aval)",
+    "fdc": 169758,
+    "grams": 15,
+    "note": "no USDA rice flakes; parboiled rice, dry"
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 173412,
+    "grams": 95,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 615,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 820,
+  "cooked_weight_basis": "The batter of 1038 g loses about 30 %, because the dosa is roasted crisp (725 g), and takes up 95 g ghee: about 1 1/2 teaspoons for each of 14 dosas.",
+  "recipe_sources": [
+   "https://hebbarskitchen.com/ghee-roast-dosa-recipe-dosa-ghee-roast/",
+   "https://www.vegrecipesofindia.com/dosa-recipe-dosa-batter-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 ghee roast (home)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ghee roast (medium)",
+    "grams": 90,
+    "basis": "web",
+    "source": "https://www.kimecopak.ca/blogs/cuisine/dosa-calories-how-many-calories-in-dosa"
+   },
+   {
+    "name": "1 ghee roast (large, restaurant)",
+    "grams": 150,
+    "basis": "web",
+    "source": "https://www.snapcalorie.com/nutrition/ghee_roast_dosa_nutrition.html"
+   }
+  ],
+  "web": [
+   {
+    "site": "KimEcopak (middle of 200-280 kcal for 90 g)",
+    "url": "https://www.kimecopak.ca/blogs/cuisine/dosa-calories-how-many-calories-in-dosa",
+    "kcal_per_100g": 267
+   },
+   {
+    "site": "SnapCalorie",
+    "url": "https://www.snapcalorie.com/nutrition/ghee_roast_dosa_nutrition.html",
+    "kcal_per_100g": 167
+   }
+  ],
+  "confidence": "low",
+  "notes": "The ghee decides the calories and nobody measures it: 1 teaspoon (4.5 g) more or less is 40 kcal. SnapCalorie is lower than most values for plain dosa, so it seems too low. Without chutney and sambar. Fibre is about 0.8 g too high in 100 g, because USDA has only the whole urad bean (18 g fibre), not the husked dal (12 g in the Indian food table IFCT 2017)."
+ },
+ {
+  "id": "neer-dosa",
+  "name": "Neer dosa",
+  "malayalam": "നീർ ദോശ",
+  "other_names": [
+   "neer dose",
+   "water dosa"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 200,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 5,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 550,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 560,
+  "cooked_weight_basis": "Water: about 70 g soaked up, 480 g for the very thin batter of 784 g, which loses about 29 % on the plate. Gives about 14-16 dosas.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/neer-dosa-recipe/",
+   "https://hebbarskitchen.com/neer-dosa-recipe-neer-dose-neerdose/"
+  ],
+  "portions": [
+   {
+    "name": "1 neer dosa (medium)",
+    "grams": 41,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/neer-dosa/"
+   },
+   {
+    "name": "1 neer dosa (large)",
+    "grams": 65,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate (4 medium)",
+    "grams": 164,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/neer-dosa",
+    "kcal_per_100g": 122
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/neer-dosa/",
+    "kcal_per_100g": 208
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Some homes leave out the coconut, others use double: about 15 kcal less or more in 100 g."
+ },
+ {
+  "id": "uthappam",
+  "name": "Uthappam",
+  "malayalam": "ഊത്തപ്പം",
+  "other_names": [
+   "uttapam",
+   "oothappam",
+   "onion uthappam"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Parboiled rice (idli rice)",
+    "fdc": 169758,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 100,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 100,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Rice flakes (poha/aval)",
+    "fdc": 169758,
+    "grams": 15,
+    "note": "no USDA rice flakes; parboiled rice, dry"
+   },
+   {
+    "name": "Fenugreek seeds",
+    "fdc": 171324,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 30,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves",
+    "fdc": 169997,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 540,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 995,
+  "cooked_weight_basis": "Water: about 215 g soaked up, 325 g for grinding. Batter, vegetables and oil (1243 g) lose about 20 % on the plate. Gives about 9 pieces.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/uttapam-recipe/",
+   "https://www.indianhealthyrecipes.com/uttapam-recipe-uthappam/"
+  ],
+  "portions": [
+   {
+    "name": "1 uthappam (small)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 uthappam (medium)",
+    "grams": 88,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/uttapam"
+   },
+   {
+    "name": "1 uthappam (large, restaurant)",
+    "grams": 150,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/uttapam",
+    "kcal_per_100g": 182
+   }
+  ],
+  "confidence": "medium",
+  "notes": "With onion and tomato. The Indian Nutrient Databank gives 462 kcal with 45 g fat, which counts far too much oil, so it is not used as a check. Without chutney and sambar. Fibre is about 0.6 g too high in 100 g, because USDA has only the whole urad bean (18 g fibre), not the husked dal (12 g in the Indian food table IFCT 2017)."
+ },
+ {
+  "id": "rava-upma",
+  "name": "Rava upma",
+  "malayalam": "ഉപ്പുമാവ്",
+  "other_names": [
+   "uppumavu",
+   "suji upma",
+   "semolina upma"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "tree-nut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Rava (semolina)",
+    "fdc": 168933,
+    "grams": 180,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 25,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Chana dal",
+    "fdc": 173756,
+    "grams": 5,
+    "note": "USDA chickpeas"
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 4,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Ginger, fresh",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 650,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 820,
+  "cooked_weight_basis": "Rava holds about 3 1/2 times its weight in water; the total of 946 g loses about 13 % while cooking.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/upma-recipe-how-to-make-upma/",
+   "https://clearcals.com/recipes/upma/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 18,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 105,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 170,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2709128/nutrients"
+   },
+   {
+    "name": "1 plate",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Indian Nutrient Databank",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 147.9
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/upma/",
+    "kcal_per_100g": 112
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without vegetables, sugar or banana. If hing (asafoetida) is added: the powder often contains wheat."
+ },
+ {
+  "id": "ven-pongal",
+  "name": "Ven pongal",
+  "malayalam": "വെൺ പൊങ്കൽ",
+  "other_names": [
+   "khara pongal",
+   "ghee pongal",
+   "pongal"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 150,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Moong dal, husked",
+    "fdc": 174256,
+    "grams": 75,
+    "note": "USDA mung beans are whole, so fibre is a little too high"
+   },
+   {
+    "name": "Ghee",
+    "fdc": 173412,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 2.5,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Ginger, fresh",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 730,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 900,
+  "cooked_weight_basis": "Rice and dal are cooked soft with 3 1/4 times their weight in water; the total of 1022 g loses about 12 %.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/ven-pongal-recipe-khara-pongal-recipe/",
+   "https://clearcals.com/recipes/ari-parippu-pongal/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 18,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 70,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate",
+    "grams": 220,
+    "basis": "estimate",
+    "source": "https://www.arise-app.com/dish/Ven-Pongal"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/ari-parippu-pongal/",
+    "kcal_per_100g": 143
+   },
+   {
+    "site": "SnapCalorie",
+    "url": "https://www.snapcalorie.com/nutrition/ven_pongal_nutrition.html",
+    "kcal_per_100g": 175
+   },
+   {
+    "site": "Arise",
+    "url": "https://www.arise-app.com/dish/Ven-Pongal",
+    "kcal_per_100g": 236
+   }
+  ],
+  "confidence": "low",
+  "notes": "Water and ghee differ very much between recipes and web pages. Hotels use much more ghee. Fibre is about 0.6 g too high in 100 g (USDA has only whole mung beans). If hing (asafoetida) is added: the powder often contains wheat."
+ },
+ {
+  "id": "medu-vada",
+  "name": "Medu vada (uzhunnu vada)",
+  "malayalam": "ഉഴുന്നുവട",
+  "other_names": [
+   "uzhunnu vada",
+   "ulundu vadai",
+   "urad dal vada",
+   "garelu"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 200,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Ginger, fresh",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3.5,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 50,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 260,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 442,
+  "cooked_weight_basis": "Water: about 220 g soaked up by the dal, 40 g for grinding. The batter of 522 g loses about 25 % water in the hot oil and takes up about 50 g oil (10 %).",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/garelu-medhu-vadai-recipe/",
+   "https://www.vegrecipesofindia.com/medu-vada-recipe-medu-vada/"
+  ],
+  "portions": [
+   {
+    "name": "1 vada (small)",
+    "grams": 30,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2709130/nutrients"
+   },
+   {
+    "name": "1 vada (medium)",
+    "grams": 50,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/vada/"
+   },
+   {
+    "name": "1 vada (large)",
+    "grams": 70,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/medu-vada"
+   },
+   {
+    "name": "1 plate (2 medium)",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/medu-vada",
+    "kcal_per_100g": 271
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/vada/",
+    "kcal_per_100g": 270
+   },
+   {
+    "site": "Foodnutrify",
+    "url": "https://foodnutrify.com/tools/medu-vada-nutrition-calculator/",
+    "kcal_per_100g": 280
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Oil that is not hot enough is taken up much more. With coconut oil the saturated fat is much higher. Without chutney and sambar. Fibre is about 2.9 g too high in 100 g, because USDA has only the whole urad bean (18 g fibre), not the husked dal (12 g in the Indian food table IFCT 2017). Lentils would fit the fibre better, but would give too little potassium, so they are not used."
+ },
+ {
+  "id": "matta-rice-cooked",
+  "name": "Kerala matta rice, cooked",
+  "malayalam": "മട്ട അരി ചോറ്",
+  "other_names": [
+   "rosematta rice",
+   "Palakkadan matta",
+   "kuthari choru",
+   "red rice"
+  ],
+  "region": "kerala",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Matta rice, cooked and drained (part 1)",
+    "fdc": 169759,
+    "grams": 500,
+    "note": "no USDA matta rice; it is parboiled and keeps part of its bran, so half white parboiled rice ..."
+   },
+   {
+    "name": "Matta rice, cooked and drained (part 2)",
+    "fdc": 168875,
+    "grams": 500,
+    "note": "... and half brown rice"
+   }
+  ],
+  "cooked_weight_g": 1000,
+  "cooked_weight_basis": "The ingredients are already cooked rice, so nothing changes. The drained water is left out.",
+  "recipe_sources": [
+   "https://www.onmanorama.com/food/features/2023/03/16/how-to-cook-matta-rice-perfectly.html"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (serving spoon)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 105,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 170,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small plate",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate of rice",
+    "grams": 300,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large plate (meals)",
+    "grams": 400,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/matta-rice",
+    "kcal_per_100g": 84
+   }
+  ],
+  "confidence": "low",
+  "notes": "There is no laboratory value for matta rice in USDA. FatSecret gives 84 kcal, much less than any USDA cooked rice (about 112-130 kcal). Matta cooked in much water and drained may really be a little lower than our value. Cooked without salt."
+ },
+ {
+  "id": "kerala-white-rice-cooked",
+  "name": "Kerala white rice, cooked (boiled rice)",
+  "malayalam": "വെള്ള ചോറ്",
+  "other_names": [
+   "puzhukkalari choru",
+   "parboiled rice",
+   "ponni rice",
+   "steamed rice"
+  ],
+  "region": "kerala",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (serving spoon)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 158,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/169759/nutrients"
+   },
+   {
+    "name": "1 small plate",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate of rice",
+    "grams": 300,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large plate (meals)",
+    "grams": 400,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "White parboiled rice, the usual white rice for meals in Kerala. USDA measured American long-grain rice, not a Kerala variety, therefore medium. Rice drained very wet has fewer calories in 100 g. Raw rice (pachari) cooked is about the same: 130 kcal. Cooked without salt.",
+  "fdc": 169759
+ },
+ {
+  "id": "ghee-rice",
+  "name": "Ghee rice (neychoru)",
+  "malayalam": "നെയ്ച്ചോറ്",
+  "other_names": [
+   "neychoru",
+   "nei choru",
+   "ney choru"
+  ],
+  "region": "kerala",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw rice (pachari)",
+    "fdc": 169756,
+    "grams": 300,
+    "note": "Indian raw rice; nearest USDA long-grain white rice"
+   },
+   {
+    "name": "Ghee",
+    "fdc": 173412,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Raisins",
+    "fdc": 168165,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Ginger, fresh",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cinnamon",
+    "fdc": 171320,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cloves",
+    "fdc": 171321,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 650,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 980,
+  "cooked_weight_basis": "Rice cooks to about 2.8 times its raw weight (840 g); ghee, nuts, raisins and the fried onions add about 140 g.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/nei-choru-recipe-ney-choru/",
+   "https://thasneen.com/cooking/easyrecipe-print/1303-0"
+  ],
+  "portions": [
+   {
+    "name": "1 ladle (serving spoon)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 105,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 165,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate",
+    "grams": 300,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large plate (restaurant)",
+    "grams": 400,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/ghee-rice",
+    "kcal_per_100g": 150
+   },
+   {
+    "site": "FatSecret",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/ghee-rice",
+    "kcal_per_100g": 150
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Home recipes with fried onions, cashews and raisins. Both web pages count only 3 g fat in 100 g, less than the ghee in the recipes. Kaima (jeerakasala) rice is calculated as ordinary white rice. Without curry."
+ },
+ {
+  "id": "rice-kanji",
+  "name": "Rice kanji (matta rice gruel)",
+  "malayalam": "കഞ്ഞി",
+  "other_names": [
+   "kanji",
+   "rice gruel",
+   "rice porridge",
+   "congee"
+  ],
+  "region": "kerala",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Matta rice, raw (part 1)",
+    "fdc": 169758,
+    "grams": 50,
+    "note": "no USDA matta rice; it is parboiled and keeps part of its bran, so half white parboiled rice ..."
+   },
+   {
+    "name": "Matta rice, raw (part 2)",
+    "fdc": 168876,
+    "grams": 50,
+    "note": "... and half parboiled brown rice)"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 800,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 800,
+  "cooked_weight_basis": "100 g rice cooked with 8 times its weight in water; about 12 % boils away. The water is part of the dish.",
+  "recipe_sources": [
+   "https://www.archanaskitchen.com/recipe/kanji-payar-recipe",
+   "https://www.essenceoflife-food.com/2018/06/how-to-make-kerala-kanji-traditional.html"
+  ],
+  "portions": [
+   {
+    "name": "1 ladle",
+    "grams": 80,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 bowl",
+    "grams": 300,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large bowl",
+    "grams": 450,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "USDA FNDDS (congee, white rice)",
+    "url": "https://fdc.nal.usda.gov/food-details/2708418/nutrients",
+    "kcal_per_100g": 39
+   }
+  ],
+  "confidence": "low",
+  "notes": "With the water. How thick it is decides the calories: recipes go from 4 to 13 times as much water as rice. Matta rice is not in USDA (half white, half brown parboiled rice used). Without payar, coconut or ghee. Leave the salt out of the count if you cook without it."
+ },
+ {
+  "id": "ela-ada",
+  "name": "Ela ada",
+  "malayalam": "ഇലയട",
+  "other_names": [
+   "ila ada",
+   "elayappam",
+   "ilayappam",
+   "rice pancake in banana leaf"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 140,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 120,
+    "note": "no USDA jaggery; brown sugar. Real jaggery has more iron and minerals"
+   },
+   {
+    "name": "Ghee",
+    "fdc": 173412,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 250,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 570,
+  "cooked_weight_basis": "The dough takes up the water; making the filling and steaming lose about 5 %. Banana leaf not counted. Gives about 7-8 pieces.",
+  "recipe_sources": [
+   "https://www.cooking4allseasons.com/ela-ada-recipe-easy-elayappam/",
+   "https://www.tarladalal.com/ela-ada-recipe-sweet-rice-pancake-42242r"
+  ],
+  "portions": [
+   {
+    "name": "1 ada (small)",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ada (medium)",
+    "grams": 75,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ada (large)",
+    "grams": 110,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret",
+    "url": "https://mobile.fatsecret.co.in/calories-nutrition/generic/ela-ada",
+    "kcal_per_100g": 215
+   }
+  ],
+  "confidence": "low",
+  "notes": "Jaggery is calculated as brown sugar, so iron and minerals are probably too low. Low, because a main ingredient (jaggery) is replaced and the amount of filling differs much."
+ },
+ {
+  "id": "kozhukatta",
+  "name": "Kozhukatta (coconut and jaggery)",
+  "malayalam": "കൊഴുക്കട്ട",
+  "other_names": [
+   "kozhukkattai",
+   "kolukattai",
+   "steamed rice dumpling",
+   "modakam"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Coconut, fresh, grated",
+    "fdc": 170169,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 130,
+    "note": "no USDA jaggery; brown sugar. Real jaggery has more iron and minerals"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 290,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 720,
+  "cooked_weight_basis": "The dough takes up the water; making the filling and steaming lose about 2 %. Gives about 15-18 pieces.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kozhukattai-recipe/",
+   "https://www.recipesaresimple.com/recipe/sweet-coconut-rice-dumplings-kozhukatta/"
+  ],
+  "portions": [
+   {
+    "name": "1 kozhukatta (small)",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 kozhukatta (medium)",
+    "grams": 45,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 kozhukatta (large)",
+    "grams": 70,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret (modak)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/modak",
+    "kcal_per_100g": 255
+   },
+   {
+    "site": "Clearcals (modak)",
+    "url": "https://clearcals.com/recipes/modak/",
+    "kcal_per_100g": 314
+   }
+  ],
+  "confidence": "low",
+  "notes": "Jaggery is calculated as brown sugar, so iron and minerals are probably too low. Sweet kind; the plain salted kind without jaggery has fewer calories. The check is for modak, the same kind of dumpling."
+ },
+ {
+  "id": "kerala-porotta",
+  "name": "Kerala porotta",
+  "malayalam": "പൊറോട്ട",
+  "other_names": [
+   "parotta",
+   "Malabar paratha",
+   "barotta"
+  ],
+  "region": "kerala",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "ingredients": [
+   {
+    "name": "Maida (white wheat flour)",
+    "fdc": 169761,
+    "grams": 500,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 110,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 270,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 770,
+  "cooked_weight_basis": "The dough with oil (896 g) loses about 14 % water on the hot plate. Oil that stays on the plate and in the bowl is not counted.",
+  "recipe_sources": [
+   "https://www.vegrecipesofindia.com/kerala-paratha-kerala-parotta/",
+   "https://www.whiskaffair.com/kerala-parotta-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 porotta (small)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 porotta (medium)",
+    "grams": 80,
+    "basis": "web",
+    "source": "https://www.hyperpure.com/in/id-fresh-malabar-parota-80-gm-pc-pack-of-5-frozen"
+   },
+   {
+    "name": "1 porotta (large, hotel)",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate (2 medium)",
+    "grams": 160,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (iD Malabar parota, cooked with ghee)",
+    "url": "https://clearcals.com/recipes/id-malabar-parota/",
+    "kcal_per_100g": 344
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/parotta",
+    "kcal_per_100g": 412
+   }
+  ],
+  "confidence": "medium",
+  "notes": "The oil differs much between shops. Many shops add egg and milk to the dough: ask, if you are allergic or vegetarian. Palm oil or vanaspati instead of sunflower oil means much more saturated fat."
+ },
+ {
+  "id": "lemon-rice",
+  "name": "Lemon rice",
+  "malayalam": "നാരങ്ങാച്ചോറ്",
+  "other_names": [
+   "naranga choru",
+   "chitranna",
+   "elumichai sadam"
+  ],
+  "region": "india",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [
+   "peanut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Cooked white rice",
+    "fdc": 169757,
+    "grams": 900,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 30,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Peanuts, roasted",
+    "fdc": 173806,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Chana dal",
+    "fdc": 173756,
+    "grams": 7,
+    "note": "USDA chickpeas"
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 5,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Ginger, fresh",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1030,
+  "cooked_weight_basis": "300 g raw rice gives about 900 g cooked rice. Mixing and tempering lose about 2 % water.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/lemon-rice-recipe/",
+   "https://clearcals.com/recipes/lemon-rice/"
+  ],
+  "portions": [
+   {
+    "name": "1 ladle (serving spoon)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 105,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 170,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/lemon-rice"
+   },
+   {
+    "name": "1 plate",
+    "grams": 300,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Indian Nutrient Databank",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 176.3
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/lemon-rice/",
+    "kcal_per_100g": 119
+   }
+  ],
+  "confidence": "medium",
+  "notes": "With peanuts; some use cashews. If hing (asafoetida) is added: the powder often contains wheat."
+ },
+ {
+  "id": "curd-rice",
+  "name": "Curd rice",
+  "malayalam": "തൈര് സാദം",
+  "other_names": [
+   "thayir sadam",
+   "thairu choru",
+   "daddojanam"
+  ],
+  "region": "india",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Cooked white rice",
+    "fdc": 169757,
+    "grams": 360,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk)",
+    "fdc": 171284,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 8,
+    "note": "any neutral oil"
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Urad dal, husked",
+    "fdc": 174259,
+    "grams": 3,
+    "note": "USDA mungo beans are the same bean but whole, so fibre is a little too high"
+   },
+   {
+    "name": "Ginger, fresh",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "USDA has no curry leaves: coriander leaves used"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 680,
+  "cooked_weight_basis": "Everything is only mixed; about 1 % is lost while tempering.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/curd-rice-recipe/",
+   "https://clearcals.com/recipes/curd-rice/"
+  ],
+  "portions": [
+   {
+    "name": "1 ladle",
+    "grams": 75,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium cup",
+    "grams": 200,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/curd-rice/"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate",
+    "grams": 300,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/curd-rice/",
+    "kcal_per_100g": 86
+   },
+   {
+    "site": "Indian Nutrient Databank",
+    "url": "https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-",
+    "kcal_per_100g": 195.7
+   }
+  ],
+  "confidence": "low",
+  "notes": "Web pages differ very much (86 to 196 kcal), because some use a little and some a lot of curd, milk or water. Ours is about equal parts of rice and whole-milk curd. If hing (asafoetida) is added: the powder often contains wheat."
+ }
+]

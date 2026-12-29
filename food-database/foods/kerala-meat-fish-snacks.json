@@ -1,0 +1,4016 @@
+[
+ {
+  "id": "meen-curry-kudampuli",
+  "name": "Kerala red fish curry with kudampuli",
+  "malayalam": "കുടംപുളിയിട്ട മീൻ കറി",
+  "other_names": [
+   "meen mulakittathu",
+   "meen vevichathu",
+   "kottayam fish curry"
+  ],
+  "region": "kerala",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish",
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Neymeen (seer fish), raw, without bones",
+    "fdc": 175122,
+    "grams": 400,
+    "note": "king mackerel, a near relative of seer fish"
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Kudampuli",
+    "fdc": 167763,
+    "grams": 5,
+    "note": "no kudampuli at USDA: tamarind instead; only the part that goes into the gravy"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 34,
+    "note": ""
+   },
+   {
+    "name": "Kashmiri chilli powder",
+    "fdc": 171329,
+    "grams": 13,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Fenugreek seed",
+    "fdc": 171324,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Mustard seed",
+    "fdc": 170929,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 350,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 790,
+  "cooked_weight_basis": "Together 912 g. Simmered open about 15 minutes; about 13 % of the weight boils off.",
+  "recipe_sources": [
+   "https://gulfnews.com/food/guide-cooking/traditional-kerala-recipe-for-meen-vevichathu-or-red-fish-curry-1.1631788381568",
+   "https://www.cookingandme.com/kerala-red-fish-curry-recipe-meen-curry"
+  ],
+  "portions": [
+   {
+    "name": "1 piece of fish with gravy",
+    "grams": 90,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (60 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (fish curry)",
+    "url": "https://clearcals.com/recipes/fish-curry/",
+    "kcal_per_100g": 119.9
+   },
+   {
+    "site": "SnapCalorie (Malabar fish curry)",
+    "url": "https://www.snapcalorie.com/recipes/malabar_fish_curry.html",
+    "kcal_per_100g": 120.5
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight is fish and gravy, without bones. Calculated with seer fish. With sardine or mackerel, which are oily, it has more fat and calories. No coconut in the gravy, only coconut oil. Often made with a pinch of hing (asafoetida), and hing powder often contains wheat."
+ },
+ {
+  "id": "meen-moilee",
+  "name": "Meen moilee (fish in coconut milk)",
+  "malayalam": "മീൻ മോളി",
+  "other_names": [
+   "fish molee",
+   "fish moilee",
+   "meen molly"
+  ],
+  "region": "kerala",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Neymeen (seer fish), raw, without bones",
+    "fdc": 175122,
+    "grams": 450,
+    "note": "king mackerel, a near relative of seer fish"
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 220,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk, thick",
+    "fdc": 170172,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk in the thin second milk",
+    "fdc": 170172,
+    "grams": 120,
+    "note": "thin milk = this and the water below, 1 : 2"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 240,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 35,
+    "note": "with the oil taken up when the fish is fried lightly"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Vinegar",
+    "fdc": 172237,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1130,
+  "cooked_weight_basis": "Together 1332 g. Simmered about 15 minutes; about 15 % boils off.",
+  "recipe_sources": [
+   "https://www.cookingandme.com/kerala-fish-stew-meen-molee-recipe/",
+   "https://onmanorama.com/food/recipe/2021/05/11/kerala-fish-molee-recipe.html",
+   "https://www.keralatourism.org/kerala-food/fish-moilee/98/"
+  ],
+  "portions": [
+   {
+    "name": "1 piece of fish with gravy",
+    "grams": 110,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (60 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Weight is fish and gravy, without bones. How thick the coconut milk is decides the fat. Some cooks add a little wheat flour or corn flour to the gravy. No page with a real weight was found to check the calories, so confidence is low."
+ },
+ {
+  "id": "mathi-fry",
+  "name": "Fried sardine (mathi varuthathu)",
+  "malayalam": "മത്തി വറുത്തത്",
+  "other_names": [
+   "mathi fry",
+   "chaala fry",
+   "sardine fry"
+  ],
+  "region": "kerala",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Sardine, raw, without head and bones (500 g cleaned fish)",
+    "fdc": 175116,
+    "grams": 325,
+    "note": "no raw sardine at USDA: Atlantic herring, same family"
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Vinegar",
+    "fdc": 172237,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": "about 5 g goes in the marinade; a part stays on the bones and in the pan"
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 24,
+    "note": "about 7 % of the weight"
+   }
+  ],
+  "cooked_weight_g": 285,
+  "cooked_weight_basis": "Fish loses about 25 % water in the pan, the coating dries. 245 g fish, 24 g oil, 16 g coating.",
+  "recipe_sources": [
+   "https://recipesaresimple.com/recipe/kerala-sardine-fry/",
+   "https://www.pachakam.com/recipes/varutha-matthi"
+  ],
+  "portions": [
+   {
+    "name": "1 sardine, small (without bones)",
+    "grams": 20,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sardine, medium (without bones)",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 sardine, large (without bones)",
+    "grams": 40,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 serving (3 medium)",
+    "grams": 90,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (fish fry)",
+    "url": "https://clearcals.com/recipes/meen-varuval/",
+    "kcal_per_100g": 224.3
+   }
+  ],
+  "confidence": "low",
+  "notes": "Weight without bones. Raw sardine is not in the USDA data, so herring was used. The fat of sardines changes a lot with the season. If the soft bones are eaten there is much more calcium than shown. Only the salt that is eaten is counted."
+ },
+ {
+  "id": "ayala-fry",
+  "name": "Fried mackerel (ayala varuthathu)",
+  "malayalam": "അയല വറുത്തത്",
+  "other_names": [
+   "ayala fry",
+   "ayila fry",
+   "mackerel fry",
+   "bangda fry"
+  ],
+  "region": "kerala",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Mackerel, raw, without head and bones (500 g cleaned fish)",
+    "fdc": 173672,
+    "grams": 340,
+    "note": "Pacific mackerel, near relative of the Indian mackerel"
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": "about 6 g goes in the marinade; a part stays on the bones and in the pan"
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 24,
+    "note": "about 6 % of the weight"
+   }
+  ],
+  "cooked_weight_g": 298,
+  "cooked_weight_basis": "Fish loses about 25 % water in the pan, the coating dries. 255 g fish, 24 g oil, 19 g coating.",
+  "recipe_sources": [
+   "https://niyasworld.blogspot.com/2012/03/mackerel-ayala-fry-kerala-style-fish.html",
+   "https://thasneen.com/cooking/easyrecipe-print/33254-0/"
+  ],
+  "portions": [
+   {
+    "name": "1 mackerel, small (without bones)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 mackerel, medium (without bones)",
+    "grams": 85,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 mackerel, large (without bones)",
+    "grams": 120,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (fish fry)",
+    "url": "https://clearcals.com/recipes/meen-varuval/",
+    "kcal_per_100g": 224.3
+   },
+   {
+    "site": "SnapCalorie (mackerel fry)",
+    "url": "https://www.snapcalorie.com/nutrition/mackerel_fry_nutrition.html",
+    "kcal_per_100g": 166.7
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight without bones. Indian mackerel can be leaner than the Pacific mackerel used here. Some recipes add gram flour to the coating. Only the salt that is eaten is counted."
+ },
+ {
+  "id": "karimeen-pollichathu",
+  "name": "Karimeen pollichathu (pearl spot in banana leaf)",
+  "malayalam": "കരിമീൻ പൊള്ളിച്ചത്",
+  "other_names": [
+   "pearl spot pollichathu",
+   "meen pollichathu"
+  ],
+  "region": "kerala",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Karimeen (pearl spot), raw, without bones (2 fish)",
+    "fdc": 175176,
+    "grams": 240,
+    "note": "no pearl spot at USDA: tilapia, same family"
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 11,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 40,
+    "note": "what stays in the fish and the masala"
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 400,
+  "cooked_weight_basis": "Together 561 g. Fish loses about 20 %, onion and tomato about half their weight when cooked to a thick masala.",
+  "recipe_sources": [
+   "https://nishkitchen.com/meen-pollichathu-fish-cooked-in-banana-leaf",
+   "https://gulfnews.com/food/guide-cooking/guide-to-making-the-classic-kerala-karimeen-pollichathu-or-pearl-spot-fish-cooked-in-banana-leaves-at-home-1.1627894390948"
+  ],
+  "portions": [
+   {
+    "name": "1 small fish with masala (without bones)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium fish with masala (without bones)",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large fish with masala (without bones)",
+    "grams": 270,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Weight is fish and masala, without bones and leaf. Pearl spot is not in the USDA data, so tilapia was used. No web page with a weight was found to check against. Some cooks add coconut milk, which gives more fat."
+ },
+ {
+  "id": "chemmeen-roast",
+  "name": "Kerala prawn roast (chemmeen roast)",
+  "malayalam": "ചെമ്മീൻ റോസ്റ്റ്",
+  "other_names": [
+   "prawn roast",
+   "chemmeen ularthiyathu",
+   "konju roast"
+  ],
+  "region": "kerala",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "shellfish",
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Prawns, raw, shelled and cleaned",
+    "fdc": 175179,
+    "grams": 500,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 45,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Coconut, pieces or grated",
+    "fdc": 170169,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Fennel seed",
+    "fdc": 171323,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Mustard seed",
+    "fdc": 170929,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Vinegar",
+    "fdc": 172237,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 60,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 640,
+  "cooked_weight_basis": "Together 960 g. Prawns shrink to about 400 g, the onion masala is cooked nearly dry.",
+  "recipe_sources": [
+   "https://myfoodstory.com/kerala-prawn-roast/",
+   "https://www.cookingandme.com/kerala-style-chemmeen-prawn-roast-spicy/"
+  ],
+  "portions": [
+   {
+    "name": "1 medium prawn with masala",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml), loosely filled",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 190,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Fatsecret (prawn roast)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/prawn-roast",
+    "kcal_per_100g": 127
+   },
+   {
+    "site": "Karavalli restaurant menu (Malabar prawn roast, 250 g)",
+    "url": "https://www.seleqtionshotels.com/content/dam/gateway/hotels/Residency-Road,Bangalore/documents/karavalli-menu-new.pdf",
+    "kcal_per_100g": 166.0
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight without shells. The USDA value for prawns has no vitamins, so they are unknown here. Fibre is unknown for the same reason; prawns have none, so it is only the little from the onion."
+ },
+ {
+  "id": "koonthal-roast",
+  "name": "Squid roast (koonthal roast)",
+  "malayalam": "കൂന്തൾ റോസ്റ്റ്",
+  "other_names": [
+   "kanava roast",
+   "calamari roast",
+   "koonthal ularthiyathu"
+  ],
+  "region": "kerala",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "shellfish",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Squid, raw, cleaned",
+    "fdc": 174223,
+    "grams": 500,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 130,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 45,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 2,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 590,
+  "cooked_weight_basis": "Together 890 g, no water added. Squid shrinks to about 350 g; cooked until the masala is dry.",
+  "recipe_sources": [
+   "https://onmanorama.com/food/recipe/2019/10/13/koonthal-roast-squid-fry-south-indian-recipe.html",
+   "https://www.pachakam.com/recipes/special-koonthal-roast"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml), loosely filled",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 190,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Karavalli restaurant menu (squid with shallots and kudampuli, 250 g)",
+    "url": "https://www.seleqtionshotels.com/content/dam/gateway/hotels/Residency-Road,Bangalore/documents/karavalli-menu-new.pdf",
+    "kcal_per_100g": 215.2
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Squid is a mollusc; it is listed under shellfish. The oil varies much from home to home."
+ },
+ {
+  "id": "beef-ularthiyathu",
+  "name": "Kerala beef fry (ularthiyathu)",
+  "malayalam": "ബീഫ് ഉലർത്തിയത്",
+  "other_names": [
+   "beef fry",
+   "erachi ularthiyathu",
+   "beef roast"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Beef, raw, lean, without bones",
+    "fdc": 171758,
+    "grams": 500,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Coconut pieces (thenga kothu)",
+    "fdc": 170169,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Fennel seed",
+    "fdc": 171323,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 3,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Mustard seed",
+    "fdc": 170929,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Vinegar",
+    "fdc": 172237,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 520,
+  "cooked_weight_basis": "Together 863 g, no water added. Beef shrinks to about 310 g and its juice dries up; onions to about 90 g.",
+  "recipe_sources": [
+   "https://www.keralatourism.org/kerala-food/beef-ularthiyathu/38",
+   "https://oventales.com/beef-fry/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml), loosely filled",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 190,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate, side dish",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Karavalli restaurant menu (tenderloin roast, 240 g)",
+    "url": "https://www.seleqtionshotels.com/content/dam/gateway/hotels/Residency-Road,Bangalore/documents/karavalli-menu-new.pdf",
+    "kcal_per_100g": 242.5
+   },
+   {
+    "site": "Arise (beef fry, Kerala style, 100 g)",
+    "url": "https://www.arise-app.com/dish/Kerala-Style-Meal-Platter",
+    "kcal_per_100g": 350
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight without bones. Lean beef was used; fatty beef gives more. The coconut pieces and the oil bring most of the fat. In Kerala it is often buffalo, which is lean too."
+ },
+ {
+  "id": "kerala-beef-curry",
+  "name": "Kerala beef curry",
+  "malayalam": "നാടൻ ബീഫ് കറി",
+  "other_names": [
+   "nadan beef curry"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Beef, raw, lean, without bones",
+    "fdc": 171758,
+    "grams": 1000,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Fennel seed",
+    "fdc": 171323,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 4,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 5,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Coriander leaves",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 300,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1500,
+  "cooked_weight_basis": "Together 1957 g. Meat juice stays in the gravy; about 23 % boils off until the gravy is thick.",
+  "recipe_sources": [
+   "https://pachakam.com/recipes/kerala-nadan-beef-curry",
+   "https://www.recipesaresimple.com/recipe/authentic-nadan-beef-curry/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (60 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "SnapCalorie (beef curry)",
+    "url": "https://www.snapcalorie.com/nutrition/beef_curry_nutrition.html",
+    "kcal_per_100g": 112
+   },
+   {
+    "site": "SnapCalorie (Kerala beef)",
+    "url": "https://www.snapcalorie.com/recipes/kerala_beef.html",
+    "kcal_per_100g": 135.7
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight is meat and gravy, without bones. Lean beef was used; fatty beef gives more. The version with roasted coconut has more fat."
+ },
+ {
+  "id": "nadan-chicken-curry",
+  "name": "Nadan chicken curry",
+  "malayalam": "നാടൻ കോഴിക്കറി",
+  "other_names": [
+   "nadan kozhi curry",
+   "kerala chicken curry"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Chicken, raw, without skin and bones (1 kg with bones)",
+    "fdc": 171052,
+    "grams": 650,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 230,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Coconut pieces (thenga kothu)",
+    "fdc": 170169,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 45,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Kashmiri chilli powder",
+    "fdc": 171329,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Fennel seed",
+    "fdc": 171323,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 4,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Mustard seed",
+    "fdc": 170929,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 5,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 11,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 400,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1270,
+  "cooked_weight_basis": "Together 1606 g. Simmered about 30 minutes; about 21 % boils off.",
+  "recipe_sources": [
+   "https://myfoodstory.com/nadan-chicken-curry/",
+   "https://mariasmenu.com/kerala-recipes/nadan-chicken-curry"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (60 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (chicken curry)",
+    "url": "https://clearcals.com/recipes/chicken-curry/",
+    "kcal_per_100g": 131.9
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight is meat and gravy, without bones. Without chicken skin. This is the version without coconut milk; with coconut milk it has more fat."
+ },
+ {
+  "id": "kerala-chicken-roast",
+  "name": "Kerala chicken roast",
+  "malayalam": "ചിക്കൻ റോസ്റ്റ്",
+  "other_names": [
+   "nadan chicken roast",
+   "kozhi roast"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Chicken, raw, without skin and bones (1 kg with bones)",
+    "fdc": 171052,
+    "grams": 650,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 380,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 180,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 70,
+    "note": "with the oil taken up when the chicken is fried"
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 8,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 11,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 880,
+  "cooked_weight_basis": "Together 1383 g, no water added. Chicken shrinks to about 480 g, onion and tomato to a thick masala of about 260 g.",
+  "recipe_sources": [
+   "https://nishkitchen.com/kerala-chicken-roast/",
+   "https://pachakam.com/recipes/chicken-roast-naadan-style"
+  ],
+  "portions": [
+   {
+    "name": "1 piece with masala (without bones)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml), loosely filled",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 190,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Weight is meat and masala, without bones and skin. How much oil the chicken takes up in frying varies. No page with a real weight for this dish was found to check the calories, so confidence is low."
+ },
+ {
+  "id": "kerala-chicken-stew",
+  "name": "Kerala chicken stew (ishtu)",
+  "malayalam": "ചിക്കൻ സ്റ്റ്യൂ",
+  "other_names": [
+   "chicken ishtu",
+   "kozhi ishtu"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Chicken, raw, without skin and bones (750 g with bones)",
+    "fdc": 171052,
+    "grams": 490,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Potato",
+    "fdc": 170026,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Carrot",
+    "fdc": 170393,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk, thick",
+    "fdc": 170172,
+    "grams": 240,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk in the thinner second milk",
+    "fdc": 170172,
+    "grams": 260,
+    "note": "thin milk = this and the water below"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 400,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 10,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1650,
+  "cooked_weight_basis": "Together 1882 g. Simmered covered, the thick milk is only warmed; about 12 % boils off.",
+  "recipe_sources": [
+   "https://mariasmenu.com/kerala-recipes/kerala-style-chicken-stew",
+   "https://onmanorama.com/food/recipe/2019/02/07/chicken-stew.html"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (60 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "SnapCalorie (Kerala style stew, vegetables only)",
+    "url": "https://www.snapcalorie.com/recipes/kerala_style_stew.html",
+    "kcal_per_100g": 79.6
+   }
+  ],
+  "confidence": "low",
+  "notes": "Weight is meat and gravy, without bones. Half of the calories come from the coconut milk, and its thickness differs from home to home. The web page is for a stew without chicken, so it is lower; no page for the chicken stew with a weight was found. Some recipes add cashew paste."
+ },
+ {
+  "id": "kerala-mutton-curry",
+  "name": "Kerala mutton curry",
+  "malayalam": "മട്ടൻ കറി",
+  "other_names": [
+   "nadan mutton curry",
+   "aattirachi curry"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Goat meat, raw, without bones (1 kg with bones)",
+    "fdc": 175303,
+    "grams": 680,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 380,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 42,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 5,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 5,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 11,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 250,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1230,
+  "cooked_weight_basis": "Together 1591 g. Pressure cooked, then the gravy is cooked down; about 23 % boils off.",
+  "recipe_sources": [
+   "https://gulfnews.com/food/guide-cooking/kerala-naadan-mutton-curry-1.1643294312223",
+   "https://www.keralatourism.org/kerala-food/varutharacha-mutton-curry/160/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (60 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (mutton curry)",
+    "url": "https://clearcals.com/recipes/mutton-curry/",
+    "kcal_per_100g": 97.4
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight is meat and gravy, without bones. Mutton in Kerala is usually goat. USDA goat meat is lean; pieces with visible fat give more. The version with roasted coconut (varutharacha) has more fat. USDA has no value for magnesium, vitamin B6 and some others in raw goat meat, so they are unknown."
+ },
+ {
+  "id": "kerala-duck-roast",
+  "name": "Kerala duck roast (tharavu roast)",
+  "malayalam": "താറാവ് റോസ്റ്റ്",
+  "other_names": [
+   "tharavu roast",
+   "kuttanadan duck roast"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Duck, raw, with skin, without bones (1 kg with bones)",
+    "fdc": 174468,
+    "grams": 620,
+    "note": "wild duck, because Kuttanad ducks are leaner than the fat US farm ducks"
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 4,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Vinegar",
+    "fdc": 172237,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk, thick",
+    "fdc": 170172,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 11,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 150,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 960,
+  "cooked_weight_basis": "Together 1460 g. Duck shrinks to about 430 g, the gravy is cooked thick.",
+  "recipe_sources": [
+   "https://www.onmanorama.com/food/recipe/2021/12/22/kuttanadan-duck-roast.html",
+   "https://www.goya.in/blog/thressi-john-kottukapallys-tharavu-roast",
+   "https://www.keralatourism.org/kerala-food/duck-roast/76"
+  ],
+  "portions": [
+   {
+    "name": "1 piece with masala (without bones)",
+    "grams": 70,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml), loosely filled",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 190,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Welling (duck curry, 385 g)",
+    "url": "https://www.welling.ai/calories-nutrition-facts/duck-curry",
+    "kcal_per_100g": 180.0
+   }
+  ],
+  "confidence": "low",
+  "notes": "Weight is meat, skin and masala, without bones. The fat depends on the duck, on eating the skin, and on whether the melted fat is spooned off. Farm ducks with skin can have twice the fat. The fried potatoes often served with it are not included."
+ },
+ {
+  "id": "kerala-egg-roast",
+  "name": "Kerala egg roast (mutta roast)",
+  "malayalam": "മുട്ട റോസ്റ്റ്",
+  "other_names": [
+   "mutta roast",
+   "nadan egg roast"
+  ],
+  "region": "kerala",
+  "group": "egg",
+  "diet": "egg",
+  "allergens": [
+   "egg",
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Egg, boiled, without shell (5 eggs)",
+    "fdc": 173424,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 350,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 36,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Kashmiri chilli powder",
+    "fdc": 171329,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 2,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Mustard seed",
+    "fdc": 170929,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 30,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 580,
+  "cooked_weight_basis": "Together 875 g. Eggs stay at 250 g; onion and tomato cook down to a thick masala.",
+  "recipe_sources": [
+   "https://myfoodstory.com/kerala-egg-roast/",
+   "https://www.cookingandme.com/kerala-egg-roast-recipe-nadan-egg-roast/"
+  ],
+  "portions": [
+   {
+    "name": "1 egg with masala",
+    "grams": 115,
+    "basis": "estimate"
+   },
+   {
+    "name": "2 eggs with masala",
+    "grams": 230,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (egg masala)",
+    "url": "https://clearcals.com/recipes/mutta-masala/",
+    "kcal_per_100g": 139.2
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight without shells. The masala alone has far less protein than the egg."
+ },
+ {
+  "id": "kerala-egg-curry",
+  "name": "Kerala egg curry with coconut milk",
+  "malayalam": "മുട്ടക്കറി",
+  "other_names": [
+   "mutta curry",
+   "nadan mutta curry"
+  ],
+  "region": "kerala",
+  "group": "egg",
+  "diet": "egg",
+  "allergens": [
+   "egg",
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Egg, boiled, without shell (5 eggs)",
+    "fdc": 173424,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 180,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 130,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 36,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk, thick",
+    "fdc": 170172,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 260,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 2,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Fennel seed",
+    "fdc": 171323,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Mustard seed",
+    "fdc": 170929,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 980,
+  "cooked_weight_basis": "Together 1136 g. Short simmering, about 14 % boils off.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/kerala-egg-curry/",
+   "https://gulfnews.com/food/cooking-cuisines/recipe-kerala-style-egg-curry-1.1629296203224"
+  ],
+  "portions": [
+   {
+    "name": "1 egg with gravy",
+    "grams": 195,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle (60 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (egg curry, no coconut milk)",
+    "url": "https://clearcals.com/recipes/egg-curry/",
+    "kcal_per_100g": 123.8
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight is egg and gravy, without shells. The version without coconut milk has less fat."
+ },
+ {
+  "id": "malabar-chicken-biryani",
+  "name": "Malabar chicken biryani (Thalassery)",
+  "malayalam": "മലബാർ ചിക്കൻ ബിരിയാണി",
+  "other_names": [
+   "thalassery biryani",
+   "kozhikodan biryani",
+   "malabar biriyani"
+  ],
+  "region": "kerala",
+  "group": "rice",
+  "diet": "non-veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Kaima (jeerakasala) rice, raw",
+    "fdc": 169756,
+    "grams": 500,
+    "note": "plain white rice"
+   },
+   {
+    "name": "Chicken, raw, without skin and bones (750 g with bones)",
+    "fdc": 171052,
+    "grams": 490,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 350,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171017,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Raisins",
+    "fdc": 168165,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Tomato",
+    "fdc": 170457,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Curd",
+    "fdc": 171284,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves",
+    "fdc": 169997,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Mint leaves",
+    "fdc": 173475,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 8,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Water taken up by the rice",
+    "fdc": "water",
+    "grams": 900,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 2250,
+  "cooked_weight_basis": "Together 2741 g. Rice becomes about 1350 g, chicken 370 g, fried onion and masala about 530 g; the rest steams off.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/thalassery-chicken-biryani-recipe/",
+   "https://www.onmanorama.com/food/recipe/2018/09/01/thalassery-biryani-chicken-recipe.html"
+  ],
+  "portions": [
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 190,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small plate",
+    "grams": 250,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate (usual serving)",
+    "grams": 350,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large plate",
+    "grams": 500,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (chicken biryani)",
+    "url": "https://clearcals.com/recipes/chicken-biryani/",
+    "kcal_per_100g": 129
+   },
+   {
+    "site": "Patient.info (UK food tables, takeaway)",
+    "url": "https://patient.info/nutrition/foods/biryani-chicken-takeaway",
+    "kcal_per_100g": 163
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight without bones. Malabar biryani has more ghee, cashew and fried onion than the usual one, so it is a little higher than the web pages. Without raita, pickle and papad."
+ },
+ {
+  "id": "kappa-biryani-beef",
+  "name": "Kappa biryani with beef",
+  "malayalam": "കപ്പ ബിരിയാണി",
+  "other_names": [
+   "ellum kappayum",
+   "kappa erachi",
+   "kappa irachi",
+   "tapioca biryani"
+  ],
+  "region": "kerala",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "coconut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Kappa (tapioca), raw, peeled",
+    "fdc": 169985,
+    "grams": 1000,
+    "note": "the water it is boiled in is drained and left out"
+   },
+   {
+    "name": "Beef, raw, lean, without bones",
+    "fdc": 171758,
+    "grams": 500,
+    "note": ""
+   },
+   {
+    "name": "Coconut, grated",
+    "fdc": 170169,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil",
+    "fdc": 171412,
+    "grams": 55,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Black pepper",
+    "fdc": 170931,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Garam masala",
+    "fdc": 170924,
+    "grams": 5,
+    "note": "no garam masala at USDA: curry powder instead"
+   },
+   {
+    "name": "Fennel seed",
+    "fdc": 171323,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Mustard seed",
+    "fdc": 170929,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 5,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Water: 100 g taken up by the kappa, 250 g for the beef",
+    "fdc": "water",
+    "grams": 350,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 2000,
+  "cooked_weight_basis": "Together 2334 g. Kappa about 1100 g after boiling; beef and masala are cooked thick; about 14 % boils off.",
+  "recipe_sources": [
+   "https://mariasmenu.com/beef/kappa-biriyani-tapioca-biriyani",
+   "https://pachakam.com/Recipes/Kappa-Biriyani-Ellum-Kappa",
+   "https://www.keralatourism.org/kerala-food/tapioca-biriyani/47"
+  ],
+  "portions": [
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 230,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate (usual serving)",
+    "grams": 350,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large plate",
+    "grams": 500,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Weight without bones; with bones in it, weigh only what is eaten. The share of beef varies from a quarter to the same weight as the kappa (here half). No web page with a weight was found to check against."
+ },
+ {
+  "id": "pazham-pori",
+  "name": "Pazham pori (banana fritters)",
+  "malayalam": "പഴംപൊരി",
+  "other_names": [
+   "ethakka appam",
+   "pazhampori",
+   "vazhakka appam"
+  ],
+  "region": "kerala",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Ripe nendran banana, peeled",
+    "fdc": 169130,
+    "grams": 400,
+    "note": "ripe plantain, the same kind of banana"
+   },
+   {
+    "name": "Maida (white wheat flour)",
+    "fdc": 169761,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Baking soda",
+    "fdc": 175040,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 95,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 45,
+    "note": "about 7 % of the weight"
+   }
+  ],
+  "cooked_weight_g": 540,
+  "cooked_weight_basis": "Batter and banana 608 g; about 110 g water fries off, 45 g oil goes in.",
+  "recipe_sources": [
+   "https://cupofyum.com/recipes/pazham-pori-banana-fritters",
+   "https://gulfnews.com/food/guide-cooking/keralas-many-names-for-banana-fritters----ethakka-appam-or-pazham-pori-1.1648111976889",
+   "https://www.cookingandme.com/ethakka-appam-pazham-pori-banana/"
+  ],
+  "portions": [
+   {
+    "name": "1 small piece",
+    "grams": 35,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 piece (medium)",
+    "grams": 50,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/pazhampori"
+   },
+   {
+    "name": "1 large piece (tea shop)",
+    "grams": 80,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Fatsecret (pazhampori)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/pazhampori",
+    "kcal_per_100g": 268
+   },
+   {
+    "site": "SnapCalorie (banana fritters)",
+    "url": "https://www.snapcalorie.com/nutrition/banana_fritters_nutrition.html",
+    "kcal_per_100g": 200
+   }
+  ],
+  "confidence": "medium",
+  "notes": "The oil taken up is an estimate. Some recipes add sesame seeds. Tea shops often use palm or sunflower oil, not coconut oil: the calories stay the same, the saturated fat is lower. The weight of a medium piece follows from the calories per piece and per 100 g on the web page."
+ },
+ {
+  "id": "nendran-banana-chips",
+  "name": "Banana chips (nendran, in coconut oil)",
+  "malayalam": "ഏത്തയ്ക്ക ഉപ്പേരി",
+  "other_names": [
+   "kaya varuthathu",
+   "upperi",
+   "ethakka upperi",
+   "kerala banana chips"
+  ],
+  "region": "kerala",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw nendran banana, peeled",
+    "fdc": 168215,
+    "grams": 1000,
+    "note": "green plantain, the same kind of banana"
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 195,
+    "note": "chips are about a third oil"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": "about 1 teaspoon for 1 kg of banana"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 615,
+  "cooked_weight_basis": "The banana holds about 390 g dry matter; with 195 g oil, salt and about 3 % moisture left this gives 615 g.",
+  "recipe_sources": [
+   "https://gulfnews.com/food/guide-cooking/15-minute-kerala-recipe-for-making-ethakka-upperi-or-banana-chips-from-scratch-1.1649251269022",
+   "https://www.sharmispassions.com/nendran-chips-recipe-nendran-banana"
+  ],
+  "portions": [
+   {
+    "name": "1 handful",
+    "grams": 25,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small bowl (150 ml)",
+    "grams": 35,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 55,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small pack",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (Beyond Snack Kerala banana chips, 100 g)",
+    "url": "https://clearcals.com/recipes/beyond-snack-kerala-banana-chips/",
+    "kcal_per_100g": 530.6
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Fried in coconut oil. The calories fit the USDA laboratory value for salted plantain chips (531 kcal). The salt differs much from shop to shop. USDA has no value for some vitamins of raw green plantain, so they are unknown."
+ },
+ {
+  "id": "sharkara-varatti",
+  "name": "Sharkara varatti (jaggery banana chips)",
+  "malayalam": "ശർക്കര വരട്ടി",
+  "other_names": [
+   "sarkara varatti",
+   "sharkara upperi",
+   "sarkara upperi"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw nendran banana, peeled",
+    "fdc": 168215,
+    "grams": 1000,
+    "note": "green plantain, the same kind of banana"
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 400,
+    "note": "no jaggery at USDA: brown sugar instead"
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Dry ginger powder",
+    "fdc": 170926,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Cumin",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 130,
+    "note": "thick pieces take up less than thin chips"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 100,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1010,
+  "cooked_weight_basis": "About 390 g dry matter of the banana, 450 g sugar and flour, 130 g oil, 12 g spices and about 3 % moisture. The water of the syrup boils off.",
+  "recipe_sources": [
+   "https://gulfnews.com/food/guide-cooking/video-guide-to-making-kerala-special-sharkara-varatti-or-jaggery-coated-banana-candy-1.1690807169194",
+   "https://www.sharmispassions.com/sharkara-upperi-recipe"
+  ],
+  "portions": [
+   {
+    "name": "1 piece",
+    "grams": 5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 handful",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 120,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Jaggery is a main ingredient and was replaced by brown sugar; real jaggery has more iron and minerals. The oil taken up is an estimate. No usable web page with a weight was found. USDA has no value for some vitamins of raw green plantain, so they are unknown."
+ },
+ {
+  "id": "unniyappam",
+  "name": "Unniyappam",
+  "malayalam": "ഉണ്ണിയപ്പം",
+  "other_names": [
+   "unni appam"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "sesame",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Raw rice",
+    "fdc": 169756,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Ripe banana, peeled",
+    "fdc": 173944,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 190,
+    "note": "no jaggery at USDA: brown sugar instead"
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coconut, pieces or grated",
+    "fdc": 170169,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Dry ginger powder",
+    "fdc": 170926,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Sesame seeds",
+    "fdc": 170150,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Baking soda",
+    "fdc": 175040,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Water: taken up by the rice and in the syrup",
+    "fdc": "water",
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 45,
+    "note": "about 7 % of the weight"
+   }
+  ],
+  "cooked_weight_g": 570,
+  "cooked_weight_basis": "Batter 687 g; about 160 g water fries off, 45 g oil goes in.",
+  "recipe_sources": [
+   "https://hebbarskitchen.com/unniyappam-recipe-unniappam-neyyappam/",
+   "https://www.onmanorama.com/food/recipe/2022/01/04/how-to-make-soft-and-sweet-unniyappam.amp.html"
+  ],
+  "portions": [
+   {
+    "name": "1 small piece",
+    "grams": 18,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 piece (medium)",
+    "grams": 25,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large piece",
+    "grams": 40,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Eat This Much (Daily Delight unniyappam, 55 g)",
+    "url": "https://www.eatthismuch.com/calories/unniyappam-sweetened-rice-fritters-4184173",
+    "kcal_per_100g": 345
+   }
+  ],
+  "confidence": "low",
+  "notes": "Jaggery is a main ingredient and was replaced by brown sugar; real jaggery has more iron and minerals. The oil taken up is an estimate. One calorie site gives 95 kcal per 100 g, which is not possible for a fried sweet, so it was left out."
+ },
+ {
+  "id": "parippu-vada",
+  "name": "Parippu vada",
+  "malayalam": "പരിപ്പുവട",
+  "other_names": [
+   "paruppu vadai",
+   "dal vada"
+  ],
+  "region": "kerala",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Chana dal (kadala parippu), dry",
+    "fdc": 173756,
+    "grams": 200,
+    "note": "chickpeas; dal has no skin, so a little less fibre"
+   },
+   {
+    "name": "Water taken up in soaking",
+    "fdc": "water",
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Small onions (shallots)",
+    "fdc": 170499,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Garlic",
+    "fdc": 169230,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 45,
+    "note": "about 10 % of the weight"
+   }
+  ],
+  "cooked_weight_g": 380,
+  "cooked_weight_basis": "Mixture 471 g; about 135 g water fries off, 45 g oil goes in.",
+  "recipe_sources": [
+   "https://onmanorama.com/food/recipe/2019/11/26/thattukada-style-snacks-parippu-vada-recipe.html",
+   "https://recipesaresimple.com/recipe/parippu-vada-lentil-fritters/"
+  ],
+  "portions": [
+   {
+    "name": "1 small vada",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 vada (medium)",
+    "grams": 40,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large vada",
+    "grams": 50,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (chana parippu vada)",
+    "url": "https://clearcals.com/recipes/chana-parippu-vada/",
+    "kcal_per_100g": 329.2
+   }
+  ],
+  "confidence": "medium",
+  "notes": "The oil taken up is an estimate. Many recipes use hing (asafoetida), and hing powder often contains wheat. Some shops fry in palm oil."
+ },
+ {
+  "id": "ulli-vada",
+  "name": "Ulli vada (onion vada)",
+  "malayalam": "ഉള്ളിവട",
+  "other_names": [
+   "onion vada",
+   "savala vada"
+  ],
+  "region": "kerala",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Onion",
+    "fdc": 170000,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Maida (white wheat flour)",
+    "fdc": 169761,
+    "grams": 95,
+    "note": ""
+   },
+   {
+    "name": "Besan (gram flour)",
+    "fdc": 174288,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Green chilli",
+    "fdc": 170497,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Ginger",
+    "fdc": 169231,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 4,
+    "note": "no curry leaves at USDA: coriander leaves instead"
+   },
+   {
+    "name": "Fennel seed",
+    "fdc": 171323,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 50,
+    "note": "about 10 % of the weight"
+   }
+  ],
+  "cooked_weight_g": 370,
+  "cooked_weight_basis": "Mixture 476 g; about 155 g water of the onion fries off, 50 g oil goes in.",
+  "recipe_sources": [
+   "https://hebbarskitchen.com/ulli-vada-recipe-kerala-style-onion-vada/",
+   "https://www.cookingandme.com/ulli-vada-recipe-kerala-onion-vada/"
+  ],
+  "portions": [
+   {
+    "name": "1 small vada",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 vada (medium)",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large vada",
+    "grams": 70,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (ulli vada)",
+    "url": "https://clearcals.com/recipes/ulli-vada/",
+    "kcal_per_100g": 265.2
+   }
+  ],
+  "confidence": "medium",
+  "notes": "The oil taken up is an estimate. Recipes differ in how much flour they use. Some shops fry in palm oil. Some recipes add hing (asafoetida), and hing powder often contains wheat."
+ },
+ {
+  "id": "achappam",
+  "name": "Achappam (rose cookies)",
+  "malayalam": "അച്ചപ്പം",
+  "other_names": [
+   "rose cookies",
+   "achu murukku"
+  ],
+  "region": "kerala",
+  "group": "snack",
+  "diet": "egg",
+  "allergens": [
+   "gluten",
+   "egg",
+   "sesame",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Maida (white wheat flour)",
+    "fdc": 169761,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Egg, raw (2 eggs)",
+    "fdc": 171287,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk, thick",
+    "fdc": 170172,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Sesame seeds",
+    "fdc": 170150,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 130,
+    "note": "thin and crisp: the packed ones are about 30 % fat"
+   }
+  ],
+  "cooked_weight_g": 545,
+  "cooked_weight_basis": "Batter 760 g with about 400 g dry matter; the water fries off, 130 g oil goes in, about 3 % moisture stays.",
+  "recipe_sources": [
+   "https://onmanorama.com/food/recipe/2023/03/24/make-crunchy-achappam-easily-at-home.html",
+   "https://mariasmenu.com/desserts/achappam/2"
+  ],
+  "portions": [
+   {
+    "name": "1 small achappam",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 achappam (medium)",
+    "grams": 20,
+    "basis": "web",
+    "source": "https://foods.fatsecret.com/calories-nutrition/ammas-kitchen/achappam"
+   }
+  ],
+  "web": [
+   {
+    "site": "Eastern achappam, pack",
+    "url": "https://www.nutritionvalue.org/Eastern%2C_achappam_cookies_by_MODI_CAKES_AND_CONFECTIONARY_PVT_LTD._431668_nutritional_value.html",
+    "kcal_per_100g": 534
+   },
+   {
+    "site": "Fatsecret (achappam)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/achappam",
+    "kcal_per_100g": 414
+   },
+   {
+    "site": "FatSecret (Amma's Kitchen)",
+    "url": "https://foods.fatsecret.com/calories-nutrition/ammas-kitchen/achappam",
+    "kcal_per_100g": 450
+   }
+  ],
+  "confidence": "low",
+  "notes": "The oil taken up is an estimate and decides the calories: pages and packs give 414 to 534 kcal per 100 g, ours is at the top, so confidence is low. Some packed ones are made without egg."
+ },
+ {
+  "id": "kerala-halwa",
+  "name": "Kerala halwa (Kozhikodan halwa)",
+  "malayalam": "കോഴിക്കോടൻ ഹൽവ",
+  "other_names": [
+   "kozhikode halwa",
+   "calicut halwa",
+   "maida halwa"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "tree-nut",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Maida (white wheat flour)",
+    "fdc": 169761,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 650,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil that stays in the halwa",
+    "fdc": 171412,
+    "grams": 250,
+    "note": "most of the oil in the recipe separates and is poured off"
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Coconut, pieces or grated",
+    "fdc": 170169,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Water: most of it boils off",
+    "fdc": "water",
+    "grams": 700,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1400,
+  "cooked_weight_basis": "About 1170 g dry matter and oil; a firm, chewy halwa still holds about 16 % water.",
+  "recipe_sources": [
+   "https://sahapedia.org/kozhikode-halwa",
+   "https://foodworldrecipes.blogspot.com/2014/02/kozhikkodan-halwa.html",
+   "https://slurrp.com/recipes/kozhikodan-halwa-1612538152"
+  ],
+  "portions": [
+   {
+    "name": "1 small piece",
+    "grams": 25,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 piece (medium)",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large slice",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Patient.info (UK food tables, Asian halwa)",
+    "url": "https://patient.info/nutrition/foods/halwa",
+    "kcal_per_100g": 381
+   }
+  ],
+  "confidence": "low",
+  "notes": "How much oil stays in and how much water is left are estimates; recipes vary a lot. Black halwa is made with jaggery instead of sugar and has more minerals. Part of the starch is lost if the flour is washed."
+ },
+ {
+  "id": "palada-payasam",
+  "name": "Palada payasam",
+  "malayalam": "പാലട പായസം",
+  "other_names": [
+   "palada pradhaman",
+   "pal ada payasam"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Rice ada, dry",
+    "fdc": 169742,
+    "grams": 120,
+    "note": "rice noodles, dry: also only rice and water"
+   },
+   {
+    "name": "Water taken up by the ada when it is boiled first",
+    "fdc": "water",
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Milk",
+    "fdc": 172217,
+    "grams": 1850,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1400,
+  "cooked_weight_basis": "Together 2333 g. The milk is boiled down slowly; about 40 % of the weight goes.",
+  "recipe_sources": [
+   "https://www.archanaskitchen.com/kerala-palada-pradhaman-recipe",
+   "https://www.cookingandme.com/palada-pradhaman-recipe-onam-recipes/"
+  ],
+  "portions": [
+   {
+    "name": "1 small glass (100 ml)",
+    "grams": 105,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 160,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 210,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "SnapCalorie (palada payasam)",
+    "url": "https://www.snapcalorie.com/nutrition/palada_payasam_nutrition.html",
+    "kcal_per_100g": 175.0
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Vitamin D is that of milk without added vitamins. Some cooks add condensed milk or cashew nuts, which gives more calories (cashew: tree-nut allergy)."
+ },
+ {
+  "id": "parippu-payasam",
+  "name": "Parippu payasam (parippu pradhaman)",
+  "malayalam": "പരിപ്പ് പായസം",
+  "other_names": [
+   "parippu pradhaman",
+   "cherupayar parippu payasam"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "coconut",
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Cherupayar parippu (split moong dal), dry",
+    "fdc": 174256,
+    "grams": 200,
+    "note": "whole green gram; dal has no skin, so less fibre"
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 370,
+    "note": "no jaggery at USDA: brown sugar instead"
+   },
+   {
+    "name": "Coconut milk, thick",
+    "fdc": 170172,
+    "grams": 230,
+    "note": ""
+   },
+   {
+    "name": "Coconut milk in the thin second milk",
+    "fdc": 170172,
+    "grams": 80,
+    "note": "thin milk = this and part of the water below"
+   },
+   {
+    "name": "Water: for the dal, the syrup and the thin milk",
+    "fdc": "water",
+    "grams": 860,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Coconut, pieces or grated",
+    "fdc": 170169,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 28,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Dry ginger powder",
+    "fdc": 170926,
+    "grams": 2,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1500,
+  "cooked_weight_basis": "Together 1812 g. Cooked until thick; about 17 % boils off.",
+  "recipe_sources": [
+   "https://www.sharmispassions.com/parippu-pradhaman-recipe/",
+   "https://jeyashriskitchen.com/parippu-pradhaman-recipe",
+   "https://chitrasfoodbook.com/parippu-pradhamankerala-parippu-payasam/"
+  ],
+  "portions": [
+   {
+    "name": "1 small glass (100 ml)",
+    "grams": 105,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 160,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 210,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 255,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals (date payasam)",
+    "url": "https://clearcals.com/recipes/pericham-payasam/",
+    "kcal_per_100g": 222.9
+   },
+   {
+    "site": "SnapCalorie (payasam)",
+    "url": "https://www.snapcalorie.com/nutrition/payasam_nutrition.html",
+    "kcal_per_100g": 150.0
+   }
+  ],
+  "confidence": "low",
+  "notes": "Jaggery is a main ingredient and was replaced by brown sugar; real jaggery has more iron and minerals. The web pages are for other kinds of payasam. Fibre is a little too high because the dal has no skin."
+ },
+ {
+  "id": "semiya-payasam",
+  "name": "Semiya payasam (vermicelli payasam)",
+  "malayalam": "സേമിയ പായസം",
+  "other_names": [
+   "vermicelli payasam",
+   "semiya kheer"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Semiya (wheat vermicelli), dry",
+    "fdc": 168927,
+    "grams": 100,
+    "note": "plain pasta, not enriched"
+   },
+   {
+    "name": "Milk",
+    "fdc": 172217,
+    "grams": 1200,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 140,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Raisins",
+    "fdc": 168165,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1210,
+  "cooked_weight_basis": "Together 1506 g. Milk boils down for about 20 minutes; about 20 % goes.",
+  "recipe_sources": [
+   "https://nishkitchen.com/semiya-payasam-kheer-vermicelli-video",
+   "https://www.keralatourism.org/kerala-food/semiya-payasam/173",
+   "https://www.icampinmykitchen.com/?p=1126"
+  ],
+  "portions": [
+   {
+    "name": "1 small glass (100 ml)",
+    "grams": 105,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 160,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 210,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Fatsecret (semiya payasam)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/semiya-payasam",
+    "kcal_per_100g": 151
+   },
+   {
+    "site": "Clearcals (vermicelli payasam)",
+    "url": "https://clearcals.com/recipes/vermicelli-payasam/",
+    "kcal_per_100g": 272.5
+   }
+  ],
+  "confidence": "medium",
+  "notes": "It gets thicker when it stands. Condensed milk, used by some cooks, gives more calories."
+ },
+ {
+  "id": "sukhiyan",
+  "name": "Sukhiyan",
+  "malayalam": "സുഖിയൻ",
+  "other_names": [
+   "sugiyan",
+   "sukiyan"
+  ],
+  "region": "kerala",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk",
+   "coconut"
+  ],
+  "ingredients": [
+   {
+    "name": "Green gram (cherupayar), dry",
+    "fdc": 174256,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Water taken up when the gram is boiled",
+    "fdc": "water",
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Jaggery",
+    "fdc": 168833,
+    "grams": 140,
+    "note": "no jaggery at USDA: brown sugar instead"
+   },
+   {
+    "name": "Coconut, grated",
+    "fdc": 170169,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Maida (white wheat flour)",
+    "fdc": 169761,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Water for the batter",
+    "fdc": "water",
+    "grams": 130,
+    "note": ""
+   },
+   {
+    "name": "Coconut oil taken up when frying",
+    "fdc": 171412,
+    "grams": 70,
+    "note": "about 7 % of the weight"
+   }
+  ],
+  "cooked_weight_g": 860,
+  "cooked_weight_basis": "Balls and batter 970 g; about 180 g water fries and cooks off, 70 g oil goes in.",
+  "recipe_sources": [
+   "https://nishkitchen.com/sukhiyan-battered-sweetened-green-gram-video",
+   "https://www.onmanorama.com/food/mrs-k-m-mathew/2019/10/03/sukhiyan-sugiyan-kerala-jaggery-sweet-snack-recipe.html",
+   "https://mariasmenu.com/vegetarian/sukhiyan"
+  ],
+  "portions": [
+   {
+    "name": "1 small piece",
+    "grams": 40,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 piece (medium)",
+    "grams": 57,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/sukhiyan"
+   },
+   {
+    "name": "1 large piece",
+    "grams": 75,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Fatsecret (sukhiyan)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/sukhiyan",
+    "kcal_per_100g": 325
+   }
+  ],
+  "confidence": "low",
+  "notes": "Jaggery is a main ingredient and was replaced by brown sugar; real jaggery has more iron and minerals. The oil taken up is an estimate."
+ }
+]

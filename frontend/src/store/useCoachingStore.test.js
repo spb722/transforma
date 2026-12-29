@@ -214,3 +214,18 @@ describe('coaching response ownership', () => {
     expect(fetch.mock.calls.some(([url]) => String(url).includes('/bootstrap'))).toBe(true)
   })
 })
+
+it('keeps no diet draft of a client who is not in the trainer’s list any more', async () => {
+  const values = new Map([['transforma_diet_v1_t_gone', '1'], ['transforma_diet_v1_t_here', '1'], ['transforma_diet_v1_other_gone', '1']])
+  globalThis.localStorage = new Proxy({ getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) },
+    { ownKeys: () => [...values.keys()], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) })
+  try {
+    useCoachingStore.setState({ userId: 't' })
+    globalThis.fetch = vi.fn(() => response({ code: 'X', message: 'x' }, 500))
+    await expect(useCoachingStore.getState().loadTrainerOverview()).rejects.toThrow()
+    expect(values.size).toBe(3)
+    globalThis.fetch = vi.fn(() => response({ items: [{ relationship: { id: 'here' } }] }))
+    await useCoachingStore.getState().loadTrainerOverview()
+    expect([...values.keys()]).toEqual(['transforma_diet_v1_t_here', 'transforma_diet_v1_other_gone'])
+  } finally { delete globalThis.localStorage; globalThis.fetch = nativeFetch }
+})

@@ -1,29 +1,38 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useBlocker } from 'react-router-dom'
 import { useUI } from '../store/useUI.js'
 import { confirmSheet } from '../sheets.jsx'
 import { useHold } from './hold.js'
 
-// Asks before typed work is thrown away. It sits on the router, so nav links, Back buttons
-// and the browser's own Back all go through it. Use it once per screen: the router keeps
-// a single blocker.
-// It cannot hold back an address typed or pasted into the bar: the browser changes that first.
-export function useLeaveGuard(dirty, { title = 'Leave without saving?', message = 'What you typed here will be lost.', confirmText = 'Leave', cancelText = 'Stay here' } = {}) {
-  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname)
+// Asks before typed work is thrown away. It sits on the router, so nav links, Back buttons, the browser's
+// own Back, tapped messages and typed addresses all go through it. Use it once per screen: the router
+// keeps a single blocker.
+// `keep` ({ title, confirmText, cancelText, onKeep, anywhere }) is for one changed part of a screen that has its own ?address:
+// going back from it asks whether to keep the change. With `anywhere` also on the way to another screen.
+export function useLeaveGuard(dirty, { title = 'Leave without saving?', message = 'What you typed here will be lost.', confirmText = 'Leave', cancelText = 'Stay here' } = {}, keep = null) {
+  const asked = useRef(null)
+  const blocker = useBlocker(({ currentLocation: here, nextLocation: next }) => {
+    const away = here.pathname !== next.pathname
+    asked.current = keep && (away ? keep.anywhere : here.search !== next.search) ? keep : null
+    return !!asked.current || (dirty && away)
+  })
 
   useHold(dirty)
 
   useEffect(() => {
     if (blocker.state !== 'blocked') return
     let leaving = false
-    const sheet = confirmSheet({ title, message, confirmText, cancelText, danger: true, onConfirm: () => { leaving = true; blocker.proceed() } })
+    const leave = () => { leaving = true; blocker.proceed() }, part = asked.current
+    const sheet = confirmSheet(part ? { ...part, onConfirm: () => { leaving = true; blocker.reset(); part.onKeep() }, onCancel: leave }
+      : { title, message, confirmText, cancelText, danger: true, onConfirm: leave })
     // The dialog can also be dismissed by Escape or the backdrop, and all of those mean "stay".
-    // It closes just before onConfirm runs, hence the wait.
-    return useUI.subscribe(state => {
+    // It closes just before onConfirm or onCancel runs, hence the wait.
+    const stop = useUI.subscribe(state => {
       if (state.sheets.some(item => item.id === sheet.id)) return
       queueMicrotask(() => { if (!leaving) { leaving = true; blocker.reset() } })
     })
-  }, [blocker.state])
+    return () => { stop(); sheet.close() }       // going back once more asks anew, never twice at a time
+  }, [blocker.state, blocker.location])          // the place too: two in a row can look like one
 
   useEffect(() => {
     if (!dirty) return

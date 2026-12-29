@@ -3,6 +3,7 @@ import { coachingApi, mutationId, retryableCoachingMutation, sendResults } from 
 import { assignedOutbox } from '../lib/coaching/outbox.js'
 import { activeOwnRelationship } from '../lib/coaching/schedule.js'
 import { swapBody, withSwapped } from '../lib/coaching/swap.js'
+import { dropDietDrafts } from './shelf.js'
 
 const ownCacheKey = userId => `coaching_v1_${userId}`
 const browserStorage = () => typeof localStorage === 'undefined' ? null : localStorage
@@ -173,6 +174,8 @@ export const useCoachingStore = create((set, get) => {
     try {
       const trainerOverview = await coachingApi('/overview')
       if (!current(request)) return null
+      // The list is complete, so coaching with anybody else has ended.
+      dropDietDrafts(request.userId, trainerOverview.items.map(item => item.relationship.id))
       set({ trainerOverview, error: null, lastLoadedAt: Date.now() })
       return trainerOverview
     } catch (error) {

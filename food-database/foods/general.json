@@ -1,0 +1,3677 @@
+[
+ {
+  "id": "egg-boiled",
+  "name": "Egg, boiled",
+  "malayalam": "പുഴുങ്ങിയ മുട്ട",
+  "other_names": [
+   "hard-boiled egg"
+  ],
+  "region": "general",
+  "group": "egg",
+  "diet": "egg",
+  "allergens": [
+   "egg"
+  ],
+  "fdc": 173424,
+  "portions": [
+   {
+    "name": "1 medium egg (usual in India)",
+    "grams": 45,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large egg",
+    "grams": 50,
+    "basis": "usda"
+   },
+   {
+    "name": "2 large eggs",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Weight without shell. No salt added."
+ },
+ {
+  "id": "egg-fried",
+  "name": "Egg, fried",
+  "malayalam": "മുട്ട പൊരിച്ചത്",
+  "other_names": [
+   "bullseye",
+   "sunny side up"
+  ],
+  "region": "general",
+  "group": "egg",
+  "diet": "egg",
+  "allergens": [
+   "egg"
+  ],
+  "fdc": 173423,
+  "portions": [
+   {
+    "name": "1 large egg",
+    "grams": 46,
+    "basis": "usda"
+   },
+   {
+    "name": "2 large eggs",
+    "grams": 92,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Fried with a little fat and salt. More oil means more calories. If fried in butter it also contains milk."
+ },
+ {
+  "id": "omelette",
+  "name": "Omelette, plain",
+  "malayalam": "ഓംലെറ്റ്",
+  "other_names": [
+   "omelet",
+   "egg omelette"
+  ],
+  "region": "general",
+  "group": "egg",
+  "diet": "egg",
+  "allergens": [
+   "egg"
+  ],
+  "fdc": 172185,
+  "portions": [
+   {
+    "name": "1 omelette from 1 large egg",
+    "grams": 61,
+    "basis": "usda"
+   },
+   {
+    "name": "1 omelette from 2 large eggs",
+    "grams": 122,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Only egg with a little fat and salt, no onion or chilli. More oil means more calories. If fried in butter it also contains milk."
+ },
+ {
+  "id": "egg-white",
+  "name": "Egg white",
+  "malayalam": "മുട്ടയുടെ വെള്ള",
+  "other_names": [
+   "albumen"
+  ],
+  "region": "general",
+  "group": "egg",
+  "diet": "egg",
+  "allergens": [
+   "egg"
+  ],
+  "fdc": 172183,
+  "portions": [
+   {
+    "name": "White of 1 medium egg",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "White of 1 large egg",
+    "grams": 33,
+    "basis": "usda"
+   },
+   {
+    "name": "White of 2 large eggs",
+    "grams": 66,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Measured raw. Boiling changes the values very little."
+ },
+ {
+  "id": "chicken-breast-cooked",
+  "name": "Chicken breast, cooked, without skin",
+  "malayalam": "ചിക്കൻ ബ്രെസ്റ്റ് (തൊലിയില്ലാതെ)",
+  "other_names": [
+   "roasted chicken breast"
+  ],
+  "region": "general",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [],
+  "fdc": 171477,
+  "portions": [
+   {
+    "name": "1 piece (half a breast, small)",
+    "grams": 86,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, diced (240 ml)",
+    "grams": 140,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, diced (150 ml)",
+    "grams": 88,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small piece",
+    "grams": 30,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Plain meat cooked without salt, oil or sauce, without bones. Roasted."
+ },
+ {
+  "id": "chicken-thigh-cooked",
+  "name": "Chicken thigh, cooked, without skin",
+  "malayalam": "ചിക്കൻ തുട (തൊലിയില്ലാതെ)",
+  "other_names": [
+   "roasted chicken thigh"
+  ],
+  "region": "general",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [],
+  "fdc": 172388,
+  "portions": [
+   {
+    "name": "1 thigh, large",
+    "grams": 116,
+    "basis": "usda"
+   },
+   {
+    "name": "1 thigh, small (usual in India)",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small piece",
+    "grams": 30,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Plain meat cooked without salt, oil or sauce, without bones. Roasted."
+ },
+ {
+  "id": "turkey-breast-cooked",
+  "name": "Turkey breast, cooked, without skin",
+  "malayalam": "ടർക്കി ബ്രെസ്റ്റ്",
+  "other_names": [
+   "roasted turkey breast"
+  ],
+  "region": "general",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [],
+  "fdc": 171496,
+  "portions": [
+   {
+    "name": "1 serving",
+    "grams": 85,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 slice",
+    "grams": 30,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Plain meat cooked without salt, oil or sauce, without bones. Roasted. Packed turkey slices contain much more salt."
+ },
+ {
+  "id": "beef-lean-cooked",
+  "name": "Beef, lean, cooked",
+  "malayalam": "ബീഫ് (കൊഴുപ്പില്ലാത്തത്)",
+  "other_names": [
+   "lean beef",
+   "roast beef"
+  ],
+  "region": "general",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [],
+  "fdc": 170233,
+  "portions": [
+   {
+    "name": "1 serving",
+    "grams": 85,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small piece",
+    "grams": 20,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori of pieces (150 ml)",
+    "grams": 90,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Plain meat cooked without salt, oil or sauce, without bones. Roasted leg (round) with the fat cut off. Meat with visible fat has far more calories. Buffalo meat, often sold as beef in India, is a little different."
+ },
+ {
+  "id": "lamb-cooked",
+  "name": "Lamb, lean, cooked",
+  "malayalam": "ചെമ്മരിയാട്ടിറച്ചി",
+  "other_names": [
+   "sheep meat",
+   "lean lamb"
+  ],
+  "region": "general",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [],
+  "fdc": 174308,
+  "portions": [
+   {
+    "name": "1 serving",
+    "grams": 85,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small piece",
+    "grams": 25,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori of pieces (150 ml)",
+    "grams": 90,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Plain meat cooked without salt, oil or sauce, without bones. Only the lean part; with its fat it has far more calories. In India mutton is mostly goat: see goat meat."
+ },
+ {
+  "id": "goat-meat-cooked",
+  "name": "Goat meat (mutton), cooked",
+  "malayalam": "ആട്ടിറച്ചി",
+  "other_names": [
+   "mutton",
+   "chevon"
+  ],
+  "region": "general",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [],
+  "fdc": 175304,
+  "portions": [
+   {
+    "name": "1 serving",
+    "grams": 85,
+    "basis": "usda"
+   },
+   {
+    "name": "1 small piece",
+    "grams": 25,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori of pieces (150 ml)",
+    "grams": 90,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Plain meat cooked without salt, oil or sauce, without bones. Roasted. The USDA table says 0 for magnesium and vitamin B6; that is most likely a missing value, not a real 0."
+ },
+ {
+  "id": "salmon-cooked",
+  "name": "Salmon, cooked",
+  "malayalam": "സാൽമൺ മീൻ",
+  "other_names": [
+   "baked salmon",
+   "Atlantic salmon"
+  ],
+  "region": "general",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish"
+  ],
+  "fdc": 175168,
+  "portions": [
+   {
+    "name": "1 piece",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "Half a fillet",
+    "grams": 178,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Farmed Atlantic salmon, cooked dry without oil or salt. Wild salmon has less fat."
+ },
+ {
+  "id": "tuna-canned-water",
+  "name": "Tuna, canned in water, drained",
+  "malayalam": "ട്യൂണ (ടിന്നിലടച്ചത്)",
+  "other_names": [
+   "canned light tuna",
+   "tinned tuna"
+  ],
+  "region": "general",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish"
+  ],
+  "fdc": 173709,
+  "portions": [
+   {
+    "name": "1 can, drained",
+    "grams": 165,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 154,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 96,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Light tuna, salted, water poured away. Tuna in oil has more calories."
+ },
+ {
+  "id": "mackerel-cooked",
+  "name": "Mackerel, cooked",
+  "malayalam": "അയല",
+  "other_names": [
+   "ayala",
+   "bangda"
+  ],
+  "region": "general",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish"
+  ],
+  "fdc": 171994,
+  "portions": [
+   {
+    "name": "1 small fish, only the flesh",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium fish, only the flesh",
+    "grams": 75,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large fillet",
+    "grams": 176,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Cooked dry, no oil or salt. USDA measured Pacific and jack mackerel. The Indian mackerel (ayala) is a relative, and its fat changes with the season."
+ },
+ {
+  "id": "sardine-canned",
+  "name": "Sardine, canned in oil, drained",
+  "malayalam": "മത്തി (ടിന്നിലടച്ചത്)",
+  "other_names": [
+   "canned sardines",
+   "tinned sardines"
+  ],
+  "region": "general",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "fish"
+  ],
+  "fdc": 175139,
+  "portions": [
+   {
+    "name": "1 small sardine",
+    "grams": 12,
+    "basis": "usda"
+   },
+   {
+    "name": "2 small sardines",
+    "grams": 24,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 149,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 93,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Eaten with the soft bones, which give most of the calcium. Oil poured away. Salted. Not the same as fresh Kerala sardine (mathi)."
+ },
+ {
+  "id": "prawns-cooked",
+  "name": "Prawns, cooked",
+  "malayalam": "ചെമ്മീൻ",
+  "other_names": [
+   "shrimp",
+   "chemmeen"
+  ],
+  "region": "general",
+  "group": "fish",
+  "diet": "non-veg",
+  "allergens": [
+   "shellfish"
+  ],
+  "fdc": 175180,
+  "portions": [
+   {
+    "name": "1 medium prawn",
+    "grams": 10,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large prawn",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 serving",
+    "grams": 85,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 85,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without shell, no oil or salt. USDA did not measure the vitamins of this sample, so they are unknown. Frozen prawns treated with salt water have much more sodium."
+ },
+ {
+  "id": "milk-whole",
+  "name": "Milk, whole",
+  "malayalam": "പാൽ",
+  "other_names": [
+   "full-fat milk",
+   "cow milk"
+  ],
+  "region": "general",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 172217,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 244,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 152,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 206,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Cow milk with 3.25 % fat, no vitamins added. Indian full-cream milk has about 6 % fat and more calories; toned milk has about 3 %. No sugar."
+ },
+ {
+  "id": "milk-low-fat",
+  "name": "Milk, low-fat (2 % fat)",
+  "malayalam": "കൊഴുപ്പ് കുറഞ്ഞ പാൽ",
+  "other_names": [
+   "reduced-fat milk",
+   "semi-skimmed milk"
+  ],
+  "region": "general",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 172205,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 246,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 154,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 207,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "2 % fat, no vitamins added. Indian double-toned milk has about 1.5 % fat, toned milk about 3 %. Many Indian packets have added vitamins A and D."
+ },
+ {
+  "id": "milk-skim",
+  "name": "Milk, skimmed",
+  "malayalam": "കൊഴുപ്പ് നീക്കിയ പാൽ",
+  "other_names": [
+   "skim milk",
+   "fat-free milk"
+  ],
+  "region": "general",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 173432,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 245,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 153,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 207,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "No vitamins added. Many Indian packets have added vitamins A and D."
+ },
+ {
+  "id": "curd-whole-milk",
+  "name": "Curd (plain yoghurt), whole milk",
+  "malayalam": "തൈര്",
+  "other_names": [
+   "dahi",
+   "yogurt",
+   "plain yoghurt"
+  ],
+  "region": "general",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 171284,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 245,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 153,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Unsweetened, no salt. Curd from Indian full-cream or buffalo milk is richer."
+ },
+ {
+  "id": "greek-yoghurt-plain",
+  "name": "Greek yoghurt, plain, whole milk",
+  "malayalam": "ഗ്രീക്ക് യോഗർട്ട്",
+  "other_names": [
+   "greek yogurt",
+   "hung curd"
+  ],
+  "region": "general",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 171304,
+  "portions": [
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 155,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 245,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Unsweetened. The fat-free kind has about 60 kcal per 100 g."
+ },
+ {
+  "id": "paneer",
+  "name": "Paneer",
+  "malayalam": "പനീർ",
+  "other_names": [
+   "Indian cottage cheese"
+  ],
+  "region": "india",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "portions": [
+   {
+    "name": "1 cube (2.5 cm)",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, crumbled (240 ml)",
+    "grams": 122,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/172223/nutrients"
+   },
+   {
+    "name": "1 katori of cubes (150 ml)",
+    "grams": 80,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 serving",
+    "grams": 50,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Homemade from cow milk, without salt: milk minus the whey that is drained off. The USDA paneer entry was not used because it has far too much carbohydrate (22 %). Paneer from buffalo milk or from a shop can be fatter and saltier. The carbohydrate is all milk sugar. The little vitamin C shown is mostly lost when the milk is boiled. The cup weight is that of a similar crumbled fresh cheese.",
+  "ingredients": [
+   {
+    "name": "Whole cow milk",
+    "fdc": 171266,
+    "grams": 1000,
+    "note": "milk as it comes from the dairy, 3.7 % fat, nothing added"
+   },
+   {
+    "name": "Whey that is drained off",
+    "fdc": 171282,
+    "grams": -820,
+    "note": "taken away from the milk. Sweet whey: paneer is set at a mild pH of about 5.3 and keeps most of its calcium, which acid whey would carry away"
+   }
+  ],
+  "cooked_weight_g": 150,
+  "cooked_weight_basis": "1 litre of cow milk gives about 150-160 g of pressed home paneer (dairy textbook: 17-18 %). 820 g whey is drained and about 30 g water steams off while boiling.",
+  "recipe_sources": [
+   "https://www.cookwithmanali.com/how-to-make-paneer-at-home-homemade-paneer-recipe/",
+   "https://ebooks.inflibnet.ac.in/ftp04/chapter/technology-of-paneer/"
+  ]
+ },
+ {
+  "id": "cheddar-cheese",
+  "name": "Cheddar cheese",
+  "malayalam": "ചെഡ്ഡാർ ചീസ്",
+  "other_names": [
+   "cheese"
+  ],
+  "region": "general",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 173414,
+  "portions": [
+   {
+    "name": "1 slice",
+    "grams": 28,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cube (2.5 cm)",
+    "grams": 17,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, grated (240 ml)",
+    "grams": 113,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon, grated",
+    "grams": 7,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Natural cheddar. Indian processed cheese slices and cubes are different, with more salt."
+ },
+ {
+  "id": "butter-salted",
+  "name": "Butter, salted",
+  "malayalam": "വെണ്ണ (ഉപ്പുള്ളത്)",
+  "other_names": [
+   "table butter"
+  ],
+  "region": "general",
+  "group": "fat",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 173410,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4.7,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 14.2,
+    "basis": "usda"
+   },
+   {
+    "name": "1 small pat",
+    "grams": 5,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Unsalted butter (home-made venna) is the same but with only about 11 mg sodium per 100 g. The USDA table says 0 for vitamin D; that is most likely a missing value, not a real 0."
+ },
+ {
+  "id": "ghee",
+  "name": "Ghee",
+  "malayalam": "നെയ്യ്",
+  "other_names": [
+   "clarified butter"
+  ],
+  "region": "india",
+  "group": "fat",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "fdc": 173412,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4.3,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 12.8,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "USDA calls it anhydrous butter oil: pure butter fat, as in ghee. The USDA table says 0 for vitamin D; that is most likely a missing value, not a real 0."
+ },
+ {
+  "id": "coconut-oil",
+  "name": "Coconut oil",
+  "malayalam": "വെളിച്ചെണ്ണ",
+  "other_names": [
+   "velichenna"
+  ],
+  "region": "general",
+  "group": "fat",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "fdc": 171412,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4.5,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 13.6,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "sunflower-oil",
+  "name": "Sunflower oil",
+  "malayalam": "സൂര്യകാന്തി എണ്ണ",
+  "other_names": [],
+  "region": "general",
+  "group": "fat",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 171025,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4.5,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 13.6,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "The usual kind, rich in linoleic acid. Some Indian brands add vitamins A and D."
+ },
+ {
+  "id": "olive-oil",
+  "name": "Olive oil",
+  "malayalam": "ഒലിവ് എണ്ണ",
+  "other_names": [],
+  "region": "general",
+  "group": "fat",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 171413,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4.5,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 13.5,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "sesame-oil",
+  "name": "Sesame oil",
+  "malayalam": "നല്ലെണ്ണ",
+  "other_names": [
+   "gingelly oil",
+   "ellenna",
+   "til oil"
+  ],
+  "region": "general",
+  "group": "fat",
+  "diet": "veg",
+  "allergens": [
+   "sesame"
+  ],
+  "fdc": 171016,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4.5,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 13.6,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "oats-dry",
+  "name": "Oats, dry",
+  "malayalam": "ഓട്സ്",
+  "other_names": [
+   "rolled oats",
+   "quick oats"
+  ],
+  "region": "general",
+  "group": "grain",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "fdc": 173904,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 81,
+    "basis": "usda"
+   },
+   {
+    "name": "1/2 cup, 1 serving",
+    "grams": 40,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 5,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Plain oats, nothing added. Oats often contain traces of wheat, so gluten is listed."
+ },
+ {
+  "id": "oatmeal-water",
+  "name": "Oatmeal, cooked in water",
+  "malayalam": "ഓട്സ് കഞ്ഞി",
+  "other_names": [
+   "oats porridge"
+  ],
+  "region": "general",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "fdc": 173905,
+  "portions": [
+   {
+    "name": "1 cup, cooked (240 ml)",
+    "grams": 234,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 146,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 14.6,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "No milk, sugar or salt. Oats often contain traces of wheat, so gluten is listed."
+ },
+ {
+  "id": "cornflakes",
+  "name": "Corn flakes, plain",
+  "malayalam": "കോൺഫ്ലേക്സ്",
+  "other_names": [
+   "cornflakes"
+  ],
+  "region": "general",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "fdc": 2708453,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 30,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 19,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Dry, without milk. Calories can be trusted; iron and vitamins cannot, they are added by the maker: these are values of a US product, Indian packs differ, so read the pack for them and for salt. Barley malt is usual, so gluten is listed."
+ },
+ {
+  "id": "muesli",
+  "name": "Muesli",
+  "malayalam": "മ്യൂസ്ലി",
+  "other_names": [],
+  "region": "general",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk",
+   "tree-nut"
+  ],
+  "fdc": 169075,
+  "portions": [
+   {
+    "name": "1 serving (2/3 cup)",
+    "grams": 55,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 82,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 7,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Dry, without milk. Values of one brand (Alpen) with sugar and raisins. Muesli with many nuts or no sugar is different."
+ },
+ {
+  "id": "white-rice-cooked",
+  "name": "White rice, cooked",
+  "malayalam": "വെള്ളച്ചോറ്",
+  "other_names": [
+   "raw rice cooked",
+   "pachari choru"
+  ],
+  "region": "general",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169757,
+  "portions": [
+   {
+    "name": "1 cup, cooked (240 ml)",
+    "grams": 158,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 99,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate / usual serving",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Raw (not parboiled) long-grain rice, no vitamins added, cooked without salt. Wet, soft rice has fewer calories per 100 g. Parboiled rice has about 5 % fewer calories."
+ },
+ {
+  "id": "brown-rice-cooked",
+  "name": "Brown rice, cooked",
+  "malayalam": "തവിട്ടുനിറമുള്ള അരിയുടെ ചോറ്",
+  "other_names": [
+   "whole-grain rice"
+  ],
+  "region": "general",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169704,
+  "portions": [
+   {
+    "name": "1 cup, cooked (240 ml)",
+    "grams": 202,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 126,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate / usual serving",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Long-grain, cooked without salt."
+ },
+ {
+  "id": "basmati-rice-cooked",
+  "name": "Basmati rice, cooked",
+  "malayalam": "ബസ്മതി ചോറ്",
+  "other_names": [
+   "long-grain rice"
+  ],
+  "region": "general",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169757,
+  "portions": [
+   {
+    "name": "1 cup, cooked (240 ml)",
+    "grams": 158,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 99,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate / usual serving",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "USDA has no basmati. These are the values of plain white long-grain rice, which is nearly the same. No salt, oil or ghee."
+ },
+ {
+  "id": "bread-white",
+  "name": "Bread, white",
+  "malayalam": "വെള്ള ബ്രെഡ്",
+  "other_names": [
+   "sandwich bread"
+  ],
+  "region": "general",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "fdc": 174924,
+  "portions": [
+   {
+    "name": "1 slice, thin",
+    "grams": 20,
+    "basis": "usda"
+   },
+   {
+    "name": "1 slice, medium",
+    "grams": 25,
+    "basis": "usda"
+   },
+   {
+    "name": "1 slice, large",
+    "grams": 30,
+    "basis": "usda"
+   },
+   {
+    "name": "2 slices, medium",
+    "grams": 50,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "US flour has added iron and B vitamins, and US bread often more calcium. Bread in India usually has less of these. Some bread contains milk or soy."
+ },
+ {
+  "id": "bread-whole-wheat",
+  "name": "Bread, whole-wheat",
+  "malayalam": "ഗോതമ്പ് ബ്രെഡ്",
+  "other_names": [
+   "brown bread",
+   "wheat bread"
+  ],
+  "region": "general",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "fdc": 172688,
+  "portions": [
+   {
+    "name": "1 slice",
+    "grams": 32,
+    "basis": "usda"
+   },
+   {
+    "name": "1 slice, small (usual in India)",
+    "grams": 25,
+    "basis": "estimate"
+   },
+   {
+    "name": "2 slices",
+    "grams": 64,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Real whole-wheat bread. Indian brown bread is often half white flour. Some bread contains milk or soy."
+ },
+ {
+  "id": "pasta-cooked",
+  "name": "Pasta, cooked",
+  "malayalam": "പാസ്ത വേവിച്ചത്",
+  "other_names": [
+   "spaghetti",
+   "macaroni",
+   "penne"
+  ],
+  "region": "general",
+  "group": "grain",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "fdc": 168928,
+  "portions": [
+   {
+    "name": "1 cup, penne (240 ml)",
+    "grams": 107,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, spaghetti (240 ml)",
+    "grams": 124,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 70,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate / usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Wheat pasta without egg, no vitamins added. No salt, oil or sauce."
+ },
+ {
+  "id": "egg-noodles-cooked",
+  "name": "Noodles (egg noodles), cooked",
+  "malayalam": "നൂഡിൽസ് വേവിച്ചത്",
+  "other_names": [
+   "noodles",
+   "hakka noodles"
+  ],
+  "region": "general",
+  "group": "grain",
+  "diet": "egg",
+  "allergens": [
+   "gluten",
+   "egg"
+  ],
+  "fdc": 168926,
+  "portions": [
+   {
+    "name": "1 cup, cooked (240 ml)",
+    "grams": 160,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate / usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Boiled egg noodles, no vitamins added, no salt, oil or sauce. Noodles without egg are close to pasta. Instant noodles (Maggi and others) are fried and salted: do not use this for them."
+ },
+ {
+  "id": "quinoa-cooked",
+  "name": "Quinoa, cooked",
+  "malayalam": "ക്വിനോവ വേവിച്ചത്",
+  "other_names": [],
+  "region": "general",
+  "group": "grain",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168917,
+  "portions": [
+   {
+    "name": "1 cup, cooked (240 ml)",
+    "grams": 185,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 116,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate / usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "potato-boiled",
+  "name": "Potato, boiled",
+  "malayalam": "ഉരുളക്കിഴങ്ങ് പുഴുങ്ങിയത്",
+  "other_names": [
+   "aloo"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 170438,
+  "portions": [
+   {
+    "name": "1 small potato",
+    "grams": 70,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium potato",
+    "grams": 136,
+    "basis": "usda"
+   },
+   {
+    "name": "1/2 cup, pieces (120 ml)",
+    "grams": 78,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, pieces (150 ml)",
+    "grams": 98,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled in the skin and peeled. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "sweet-potato-boiled",
+  "name": "Sweet potato, boiled",
+  "malayalam": "മധുരക്കിഴങ്ങ് പുഴുങ്ങിയത്",
+  "other_names": [
+   "shakarkandi"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168484,
+  "portions": [
+   {
+    "name": "1 small",
+    "grams": 80,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium",
+    "grams": 151,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, mashed (240 ml)",
+    "grams": 328,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, pieces (150 ml)",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without skin. This is the orange kind; white and purple ones have far less vitamin A. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "carrot-raw",
+  "name": "Carrot, raw",
+  "malayalam": "കാരറ്റ്",
+  "other_names": [
+   "gajar"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 170393,
+  "portions": [
+   {
+    "name": "1 small",
+    "grams": 50,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium",
+    "grams": 61,
+    "basis": "usda"
+   },
+   {
+    "name": "1 large",
+    "grams": 72,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, grated (240 ml)",
+    "grams": 110,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, grated (150 ml)",
+    "grams": 69,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "tomato-raw",
+  "name": "Tomato, raw",
+  "malayalam": "തക്കാളി",
+  "other_names": [
+   "thakkali"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 170457,
+  "portions": [
+   {
+    "name": "1 small",
+    "grams": 91,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium",
+    "grams": 123,
+    "basis": "usda"
+   },
+   {
+    "name": "1 large",
+    "grams": 182,
+    "basis": "usda"
+   },
+   {
+    "name": "1 slice, medium",
+    "grams": 20,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, chopped (240 ml)",
+    "grams": 180,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "cucumber-raw",
+  "name": "Cucumber, raw, with skin",
+  "malayalam": "വെള്ളരിക്ക",
+  "other_names": [
+   "salad cucumber",
+   "kheera",
+   "kakkarikka"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168409,
+  "portions": [
+   {
+    "name": "1/2 cup, slices (120 ml)",
+    "grams": 52,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, slices (150 ml)",
+    "grams": 65,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large (21 cm)",
+    "grams": 301,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without skin it has about 10 kcal per 100 g."
+ },
+ {
+  "id": "onion-raw",
+  "name": "Onion, raw",
+  "malayalam": "സവാള",
+  "other_names": [
+   "savala",
+   "big onion"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 170000,
+  "portions": [
+   {
+    "name": "1 small",
+    "grams": 70,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium",
+    "grams": 110,
+    "basis": "usda"
+   },
+   {
+    "name": "1 large",
+    "grams": 150,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon, chopped",
+    "grams": 10,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, chopped (240 ml)",
+    "grams": 160,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "spinach-raw",
+  "name": "Spinach, raw",
+  "malayalam": "പാലക്ക് ചീര",
+  "other_names": [
+   "palak"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168462,
+  "portions": [
+   {
+    "name": "1 cup, leaves (240 ml)",
+    "grams": 30,
+    "basis": "usda"
+   },
+   {
+    "name": "1 bunch",
+    "grams": 340,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "This is palak. Kerala red or green cheera is amaranth, another plant."
+ },
+ {
+  "id": "spinach-cooked",
+  "name": "Spinach, cooked",
+  "malayalam": "പാലക്ക് ചീര വേവിച്ചത്",
+  "other_names": [
+   "palak, boiled"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168463,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 180,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 112,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 11,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. This is palak; Kerala cheera is amaranth, another plant. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "broccoli-cooked",
+  "name": "Broccoli, cooked",
+  "malayalam": "ബ്രോക്കോളി വേവിച്ചത്",
+  "other_names": [],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169967,
+  "portions": [
+   {
+    "name": "1 floret stem (13 cm)",
+    "grams": 37,
+    "basis": "usda"
+   },
+   {
+    "name": "1/2 cup, chopped (120 ml)",
+    "grams": 78,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 98,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "cauliflower-cooked",
+  "name": "Cauliflower, cooked",
+  "malayalam": "കോളിഫ്ലവർ വേവിച്ചത്",
+  "other_names": [
+   "gobi"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 170397,
+  "portions": [
+   {
+    "name": "3 florets",
+    "grams": 54,
+    "basis": "usda"
+   },
+   {
+    "name": "1/2 cup, pieces (120 ml)",
+    "grams": 62,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 78,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "cabbage-raw",
+  "name": "Cabbage, raw",
+  "malayalam": "കാബേജ്",
+  "other_names": [
+   "muttakoos",
+   "patta gobi"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169975,
+  "portions": [
+   {
+    "name": "1 cup, shredded (240 ml)",
+    "grams": 70,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, chopped (240 ml)",
+    "grams": 89,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, shredded (150 ml)",
+    "grams": 44,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 leaf, medium",
+    "grams": 23,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "green-beans-cooked",
+  "name": "Green beans, cooked",
+  "malayalam": "ബീൻസ് വേവിച്ചത്",
+  "other_names": [
+   "french beans"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169141,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 125,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 78,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 8,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. Not the long Kerala bean (achinga payar). Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "okra-cooked",
+  "name": "Okra, cooked",
+  "malayalam": "വെണ്ടയ്ക്ക വേവിച്ചത്",
+  "other_names": [
+   "ladies' finger",
+   "vendakka",
+   "bhindi"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169261,
+  "portions": [
+   {
+    "name": "8 small pods",
+    "grams": 85,
+    "basis": "usda"
+   },
+   {
+    "name": "1/2 cup, slices (120 ml)",
+    "grams": 80,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "bitter-gourd-cooked",
+  "name": "Bitter gourd, cooked",
+  "malayalam": "പാവയ്ക്ക വേവിച്ചത്",
+  "other_names": [
+   "pavakka",
+   "kaipakka",
+   "karela"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168394,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 124,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 78,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 8,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "pumpkin-cooked",
+  "name": "Pumpkin, cooked",
+  "malayalam": "മത്തങ്ങ വേവിച്ചത്",
+  "other_names": [
+   "mathanga",
+   "kaddu"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168449,
+  "portions": [
+   {
+    "name": "1 cup, mashed (240 ml)",
+    "grams": 245,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 153,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled, drained and mashed. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "beetroot-cooked",
+  "name": "Beetroot, cooked",
+  "malayalam": "ബീറ്റ്റൂട്ട് വേവിച്ചത്",
+  "other_names": [
+   "beets"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169146,
+  "portions": [
+   {
+    "name": "1 small beetroot (5 cm)",
+    "grams": 50,
+    "basis": "usda"
+   },
+   {
+    "name": "1/2 cup, slices (120 ml)",
+    "grams": 85,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 106,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "mushrooms-cooked",
+  "name": "Mushrooms, cooked",
+  "malayalam": "കൂൺ വേവിച്ചത്",
+  "other_names": [
+   "button mushroom",
+   "koon"
+  ],
+  "region": "general",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169252,
+  "portions": [
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 156,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 98,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 mushroom",
+    "grams": 12,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 9.8,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "White button mushrooms, boiled and drained. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "drumstick-leaves-cooked",
+  "name": "Drumstick leaves, cooked",
+  "malayalam": "മുരിങ്ങയില വേവിച്ചത്",
+  "other_names": [
+   "moringa leaves",
+   "muringayila"
+  ],
+  "region": "india",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168417,
+  "portions": [
+   {
+    "name": "1 cup, loose (240 ml)",
+    "grams": 42,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, pressed (150 ml)",
+    "grams": 60,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Boiled and drained. Cooked without salt or oil; add what you use. The calories are lower than protein, carbohydrate and fat would give (about 74), because USDA counts less energy for leaves."
+ },
+ {
+  "id": "banana",
+  "name": "Banana",
+  "malayalam": "വാഴപ്പഴം",
+  "other_names": [
+   "pazham",
+   "robusta",
+   "cavendish"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 173944,
+  "portions": [
+   {
+    "name": "1 very small (njalipoovan type)",
+    "grams": 45,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 extra small (under 15 cm)",
+    "grams": 81,
+    "basis": "usda"
+   },
+   {
+    "name": "1 small (15-17 cm)",
+    "grams": 101,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium (18-20 cm)",
+    "grams": 118,
+    "basis": "usda"
+   },
+   {
+    "name": "1 large (20-22 cm)",
+    "grams": 136,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without peel. The common long yellow kind (Cavendish, robusta). Small Kerala kinds such as njalipoovan and poovan can be sweeter."
+ },
+ {
+  "id": "nendran-ripe-steamed",
+  "name": "Nendran banana, ripe, steamed",
+  "malayalam": "ഏത്തപ്പഴം പുഴുങ്ങിയത്",
+  "other_names": [
+   "ethapazham",
+   "ethakka",
+   "ripe plantain"
+  ],
+  "region": "kerala",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169130,
+  "portions": [
+   {
+    "name": "Half a fruit",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large",
+    "grams": 160,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, slices (240 ml)",
+    "grams": 148,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Without peel, nothing added. Values of raw ripe plantain: nendran is a plantain, and steaming in the peel hardly changes them (vitamin C drops a little). Roasted fruit is drier, about 155 kcal per 100 g."
+ },
+ {
+  "id": "apple",
+  "name": "Apple, with skin",
+  "malayalam": "ആപ്പിൾ",
+  "other_names": [],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 171688,
+  "portions": [
+   {
+    "name": "1 small",
+    "grams": 149,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium",
+    "grams": 182,
+    "basis": "usda"
+   },
+   {
+    "name": "1 large",
+    "grams": 223,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 125,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without the core."
+ },
+ {
+  "id": "orange",
+  "name": "Orange",
+  "malayalam": "ഓറഞ്ച്",
+  "other_names": [],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169097,
+  "portions": [
+   {
+    "name": "1 small",
+    "grams": 96,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium",
+    "grams": 131,
+    "basis": "usda"
+   },
+   {
+    "name": "1 large",
+    "grams": 184,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 180,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without peel. Loose-skinned Indian oranges (mandarins) are close to this."
+ },
+ {
+  "id": "mango-ripe",
+  "name": "Mango, ripe",
+  "malayalam": "മാമ്പഴം",
+  "other_names": [
+   "manga",
+   "aam"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169910,
+  "portions": [
+   {
+    "name": "1 small, only the flesh",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium, only the flesh",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large, only the flesh",
+    "grams": 336,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, pieces (150 ml)",
+    "grams": 103,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 165,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without peel and stone. Very sweet Indian kinds can have more sugar."
+ },
+ {
+  "id": "papaya",
+  "name": "Papaya, ripe",
+  "malayalam": "പപ്പായ",
+  "other_names": [
+   "omakka",
+   "kappalanga",
+   "karmosa"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169926,
+  "portions": [
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 145,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, pieces (150 ml)",
+    "grams": 91,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small fruit",
+    "grams": 157,
+    "basis": "usda"
+   },
+   {
+    "name": "1 slice",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without peel and seeds."
+ },
+ {
+  "id": "pineapple",
+  "name": "Pineapple",
+  "malayalam": "കൈതച്ചക്ക",
+  "other_names": [
+   "kaithachakka",
+   "ananas"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169124,
+  "portions": [
+   {
+    "name": "1 thin slice",
+    "grams": 56,
+    "basis": "usda"
+   },
+   {
+    "name": "1 slice",
+    "grams": 84,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 165,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, pieces (150 ml)",
+    "grams": 103,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without peel."
+ },
+ {
+  "id": "watermelon",
+  "name": "Watermelon",
+  "malayalam": "തണ്ണിമത്തൻ",
+  "other_names": [
+   "thannimathan"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 167765,
+  "portions": [
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 152,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, pieces (150 ml)",
+    "grams": 95,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large wedge",
+    "grams": 286,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without rind."
+ },
+ {
+  "id": "guava",
+  "name": "Guava",
+  "malayalam": "പേരയ്ക്ക",
+  "other_names": [
+   "perakka",
+   "amrood"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 173044,
+  "portions": [
+   {
+    "name": "1 small",
+    "grams": 55,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large",
+    "grams": 180,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 165,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Eaten with the skin."
+ },
+ {
+  "id": "jackfruit-ripe",
+  "name": "Jackfruit, ripe",
+  "malayalam": "ചക്കപ്പഴം",
+  "other_names": [
+   "chakka pazham",
+   "kathal"
+  ],
+  "region": "india",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 174687,
+  "portions": [
+   {
+    "name": "1 bulb (chula), without seed",
+    "grams": 25,
+    "basis": "estimate"
+   },
+   {
+    "name": "4 bulbs, without seeds",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, slices (240 ml)",
+    "grams": 165,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 103,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Only the sweet yellow flesh, without seeds. Not for unripe jackfruit."
+ },
+ {
+  "id": "grapes",
+  "name": "Grapes",
+  "malayalam": "മുന്തിരി",
+  "other_names": [
+   "munthiri"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 174683,
+  "portions": [
+   {
+    "name": "10 grapes",
+    "grams": 49,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 151,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 94,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 handful",
+    "grams": 50,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Seedless green or red grapes."
+ },
+ {
+  "id": "pomegranate",
+  "name": "Pomegranate",
+  "malayalam": "മാതളനാരങ്ങ",
+  "other_names": [
+   "mathalam",
+   "anar"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169134,
+  "portions": [
+   {
+    "name": "1/2 cup, seeds (120 ml)",
+    "grams": 87,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, seeds (150 ml)",
+    "grams": 109,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 medium fruit, only the seeds",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large fruit (10 cm), only the seeds",
+    "grams": 282,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Only the juicy seeds."
+ },
+ {
+  "id": "avocado",
+  "name": "Avocado",
+  "malayalam": "അവക്കാഡോ",
+  "other_names": [
+   "butter fruit",
+   "vennapazham"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 171705,
+  "portions": [
+   {
+    "name": "Half a fruit",
+    "grams": 100,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 fruit",
+    "grams": 201,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, pieces (240 ml)",
+    "grams": 150,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon, mashed",
+    "grams": 15,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without peel and stone."
+ },
+ {
+  "id": "dates",
+  "name": "Dates",
+  "malayalam": "ഈന്തപ്പഴം",
+  "other_names": [
+   "eenthapazham",
+   "khajoor"
+  ],
+  "region": "general",
+  "group": "fruit",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 171726,
+  "portions": [
+   {
+    "name": "1 date, small",
+    "grams": 7.1,
+    "basis": "usda"
+   },
+   {
+    "name": "3 dates, small",
+    "grams": 21.3,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 date, large (medjool)",
+    "grams": 24,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup, chopped (240 ml)",
+    "grams": 147,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without stone. Half-dry dates (deglet noor). Soft, wet dates have fewer calories per 100 g."
+ },
+ {
+  "id": "almonds",
+  "name": "Almonds",
+  "malayalam": "ബദാം",
+  "other_names": [
+   "badam"
+  ],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [
+   "tree-nut"
+  ],
+  "fdc": 170567,
+  "portions": [
+   {
+    "name": "1 almond",
+    "grams": 1.2,
+    "basis": "usda"
+   },
+   {
+    "name": "10 almonds",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 handful (23 almonds)",
+    "grams": 28.35,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 143,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Raw, no salt."
+ },
+ {
+  "id": "cashews",
+  "name": "Cashew nuts",
+  "malayalam": "കശുവണ്ടി പരിപ്പ്",
+  "other_names": [
+   "andiparippu",
+   "kaju"
+  ],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [
+   "tree-nut"
+  ],
+  "fdc": 170162,
+  "portions": [
+   {
+    "name": "1 cashew",
+    "grams": 1.5,
+    "basis": "estimate"
+   },
+   {
+    "name": "10 cashews",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 handful",
+    "grams": 28.35,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Not roasted, no salt."
+ },
+ {
+  "id": "peanuts",
+  "name": "Peanuts",
+  "malayalam": "നിലക്കടല",
+  "other_names": [
+   "kappalandi",
+   "groundnut"
+  ],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [
+   "peanut"
+  ],
+  "fdc": 172430,
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 9,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 handful",
+    "grams": 28.35,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 146,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Raw, no salt. Dry-roasted ones have about 590 kcal per 100 g."
+ },
+ {
+  "id": "walnuts",
+  "name": "Walnuts",
+  "malayalam": "വാൽനട്ട്",
+  "other_names": [
+   "akhrot"
+  ],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [
+   "tree-nut"
+  ],
+  "fdc": 170187,
+  "portions": [
+   {
+    "name": "1 half",
+    "grams": 2,
+    "basis": "usda"
+   },
+   {
+    "name": "1 handful (14 halves)",
+    "grams": 28.35,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, halves (240 ml)",
+    "grams": 100,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without shell."
+ },
+ {
+  "id": "peanut-butter",
+  "name": "Peanut butter",
+  "malayalam": "പീനട്ട് ബട്ടർ",
+  "other_names": [],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [
+   "peanut"
+  ],
+  "fdc": 174266,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "usda"
+   },
+   {
+    "name": "2 tablespoons",
+    "grams": 32,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Smooth, with salt and a little sugar. The kind from peanuts alone has less sugar and almost no sodium."
+ },
+ {
+  "id": "flax-seed",
+  "name": "Flax seed",
+  "malayalam": "ചണവിത്ത്",
+  "other_names": [
+   "linseed",
+   "alsi"
+  ],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169414,
+  "portions": [
+   {
+    "name": "1 teaspoon, whole",
+    "grams": 3.4,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon, whole",
+    "grams": 10.3,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon, ground",
+    "grams": 7,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "chia-seed",
+  "name": "Chia seed",
+  "malayalam": "ചിയ വിത്ത്",
+  "other_names": [],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 170554,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 serving",
+    "grams": 28.35,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Dry. Not the same as basil seed (kaskas)."
+ },
+ {
+  "id": "coconut-fresh",
+  "name": "Coconut, fresh, grated",
+  "malayalam": "തേങ്ങ ചിരകിയത്",
+  "other_names": [
+   "thenga",
+   "nariyal"
+  ],
+  "region": "general",
+  "group": "nut",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "fdc": 170169,
+  "portions": [
+   {
+    "name": "1 cup, grated (240 ml)",
+    "grams": 80,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon, grated",
+    "grams": 5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 piece (5 x 5 x 1 cm)",
+    "grams": 45,
+    "basis": "usda"
+   },
+   {
+    "name": "Half a coconut, only the flesh",
+    "grams": 198.5,
+    "basis": "usda"
+   },
+   {
+    "name": "1 coconut, only the flesh",
+    "grams": 397,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Ripe coconut, nothing pressed out."
+ },
+ {
+  "id": "coconut-water",
+  "name": "Coconut water",
+  "malayalam": "തേങ്ങാവെള്ളം",
+  "other_names": [
+   "karikkin vellam",
+   "tender coconut water"
+  ],
+  "region": "general",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [
+   "coconut"
+  ],
+  "fdc": 170174,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "Water of 1 coconut",
+    "grams": 206,
+    "basis": "usda"
+   },
+   {
+    "name": "Water of 1 large tender coconut",
+    "grams": 300,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Nothing added. Sugar and minerals change with the age of the coconut."
+ },
+ {
+  "id": "lentils-cooked",
+  "name": "Lentils, cooked",
+  "malayalam": "മസൂർ പരിപ്പ് വേവിച്ചത്",
+  "other_names": [
+   "masoor",
+   "brown lentils"
+  ],
+  "region": "general",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 172421,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 198,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 124,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 12.3,
+    "basis": "usda"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Whole lentils without cooking water; thin dal has fewer calories. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "chickpeas-cooked",
+  "name": "Chickpeas, cooked",
+  "malayalam": "വെള്ളക്കടല വേവിച്ചത്",
+  "other_names": [
+   "kabuli chana",
+   "garbanzo"
+  ],
+  "region": "general",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 173757,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 164,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 102,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Without cooking water. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "kidney-beans-cooked",
+  "name": "Kidney beans, cooked",
+  "malayalam": "രാജ്മ വേവിച്ചത്",
+  "other_names": [
+   "rajma"
+  ],
+  "region": "general",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 175194,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 177,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 111,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 11,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Red kidney beans, without cooking water. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "mung-beans-cooked",
+  "name": "Mung beans (green gram), cooked",
+  "malayalam": "ചെറുപയർ വേവിച്ചത്",
+  "other_names": [
+   "cherupayar",
+   "moong",
+   "green gram"
+  ],
+  "region": "general",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 174257,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 202,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 126,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 12.6,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Whole beans, without cooking water. Cooked without salt or oil; add what you use."
+ },
+ {
+  "id": "mung-sprouts-raw",
+  "name": "Mung bean sprouts, long, raw",
+  "malayalam": "മുളപ്പിച്ച ചെറുപയർ",
+  "other_names": [
+   "bean sprouts",
+   "moong sprouts"
+  ],
+  "region": "general",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169957,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 104,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori / small bowl (150 ml)",
+    "grams": 65,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 6.5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 handful",
+    "grams": 40,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "low",
+  "notes": "Long, white, watery sprouts as in Chinese food. Home-made Indian sprouts with a short tail hold much less water: they can have about three times the calories and protein. For them this value is too low."
+ },
+ {
+  "id": "soya-chunks-dry",
+  "name": "Soya chunks, dry",
+  "malayalam": "സോയ ചങ്ക്സ്",
+  "other_names": [
+   "meal maker",
+   "soya nuggets",
+   "textured soy protein"
+  ],
+  "region": "india",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "soy"
+  ],
+  "fdc": 2707451,
+  "portions": [
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 68,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 43,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 30,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Open Food Facts (Nutrela soya mini chunks)",
+    "url": "https://world.openfoodfacts.org/product/8906032018919/nutrela-soya-mini-chunks",
+    "kcal_per_100g": 354
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Weight before soaking. Soaked and squeezed chunks weigh about 2.5-3 times more, so they have about a third of the values per 100 g. USDA calls it textured vegetable protein."
+ },
+ {
+  "id": "tofu-firm",
+  "name": "Tofu, firm",
+  "malayalam": "ടോഫു",
+  "other_names": [
+   "soya paneer",
+   "bean curd"
+  ],
+  "region": "general",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "soy"
+  ],
+  "fdc": 172475,
+  "portions": [
+   {
+    "name": "1 cube (2.5 cm)",
+    "grams": 17,
+    "basis": "estimate"
+   },
+   {
+    "name": "1/2 cup, cubes (120 ml)",
+    "grams": 126,
+    "basis": "usda"
+   },
+   {
+    "name": "1/4 block",
+    "grams": 81,
+    "basis": "usda"
+   },
+   {
+    "name": "1 serving",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Firm tofu with little water, set with calcium sulfate, which gives the high calcium. Brands differ a lot (about 75-145 kcal per 100 g): read the pack."
+ },
+ {
+  "id": "tofu-soft",
+  "name": "Tofu, soft",
+  "malayalam": "സോഫ്റ്റ് ടോഫു",
+  "other_names": [
+   "silken tofu"
+  ],
+  "region": "general",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "soy"
+  ],
+  "fdc": 172449,
+  "portions": [
+   {
+    "name": "1 piece",
+    "grams": 120,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup, cubes (240 ml)",
+    "grams": 248,
+    "basis": "usda"
+   },
+   {
+    "name": "1 katori, cubes (150 ml)",
+    "grams": 155,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Soft tofu with much water. Brands differ: read the pack."
+ },
+ {
+  "id": "whey-protein-powder",
+  "name": "Whey protein powder",
+  "malayalam": "വേ പ്രോട്ടീൻ പൗഡർ",
+  "other_names": [
+   "whey concentrate",
+   "protein powder"
+  ],
+  "region": "general",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "soy"
+  ],
+  "fdc": 173180,
+  "portions": [
+   {
+    "name": "1 scoop",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1/3 cup (80 ml)",
+    "grams": 32,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Dry powder, a general whey product. Brands differ in protein, sugar and added vitamins: read the pack. Soy lecithin is usual."
+ },
+ {
+  "id": "honey",
+  "name": "Honey",
+  "malayalam": "തേൻ",
+  "other_names": [
+   "then",
+   "shahad"
+  ],
+  "region": "general",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169640,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 7,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 21,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Not for babies under 1 year."
+ },
+ {
+  "id": "sugar",
+  "name": "Sugar, white",
+  "malayalam": "പഞ്ചസാര",
+  "other_names": [
+   "panchasara"
+  ],
+  "region": "general",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169655,
+  "portions": [
+   {
+    "name": "1 teaspoon",
+    "grams": 4.2,
+    "basis": "usda"
+   },
+   {
+    "name": "1 tablespoon",
+    "grams": 12.6,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cube",
+    "grams": 2.3,
+    "basis": "usda"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 200,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": ""
+ },
+ {
+  "id": "jaggery",
+  "name": "Jaggery",
+  "malayalam": "ശർക്കര",
+  "other_names": [
+   "sharkara",
+   "gur",
+   "bellam"
+  ],
+  "region": "india",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 168833,
+  "portions": [
+   {
+    "name": "1 teaspoon, grated",
+    "grams": 4,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tablespoon, grated",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small piece",
+    "grams": 10,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Healthline",
+    "url": "https://www.healthline.com/nutrition/jaggery",
+    "kcal_per_100g": 383
+   }
+  ],
+  "confidence": "low",
+  "notes": "USDA has no jaggery. These are the values of brown sugar: calories and sugar are close, but real jaggery has more minerals, above all iron (web pages say about 11 mg per 100 g) and potassium."
+ },
+ {
+  "id": "black-tea",
+  "name": "Black tea, without sugar",
+  "malayalam": "കട്ടൻ ചായ",
+  "other_names": [
+   "kattan chaya"
+  ],
+  "region": "general",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 173227,
+  "portions": [
+   {
+    "name": "1 small cup (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 237,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "No milk, no sugar. Add 1 teaspoon of sugar = about 16 kcal."
+ },
+ {
+  "id": "black-coffee",
+  "name": "Black coffee, without sugar",
+  "malayalam": "കട്ടൻ കാപ്പി",
+  "other_names": [
+   "kattan kappi"
+  ],
+  "region": "general",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 171890,
+  "portions": [
+   {
+    "name": "1 small cup (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 237,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "No milk, no sugar. Add 1 teaspoon of sugar = about 16 kcal."
+ },
+ {
+  "id": "dark-chocolate",
+  "name": "Dark chocolate",
+  "malayalam": "ഡാർക്ക് ചോക്ലേറ്റ്",
+  "other_names": [],
+  "region": "general",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "soy"
+  ],
+  "fdc": 170274,
+  "portions": [
+   {
+    "name": "1 small square",
+    "grams": 5,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 serving",
+    "grams": 28.35,
+    "basis": "usda"
+   },
+   {
+    "name": "1 bar",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Mostly 45-59 % cocoa. With 70-85 % cocoa: about 600 kcal, half the sugar."
+ },
+ {
+  "id": "potato-chips",
+  "name": "Potato chips, salted",
+  "malayalam": "ഉരുളക്കിഴങ്ങ് ചിപ്സ്",
+  "other_names": [
+   "crisps"
+  ],
+  "region": "general",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 169677,
+  "portions": [
+   {
+    "name": "10 chips",
+    "grams": 13,
+    "basis": "estimate"
+   },
+   {
+    "name": "22 chips",
+    "grams": 28,
+    "basis": "usda"
+   },
+   {
+    "name": "1 packet, medium",
+    "grams": 50,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Plain salted. Flavoured ones can have more salt, and milk or wheat."
+ },
+ {
+  "id": "french-fries",
+  "name": "French fries",
+  "malayalam": "ഫ്രഞ്ച് ഫ്രൈസ്",
+  "other_names": [
+   "finger chips",
+   "potato fries"
+  ],
+  "region": "general",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 170698,
+  "portions": [
+   {
+    "name": "1 small serving",
+    "grams": 71,
+    "basis": "usda"
+   },
+   {
+    "name": "1 medium serving",
+    "grams": 117,
+    "basis": "usda"
+   },
+   {
+    "name": "1 large serving",
+    "grams": 154,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "Fast-food fries, deep-fried in vegetable oil, salted. Some shops coat them with wheat."
+ },
+ {
+  "id": "pizza-cheese",
+  "name": "Pizza, cheese",
+  "malayalam": "ചീസ് പിസ്സ",
+  "other_names": [
+   "margherita pizza"
+  ],
+  "region": "general",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "fdc": 173292,
+  "portions": [
+   {
+    "name": "1 slice (1/8 of a 35 cm pizza)",
+    "grams": 107,
+    "basis": "usda"
+   },
+   {
+    "name": "1 whole pizza (35 cm)",
+    "grams": 853,
+    "basis": "usda"
+   },
+   {
+    "name": "1 slice, small",
+    "grams": 65,
+    "basis": "estimate"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "Fast-food pizza with a normal crust, only cheese and tomato sauce. Shops differ. US flour has added iron and B vitamins."
+ },
+ {
+  "id": "hamburger",
+  "name": "Hamburger (beef), small",
+  "malayalam": "ഹാംബർഗർ",
+  "other_names": [
+   "beef burger"
+  ],
+  "region": "general",
+  "group": "snack",
+  "diet": "non-veg",
+  "allergens": [
+   "gluten",
+   "sesame",
+   "mustard"
+  ],
+  "fdc": 170694,
+  "portions": [
+   {
+    "name": "1 small burger",
+    "grams": 97,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "medium",
+  "notes": "One small beef patty with ketchup, mustard and pickle, no cheese or mayonnaise. Burgers in Indian shops are often bigger, with mayonnaise and chicken or potato: not the same. Some buns have milk or soy."
+ },
+ {
+  "id": "cola",
+  "name": "Cola, regular",
+  "malayalam": "കോള",
+  "other_names": [
+   "Coke",
+   "Pepsi",
+   "soft drink"
+  ],
+  "region": "general",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [],
+  "fdc": 174852,
+  "portions": [
+   {
+    "name": "1 glass (200 ml)",
+    "grams": 208,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small bottle (250 ml)",
+    "grams": 260,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 can (300 ml)",
+    "grams": 311,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 can (355 ml)",
+    "grams": 370,
+    "basis": "usda"
+   }
+  ],
+  "web": [],
+  "confidence": "high",
+  "notes": "With sugar. Diet or zero cola has almost no calories."
+ }
+]

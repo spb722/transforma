@@ -39,6 +39,7 @@ try {
     ok('Enter submits the name', signedIn);
     if (!signedIn) await button('Create passkey', dialog).click();
   });
+  await button('Later').click();                 // the questions about the person, see 18-client-details.mjs
   await page.getByText('Welcome!', { exact: true }).waitFor({ timeout: 15000 });
   ok('Home avoids gym shorthand', !/PPL/.test(await page.locator('body').innerText()));
 

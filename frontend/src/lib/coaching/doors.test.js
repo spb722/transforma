@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { coachingDoor, landingPath } from './doors.js'
+import { coachingDoor, detailsPath, landingPath } from './doors.js'
 
 describe('landingPath', () => {
   it('opens the client list for trainers and Home for everyone else', () => {
@@ -37,5 +37,17 @@ describe('coachingDoor', () => {
   })
   it('trusts a new workspace the relationship list has not caught up with', () => {
     expect(coachingDoor(workspace, { relationships: [] }).active).toBe(true)
+  })
+})
+
+describe('where Settings opens "Your details"', () => {
+  const own = (status, detailsFilled) => ({ relationship: { id: 'r1', status }, detailsFilled })
+  const list = (status, detailsFilled) => ({ relationships: [{ id: 'r1', status, detailsFilled }] })
+  it('is the shared answers while the trainer has some, and the own ones otherwise', () => {
+    expect(detailsPath(own('active', true), list('active', true))).toBe('/coaching/r1/details')
+    expect(detailsPath(own('active', false), null)).toBe('/details')
+    expect(detailsPath(own('active', false), list('active', true))).toBe('/coaching/r1/details')
+    expect(detailsPath(own('active', true), list('ended', true))).toBe('/details')
+    expect(detailsPath(null, null)).toBe('/details')
   })
 })

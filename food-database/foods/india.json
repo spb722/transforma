@@ -1,0 +1,4933 @@
+[
+ {
+  "id": "chapati",
+  "name": "Chapati, homemade, without fat",
+  "malayalam": "ചപ്പാത്തി",
+  "other_names": [
+   "roti",
+   "phulka"
+  ],
+  "region": "india",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole wheat flour (atta)",
+    "fdc": 168893,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 1.5,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 340,
+  "cooked_weight_basis": "Dough of 411 g loses about 17 % of its weight as steam on the pan; leaves about 32 % moisture.",
+  "recipe_sources": [
+   "https://www.cookwithmanali.com/roti-recipe/",
+   "https://www.indianhealthyrecipes.com/chapati/"
+  ],
+  "portions": [
+   {
+    "name": "1 chapati, small (15 cm)",
+    "grams": 27,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/roti"
+   },
+   {
+    "name": "1 chapati, medium (18 cm)",
+    "grams": 40,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/roti"
+   },
+   {
+    "name": "1 chapati, large (20 cm)",
+    "grams": 52,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/roti"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/phulka/",
+    "kcal_per_100g": 233.4
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/roti",
+    "kcal_per_100g": 264
+   }
+  ],
+  "confidence": "medium",
+  "notes": "No oil or ghee. Weights of the pieces are calculated from the calories per piece and per 100 g on the page."
+ },
+ {
+  "id": "chapati-with-ghee",
+  "name": "Chapati with ghee",
+  "malayalam": "നെയ്യ് പുരട്ടിയ ചപ്പാത്തി",
+  "other_names": [
+   "ghee roti",
+   "ghee chapati"
+  ],
+  "region": "india",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole wheat flour (atta)",
+    "fdc": 168893,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 30,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 370,
+  "cooked_weight_basis": "340 g plain chapati (dough loses about 17 %) plus 30 g ghee spread on top, about 3.5 g for a medium one.",
+  "recipe_sources": [
+   "https://www.cookwithmanali.com/roti-recipe/",
+   "https://www.indianhealthyrecipes.com/chapati/"
+  ],
+  "portions": [
+   {
+    "name": "1 chapati, small",
+    "grams": 30,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 chapati, medium",
+    "grams": 43,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/chapati/"
+   },
+   {
+    "name": "1 chapati, large",
+    "grams": 57,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/chapati/",
+    "kcal_per_100g": 260.2
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/chapati",
+    "kcal_per_100g": 300
+   }
+  ],
+  "confidence": "medium",
+  "notes": "About 3/4 teaspoon of ghee on each medium chapati."
+ },
+ {
+  "id": "plain-paratha",
+  "name": "Plain paratha",
+  "malayalam": "പ്ലെയിൻ പറാത്ത",
+  "other_names": [
+   "paratha",
+   "sada paratha"
+  ],
+  "region": "india",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole wheat flour (atta)",
+    "fdc": 168893,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 190,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 42,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 460,
+  "cooked_weight_basis": "Dough and fat of 549 g lose about 16 % as steam on the pan.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/paratha-recipe-plain-paratha/",
+   "https://ministryofcurry.com/plain-parathas/"
+  ],
+  "portions": [
+   {
+    "name": "1 paratha, small",
+    "grams": 51,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/plain-paratha/"
+   },
+   {
+    "name": "1 paratha, medium",
+    "grams": 70,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2707715/nutrients"
+   },
+   {
+    "name": "1 paratha, large",
+    "grams": 80,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/plain-paratha"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/plain-paratha",
+    "kcal_per_100g": 325
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/plain-paratha/",
+    "kcal_per_100g": 359.7
+   }
+  ],
+  "confidence": "medium",
+  "notes": "North Indian wheat paratha, not Kerala porotta (that is made of maida with more oil)."
+ },
+ {
+  "id": "aloo-paratha",
+  "name": "Aloo paratha",
+  "malayalam": "ആലൂ പറാത്ത",
+  "other_names": [
+   "potato paratha"
+  ],
+  "region": "india",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole wheat flour (atta)",
+    "fdc": 168893,
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 165,
+    "note": ""
+   },
+   {
+    "name": "Potato, boiled and peeled",
+    "fdc": 170440,
+    "grams": 370,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 1,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 1,
+    "note": "no USDA food; curry powder used instead"
+   }
+  ],
+  "cooked_weight_g": 760,
+  "cooked_weight_basis": "Dough, filling and fat of 859 g lose about 12 % on the pan; the filling is closed in and stays moist.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/aloo-paratha/",
+   "https://www.cookwithmanali.com/aloo-paratha/",
+   "https://pipingpotcurry.com/aloo-paratha/"
+  ],
+  "portions": [
+   {
+    "name": "1 paratha, small",
+    "grams": 70,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 paratha, medium (home size)",
+    "grams": 95,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 paratha, large",
+    "grams": 131,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/aloo-paratha"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/aloo-paratha",
+    "kcal_per_100g": 229
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/aloo-paratha",
+    "kcal_per_100g": 264
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without butter or curd on the side."
+ },
+ {
+  "id": "naan",
+  "name": "Naan, plain",
+  "malayalam": "നാൻ",
+  "other_names": [
+   "plain naan"
+  ],
+  "region": "india",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "White wheat flour (maida)",
+    "fdc": 169761,
+    "grams": 250,
+    "note": "not enriched, as in India"
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Whole milk",
+    "fdc": 172217,
+    "grams": 50,
+    "note": "without added vitamins"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Baking powder",
+    "fdc": 172803,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Baking soda",
+    "fdc": 175040,
+    "grams": 1,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 395,
+  "cooked_weight_basis": "Dough of 466 g loses about 15 % when baked at high heat.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/naan-recipe/",
+   "https://ministryofcurry.com/naan-without-yeast/"
+  ],
+  "portions": [
+   {
+    "name": "1 naan, small (home size)",
+    "grams": 65,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 naan, medium",
+    "grams": 90,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/171845/nutrients"
+   },
+   {
+    "name": "1 naan, large (restaurant)",
+    "grams": 130,
+    "basis": "estimate"
+   },
+   {
+    "name": "1/2 medium naan",
+    "grams": 45,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/naan",
+    "kcal_per_100g": 291
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without butter on top. One teaspoon of butter (5 g) adds about 36 kcal."
+ },
+ {
+  "id": "poori",
+  "name": "Poori",
+  "malayalam": "പൂരി",
+  "other_names": [
+   "puri"
+  ],
+  "region": "india",
+  "group": "bread",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole wheat flour (atta)",
+    "fdc": 168893,
+    "grams": 240,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 135,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil (dough)",
+    "fdc": 171025,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil (taken up in frying)",
+    "fdc": 171025,
+    "grams": 45,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 353,
+  "cooked_weight_basis": "Dough of 383 g gives off about 75 g steam in the hot oil and takes up about 45 g oil (12 %).",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/poori-recipe/",
+   "https://pipingpotcurry.com/poori-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 poori, small",
+    "grams": 20,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 poori, medium",
+    "grams": 31,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/poori/"
+   },
+   {
+    "name": "1 poori, large (10-12 cm)",
+    "grams": 36,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2707714/nutrients"
+   },
+   {
+    "name": "1 plate (3 medium)",
+    "grams": 93,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/poori/",
+    "kcal_per_100g": 331.7
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/poori",
+    "kcal_per_100g": 296
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Oil taken up is an estimate: USDA has a much fattier one (25 % fat, 409 kcal), web pages have 9-17 % fat."
+ },
+ {
+  "id": "dal-tadka",
+  "name": "Dal tadka",
+  "malayalam": "ദാൽ തഡ്ക",
+  "other_names": [
+   "yellow dal",
+   "tarka dal",
+   "toor dal fry"
+  ],
+  "region": "india",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Toor dal, raw",
+    "fdc": 172436,
+    "grams": 200,
+    "note": "USDA pigeon peas, whole seed; split dal has a little less fibre"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 900,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 26,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 180,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 2,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 1,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1200,
+  "cooked_weight_basis": "Everything together is 1487 g; about 19 % water is lost, little in the pressure cooker and the rest while simmering to a pouring dal.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/dal-tadka/",
+   "https://www.cookwithmanali.com/dal-tadka/",
+   "https://pipingpotcurry.com/dal-tadka/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2707427/nutrients"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/dal-tadka",
+    "kcal_per_100g": 130
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/dal",
+    "kcal_per_100g": 101
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/dal-tadka",
+    "kcal_per_100g": 76
+   }
+  ],
+  "confidence": "medium",
+  "notes": "A thinner dal has fewer calories. Often has hing (asafoetida) in it; hing powder can contain wheat."
+ },
+ {
+  "id": "dal-makhani",
+  "name": "Dal makhani",
+  "malayalam": "ദാൽ മഖനി",
+  "other_names": [
+   "black dal",
+   "makhani dal"
+  ],
+  "region": "india",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole black urad, raw",
+    "fdc": 174259,
+    "grams": 190,
+    "note": "USDA name: mungo beans"
+   },
+   {
+    "name": "Rajma (red kidney beans), raw",
+    "fdc": 173744,
+    "grams": 55,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 1300,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Butter, unsalted",
+    "fdc": 173430,
+    "grams": 42,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Fresh cream",
+    "fdc": 170858,
+    "grams": 60,
+    "note": "light whipping cream, about 30 % fat"
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 3,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 3,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1350,
+  "cooked_weight_basis": "Everything together is 1983 g; long simmering takes off about 32 %. The cooked pulses alone weigh about 650 g.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/dal-makhani-recipe/",
+   "https://www.cookwithmanali.com/dal-makhani/",
+   "https://pipingpotcurry.com/dal-makhani/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/dal-makhani",
+    "kcal_per_100g": 181
+   },
+   {
+    "site": "FatSecret India (Kitchens of India, packet)",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/kitchens-of-india/dal-makhani/100g?frc=True",
+    "kcal_per_100g": 147
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/dal-makhani/",
+    "kcal_per_100g": 85.5
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Home style. Restaurants use more butter and cream, so theirs can have 150-180 kcal per 100 g."
+ },
+ {
+  "id": "rajma-curry",
+  "name": "Rajma curry",
+  "malayalam": "രാജ്മ കറി",
+  "other_names": [
+   "rajma masala",
+   "kidney bean curry"
+  ],
+  "region": "india",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Rajma (red kidney beans), raw",
+    "fdc": 173744,
+    "grams": 230,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 950,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 190,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 350,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 3,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 3,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 9,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1250,
+  "cooked_weight_basis": "Everything together is 1814 g; about 31 % water is lost in pressure cooking, frying the masala and simmering. The boiled beans weigh about 610 g.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/rajma-recipe/",
+   "https://www.cookwithmanali.com/rajma-masala/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 220,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/rajma-curry/",
+    "kcal_per_100g": 87.9
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/rajma",
+    "kcal_per_100g": 165
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Curry only, without rice. FatSecret is higher (165 kcal): more fat and less water."
+ },
+ {
+  "id": "chole",
+  "name": "Chole (chana masala)",
+  "malayalam": "ചനാ മസാല",
+  "other_names": [
+   "chana masala",
+   "chole masala",
+   "white chickpea curry"
+  ],
+  "region": "india",
+  "group": "pulse",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "White chickpeas, raw",
+    "fdc": 173756,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 800,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 28,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 210,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 220,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2.5,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 2,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 5,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1050,
+  "cooked_weight_basis": "Everything together is 1518 g; about 31 % water is lost in boiling, frying the masala and simmering. The boiled chickpeas weigh about 460 g.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/chole-recipe/",
+   "https://www.cookwithmanali.com/chana-masala/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/chana-masala",
+    "kcal_per_100g": 109
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/chole",
+    "kcal_per_100g": 129
+   }
+  ],
+  "confidence": "medium",
+  "notes": "White chickpeas, not Kerala kadala curry (black chickpeas with coconut). Often has hing (asafoetida) in it; hing powder can contain wheat."
+ },
+ {
+  "id": "palak-paneer",
+  "name": "Palak paneer",
+  "malayalam": "പാലക് പനീർ",
+  "other_names": [
+   "spinach paneer"
+  ],
+  "region": "india",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Spinach, raw",
+    "fdc": 168462,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Milk for 200 g paneer",
+    "fdc": 172217,
+    "grams": 1333,
+    "note": "paneer is calculated as milk minus whey, about 1 litre for 150 g; without added vitamins"
+   },
+   {
+    "name": "Whey that is drained off",
+    "fdc": 171282,
+    "grams": -1133,
+    "note": "taken away from the milk"
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 22,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Fresh cream",
+    "fdc": 170858,
+    "grams": 35,
+    "note": "light whipping cream, about 30 % fat"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 2.5,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 730,
+  "cooked_weight_basis": "Everything together is 927 g; spinach, onion and tomato lose about 21 % water.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/palak-paneer-recipe/",
+   "https://www.cookwithmanali.com/palak-paneer/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup",
+    "grams": 200,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2709631/nutrients"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 180,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/palak-paneer/",
+    "kcal_per_100g": 145.2
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/palak-paneer",
+    "kcal_per_100g": 169
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Made with 200 g of unsalted home paneer, calculated as milk minus whey. Shop paneer can be fatter and saltier."
+ },
+ {
+  "id": "paneer-butter-masala",
+  "name": "Paneer butter masala",
+  "malayalam": "പനീർ ബട്ടർ മസാല",
+  "other_names": [
+   "paneer makhani"
+  ],
+  "region": "india",
+  "group": "curry",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Milk for 250 g paneer",
+    "fdc": 172217,
+    "grams": 1667,
+    "note": "paneer is calculated as milk minus whey, about 1 litre for 150 g; without added vitamins"
+   },
+   {
+    "name": "Whey that is drained off",
+    "fdc": 171282,
+    "grams": -1417,
+    "note": "taken away from the milk"
+   },
+   {
+    "name": "Butter, unsalted",
+    "fdc": 173430,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 400,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 26,
+    "note": ""
+   },
+   {
+    "name": "Fresh cream",
+    "fdc": 170858,
+    "grams": 55,
+    "note": "light whipping cream, about 30 % fat"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 240,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 3,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 2.5,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 930,
+  "cooked_weight_basis": "Everything together is 1208 g; the gravy loses about 23 % while frying and simmering.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/paneer-butter-masala-restaurant-style/",
+   "https://www.cookwithmanali.com/paneer-butter-masala-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/paneer-butter-masala/",
+    "kcal_per_100g": 197.3
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/paneer-butter-masala",
+    "kcal_per_100g": 211
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Made with 250 g of unsalted home paneer, calculated as milk minus whey. Shop paneer can be fatter and saltier. Restaurants use more butter and cream."
+ },
+ {
+  "id": "aloo-gobi",
+  "name": "Aloo gobi",
+  "malayalam": "ആലൂ ഗോബി",
+  "other_names": [
+   "potato cauliflower fry"
+  ],
+  "region": "india",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Potato, raw",
+    "fdc": 170026,
+    "grams": 280,
+    "note": ""
+   },
+   {
+    "name": "Cauliflower, raw",
+    "fdc": 169986,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 170,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1.2,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 1.5,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 1,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 770,
+  "cooked_weight_basis": "Everything together is 1011 g; a dry dish, about 24 % water is lost.",
+  "recipe_sources": [
+   "https://pipingpotcurry.com/aloo-gobi/",
+   "https://www.cookwithmanali.com/aloo-gobi/",
+   "https://www.indianhealthyrecipes.com/aloo-gobi/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 14,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 125,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 200,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 150,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/aloo-gobi",
+    "kcal_per_100g": 86
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/aloo-gobi",
+    "kcal_per_100g": 70
+   }
+  ],
+  "confidence": "medium",
+  "notes": ""
+ },
+ {
+  "id": "baingan-bharta",
+  "name": "Baingan bharta",
+  "malayalam": "ബൈംഗൻ ഭർത്ത",
+  "other_names": [
+   "roasted brinjal mash",
+   "vazhuthananga bharta"
+  ],
+  "region": "india",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Brinjal, raw, without stalk and skin",
+    "fdc": 169228,
+    "grams": 440,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 240,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 24,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 1,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 0.5,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4.5,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 560,
+  "cooked_weight_basis": "Everything together is 868 g; brinjal loses about a third while roasting and the onion-tomato masala is fried until thick: about 35 % less in all.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/baingan-bharta/",
+   "https://www.cookwithmanali.com/baingan-bharta/",
+   "https://pipingpotcurry.com/baingan-bharta/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 55,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 145,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 230,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 150,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/baingan-bharta",
+    "kcal_per_100g": 97
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/baingan-bharta/",
+    "kcal_per_100g": 45.5
+   }
+  ],
+  "confidence": "medium",
+  "notes": "440 g is the flesh of a brinjal of about 530 g. Clearcals (46 kcal) uses clearly less oil."
+ },
+ {
+  "id": "bhindi-masala",
+  "name": "Bhindi masala",
+  "malayalam": "ഭിണ്ടി മസാല",
+  "other_names": [
+   "okra masala",
+   "vendakka masala"
+  ],
+  "region": "india",
+  "group": "vegetable",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Okra (bhindi), raw",
+    "fdc": 169260,
+    "grams": 400,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 35,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 2.5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 1.5,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 1.5,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 540,
+  "cooked_weight_basis": "Everything together is 783 g; okra is fried dry and the masala is thick: about 31 % water is lost.",
+  "recipe_sources": [
+   "https://www.cookwithmanali.com/bhindi-masala-okra-stir-fry/",
+   "https://www.indianhealthyrecipes.com/bhindi-masala/",
+   "https://pipingpotcurry.com/bhindi-masala-pressure-cooker/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 13,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 190,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 130,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/bhindi-masala",
+    "kcal_per_100g": 112
+   }
+  ],
+  "confidence": "medium",
+  "notes": ""
+ },
+ {
+  "id": "jeera-rice",
+  "name": "Jeera rice",
+  "malayalam": "ജീരാ റൈസ്",
+  "other_names": [
+   "cumin rice",
+   "jeeraka choru"
+  ],
+  "region": "india",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Basmati rice, raw",
+    "fdc": 169756,
+    "grams": 285,
+    "note": "long-grain white rice, not enriched"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 600,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 28,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 4,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 850,
+  "cooked_weight_basis": "Rice takes up the water and weighs about 2.85 x raw (812 g) with 38 g of ghee, cumin and salt.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/jeera-rice/",
+   "https://hebbarskitchen.com/jeera-rice-recipe-jeera-pulao/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 110,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup",
+    "grams": 158,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/169757/nutrients"
+   },
+   {
+    "name": "1 plate",
+    "grams": 250,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/jeera-rice",
+    "kcal_per_100g": 160
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/jeera-rice",
+    "kcal_per_100g": 130
+   }
+  ],
+  "confidence": "medium",
+  "notes": ""
+ },
+ {
+  "id": "vegetable-pulao",
+  "name": "Vegetable pulao",
+  "malayalam": "വെജിറ്റബിൾ പുലാവ്",
+  "other_names": [
+   "veg pulao",
+   "veg pilaf"
+  ],
+  "region": "india",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Basmati rice, raw",
+    "fdc": 169756,
+    "grams": 240,
+    "note": "long-grain white rice, not enriched"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 510,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 24,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Carrot, raw",
+    "fdc": 170393,
+    "grams": 75,
+    "note": ""
+   },
+   {
+    "name": "Green beans, raw",
+    "fdc": 169961,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Green peas, raw",
+    "fdc": 170419,
+    "grams": 75,
+    "note": ""
+   },
+   {
+    "name": "Potato, raw",
+    "fdc": 170026,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Mint leaves",
+    "fdc": 173475,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 1,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1080,
+  "cooked_weight_basis": "Everything together is 1194 g; the rice takes up most of the water, about 10 % goes off as steam.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/pulao-recipe/",
+   "https://pipingpotcurry.com/vegetable-pulao-instant-pot/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup",
+    "grams": 196,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/vegetable-pulao"
+   },
+   {
+    "name": "1 plate",
+    "grams": 300,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/vegetable-pulao",
+    "kcal_per_100g": 105
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/veg-pulao",
+    "kcal_per_100g": 125
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Made with oil. With ghee it also contains milk."
+ },
+ {
+  "id": "vegetable-biryani",
+  "name": "Vegetable biryani",
+  "malayalam": "വെജിറ്റബിൾ ബിരിയാണി",
+  "other_names": [
+   "veg biryani"
+  ],
+  "region": "india",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Basmati rice, raw",
+    "fdc": 169756,
+    "grams": 280,
+    "note": "long-grain white rice, not enriched"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 560,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 28,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 130,
+    "note": ""
+   },
+   {
+    "name": "Carrot, raw",
+    "fdc": 170393,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Green beans, raw",
+    "fdc": 169961,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Green peas, raw",
+    "fdc": 170419,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Potato, raw",
+    "fdc": 170026,
+    "grams": 130,
+    "note": ""
+   },
+   {
+    "name": "Cauliflower, raw",
+    "fdc": 169986,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Mint leaves",
+    "fdc": 173475,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 4,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 2,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1430,
+  "cooked_weight_basis": "Everything together is 1615 g; the rice takes up most of the water, about 11 % goes off as steam and in frying the onions.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/vegetable-biryani/",
+   "https://hebbarskitchen.com/veg-biryani-cooker-vegetable-biryani/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 120,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup",
+    "grams": 172,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2708985/nutrients"
+   },
+   {
+    "name": "1 plate",
+    "grams": 350,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/vegetable-biryani",
+    "kcal_per_100g": 130
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/vegetable-biryani",
+    "kcal_per_100g": 150
+   }
+  ],
+  "confidence": "medium",
+  "notes": ""
+ },
+ {
+  "id": "chicken-biryani-hyderabadi",
+  "name": "Chicken biryani, Hyderabadi style",
+  "malayalam": "ഹൈദരാബാദി ചിക്കൻ ബിരിയാണി",
+  "other_names": [
+   "hyderabadi biryani",
+   "chicken dum biryani"
+  ],
+  "region": "india",
+  "group": "rice",
+  "diet": "non-veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Basmati rice, boiled and drained",
+    "fdc": 169757,
+    "grams": 840,
+    "note": "long-grain white rice, not enriched; the drained water is left out"
+   },
+   {
+    "name": "Chicken meat without skin and bone, raw",
+    "fdc": 171052,
+    "grams": 370,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 38,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Mint leaves",
+    "fdc": 173475,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Whole milk",
+    "fdc": 172217,
+    "grams": 40,
+    "note": "without added vitamins"
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 3,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 4,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 13,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1440,
+  "cooked_weight_basis": "Everything together is 1747 g (300 g raw rice gives 840 g). Frying the onions takes off about 130 g, chicken and curd lose about 180 g on dum.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/hyderabadi-biryani-recipe/",
+   "https://www.indianhealthyrecipes.com/chicken-dum-biryani/",
+   "https://pipingpotcurry.com/chicken-biryani/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 12,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 125,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup",
+    "grams": 196,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2706538/nutrients"
+   },
+   {
+    "name": "1 plate",
+    "grams": 400,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/chicken-biryani",
+    "kcal_per_100g": 139
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/chicken-biryani",
+    "kcal_per_100g": 145
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Edible part only: 370 g meat is from about 500 g chicken with bone. Salt includes what the rice takes up from its water (estimate). Kerala (Thalassery, Malabar) biryani is a different recipe."
+ },
+ {
+  "id": "butter-chicken",
+  "name": "Butter chicken",
+  "malayalam": "ബട്ടർ ചിക്കൻ",
+  "other_names": [
+   "murgh makhani"
+  ],
+  "region": "india",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Chicken thigh without skin and bone, raw",
+    "fdc": 173627,
+    "grams": 550,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 80,
+    "note": ""
+   },
+   {
+    "name": "Butter, unsalted",
+    "fdc": 173430,
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 500,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Fresh cream",
+    "fdc": 170858,
+    "grams": 60,
+    "note": "light whipping cream, about 30 % fat"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 180,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 4,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 4.5,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1200,
+  "cooked_weight_basis": "Everything together is 1632 g; chicken loses about a quarter and the tomato gravy is cooked down: about 26 % less in all.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/butter-chicken/",
+   "https://pipingpotcurry.com/butter-chicken-instant-pot/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2706437/nutrients"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 220,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/butter-chicken/",
+    "kcal_per_100g": 114.9
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/butter-chicken",
+    "kcal_per_100g": 202
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Home style. Restaurants use more butter and cream, theirs can have about 200 kcal per 100 g."
+ },
+ {
+  "id": "chicken-tikka-masala",
+  "name": "Chicken tikka masala",
+  "malayalam": "ചിക്കൻ ടിക്ക മസാല",
+  "other_names": [
+   "CTM"
+  ],
+  "region": "india",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Chicken thigh without skin and bone, raw",
+    "fdc": 173627,
+    "grams": 700,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 52,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 180,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 450,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 14,
+    "note": ""
+   },
+   {
+    "name": "Fresh cream",
+    "fdc": 170858,
+    "grams": 100,
+    "note": "light whipping cream, about 30 % fat"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 220,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 4,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 7,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 9,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1400,
+  "cooked_weight_basis": "Everything together is 1905 g; the chicken is grilled first (loses about a quarter) and the gravy is cooked down: about 27 % less in all.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/chicken-tikka-masala/",
+   "https://pipingpotcurry.com/chicken-tikka-masala-pasta/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2706437/nutrients"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 220,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/chicken-tikka-masala",
+    "kcal_per_100g": 160
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/chicken-tikka-masala/",
+    "kcal_per_100g": 165.9
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Second recipe is a pasta version; only its chicken and gravy were compared."
+ },
+ {
+  "id": "tandoori-chicken",
+  "name": "Tandoori chicken",
+  "malayalam": "തന്തൂരി ചിക്കൻ",
+  "other_names": [
+   "chicken tandoori"
+  ],
+  "region": "india",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Chicken leg meat without skin and bone, raw",
+    "fdc": 173619,
+    "grams": 540,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 28,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 9,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 5,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 3,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4.5,
+    "note": "about 6 g goes in the marinade; a part drips off or stays on the bones"
+   }
+  ],
+  "cooked_weight_g": 500,
+  "cooked_weight_basis": "Meat and marinade of 719 g lose about 30 %: juice of the meat, drying of the curd, some marinade drips off.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/tandoori-chicken/",
+   "https://pipingpotcurry.com/tandoori-chicken-air-fryer/"
+  ],
+  "portions": [
+   {
+    "name": "1 piece, small (meat only)",
+    "grams": 56,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/tandoori-chicken/"
+   },
+   {
+    "name": "1 drumstick (meat only)",
+    "grams": 50,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 leg quarter (meat only)",
+    "grams": 125,
+    "basis": "estimate"
+   },
+   {
+    "name": "1/2 chicken (meat only)",
+    "grams": 260,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/tandoori-chicken",
+    "kcal_per_100g": 220
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/tandoori-chicken/",
+    "kcal_per_100g": 188.7
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without skin, weight without bones. 540 g meat is from about 750 g legs. Only the salt that is eaten is counted."
+ },
+ {
+  "id": "mutton-rogan-josh",
+  "name": "Mutton rogan josh",
+  "malayalam": "മട്ടൻ റോഗൻ ജോഷ്",
+  "other_names": [
+   "rogan josh",
+   "lamb rogan josh"
+  ],
+  "region": "india",
+  "group": "meat",
+  "diet": "non-veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Mutton (goat), without bone, raw",
+    "fdc": 175303,
+    "grams": 430,
+    "note": "in India mutton is mostly goat; USDA goat is lean"
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 140,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 200,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 450,
+    "note": ""
+   },
+   {
+    "name": "Dry ginger powder",
+    "fdc": 170926,
+    "grams": 2.5,
+    "note": ""
+   },
+   {
+    "name": "Fennel seed powder",
+    "fdc": 171323,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 7,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 2.5,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 840,
+  "cooked_weight_basis": "Everything together is 1293 g; long cooking takes off about 35 %.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/rogan-josh/",
+   "https://pipingpotcurry.com/rogan-josh/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 ladle",
+    "grams": 60,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2706437/nutrients"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/rogan-josh",
+    "kcal_per_100g": 160
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/mutton-curry",
+    "kcal_per_100g": 127
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Edible part only: 430 g meat is from about 600 g mutton with bone. USDA goat is lean. Lamb or fatty mutton has clearly more calories. Often has hing (asafoetida) in it; hing powder can contain wheat. USDA has no value for magnesium, vitamin B6 and some others in raw goat meat, so they are unknown."
+ },
+ {
+  "id": "poha",
+  "name": "Poha",
+  "malayalam": "പോഹ",
+  "other_names": [
+   "kanda poha",
+   "aval upma",
+   "flattened rice"
+  ],
+  "region": "india",
+  "group": "breakfast",
+  "diet": "veg",
+  "allergens": [
+   "peanut",
+   "mustard"
+  ],
+  "ingredients": [
+   {
+    "name": "Poha (flattened rice, aval), dry",
+    "fdc": 169758,
+    "grams": 150,
+    "note": "no USDA food; parboiled rice used instead"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 220,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 120,
+    "note": ""
+   },
+   {
+    "name": "Potato, raw",
+    "fdc": 170026,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Peanuts, raw",
+    "fdc": 172430,
+    "grams": 25,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 3,
+    "note": "no USDA food; coriander leaves used instead"
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA has it only ground"
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 630,
+  "cooked_weight_basis": "Everything together is 675 g; 220 g is the water the flakes hold after rinsing (about 1.3 x their weight) and a sprinkle. About 7 % goes off as steam.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/poha-recipe/",
+   "https://hebbarskitchen.com/poha-recipe-2-ways-kanda-poha-aloo-poha/",
+   "https://ministryofcurry.com/poha/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 10,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 110,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup",
+    "grams": 180,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/poha"
+   },
+   {
+    "name": "1 plate",
+    "grams": 200,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/kanda-poha/",
+    "kcal_per_100g": 166.7
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/poha",
+    "kcal_per_100g": 139
+   }
+  ],
+  "confidence": "low",
+  "notes": "USDA has no flattened rice; parboiled rice is close in calories, but iron and B vitamins can differ. Often has hing (asafoetida) in it; hing powder can contain wheat. Vitamin A is unknown only because USDA has no value for this rice; rice has practically none."
+ },
+ {
+  "id": "khichdi",
+  "name": "Khichdi, rice and moong dal",
+  "malayalam": "കിച്ച്ഡി",
+  "other_names": [
+   "moong dal khichdi"
+  ],
+  "region": "india",
+  "group": "rice",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Basmati rice, raw",
+    "fdc": 169756,
+    "grams": 100,
+    "note": "long-grain white rice, not enriched"
+   },
+   {
+    "name": "Moong dal, raw",
+    "fdc": 174256,
+    "grams": 100,
+    "note": "USDA mung beans, whole seed; split dal has a little less fibre"
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 900,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 22,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 90,
+    "note": ""
+   },
+   {
+    "name": "Green peas, raw",
+    "fdc": 170419,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 2.5,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1080,
+  "cooked_weight_basis": "Everything together is 1324 g; about 18 % goes off as steam. Soft, spoonable khichdi with 4.5 x water.",
+  "recipe_sources": [
+   "https://www.cookwithmanali.com/moong-dal-khichdi/",
+   "https://hebbarskitchen.com/moong-dal-khichdi-recipe/",
+   "https://ministryofcurry.com/khichdi/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 145,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup",
+    "grams": 240,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/khichdi"
+   },
+   {
+    "name": "1 plate",
+    "grams": 300,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/khichdi",
+    "kcal_per_100g": 116
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/moong-dal-khichdi/",
+    "kcal_per_100g": 124.6
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/khichdi",
+    "kcal_per_100g": 62.5
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Not the same as Kerala kichadi, which is a curd dish. A dry khichdi has more calories, a thin one fewer, which is why the web pages differ. Often has hing (asafoetida) in it; hing powder can contain wheat."
+ },
+ {
+  "id": "samosa",
+  "name": "Samosa, potato filling",
+  "malayalam": "സമോസ",
+  "other_names": [
+   "aloo samosa",
+   "punjabi samosa"
+  ],
+  "region": "india",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "gluten"
+  ],
+  "ingredients": [
+   {
+    "name": "White wheat flour (maida)",
+    "fdc": 169761,
+    "grams": 245,
+    "note": "not enriched, as in India"
+   },
+   {
+    "name": "Sunflower oil (dough)",
+    "fdc": 171025,
+    "grams": 52,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 95,
+    "note": ""
+   },
+   {
+    "name": "Potato, boiled and peeled",
+    "fdc": 170440,
+    "grams": 475,
+    "note": ""
+   },
+   {
+    "name": "Green peas, raw",
+    "fdc": 170419,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil (filling)",
+    "fdc": 171025,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Coriander powder",
+    "fdc": 170922,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Fennel seed powder",
+    "fdc": 171323,
+    "grams": 1.5,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 1.5,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 2,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil (taken up in frying)",
+    "fdc": 171025,
+    "grams": 72,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 900,
+  "cooked_weight_basis": "Raw samosas of 983 g take up about 72 g oil (7 %) and give off about 155 g steam, mostly from the crust.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/samosa-recipe/",
+   "https://ministryofcurry.com/punjabi-samosa/"
+  ],
+  "portions": [
+   {
+    "name": "1 samosa, small",
+    "grams": 25,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2708730/nutrients"
+   },
+   {
+    "name": "1 samosa, medium (home size)",
+    "grams": 75,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 samosa, large",
+    "grams": 100,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2708730/nutrients"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/samosa",
+    "kcal_per_100g": 262
+   },
+   {
+    "site": "USDA FNDDS",
+    "url": "https://fdc.nal.usda.gov/food-details/2708730/nutrients",
+    "kcal_per_100g": 310
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without chutney. Oil taken up is an estimate. With ghee in the dough it also contains milk. Often has hing (asafoetida) in it; hing powder can contain wheat."
+ },
+ {
+  "id": "onion-pakora",
+  "name": "Onion pakora",
+  "malayalam": "ഉള്ളി പക്കോഡ",
+  "other_names": [
+   "onion pakoda",
+   "kanda bhaji",
+   "ulli bajji"
+  ],
+  "region": "india",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [],
+  "ingredients": [
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 220,
+    "note": ""
+   },
+   {
+    "name": "Besan (gram flour)",
+    "fdc": 174288,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Rice flour",
+    "fdc": 169714,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 40,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "no USDA food; coriander leaves used instead"
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 1.5,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.5,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil (taken up in frying)",
+    "fdc": 171025,
+    "grams": 52,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 335,
+  "cooked_weight_basis": "Raw mix of 408 g takes up about 52 g oil (13 %, thin and crisp) and gives off about 125 g steam.",
+  "recipe_sources": [
+   "https://hebbarskitchen.com/onion-pakoda-recipe-kanda-bhaji/",
+   "https://www.indianhealthyrecipes.com/onion-pakora-recipe-onion-pakoda-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 pakora, small",
+    "grams": 12,
+    "basis": "usda",
+    "source": "https://fdc.nal.usda.gov/food-details/2710066/nutrients"
+   },
+   {
+    "name": "1 pakora, medium",
+    "grams": 20,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 pakora, large",
+    "grams": 30,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/onion-pakora"
+   },
+   {
+    "name": "1 plate",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/onion-pakora/",
+    "kcal_per_100g": 297
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/onion-pakora",
+    "kcal_per_100g": 275
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Oil taken up is an estimate. USDA lists a pakora with only 125 kcal per 100 g; that is not a deep-fried onion one. Often has hing (asafoetida) in it; hing powder can contain wheat."
+ },
+ {
+  "id": "dhokla",
+  "name": "Dhokla (khaman)",
+  "malayalam": "ധോക്ല",
+  "other_names": [
+   "khaman dhokla",
+   "khaman"
+  ],
+  "region": "india",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "mustard",
+   "sesame"
+  ],
+  "ingredients": [
+   {
+    "name": "Besan (gram flour)",
+    "fdc": 174288,
+    "grams": 160,
+    "note": ""
+   },
+   {
+    "name": "Rava (semolina)",
+    "fdc": 168933,
+    "grams": 22,
+    "note": "not enriched"
+   },
+   {
+    "name": "Water (batter)",
+    "fdc": "water",
+    "grams": 250,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 6,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.7,
+    "note": ""
+   },
+   {
+    "name": "Baking soda",
+    "fdc": 175040,
+    "grams": 3.2,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 30,
+    "note": ""
+   },
+   {
+    "name": "Mustard seeds",
+    "fdc": 170929,
+    "grams": 2,
+    "note": "USDA has it only ground"
+   },
+   {
+    "name": "Sesame seeds",
+    "fdc": 170150,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "no USDA food; coriander leaves used instead"
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Water (poured over)",
+    "fdc": "water",
+    "grams": 80,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 545,
+  "cooked_weight_basis": "Everything together is 607 g; steaming takes off little and the tempering water soaks in: about 10 % less.",
+  "recipe_sources": [
+   "https://www.cookwithmanali.com/khaman-dhokla/",
+   "https://hebbarskitchen.com/instant-khaman-dhokla-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 piece, small",
+    "grams": 30,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/khaman-dhokla/"
+   },
+   {
+    "name": "1 piece, medium",
+    "grams": 45,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 plate (4 small pieces)",
+    "grams": 120,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/khaman-dhokla",
+    "kcal_per_100g": 135
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/khaman-dhokla/",
+    "kcal_per_100g": 268
+   }
+  ],
+  "confidence": "low",
+  "notes": "Web pages differ by a factor of two, and ours lies between them; sugar, oil and water vary a lot. Soda includes the soda in fruit salt (Eno). Often has hing (asafoetida) in it; hing powder can contain wheat."
+ },
+ {
+  "id": "pav-bhaji",
+  "name": "Pav bhaji, bhaji and pav",
+  "malayalam": "പാവ് ഭാജി",
+  "other_names": [
+   "pav bhaji plate"
+  ],
+  "region": "india",
+  "group": "snack",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Potato, raw",
+    "fdc": 170026,
+    "grams": 330,
+    "note": ""
+   },
+   {
+    "name": "Green peas, raw",
+    "fdc": 170419,
+    "grams": 75,
+    "note": ""
+   },
+   {
+    "name": "Cauliflower, raw",
+    "fdc": 169986,
+    "grams": 110,
+    "note": ""
+   },
+   {
+    "name": "Carrot, raw",
+    "fdc": 170393,
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Capsicum, raw",
+    "fdc": 170427,
+    "grams": 70,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 170,
+    "note": ""
+   },
+   {
+    "name": "Tomato, raw",
+    "fdc": 170457,
+    "grams": 260,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Garlic, raw",
+    "fdc": 169230,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 5,
+    "note": ""
+   },
+   {
+    "name": "Butter, unsalted (bhaji)",
+    "fdc": 173430,
+    "grams": 42,
+    "note": ""
+   },
+   {
+    "name": "Butter, unsalted (toasting the pav)",
+    "fdc": 173430,
+    "grams": 18,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil",
+    "fdc": 171025,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 3,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Garam masala / ready spice mix",
+    "fdc": 170924,
+    "grams": 8,
+    "note": "no USDA food; curry powder used instead"
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Water (bhaji)",
+    "fdc": "water",
+    "grams": 400,
+    "note": ""
+   },
+   {
+    "name": "White wheat flour (maida) (pav)",
+    "fdc": 169761,
+    "grams": 205,
+    "note": "not enriched, as in India"
+   },
+   {
+    "name": "Whole milk (pav)",
+    "fdc": 172217,
+    "grams": 60,
+    "note": "without added vitamins"
+   },
+   {
+    "name": "Water (pav)",
+    "fdc": "water",
+    "grams": 75,
+    "note": ""
+   },
+   {
+    "name": "Butter, unsalted (pav)",
+    "fdc": 173430,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Sugar (pav)",
+    "fdc": 169655,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Dry yeast (pav)",
+    "fdc": 175043,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Salt (pav)",
+    "fdc": 173468,
+    "grams": 3,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 1490,
+  "cooked_weight_basis": "Bhaji: 1580 g without the toasting butter is boiled, mashed and cooked down to about 1155 g (27 % less). 8 pav of 40 g are 320 g from 366 g dough. Plus butter for toasting. One of four plates: about 290 g bhaji and 2 pav.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/pav-bhaji-recipe/",
+   "https://www.cookwithmanali.com/pav-bhaji/"
+  ],
+  "portions": [
+   {
+    "name": "1 plate (290 g bhaji and 2 pav)",
+    "grams": 372,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 small plate (200 g bhaji and 2 pav)",
+    "grams": 300,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/pav-bhaji"
+   },
+   {
+    "name": "1/2 plate",
+    "grams": 186,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/pav-bhaji",
+    "kcal_per_100g": 133
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/pav-bhaji",
+    "kcal_per_100g": 107
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Values are for bhaji and pav eaten together, not for one of them. Pav is calculated from plain Indian flour because USDA rolls are enriched. Street stalls use much more butter."
+ },
+ {
+  "id": "cucumber-raita",
+  "name": "Cucumber raita",
+  "malayalam": "കുക്കുമ്പർ റൈത്ത",
+  "other_names": [
+   "kheera raita",
+   "vellarikka raita"
+  ],
+  "region": "india",
+  "group": "dairy",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 300,
+    "note": ""
+   },
+   {
+    "name": "Cucumber, peeled",
+    "fdc": 169225,
+    "grams": 140,
+    "note": ""
+   },
+   {
+    "name": "Coriander leaves, raw",
+    "fdc": 169997,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Cumin seeds",
+    "fdc": 170923,
+    "grams": 1,
+    "note": ""
+   },
+   {
+    "name": "Red chilli powder",
+    "fdc": 170932,
+    "grams": 0.3,
+    "note": "cayenne; plain chilli without salt"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 2,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 450,
+  "cooked_weight_basis": "Mixed cold, nothing is lost.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/cucumber-raita/",
+   "https://hebbarskitchen.com/cucumber-raita-recipe-kheera-raita/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 15,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 150,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 240,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/cucumber-raita/",
+    "kcal_per_100g": 38.6
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/cucumber-raita",
+    "kcal_per_100g": 107
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Made with whole milk curd. FatSecret has 107 kcal, which is more than whole milk curd itself, so it must be made with thicker curd."
+ },
+ {
+  "id": "gulab-jamun",
+  "name": "Gulab jamun",
+  "malayalam": "ഗുലാബ് ജാമുൻ",
+  "other_names": [
+   "gulab jamoon"
+  ],
+  "region": "india",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "gluten"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole milk powder",
+    "fdc": 173454,
+    "grams": 110,
+    "note": "without added vitamin D"
+   },
+   {
+    "name": "White wheat flour (maida)",
+    "fdc": 169761,
+    "grams": 50,
+    "note": "not enriched, as in India"
+   },
+   {
+    "name": "Ghee (dough)",
+    "fdc": 2710168,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Whole milk",
+    "fdc": 172217,
+    "grams": 40,
+    "note": "without added vitamins"
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 10,
+    "note": ""
+   },
+   {
+    "name": "Baking soda",
+    "fdc": 175040,
+    "grams": 0.3,
+    "note": ""
+   },
+   {
+    "name": "Ghee (taken up in frying)",
+    "fdc": 2710168,
+    "grams": 20,
+    "note": ""
+   },
+   {
+    "name": "Sugar (syrup taken up)",
+    "fdc": 169655,
+    "grams": 105,
+    "note": ""
+   },
+   {
+    "name": "Water (syrup taken up)",
+    "fdc": "water",
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 0.5,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 420,
+  "cooked_weight_basis": "Dough balls of 217 g take up about 20 g fat, lose about 22 g steam, and soak up about 205 g syrup (they nearly double).",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/gulab-jamun-recipe/",
+   "https://hebbarskitchen.com/gulab-jamun-recipe-khoya-milk-powder/"
+  ],
+  "portions": [
+   {
+    "name": "1 piece, small",
+    "grams": 31,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/gulab-jamun/"
+   },
+   {
+    "name": "1 piece, medium",
+    "grams": 45,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/gulab-jamun"
+   },
+   {
+    "name": "1 bowl (2 medium pieces)",
+    "grams": 90,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/gulab-jamun/",
+    "kcal_per_100g": 314.6
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/gulab-jamun",
+    "kcal_per_100g": 322
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Drained piece; only the syrup inside is counted. How much syrup and fat it takes up is an estimate."
+ },
+ {
+  "id": "jalebi",
+  "name": "Jalebi",
+  "malayalam": "ജിലേബി",
+  "other_names": [
+   "jilebi",
+   "jilapi"
+  ],
+  "region": "india",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "gluten",
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "White wheat flour (maida)",
+    "fdc": 169761,
+    "grams": 125,
+    "note": "not enriched, as in India"
+   },
+   {
+    "name": "Corn flour (starch)",
+    "fdc": 169698,
+    "grams": 8,
+    "note": ""
+   },
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Water (batter)",
+    "fdc": "water",
+    "grams": 100,
+    "note": ""
+   },
+   {
+    "name": "Baking soda",
+    "fdc": 175040,
+    "grams": 2,
+    "note": ""
+   },
+   {
+    "name": "Turmeric powder",
+    "fdc": 172231,
+    "grams": 0.2,
+    "note": ""
+   },
+   {
+    "name": "Lemon juice",
+    "fdc": 167747,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Sunflower oil (taken up in frying)",
+    "fdc": 171025,
+    "grams": 42,
+    "note": ""
+   },
+   {
+    "name": "Sugar (syrup taken up)",
+    "fdc": 169655,
+    "grams": 150,
+    "note": ""
+   },
+   {
+    "name": "Water (syrup taken up)",
+    "fdc": "water",
+    "grams": 50,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 0.3,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 445,
+  "cooked_weight_basis": "Batter of 338 g loses about 135 g steam and takes up about 42 g oil, then about 200 g thick syrup.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/jalebi-recipe/",
+   "https://hebbarskitchen.com/jalebi-recipe-instant-crispy-jalebi/"
+  ],
+  "portions": [
+   {
+    "name": "1 piece, small",
+    "grams": 30,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/jalebi/"
+   },
+   {
+    "name": "1 piece, medium",
+    "grams": 50,
+    "basis": "web",
+    "source": "https://www.fatsecret.co.in/calories-nutrition/generic/jalebi"
+   },
+   {
+    "name": "1 plate (2 medium pieces)",
+    "grams": 100,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/jalebi/",
+    "kcal_per_100g": 316.8
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/jalebi",
+    "kcal_per_100g": 298
+   }
+  ],
+  "confidence": "medium",
+  "notes": "How much oil and syrup it takes up is an estimate. The Kerala and Tamil jangiri is made of urad dal and is a different sweet."
+ },
+ {
+  "id": "rice-kheer",
+  "name": "Rice kheer",
+  "malayalam": "റൈസ് ഖീർ",
+  "other_names": [
+   "chawal ki kheer",
+   "rice pudding"
+  ],
+  "region": "india",
+  "group": "sweet",
+  "diet": "veg",
+  "allergens": [
+   "milk",
+   "tree-nut"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole milk",
+    "fdc": 172217,
+    "grams": 1030,
+    "note": "without added vitamins"
+   },
+   {
+    "name": "Basmati rice, raw",
+    "fdc": 169756,
+    "grams": 55,
+    "note": "long-grain white rice, not enriched"
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 60,
+    "note": ""
+   },
+   {
+    "name": "Cashew nuts",
+    "fdc": 170162,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Almonds",
+    "fdc": 170567,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Raisins",
+    "fdc": 168164,
+    "grams": 12,
+    "note": ""
+   },
+   {
+    "name": "Ghee",
+    "fdc": 2710168,
+    "grams": 7,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 780,
+  "cooked_weight_basis": "Everything together is 1189 g; the milk is boiled down slowly, about 34 % goes off.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/rice-kheer-recipe-chawal-ki-kheer/",
+   "https://www.cookwithmanali.com/rice-kheer/"
+  ],
+  "portions": [
+   {
+    "name": "1 tablespoon",
+    "grams": 16,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 katori (150 ml)",
+    "grams": 155,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (240 ml)",
+    "grams": 250,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 usual serving",
+    "grams": 120,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/kheer/",
+    "kcal_per_100g": 192
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/kheer",
+    "kcal_per_100g": 235
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Kerala paal payasam is similar but usually thinner."
+ },
+ {
+  "id": "sweet-lassi",
+  "name": "Sweet lassi",
+  "malayalam": "സ്വീറ്റ് ലസ്സി",
+  "other_names": [
+   "lassi",
+   "punjabi lassi"
+  ],
+  "region": "india",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 490,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 170,
+    "note": ""
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 45,
+    "note": ""
+   },
+   {
+    "name": "Cardamom",
+    "fdc": 170919,
+    "grams": 1,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 705,
+  "cooked_weight_basis": "Blended cold, nothing is lost.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/lassi-recipe/",
+   "https://www.cookwithmanali.com/lassi-recipe/"
+  ],
+  "portions": [
+   {
+    "name": "1 glass, small (200 ml)",
+    "grams": 206,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/sweet-lassi"
+   },
+   {
+    "name": "1 glass (250 ml)",
+    "grams": 258,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass, large",
+    "grams": 268,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/lassi/"
+   }
+  ],
+  "web": [
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/lassi/",
+    "kcal_per_100g": 63.6
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/lassi",
+    "kcal_per_100g": 76
+   }
+  ],
+  "confidence": "medium",
+  "notes": "Without cream or nuts on top."
+ },
+ {
+  "id": "salted-buttermilk",
+  "name": "Salted buttermilk (chaas, sambharam)",
+  "malayalam": "സംഭാരം",
+  "other_names": [
+   "chaas",
+   "sambharam",
+   "moru vellam",
+   "neer mor"
+  ],
+  "region": "india",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Curd (whole milk yogurt)",
+    "fdc": 171284,
+    "grams": 245,
+    "note": ""
+   },
+   {
+    "name": "Water",
+    "fdc": "water",
+    "grams": 430,
+    "note": ""
+   },
+   {
+    "name": "Ginger, raw",
+    "fdc": 169231,
+    "grams": 4,
+    "note": ""
+   },
+   {
+    "name": "Green chilli, raw",
+    "fdc": 170497,
+    "grams": 3,
+    "note": ""
+   },
+   {
+    "name": "Onion, raw",
+    "fdc": 170000,
+    "grams": 15,
+    "note": ""
+   },
+   {
+    "name": "Curry leaves",
+    "fdc": 169997,
+    "grams": 2,
+    "note": "no USDA food; coriander leaves used instead"
+   },
+   {
+    "name": "Salt",
+    "fdc": 173468,
+    "grams": 3.5,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 695,
+  "cooked_weight_basis": "Blended cold; about 8 g of fibre from ginger, chilli and leaves is strained off.",
+  "recipe_sources": [
+   "https://www.sharmispassions.com/sambaram-recipe-spiced-buttermilk-morum/",
+   "https://chitrasfoodbook.com/sambaram-recipe-moru-vellam-kerala/",
+   "https://hebbarskitchen.com/buttermilk/"
+  ],
+  "portions": [
+   {
+    "name": "1 glass, small (200 ml)",
+    "grams": 202,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 glass (250 ml)",
+    "grams": 251,
+    "basis": "web",
+    "source": "https://clearcals.com/recipes/buttermilk/"
+   },
+   {
+    "name": "1 glass, large (300 ml)",
+    "grams": 303,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/chaas",
+    "kcal_per_100g": 46
+   },
+   {
+    "site": "Clearcals",
+    "url": "https://clearcals.com/recipes/buttermilk/",
+    "kcal_per_100g": 11.8
+   }
+  ],
+  "confidence": "low",
+  "notes": "One part curd to nearly two parts water. Calories depend almost only on how much water is used, so pages differ from 12 to 46 kcal. North Indian chaas has roasted cumin instead of small onion."
+ },
+ {
+  "id": "masala-chai",
+  "name": "Masala chai with milk and sugar",
+  "malayalam": "മസാല ചായ",
+  "other_names": [
+   "masala tea",
+   "milk tea",
+   "chaya"
+  ],
+  "region": "india",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole milk",
+    "fdc": 172217,
+    "grams": 245,
+    "note": "without added vitamins"
+   },
+   {
+    "name": "Black tea, brewed",
+    "fdc": 173227,
+    "grams": 330,
+    "note": "water included"
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 16,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 530,
+  "cooked_weight_basis": "591 g is boiled together, about 10 % goes off as steam. Tea leaves and spices are strained off.",
+  "recipe_sources": [
+   "https://www.indianhealthyrecipes.com/masala-tea-chai/",
+   "https://www.food.com/recipe/masala-chai-indian-spiced-tea-65265"
+  ],
+  "portions": [
+   {
+    "name": "1 small glass (100 ml)",
+    "grams": 102,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 cup (150 ml)",
+    "grams": 153,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 large cup (240 ml)",
+    "grams": 245,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/chai"
+   }
+  ],
+  "web": [
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/chai",
+    "kcal_per_100g": 50
+   },
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/tea-with-milk-and-sugar",
+    "kcal_per_100g": 17
+   }
+  ],
+  "confidence": "medium",
+  "notes": "About 1 teaspoon (4.5 g) sugar in a 150 ml cup; every further teaspoon adds about 16 kcal. FatSecret (17 kcal) is tea with only a little milk."
+ },
+ {
+  "id": "filter-coffee",
+  "name": "Filter coffee with milk and sugar",
+  "malayalam": "ഫിൽട്ടർ കാപ്പി",
+  "other_names": [
+   "filter kaapi",
+   "south indian coffee",
+   "kaapi"
+  ],
+  "region": "india",
+  "group": "drink",
+  "diet": "veg",
+  "allergens": [
+   "milk"
+  ],
+  "ingredients": [
+   {
+    "name": "Whole milk",
+    "fdc": 172217,
+    "grams": 110,
+    "note": "without added vitamins"
+   },
+   {
+    "name": "Filter coffee decoction",
+    "fdc": 2710470,
+    "grams": 45,
+    "note": "brewed coffee with chicory; decoction is stronger, calories stay close to 0"
+   },
+   {
+    "name": "Sugar",
+    "fdc": 169655,
+    "grams": 8,
+    "note": ""
+   }
+  ],
+  "cooked_weight_g": 158,
+  "cooked_weight_basis": "163 g mixed hot, about 3 % goes off as steam.",
+  "recipe_sources": [
+   "https://www.cookwithmanali.com/south-indian-filter-coffee/",
+   "https://nutriscan.app/calories-nutrition/filter-coffee"
+  ],
+  "portions": [
+   {
+    "name": "1 small tumbler (100 ml)",
+    "grams": 103,
+    "basis": "estimate"
+   },
+   {
+    "name": "1 tumbler (150 ml)",
+    "grams": 158,
+    "basis": "web",
+    "source": "https://nutriscan.app/calories-nutrition/filter-coffee"
+   },
+   {
+    "name": "1 large cup (240 ml)",
+    "grams": 247,
+    "basis": "estimate"
+   }
+  ],
+  "web": [
+   {
+    "site": "FatSecret India",
+    "url": "https://www.fatsecret.co.in/calories-nutrition/generic/filter-coffee",
+    "kcal_per_100g": 66
+   },
+   {
+    "site": "NutriScan",
+    "url": "https://nutriscan.app/calories-nutrition/filter-coffee",
+    "kcal_per_100g": 59
+   }
+  ],
+  "confidence": "medium",
+  "notes": "2 teaspoons (8 g) sugar in a 150 ml tumbler; without sugar about 45 kcal per 100 g."
+ }
+]

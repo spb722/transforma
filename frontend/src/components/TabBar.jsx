@@ -19,7 +19,7 @@ export default function TabBar({ onStart }) {
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   if (!user && !isGuest) return null
   const cur = loc.pathname.split('/')[1] || 'home'
-  if (cur === 'studio' || cur === 'coaching' || cur === 'join') return null
+  if (cur === 'studio' || cur === 'coaching' || cur === 'join' || cur === 'details') return null
   const on = k => cur === k || (cur === 'history' && k === 'stats') || (cur === 'settings' && k === 'home')
 
   const startWorkout = () => {

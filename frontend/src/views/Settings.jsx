@@ -23,7 +23,7 @@ import { LegalLinks } from '../components/Agreement.jsx'
 import { Section, Row, SelectRow, Switch, Segmented, Button } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
-import { coachingDoor } from '../lib/coaching/doors.js'
+import { coachingDoor, detailsPath } from '../lib/coaching/doors.js'
 
 // What became of replacing everything; see replaceAll.
 const REPLACED = {
@@ -131,6 +131,7 @@ export default function Settings() {
       </> : user ? <>
         <Row icon="personCircle" iconTint="var(--grey)" title={user.name} subtitle={t('Signed in with passkey — data syncs to this profile.')} />
         {user.capabilities?.trainer && <Row icon="clipboard" iconTint="var(--acc)" title={t('Trainer Studio')} subtitle={t('Clients, plans, progress and fees')} accessory="chevron" onClick={() => nav('/studio')} />}
+        <Row icon="person" iconTint="var(--acc)" title={t('Your details')} subtitle={t('Goal, body, food and health')} accessory="chevron" onClick={() => nav(detailsPath(ownWorkspace, bootstrap), { state: { back: '/settings' } })} />
         {/* Also the way back to old records after coaching has ended. */}
         {coachingDoor(ownWorkspace, bootstrap).any && <Row icon="clipboard" iconTint="var(--teal)" title={t('Coaching')} subtitle={t('Diet, check-ins, fees and progress')} accessory="chevron" onClick={() => nav('/coaching')} />}
         {user.admin && <Row icon="wrench" iconTint="var(--indigo)" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}

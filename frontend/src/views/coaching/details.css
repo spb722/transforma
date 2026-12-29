@@ -1,0 +1,67 @@
+/* The short pages about a person: one question at a time, the buttons always in reach. */
+.details{display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - var(--sat) - 8px)}
+#app:has(>.details){padding-bottom:0}
+.details-bar{display:flex;align-items:center;gap:12px}
+.details-bar p{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.details-bar small{display:block;font-weight:400;font-size:13px;color:var(--label-2)}
+.details-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.details-steps i{height:3px;background:var(--surface-3)}
+.details-steps i.on{background:var(--acc)}
+.details h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.details h1:focus{outline:none}
+.details-sub{color:var(--label-2);font-size:14px;line-height:1.4}
+.details h1+.details-sub{margin-top:6px}
+.details-label{font-size:14px;font-weight:600;margin-bottom:7px}
+.details-error{color:var(--red-text);font-size:15px}
+.details-list .lrow{min-height:54px}
+.details-list .miss{color:var(--orange-text)}
+.details-list .chk{pointer-events:none}
+/* typed words can be long; the words on buttons stay whole */
+.details-list .lrow-s,.details-notes{overflow-wrap:anywhere}
+.details .seg-block{flex-wrap:wrap}
+.details .chip{max-width:100%;white-space:normal}
+.details .seg-block>button{min-height:50px;padding:6px;font-size:15px;letter-spacing:0;text-transform:none}
+.details .chips{flex-wrap:wrap;overflow:visible}
+.details .chip{min-height:44px;font-size:15px;text-transform:none;display:inline-flex;align-items:center;gap:6px}
+.details-joined{display:flex;align-items:center;gap:10px;padding:18px 16px;background:var(--trainer-fill);color:var(--trainer-on-fill);font-weight:600}
+.details-joined .icn{font-size:20px;flex:none}
+.details-foot{position:sticky;bottom:0;margin-top:auto;display:grid;gap:8px;padding:10px 0 calc(14px + var(--sab));background:var(--bg);z-index:1}
+.details-foot .btn{min-height:50px}
+/* large letters or a very low window: the buttons would hide half the page, so they stay under it */
+@media(max-height:34em){.details-foot{position:static}}
+.details .btn,.details-notes{overflow-wrap:anywhere}
+.details-notes{display:grid;gap:2px;margin-bottom:18px}
+.details-notes>.inline-banner{margin-bottom:8px}
+.details-notes .banner-warn{color:var(--orange-text)}
+.details-filled{color:var(--trainer-text);font-size:14px;font-weight:500;margin-bottom:12px}
+
+@media(min-width:1000px){.details{min-height:calc(100dvh - 32px)}}
+
+/* two wheels side by side, under each other when the letters are large */
+.wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7.6em,100%),1fr));gap:14px 12px}
+.wheels .seg-block{margin-top:8px}
+.wheel{position:relative;background:var(--surface)}
+.wheel::before{content:'';position:absolute;inset:0;margin:auto;height:max(48px,1.9em);background:var(--trainer-fill);font-size:24px}
+.wheel-list{
+  position:relative;height:calc(5*max(48px,1.9em));padding-block:calc(2*max(48px,1.9em));font-size:24px;
+  overflow-y:scroll;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(transparent,#000 35%,#000 65%,transparent);
+}
+.wheel-list::-webkit-scrollbar{display:none}
+.wheel:has(.wheel-list:focus-visible){outline:2.5px solid var(--acc);outline-offset:2px}
+.wheel-list>div{
+  height:max(48px,1.9em);display:grid;place-items:center;scroll-snap-align:center;cursor:pointer;
+  color:var(--label-2);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.wheel-list>div.on{color:var(--trainer-on-fill);font-weight:700}
+
+/* the way in, on Home and on the coaching pages */
+.details-card{width:100%;display:flex;align-items:center;gap:14px;padding:16px;margin-bottom:2px;text-align:left;background:var(--surface);color:var(--label)}
+.coaching-main .details-card{margin-bottom:18px}
+.details-card>.icn{flex:none;font-size:22px;color:var(--trainer-text)}
+.details-card>.icn:last-child{font-size:16px;color:var(--label-3)}
+.details-card span{flex:1;min-width:0;overflow-wrap:anywhere}
+.details-card strong,.details-card small,.details-card b{display:block}
+.details-card strong{font-size:17px}
+.details-card small{font-size:13px;color:var(--label-2);margin:2px 0 6px}
+.details-card b{font-size:15px;font-weight:600;color:var(--trainer-text)}

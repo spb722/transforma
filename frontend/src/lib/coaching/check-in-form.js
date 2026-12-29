@@ -23,6 +23,10 @@ export function saveProblem(error) {
   return details ? `${error.message}: ${details}` : error.message
 }
 
+// For the server a client whose coaching has ended is not the trainer's any more.
+export const endedText = name => `Coaching with ${name} has ended.`
+export const dietProblem = (error, name) => error.status === 404 ? endedText(name) : saveProblem(error)
+
 // A draft is { key, base, draft }: the text on screen, the saved text it started from, and
 // which saved version that was. Loading the workspace again must not replace typed text.
 export function refreshDraft(state, key, saved) {

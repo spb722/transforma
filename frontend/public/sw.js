@@ -15,6 +15,7 @@ self.addEventListener('push', e => {
     icon: 'icon-512.png',
     badge: 'icon-180.png',
     tag: data.tag || 'transforma',
+    data: { url: data.url },
     renotify: true
   }))
 })
@@ -22,7 +23,9 @@ self.addEventListener('notificationclick', e => {
   e.notification.close()
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(clients => {
     const c = clients.find(c => 'focus' in c)
-    return c ? c.focus() : self.clients.openWindow('./')
+    const { url } = e.notification.data || {}
+    if (!c) return self.clients.openWindow(url || './')
+    return c.focus().then(page => url && page.navigate(url))
   }))
 })
 

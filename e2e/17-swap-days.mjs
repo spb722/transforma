@@ -141,7 +141,7 @@ try {
   ok('nothing moves on the page', await card.getByRole('heading', { name: LONG }).isVisible()); await client.context.setOffline(false); await is('nor on the server', week(LONG, '-', 'Chest', 'Legs', '-', '-', 'Back'));
 
   console.log('\n== the trainer sees it, and puts it back ==');
-  await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}/workout`);
+  await desk.goto('/#/home'); await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}/workout`);
   const at = n => desk.locator(`[data-date="${day(n)}"]`), told = desk.locator('#toast'), hint = desk.locator('.day-hint'), weeks = desk.locator('.day-weeks');
   await at(0).getByText('Swapped by Asha').waitFor(); await weeks.scrollIntoViewIfNeeded(); await shot(desk, 'trainer-1-swapped-by-client');
   ok('both days say so', await weeks.getByText('Swapped by Asha').count() === 2); ok('every button of the week fits a finger', !(await small(desk, '.day-weeks')).length, (await small(desk, '.day-weeks')).join());

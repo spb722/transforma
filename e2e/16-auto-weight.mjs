@@ -33,7 +33,7 @@ try {
   console.log('\n== the trainer writes sets and reps ==');
   const days = [{ id: 'push', name: 'Push day', weekdays: [1, 2, 3, 4, 5, 6, 7], exercises: [{ entryId: 'bench', exerciseId: '0025', name: 'Barbell bench press', mode: 'reps', sets: [12, 10, 8].map(reps => ({ reps, weight: 30 })), restSec: 90, notes: '' }] }];
   await call(trainer, 'POST', '/api/coaching/plans/publish', { relationshipId, kind: 'workout', expectedVersion: 0, content: { name: 'Block 1', unit: 'kg', days } });
-  const desk = trainer.page; await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}/workout`);
+  const desk = trainer.page; await desk.goto('/#/home'); await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}/workout`);
   await desk.getByRole('button', { name: 'Edit the weekly plan' }).click();
   await desk.getByRole('button', { name: /Barbell bench press/ }).click();
   const find = desk.getByRole('switch', { name: 'App finds the weight' });

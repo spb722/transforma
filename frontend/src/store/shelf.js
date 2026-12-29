@@ -82,7 +82,13 @@ export function load(who) {
   if (!state) return { raw, damaged: raw, record: null }
   return { raw, damaged: raw, record: { ...blank(), dirty: true, state, base: !part && typeof body.base === 'string' ? body.base : null, before: body?.replace ? { active: null, merges: true, results: [] } : null } }
 }
+// The diets a trainer is making for their clients. Like in tabsOf, an ID of a person may start with another one.
+const dietsOf = who => `transforma_diet_v1_${who}_`
+export const dietDraftOf = (who, relationshipId) => dietsOf(who) + relationshipId
+// `keep`: the clients whose diets stay.
+export const dropDietDrafts = (who, keep = []) => drop(...keys(dietsOf(who)).filter(key => { const client = key.slice(dietsOf(who).length); return !client.includes('_') && !keep.includes(client) }))
 export function wipe(who) {
+  dropDietDrafts(who)
   drop(dataOf(who), sendingOf(who), clashOf(who), ...keys(damagedOf(who)), ...tabsOf(who).map(({ key }) => key))
 }
 
