@@ -5,7 +5,7 @@ import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { doubtText } from '../../components/coaching/DietMisfit.jsx'
 import FoodSheet from '../../components/coaching/FoodSheet.jsx'
 import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
-import { ACTIVITIES, ALLERGIES, blankAnswers, careIds, careOf, DIETS, listed, measure, missingForDiet } from '../../lib/coaching/details.js'
+import { ACTIVITIES, ALLERGIES, blankAnswers, careOf, DIETS, listed, measure, missingForDiet } from '../../lib/coaching/details.js'
 import {
   addFood, allowedFood, canChangeTarget, canChooseDiet, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, limitsOf, lineOf, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
   recommend, resetTarget, shareOf, shortName, targetsOf, targetsReady, titleOf, toContent, toggleGroup, toggleLeaveOut, toggleMeal, toggleUseOften, totalOf, typeTarget, unitName
@@ -50,13 +50,13 @@ export default function DietMaker({ workspace, load, onType }) {
       coachingApi(`/client-details?relationshipId=${encodeURIComponent(relationshipId)}`), loadFoods(),
       coachingApi(`/progress?relationshipId=${encodeURIComponent(relationshipId)}&weeks=24`)
     ])
-    const { answers, updatedAt } = details.details || {}
-    return { ...details, foods, answers: withWeighIn(answers || blankAnswers(), updatedAt && dateInZone(new Date(updatedAt), timeZone), progress?.weight) }
+    const { answers, changed } = details.details || {}
+    return { ...details, foods, answers: withWeighIn(answers || blankAnswers(), changed?.weight && dateInZone(new Date(changed.weight), timeZone), progress?.weight) }
   }, [relationshipId, timeZone])
   const open = useCallback((found, diet) => {
     const draft = dietDraft(userId, relationshipId)
     setData(found); setDraftOf(draft ? draft.version : null)
-    setState(startDiet(draft, found.answers, found.details?.updatedAt, diet))
+    setState(startDiet(draft, found.answers, found.details?.changed, diet))
   }, [userId, relationshipId])
   // Nothing about a client whose coaching has ended stays on the device.
   const end = useCallback(() => { dropDietDraft(userId, relationshipId); setEnded(true) }, [userId, relationshipId])
@@ -90,7 +90,7 @@ export default function DietMaker({ workspace, load, onType }) {
     else if (window.history.state?.usr?.inside) nav(-1)
     else setParams({ page: meal ? 5 : page - 1 }, { replace: true })
   }
-  const store = state => setKept(keepDietDraft(userId, relationshipId, { version: draftOf ?? version, answers: data.answers, state }))
+  const store = state => setKept(keepDietDraft(userId, relationshipId, { version: draftOf ?? version, careAt: data.details?.changed?.care, state }))
   const change = next => {
     setState(next); setProblem(''); store(next)
     if (draftOf === null) setDraftOf(version)
@@ -114,7 +114,7 @@ export default function DietMaker({ workspace, load, onType }) {
       // What the client must not eat may have changed while the diet was made.
       const now = await readDetails()
       if (now.details?.version !== data.details?.version) {
-        setData(now); setState(startDiet({ state, care: careIds(data.answers) }, now.answers))
+        setData(now); setState(startDiet({ state, careAt: data.details?.changed?.care }, now.answers, now.details?.changed))
         setProblem(`${name}’s details have changed. Check the day again before you send it.`)
         return
       }
@@ -280,7 +280,7 @@ function MealsPage({ state, change, targets, title }) {
 const NUTRIENTS = [['calories', 'Calories', ''], ['protein', 'Protein', ' g'], ['carbs', 'Carbs', ' g'], ['fat', 'Fat', ' g'], ['fibre', 'Fibre', ' g']]
 function DayPage({ data, state, name, targets, title, plan, empty, openMeal }) {
   const { foods, answers } = data
-  const day = totalOf(plan), { low, over, caloriesOver, proteinShort } = checkDay(targets, day, answers)
+  const day = totalOf(plan), { low, over, caloriesOver, caloriesShort, proteinShort } = checkDay(targets, day, answers)
   return <>
     <Title title={title}>{name}’s day</Title>
     <div className="dm-sum">{NUTRIENTS.filter(([key]) => targets[key] > 0).map(([key, label, unit]) =>
@@ -288,6 +288,7 @@ function DayPage({ data, state, name, targets, title, plan, empty, openMeal }) {
     {answers.otherAllergy && <Say tone="warn">{name} also wrote this allergy: <b>{answers.otherAllergy}</b>. The app cannot check it, so look at each meal yourself.</Say>}
     {empty.length > 0 && <Say tone="warn"><b>{listed(empty.map(entry => entry.name))}: no food.</b> A meal without food is not sent. Tap it to add some.</Say>}
     {caloriesOver > 0 && <Say tone="warn"><b>{fmt(caloriesOver)} kcal over.</b> Tap a meal and make a serving smaller.</Say>}
+    {caloriesShort > 0 && <Say tone="warn"><b>{fmt(caloriesShort)} kcal short.</b> Tap a meal and make a serving bigger.</Say>}
     {over.map(({ key, grams }) => <Say tone="warn" key={key}><b>{grams} g of {key} over the doctor’s number.</b> Tap a meal and make a serving smaller.</Say>)}
     {proteinShort > 0 && <Say tone="warn"><b>{proteinShort} g of protein short.</b> Tap a meal and add {proteinHint(foods, state)}.</Say>}
     <div className="dm-list">{plan.map(entry => <button className="dm-meal" key={entry.slot} onClick={() => openMeal(entry.slot)}>

@@ -135,6 +135,18 @@ try {
   ok('no number is suggested', (await Promise.all(typed.map(input => input.inputValue()))).join('') === '' && await desk.getByText('Suggested').count() === 0 && await button('Next: foods').isDisabled());
   for (const [i, number] of ['1800', '90', '50'].entries()) await typed[i].fill(number);
   await desk.getByText('That leaves 248 g of carbs.').waitFor(); await look(desk, 'web-13-typed-targets'); ok('with the doctor’s numbers it goes on', await button('Next: foods').isEnabled());
+  const again = async more => { await tell(more); await open(); await title('Who is it for?'); await button('Next: targets').tap(); await title('Daily targets'); return typed[0].inputValue(); };
+  ok('the names of the conditions are not in the draft', !await desk.evaluate(() => /diabetes|"med"|health/.test(Object.entries(localStorage).filter(([key]) => key.startsWith('transforma_diet_v1_')).join())));
+  ok('they stay when another answer changes', await again({ health: ['diabetes', 'med'], weightKg: 69 }) === '1800');
+  ok('and when a condition is taken away', await again({ health: ['diabetes'] }) === '1800');
+  ok('but not when one is added', await again({ health: ['diabetes', 'kidney'] }) === '');
+  for (const [i, number] of ['1800', '90', '50'].entries()) await typed[i].fill(number);
+  await desk.route('**/api/coaching/progress?*', async route => { const answer = await route.fetch(), body = await answer.json(); body.data.weight = [{ date: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), value: 66, unit: 'kg' }]; await route.fulfill({ response: answer, json: body }); });
+  await open(); ok('a weigh-in from before the weight was changed does not count', /68 kg/.test(await button(/^Weight/).textContent()));
+  await desk.route('**/api/coaching/client-details?*', async route => { const answer = await route.fetch(), body = await answer.json(); body.data.details.changed.weight = new Date(Date.now() - 5 * 864e5).toISOString(); await route.fulfill({ response: answer, json: body }); });
+  await open(); ok('one from after it does, also when other answers changed today', /66 kg/.test(await button(/^Weight/).textContent()));
+  await button(/^Weight/).tap(); await desk.getByRole('spinbutton', { name: 'Weight' }).waitFor(); ok('and the wheel opens at the same number', /^66/.test(await desk.getByRole('spinbutton', { name: 'Weight' }).getAttribute('aria-valuetext')));
+  await desk.unrouteAll({ behavior: 'wait' }); await open(); await title('Who is it for?'); await button('Next: targets').tap(); await title('Daily targets');
 
   await typed[1].fill('20'); await button('Next: foods').tap(); await button('Next: meals').tap(); await button('See the day').tap(); await title('Asha’s day');
   await desk.getByText(/\d+ g of protein over the doctor’s number\./).waitFor(); await look(desk, 'web-13b-over'); ok('too much of a doctor’s number is pointed out', await desk.locator('.dm-sum div', { hasText: 'Protein' }).locator('.off').count() === 1);
@@ -149,6 +161,10 @@ try {
 
   console.log('\n== a typed diet ==');
   await call(trainer, 'POST', '/api/coaching/plans/publish', { relationshipId, kind: 'diet', expectedVersion: (await sentDiet()).version, content: { name: 'Typed diet', notes: '', meals: [{ id: 'm1', name: 'Breakfast', notes: '', items: [{ name: 'Dosa', portion: '2', notes: '' }] }] } });
+  const check = desk.getByText('Asha’s details changed after this diet was sent. Check the diet.');
+  const visit = async () => { await desk.goto('/#/home'); const read = desk.waitForResponse(/client-details/); await desk.goto(`/#/studio/clients/${relationshipId}`); await read; await desk.waitForTimeout(150); return check.count(); };
+  await tell({ health: ['diabetes', 'kidney'], weightKg: 70 }); ok('a new weight says nothing about a typed diet', await visit() === 0);
+  await tell({ health: ['diabetes', 'kidney'], weightKg: 70, otherAllergy: 'kiwi' }); ok('a new allergy calls for a look at a typed diet', await visit() === 1);
   await open(); await desk.getByText(/A newer diet was sent to Asha/).waitFor(); await look(desk, 'web-14-newer'); await button('Use the newer one').tap();
   await desk.getByLabel('Diet name').waitFor(); ok('it opens in the editor for typing', await desk.getByLabel('Diet name').inputValue() === 'Typed diet');
   await button('Make a diet page by page').tap(); await title('Who is it for?'); await button('Type a diet yourself').tap(); await desk.getByLabel('Diet name').waitFor(); ok('nothing is asked when nothing is lost, and either way leads to the other', true);

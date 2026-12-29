@@ -13,66 +13,68 @@ afterEach(() => vi.unstubAllGlobals())
 describe('a diet that is being made', () => {
   it('is kept for one trainer and one client, without the allergies', () => {
     const state = { ...newDiet(asha), set: { calories: 1700 } }
-    expect(keepDietDraft('t1', 'r1', { version: 2, answers: asha, state })).toBe(true)
+    expect(keepDietDraft('t1', 'r1', { version: 2, careAt: null, state })).toBe(true)
     expect(dietDraft('t2', 'r1')).toBe(null); expect(dietDraft('t1', 'r2')).toBe(null)
-    expect(Object.values(kept).join()).not.toContain('peanut')
+    expect(Object.values(kept).join()).not.toMatch(/peanut|health|diabetes/)
     expect(startDiet(dietDraft('t1', 'r1'), asha)).toEqual(state)
     dropDietDraft('t1', 'r1'); expect(dietDraft('t1', 'r1')).toBe(null)
   })
   it('says when the browser cannot keep it', () => {
     vi.stubGlobal('localStorage', { setItem: () => { throw new Error('full') } })
-    expect(keepDietDraft('t1', 'r1', { version: 0, answers: asha, state: newDiet(asha) })).toBe(false)
+    expect(keepDietDraft('t1', 'r1', { version: 0, state: newDiet(asha) })).toBe(false)
   })
   it('takes over a new allergy and kind of food', () => {
-    keepDietDraft('t1', 'r1', { version: 0, answers: asha, state: newDiet(asha) })
+    keepDietDraft('t1', 'r1', { version: 0, state: newDiet(asha) })
     const now = { ...asha, diet: 'veg', allergies: ['milk'] }, state = startDiet(dietDraft('t1', 'r1'), now)
     expect(state).toMatchObject({ diet: 'veg', allergies: ['milk'] })
     for (const { foodId } of planOf(foods, now, state).flatMap(meal => meal.items)) { expect(foods[foodId].diet).toBe('veg'); expect(foods[foodId].allergens).not.toContain('milk') }
   })
-  it('never shows an earlier number as one from the doctor', () => {
-    keepDietDraft('t1', 'r1', { version: 0, answers: asha, state: { ...newDiet(asha), set: { calories: 1700 } } })
-    expect(startDiet(dietDraft('t1', 'r1'), sick).set).toEqual({})
-    keepDietDraft('t1', 'r1', { version: 0, answers: sick, state: { ...newDiet(sick), set: { calories: 1800 } } })
-    expect(startDiet(dietDraft('t1', 'r1'), sick).set).toEqual({ calories: 1800 })
-    const diet = { publishedAt: '2026-12-20T10:00:00Z', content: toContent(foods, asha, newDiet(asha), 'x') }
-    expect(startDiet(null, sick, '2026-12-21T10:00:00Z', diet).set).toEqual({})
-    expect(startDiet(null, sick, '2026-12-19T10:00:00Z', diet).set.calories).toBeGreaterThan(0)
+  it('drops the numbers and the kept meals of a draft only when a condition was added since', () => {
+    const state = { ...newDiet(asha), set: { calories: 1700 }, picks: { lunch: [] } }, stays = { set: { calories: 1700 }, picks: { lunch: [] } }, gone = { set: {}, picks: {} }
+    const reopened = (careAt, answers, care) => { keepDietDraft('t1', 'r1', { version: 0, careAt, state }); return startDiet(dietDraft('t1', 'r1'), answers, { care }) }
+    expect(reopened('2026-12-20T10:00:00Z', sick, '2026-12-20T10:00:00Z')).toMatchObject(stays)
+    expect(reopened('2026-12-20T10:00:00Z', sick, '2026-12-20T10:00:01Z')).toMatchObject(gone)
+    expect(reopened(null, asha, null)).toMatchObject(stays)
+    expect(reopened(undefined, sick, '2026-12-20T10:00:00Z')).toMatchObject(gone)
   })
-  it('drops the numbers and the kept meals of a draft or a sent diet when a condition is new', () => {
-    const state = { ...newDiet(asha), set: { calories: 1700 }, picks: { lunch: [] } }, one = { ...asha, health: ['diabetes'] }, two = { ...asha, health: ['diabetes', 'kidney'] }
-    keepDietDraft('t1', 'r1', { version: 0, answers: one, state })
-    expect(startDiet(dietDraft('t1', 'r1'), one)).toMatchObject({ set: { calories: 1700 }, picks: { lunch: [] } })
-    expect(startDiet(dietDraft('t1', 'r1'), two)).toMatchObject({ set: {}, picks: {} })
-    const diet = { publishedAt: '2026-12-20T10:00:00Z', content: toContent(foods, one, state, 'x') }
-    expect(startDiet(null, one, '2026-12-19T10:00:00Z', diet)).toMatchObject({ set: { calories: 1700 } })
-    expect(startDiet(null, one, '2026-12-21T10:00:00Z', diet)).toMatchObject({ set: {}, picks: {} })
+  it('drops those of a sent diet only when a condition was added after it', () => {
+    const diet = { publishedAt: '2026-12-20T10:00:00Z', content: toContent(foods, sick, { ...newDiet(asha), set: { calories: 1700 } }, 'x') }
+    expect(startDiet(null, sick, { care: '2026-12-19T10:00:00Z', food: '2026-12-21T10:00:00Z' }, diet)).toMatchObject({ set: { calories: 1700 } })
+    expect(startDiet(null, sick, { care: '2026-12-21T10:00:00Z' }, diet)).toMatchObject({ set: {}, picks: {} })
   })
   it('starts anew for somebody whose diet was typed', () => expect(startDiet(null, asha, null, { content: { name: 'x', meals: [] } })).toEqual(newDiet(asha)))
 })
 
 describe('the weight a diet is made for', () => {
   const weights = [{ date: '2026-12-01', value: 66, unit: 'kg' }, { date: '2026-11-01', value: 70, unit: 'kg' }]
-  it('is a weigh-in only when its day is after the day of the details', () => {
+  it('is a weigh-in only when its day is after the day the weight was last changed', () => {
     expect(withWeighIn(asha, '2026-11-30', weights).weightKg).toBe(66)
     expect(withWeighIn(asha, '2026-12-01', weights).weightKg).toBe(68)
     expect(withWeighIn(asha, '2026-12-02', weights).weightKg).toBe(68)
     expect(withWeighIn({ ...asha, weightKg: null }, '2026-12-02', weights).weightKg).toBe(66)
-    expect(withWeighIn(asha, '', [{ date: '2026-12-01', value: 150, unit: 'lb' }]).weightKg).toBe(68)
+    expect(withWeighIn(asha, null, [{ date: '2026-12-01', value: 150, unit: 'lb' }]).weightKg).toBe(68)
     expect(withWeighIn(asha, '2026-11-20', []).weightKg).toBe(68)
   })
 })
 
 describe('a sent diet and details that changed', () => {
-  const diet = { publishedAt: '2026-12-20T10:00:00Z', content: toContent(foods, asha, newDiet(asha), 'x') }, after = answers => ({ updatedAt: '2026-12-21T10:00:00Z', answers: { ...asha, ...answers } })
-  it('calls for a look at the diet when it may no longer fit', () => {
-    expect(dietDoubt(foods, after({}), diet)).toBe(null)
-    expect(dietDoubt(foods, after({ health: ['kidney'] }), diet)).toEqual([])
-    expect(dietDoubt(foods, after({ otherAllergy: 'kiwi' }), diet)).toEqual([])
-    expect(dietDoubt(foods, after({ allergies: ['egg'] }), diet)).toContain('boiled egg')
-    expect(dietDoubt({}, after({ otherAllergy: 'kiwi' }), { ...diet, content: { name: 'typed', meals: [{ id: 'a', name: 'b', items: [{ name: 'Dosa', portion: '2' }] }] } })).toEqual([])
+  const before = '2026-12-19T10:00:00Z', later = '2026-12-21T10:00:00Z', none = { care: null, weight: later, food: before }
+  const diet = { publishedAt: '2026-12-20T10:00:00Z', content: toContent(foods, asha, newDiet(asha), 'x') }
+  const typed = { ...diet, content: { name: 'typed', meals: [{ id: 'a', name: 'b', items: [{ name: 'Dosa', portion: '2' }] }] } }
+  const details = (answers, changed) => ({ answers: { ...asha, ...answers }, changed: { ...none, ...changed } })
+  it('calls for a look at a diet from the pages when it may no longer fit', () => {
+    expect(dietDoubt(foods, details({}, { food: later }), diet)).toBe(null)
+    expect(dietDoubt(foods, details({ health: ['kidney'] }, { care: later }), diet)).toEqual([])
+    expect(dietDoubt(foods, details({ otherAllergy: 'kiwi' }, { food: later }), diet)).toEqual([])
+    expect(dietDoubt(foods, details({ allergies: ['egg'] }, { food: later }), diet)).toContain('boiled egg')
+  })
+  it('calls for a look at a typed diet whenever food or a condition changed', () => {
+    expect(dietDoubt({}, details({}, { food: later }), typed)).toEqual([])
+    expect(dietDoubt({}, details({ health: ['kidney'] }, { care: later }), typed)).toEqual([])
+    expect(dietDoubt({}, details({ health: ['kidney'] }, { care: before }), typed)).toBe(null)
   })
   it('says nothing about answers that were there before', () => {
-    expect(dietDoubt(foods, { ...after({ health: ['kidney'] }), updatedAt: '2026-12-19T10:00:00Z' }, diet)).toBe(null)
-    expect(dietDoubt(foods, null, diet)).toBe(null); expect(dietDoubt(foods, after({}), null)).toBe(null)
+    expect(dietDoubt(foods, details({ health: ['kidney'], otherAllergy: 'kiwi' }, { care: before }), diet)).toBe(null)
+    expect(dietDoubt(foods, null, diet)).toBe(null); expect(dietDoubt(foods, details({}, { food: later }), null)).toBe(null)
   })
 })
