@@ -389,7 +389,7 @@ test('a damaged file that says "consent": null: withdrawn, whatever the last ver
     const now = await s.get(user);
     assert.deepEqual([ids(now.state), now.state.coach.consent, s.read(user).coach.consent], [['a'], null, null], user);
     assert.ok(!secret(user).includes('PRIVATE'), user);
-    const n = s.displaced(user).find(row => row.reason === 'damaged').id, { out } = s.owner('show', user, n);
+    const n = s.displaced(user).find(row => row.reason === 'damaged').id, { out } = await s.owner('show', user, n);
     assert.deepEqual([JSON.parse(out).workouts, out.includes('PRIVATE')], [w, false]);
     // A phone from before that does not bring it back; agreeing again counts.
     const late = await s.save(user, old[user].rev, { ...old[user].state, workouts: [workout('a'), workout('b')] });
@@ -429,12 +429,12 @@ test('a damaged file on the first start: one line in the log, and a copy', async
   for (const user of ['cut', 'coach']) assert.deepEqual(JSON.parse(show(user)), { workouts: [workout('w')] });
   for (const user of ['cut', 'coach', 'nothing']) assert.match(lines(user)[0], /dropped/);
   for (const user of ['nothing', 'empty']) assert.equal(s.displaced(user).length, 0);
-  assert.match(s.owner('list').out, /^zeros {2}zeros {2}1 copies/m);
-  assert.match(s.owner('list', 'zeros').out, /text of a damaged file/);
+  assert.match((await s.owner('list')).out, /^zeros {2}zeros {2}1 copies/m);
+  assert.match((await s.owner('list', 'zeros')).out, /text of a damaged file/);
   // The next save takes its place; the copy stays, and goes with a purge.
   assert.deepEqual(ids((await s.save('zeros', null, { workouts: [workout('n')] })).state), ['n']);
   assert.equal(s.displaced('zeros').length, 1);
-  assert.equal(s.owner('purge', 'zeros').code, 0);
+  assert.equal((await s.owner('purge', 'zeros')).code, 0);
   assert.equal(s.displaced('zeros').length, 0);
   // Another damage is another line and another copy.
   s.write('cut', '\0\0');
