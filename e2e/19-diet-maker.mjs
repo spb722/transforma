@@ -63,7 +63,7 @@ try {
   const open = async () => { await desk.goto('/#/home'); await desk.goto(`/#/studio/clients/${relationshipId}/diet`); };
 
   console.log('\n== nothing is known yet ==');
-  await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await open(); await title('Who is it for?');
+  await desk.goto('/#/home'); await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await open(); await title('Who is it for?');
   ok('no way on without the details', await button('Next: targets').isDisabled());
   await look(desk, 'web-1-missing');
   await button('Ask Asha to fill them in').tap(); await button('You asked Asha').waitFor();
