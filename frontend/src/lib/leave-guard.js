@@ -27,10 +27,11 @@ export function useLeaveGuard(dirty, { title = 'Leave without saving?', message 
       : { title, message, confirmText, cancelText, danger: true, onConfirm: leave })
     // The dialog can also be dismissed by Escape or the backdrop, and all of those mean "stay".
     // It closes just before onConfirm or onCancel runs, hence the wait.
-    return useUI.subscribe(state => {
+    const stop = useUI.subscribe(state => {
       if (state.sheets.some(item => item.id === sheet.id)) return
       queueMicrotask(() => { if (!leaving) { leaving = true; blocker.reset() } })
     })
+    return () => { stop(); sheet.close() }       // going back once more asks anew, never twice at a time
   }, [blocker.state, blocker.location])          // the place too: two in a row can look like one
 
   useEffect(() => {

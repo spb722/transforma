@@ -48,6 +48,13 @@ function setup(t) {
 // Everything a trainer can open about a client.
 const seenBy = (f, user) => JSON.stringify([f.shared(user), f.call(user, 'GET /api/coaching/workspace'), f.call(user, 'GET /api/coaching/overview'), f.call(user, 'GET /api/coaching/bootstrap')]);
 
+test('the shared answers go with their coaching, also for a server from before they existed', t => {
+  const f = setup(t);
+  f.save(client, 0);
+  f.store.db.prepare("DELETE FROM client_relationships WHERE id='rel'").run();
+  assert.deepEqual(f.all('client_details'), []);
+});
+
 test('own answers: nothing at first, then saved, changed and emptied, each time on the newest version', t => {
   const f = setup(t);
   assert.equal(f.own(unlinked), null);
