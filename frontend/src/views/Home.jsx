@@ -20,6 +20,7 @@ import { movedByTrainer } from '../lib/coaching/swap.js'
 import { exercisesSheet, SwapButton, useSwaps } from '../components/coaching/SwapDays.jsx'
 import { enablePush, pushPermission } from '../lib/push.js'
 import { coachingDoor } from '../lib/coaching/doors.js'
+import DetailsCard from '../components/coaching/DetailsCard.jsx'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { beginAssignedWorkout } from '../sheets.jsx'
 import { useUI } from '../store/useUI.js'
@@ -235,6 +236,7 @@ export default function Home() {
     {coaching.active && (
       <section className="home-coaching">
         <h2 className="eyebrow">{t('From your trainer')}</h2>
+        <DetailsCard workspace={ownWorkspace} />
         {news.plan && <button className="bcell home-news" onClick={() => nav('/plan')}><span className="tag acc">{t('New')}</span><strong>{t('Workout plan')}</strong><Icon name="chevronRight" className="chev" /></button>}
         <div className="bgrid bgrid-3">
           {[['diet', 'list', 'Diet', news.diet && t('New')], ['check-in', 'checkCircle', 'Weekly check-in', news.reply && t('New reply')], ['fees', 'clipboard', 'Fees', news.fee && (news.fee === 'overdue' ? t('Overdue') : t('To pay'))]].map(([page, icon, label, note]) => (

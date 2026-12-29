@@ -46,11 +46,13 @@ import MyDiet from './views/coaching/MyDiet.jsx'
 import WeeklyCheckIn from './views/coaching/WeeklyCheckIn.jsx'
 import Progress from './views/coaching/Progress.jsx'
 import Fees from './views/coaching/Fees.jsx'
+import Details from './views/coaching/Details.jsx'
 import './components/coaching/coaching.css'
 import './components/coaching/editor.css'
 import './components/coaching/diet.css'
 import './components/coaching/checkin.css'
 import './components/coaching/fees.css'
+import './views/coaching/details.css'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
 import { landingPath } from './lib/coaching/doors.js'
 import { mustAgree } from './lib/account.js'
@@ -156,7 +158,7 @@ function Shell() {
   // Asked once, on whatever page they are, but not in the middle of a workout.
   const terms = !MOBILE && !adminRoute && !deleteRoute && mustAgree(config, user, S) ? config.terms : null
   useEffect(() => { if (terms) return agreeSheet(terms).close }, [terms, user?.id])
-  const coachingRoute = /^\/(studio|coaching)(\/|$)/.test(loc.pathname)
+  const coachingRoute = /^\/(studio|coaching|details)(\/|$)/.test(loc.pathname)
   // Child requests need the account binding established by this shell's effect.
   const coachingBindingPending = user && coachingRoute && coachingUserId !== user.id
   if (!ready && !authed) return (
@@ -207,6 +209,7 @@ function Shell() {
               <Route path="/studio/clients/:relationshipId/check-in" element={user?.capabilities?.trainer ? <WeeklyCheckIn mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/progress" element={user?.capabilities?.trainer ? <Progress mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/fees" element={user?.capabilities?.trainer ? <Fees mode="trainer" /> : <Navigate to="/home" replace />} />
+              <Route path="/studio/clients/:relationshipId/details" element={user?.capabilities?.trainer ? <Details mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/invitations" element={user?.capabilities?.trainer ? <Invitations /> : <Navigate to="/home" replace />} />
               <Route path="/studio/settings" element={user?.capabilities?.trainer ? <TrainerSettings /> : <Navigate to="/home" replace />} />
               <Route path="/coaching" element={user ? <ClientHome /> : <Navigate to="/home" replace />} />
@@ -215,6 +218,8 @@ function Shell() {
               <Route path="/coaching/:relationshipId/check-in" element={user ? <WeeklyCheckIn mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/progress" element={user ? <Progress mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/fees" element={user ? <Fees mode="client" /> : <Navigate to="/home" replace />} />
+              <Route path="/coaching/:relationshipId/details" element={user ? <Details mode="client" /> : <Navigate to="/home" replace />} />
+              <Route path="/details" element={user ? <Details mode="own" /> : <Navigate to="/home" replace />} />
               {/* Opening the app names no screen, so trainers get their client list. */}
               <Route path="*" element={<Navigate to={landingPath(user, !!S.active)} replace />} />
             </Routes>

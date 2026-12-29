@@ -81,7 +81,8 @@ try {
   await client.page.getByRole('checkbox').click();
   await joinButton.click();
   await client.page.waitForFunction(() => location.hash.startsWith('#/coaching/'), null, { timeout: 20000 });
-  const relationshipId = (await client.page.evaluate(() => location.hash)).replace('#/coaching/', '');
+  // Joining opens the questions about the client, see 18-client-details.mjs.
+  const relationshipId = (await client.page.evaluate(() => location.hash)).replace('#/coaching/', '').replace('/details?joined', '');
   ok('client landed in the coaching workspace', /^[0-9a-f-]{36}$/.test(relationshipId), relationshipId);
 
   console.log('\n== both sides agree the link exists ==');
