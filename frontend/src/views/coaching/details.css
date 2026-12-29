@@ -31,6 +31,8 @@
 .details-notes .banner-warn{color:var(--orange-text)}
 .details-filled{color:var(--trainer-text);font-size:14px;font-weight:500;margin-bottom:12px}
 
+@media(min-width:1000px){.details{min-height:calc(100dvh - 32px)}}
+
 /* two wheels side by side, under each other when the letters are large */
 .wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7.6em,100%),1fr));gap:14px 12px}
 .wheels .seg-block{margin-top:8px}

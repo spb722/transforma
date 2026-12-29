@@ -6,6 +6,7 @@ import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { useUI } from '../../store/useUI.js'
 import { coachingApi, coachingMutation, mutationId, retryableCoachingMutation } from '../../lib/coaching/api.js'
 import { ACTIVITIES, ALLERGIES, DIETS, GOALS, HEALTH, MEALS, STEPS, STEP_NAMES, answered, blankAnswers, careOf, listed, missingForDiet, problemOf, startValue, summaryOf, wheel, withAnswer, without } from '../../lib/coaching/details.js'
+import { onTop } from '../../lib/coaching/details-merge.js'
 import { loadProblem, niceTime } from '../../lib/coaching/words.js'
 import { lastBW } from '../../lib/history.js'
 import { KG_PER_LB } from '../../lib/units.js'
@@ -21,9 +22,6 @@ const YEAR = new Date().getFullYear()
 const DAY = 24 * 60 * 60 * 1000
 const english = (text, ...values) => values.reduce((all, value, i) => all.replaceAll(`{${i}}`, value), text)
 const kilos = (weight, unit) => weight ? unit === 'lb' ? weight * KG_PER_LB : weight : null
-
-// Somebody else saved first: what was changed here goes on top of what they saved.
-export const onTop = (theirs, base, mine) => Object.fromEntries(Object.keys(blankAnswers()).map(key => [key, same(mine[key], base[key]) ? theirs[key] : mine[key]]))
 
 // The seven short pages, for three people: 'own' answers nobody else sees, a 'client' who shares them with
 // the trainer, and a 'trainer' who fills them in for a client. The page is in the address
