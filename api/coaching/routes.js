@@ -99,7 +99,7 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'GET /api/coaching/client-details': ({ user, url }) => details.shared(user, url.searchParams.get('relationshipId')),
     'PUT /api/coaching/client-details': ({ user, body }) => details.saveShared(user, body),
     'POST /api/coaching/client-details/ask': ({ user, body }) => details.ask(user, body),
-    'GET /api/coaching/foods': ({ user }) => { requireTrainer(requireUser(user), config.trainerIds); return { foods: FOODS }; },
+    'GET /api/coaching/foods': ({ user }) => { requireUser(user); return { foods: FOODS }; },
     'GET /api/coaching/workspace': ({ user, url }) => workspaces.get(requireUser(user), url.searchParams.get('relationshipId')),
     'GET /api/coaching/templates': ({ user, url }) => templates.list(requireTrainer(requireUser(user),config.trainerIds).id, url.searchParams.get('kind')),
     'GET /api/coaching/plan-sources': ({ user, url }) => plans.sources(requireTrainer(requireUser(user),config.trainerIds).id, { kind: url.searchParams.get('kind') || 'workout', limit: url.searchParams.get('limit') }),
