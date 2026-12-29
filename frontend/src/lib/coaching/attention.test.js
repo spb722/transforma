@@ -33,6 +33,14 @@ describe('why a client needs the trainer', () => {
     expect(attentionReasons(item({ weekly: { partial: 1, zero: 0 } }))).toEqual(['Unfinished workout'])
     expect(attentionReasons(item({ weekly: { partial: 0, zero: 1 } }))).toEqual(['No sets logged'])
   })
+  it('names a meal that keeps going wrong, before the money', () => {
+    const signs = [{ id: 'dinner', type: 'missed', name: 'Dinner', count: 3, skipped: true }]
+    expect(attentionReasons(item({ meals: { marked: 1, planned: 4, kind: 'rest', signs }, fees: [{ overdue: true }] }))).toEqual(['Dinner skipped 3 times', 'Fee overdue'])
+    expect(attentionReasons(item({ meals: { marked: 0, planned: 4, kind: null, signs: [{ id: 'quiet', type: 'quiet', days: 3 }] } }))).toEqual(['No meals marked for 3 days'])
+  })
+  it('says nothing about meals without a diet, without a sign or with an older server', () => {
+    for (const meals of [null, undefined, { marked: 0, planned: 4, kind: 'rest', signs: [] }]) expect(attentionReasons(item({ meals }))).toEqual([])
+  })
 })
 
 describe('client order', () => {
