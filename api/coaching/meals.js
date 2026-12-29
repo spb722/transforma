@@ -31,7 +31,8 @@ function daysOf(store, relationshipId, from, to) {
     WHERE relationship_id=? AND state<>'canceled' AND scheduled_date BETWEEN ? AND ?`).all(relationshipId, from, to).map(row => [row.scheduled_date, JSON.parse(row.json)]));
   // The first workout may have been swapped to a later date: the plan has begun on its own one.
   const begun = store.db.prepare(`SELECT min(min(o.scheduled_date,o.original_date)) FROM workout_occurrences o JOIN plan_assignments a ON a.id=o.assignment_id
-    WHERE o.relationship_id=? AND a.current_revision_id IS NOT NULL AND o.is_one_time=0 AND o.cancellation_reason IS NOT 'plan_removed'`).pluck().get(relationshipId);
+    WHERE o.relationship_id=? AND a.current_revision_id IS NOT NULL AND o.is_one_time=0 AND o.cancellation_reason IS NOT 'plan_removed'
+    AND min(o.scheduled_date,o.original_date)>=coalesce(a.since,'')`).pluck().get(relationshipId);
   const days = [];
   for (let date = from; date <= to; date = addDays(date, 1)) {
     const workout = workouts.get(date);
@@ -71,8 +72,9 @@ function allSigns(store, relationshipId, diet, marks, instant, today) {
   const quiet = last && last < addDays(today, -QUIET_DAYS) && instant - Date.parse(diet.since) > QUIET_DAYS * DAY_MS;
   return quiet ? [...wrong, { key: 'quiet', days: [last], sign: { id: 'quiet', type: 'quiet', days: (Date.parse(today) - Date.parse(last)) / DAY_MS - 1 } }] : wrong;
 }
+const seenOf = (store, relationshipId) => JSON.parse(settingsOf(store, relationshipId)?.seen_json || '{}');
 function signsOf(store, relationshipId, ...rest) {
-  const seen = JSON.parse(settingsOf(store, relationshipId)?.seen_json || '{}');
+  const seen = seenOf(store, relationshipId);
   return allSigns(store, relationshipId, ...rest).filter(({ key, days }) => !days.every(date => seen[key]?.includes(date))).map(({ sign }) => sign);
 }
 
@@ -145,13 +147,16 @@ export function mealService(store, { now = () => new Date(), notify = () => {} }
         .run(relationship.id, Number(on), hourIn(at, zone) >= REMIND_AT ? dateInZone(at, zone) : null);
       return { reminder: on };
     },
-    /** Hides what is shown now. A sign returns with one more such day. */
-    seen(user, { relationshipId }) {
+    /** Hides the signs that were on the page, by their ids, or all without a list. A sign returns with one more such day. */
+    seen(user, { relationshipId, signs: shown }) {
       const relationship = access(user, relationshipId, 'write-trainer'), diet = dietOf(store, relationship.id), at = now(), today = dateInZone(at, relationship.time_zone);
-      const signs = diet ? allSigns(store, relationship.id, diet, marksOf(store, relationship.id, addDays(today, -6), today), at, today) : [];
+      if (shown != null && !Array.isArray(shown)) refuse('These signs are not known');
+      if (!diet) return { signs: [] };
+      const week = [diet, marksOf(store, relationship.id, addDays(today, -6), today), at, today], before = seenOf(store, relationship.id);
+      const seen = allSigns(store, relationship.id, ...week).map(({ key, days, sign }) => [key, !shown || shown.includes(sign.id) ? days : before[key] || []]);
       store.db.prepare(`INSERT INTO meal_settings(relationship_id,seen_json) VALUES(?,?) ON CONFLICT(relationship_id) DO UPDATE SET seen_json=excluded.seen_json`)
-        .run(relationship.id, JSON.stringify(Object.fromEntries(signs.map(({ key, days }) => [key, days]))));
-      return { signs: [] };
+        .run(relationship.id, JSON.stringify(Object.fromEntries(seen)));
+      return { signs: signsOf(store, relationship.id, ...week) };
     },
     /** Called every minute: one look a day at nine in the evening, where the client lives. */
     remind() {
