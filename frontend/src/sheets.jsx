@@ -88,7 +88,7 @@ export function guestSheet() {
 // Signing out would lose something that has not been sent: names it and asks.
 export function unsentSheet(left, onConfirm) {
   const what = [left.changes && t('your latest changes'), left.active && t('the workout in progress'),
-    left.results && t('results for your trainer'), left.versions && t('other versions of some entries')].filter(Boolean).join(', ')
+    left.results && t('results for your trainer'), left.meals && t('meals you marked'), left.versions && t('other versions of some entries')].filter(Boolean).join(', ')
   confirmSheet({ title: t('Not everything has been sent'), message: t('Only on this device: {0}. If you sign out now, you may lose it.', what),
     confirmText: t('Sign out anyway'), danger: true, cancelText: t('Stay signed in'), onConfirm })
 }

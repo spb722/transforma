@@ -15,7 +15,7 @@ import { joinActive, print, versionOf } from './join.js'
 import { tidy } from './shape.js'
 import { GUEST, LEAVING, PERSON, blank, clashOf, clashesOf, clear, collect, dataOf, drop, dropOld, firstPerson, get as stored, isOld, isStored, isTrace,
   keepDamaged, keys, leftInOldPage, load, noteEdit, notedIn, oldWorkOfOthers, personOf, personText, recordOf, sendingBody, sendingOf, takeOver,
-  textOf, wipe, dropDietDrafts, mealTapsOf } from './shelf.js'
+  textOf, wipe, dropDietDrafts, mealTapsOf, parse } from './shelf.js'
 
 // Something the person saved, not only the results of assigned workouts the server adds.
 const isProfile = state => Object.keys(state || {}).some(key => key !== 'workouts')
@@ -684,7 +684,8 @@ export const useStore = create((set, get) => {
       const left = {
         changes: record.dirty || loose, active: !!S.active,
         results: ownResults().length > 0,
-        versions: !!clashOn(user.id)
+        versions: !!clashOn(user.id),
+        meals: Object.keys(parse(stored(mealTapsOf(user.id))) || {}).length > 0      // these stay, but are not sent before this person is back
       }
       return Object.values(left).some(Boolean) ? left : null
     },
