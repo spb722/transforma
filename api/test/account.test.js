@@ -54,6 +54,8 @@ function filled(t) {
     put('fee_events', { id: of('paid'), fee_id: of('fee'), type: 'corrected', actor_id: T, reason: word(C), created_at: AT });
     put('client_contact_preferences', { enabled: 1, whatsapp_number: word(C), updated_at: AT, ...rel });
     put('client_contact_confirmations', { id: of('contact'), trainer_id: T, scheduled_date: '2026-09-02', occurrence_id: of('occurrence'), workout_name: word(C), confirmed_at: AT, ...rel });
+    put('own_details', { user_id: C, content_json: JSON.stringify({ injury: word(C) }), updated_at: AT });
+    put('client_details', { content_json: JSON.stringify({ injury: word(C) }), filled_by: 'client', version: 1, updated_at: AT, ...rel });
     put('sync_receipts', { client_id: C, personal_state_received_at: AT });
     // What the trainer got back when they wrote to this client.
     put('mutation_receipts', { actor_id: T, mutation_id: of('reply'), operation: 'reply', request_hash: 'x', response_json: JSON.stringify({ id: of('response'), checkInId: of('checkin'), text: word(C) }), created_at: AT });
@@ -77,8 +79,8 @@ function filled(t) {
 
 test('every table is known here: a new one needs a decision about deleted accounts', t => {
   const { tables, rows } = filled(t);
-  assert.deepEqual(tables, ['assigned_sessions', 'check_in_responses', 'client_contact_confirmations', 'client_contact_preferences', 'client_relationships', 'fee_events', 'fees',
-    'invitations', 'mutation_receipts', 'occurrence_events', 'plan_assignments', 'plan_revisions', 'plan_templates', 'state_displaced', 'state_files', 'state_old_versions', 'state_ops',
+  assert.deepEqual(tables, ['assigned_sessions', 'check_in_responses', 'client_contact_confirmations', 'client_contact_preferences', 'client_details', 'client_relationships', 'fee_events', 'fees',
+    'invitations', 'mutation_receipts', 'occurrence_events', 'own_details', 'plan_assignments', 'plan_revisions', 'plan_templates', 'state_displaced', 'state_files', 'state_old_versions', 'state_ops',
     'state_versions', 'sync_receipts', 'trainer_profiles', 'weekly_check_ins', 'workout_occurrences'],
   'A table was added or removed. Decide in api/account.js what happens with it, fill it above, and correct this list and legal.js.');
   for (const table of tables) assert.ok(rows(table).length, `${table} is empty, so this test would not notice what stays in it`);

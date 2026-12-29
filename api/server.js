@@ -11,7 +11,7 @@ import {
 import webpush from 'web-push';
 import { pushAddress } from './push-services.js';
 import { phoneService, readPhoneKey } from './push-phones.js';
-import { newsText } from './phone-words.js';
+import { newsPage, newsText } from './phone-words.js';
 import * as coachConfig from './coach/config.js';
 import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
@@ -29,6 +29,7 @@ import { occurrenceService } from './coaching/occurrences.js';
 import { sessionService } from './coaching/sessions.js';
 import { sessionFeedbackService } from './coaching/session-feedback.js';
 import { contactService } from './coaching/contact.js';
+import { detailsService } from './coaching/details.js';
 import { validateDietContent } from './coaching/diets.js';
 import { checkInService } from './coaching/check-ins.js';
 import { progressService } from './coaching/progress.js';
@@ -177,7 +178,7 @@ const coachingWorkspaces = workspaceService(coachingStore, {
 // Shown on a locked phone, so a client reads what changed and nothing about it. Only the trainer's own news carry a name.
 function coachingNews(userId, news, details) {
   const { title, body, tag } = newsText('en', news, details);
-  sendPush(userId, { title, body, tag: `coaching-${tag}` }).catch(error => console.error('coaching push failed', error.message));
+  sendPush(userId, { title, body, tag: `coaching-${tag}`, url: newsPage(news, details) }).catch(error => console.error('coaching push failed', error.message));
   phones.send(userId, news, details).catch(error => console.error('phone push failed', error.message));
 }
 const coachingHandlers = relationshipHandlers({
@@ -192,6 +193,7 @@ const coachingHandlers = relationshipHandlers({
   sessions: coachingSessions,
   sessionFeedback: sessionFeedbackService(coachingStore),
   contacts: contactService(coachingStore),
+  details: detailsService(coachingStore, { notify: coachingNews }),
   checkIns: coachingCheckIns,
   progress: coachingProgress,
   history: coachingHistory,

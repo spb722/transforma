@@ -1,0 +1,131 @@
+/* What a person tells about themselves once: their own answers, and the answers shared inside one coaching.
+   A trainer never learns whether own answers exist. No answer is copied into a mutation receipt, since those are kept
+   and an answer can be removed: a repeated request reads the answers again. */
+import { authorizeRelationship, requireUser } from './access.js';
+import { withMutation } from './mutations.js';
+import { expectedVersion, HttpError } from './validation.js';
+
+const GOALS = ['lose', 'gain', 'fit', 'keep'];
+const DIETS = ['veg', 'egg', 'all'];
+export const MEALS = ['breakfast', 'mid', 'lunch', 'evening', 'after', 'dinner', 'bed'];
+const ALLERGIES = ['milk', 'egg', 'peanut', 'tree-nut', 'fish', 'shellfish', 'gluten', 'soy'];
+const HEALTH = ['diabetes', 'heart', 'kidney', 'preg', 'eating', 'med', 'pain'];
+const HOUR = 3_600_000, ASK_AGAIN_MS = 24 * HOUR;
+
+const invalid = (field, message) => { throw new HttpError(422, 'VALIDATION_ERROR', 'Please correct the highlighted fields', { [field]: message }); };
+export const oneOf = (value, choices, field) => (value == null ? null : choices.includes(value) ? value : invalid(field, 'is not a known choice'));
+export function someOf(value, choices, field) {
+  if (!Array.isArray(value) || value.some(item => !choices.includes(item))) invalid(field, 'has an unknown choice');
+  return choices.filter(item => value.includes(item));
+}
+export function numberIn(value, least, most, field) {
+  if (value == null) return null;
+  if (typeof value !== 'number' || !(value >= least && value <= most)) invalid(field, `must be a number from ${least} to ${most}`);
+  return Math.round(value * 10) / 10;
+}
+const whole = (value, least, most, field) => (value == null || Number.isInteger(value) ? numberIn(value, least, most, field) : invalid(field, 'must be a whole number'));
+const short = (value, field) => {
+  if (value == null) return '';
+  if (typeof value !== 'string' || value.trim().length > 60) invalid(field, 'must be up to 60 characters');
+  return value.trim();
+};
+
+/** The answers as they are kept: every field is there, null when it is not answered. Anything else that was sent is left out. */
+export function validateAnswers(value, now = new Date()) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) invalid('answers', 'required');
+  // The year where a day starts first, so that nobody is refused on their New Year's Day.
+  const year = new Date(now.getTime() + 14 * HOUR).getUTCFullYear();
+  const list = (choices, field) => (value[field] == null ? null : someOf(value[field], choices, field));
+  const healthHidden = value.healthHidden === true, health = healthHidden ? null : list(HEALTH, 'health');
+  const sex = oneOf(value.sex, ['f', 'm'], 'sex');
+  if (sex === 'm' && health?.includes('preg')) invalid('health', 'does not fit the other answers');
+  return {
+    goal: oneOf(value.goal, GOALS, 'goal'), sex, birthYear: whole(value.birthYear, year - 100, year - 18, 'birthYear'),
+    heightCm: numberIn(value.heightCm, 120, 220, 'heightCm'), weightKg: numberIn(value.weightKg, 30, 200, 'weightKg'),
+    units: { height: oneOf(value.units?.height, ['cm', 'ft'], 'units') || 'cm', weight: oneOf(value.units?.weight, ['kg', 'lb'], 'units') || 'kg' },
+    activity: whole(value.activity, 0, 3, 'activity'), diet: oneOf(value.diet, DIETS, 'diet'),
+    allergies: list(ALLERGIES, 'allergies'), otherAllergy: short(value.otherAllergy, 'otherAllergy'), meals: list(MEALS, 'meals'),
+    health, healthHidden, injury: health?.includes('pain') ? short(value.injury, 'injury') : ''
+  };
+}
+
+export const detailsFilled = (store, relationshipId) => !!store.db.prepare('SELECT 1 FROM client_details WHERE relationship_id=? AND version>0').get(relationshipId);
+
+export function detailsService(store, { now = () => new Date(), notify = () => {} } = {}) {
+  const ownRow = userId => store.db.prepare('SELECT * FROM own_details WHERE user_id=?').get(userId);
+  const sharedRow = id => store.db.prepare('SELECT * FROM client_details WHERE relationship_id=?').get(id);
+  const own = row => ({ answers: JSON.parse(row.content_json), version: row.version, updatedAt: row.updated_at });
+  const shared = row => ({ answers: JSON.parse(row.content_json), version: row.version, filledBy: row.filled_by, updatedAt: row.updated_at });
+  const access = (user, id, permission) => authorizeRelationship(user, store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(id), permission);
+  // The client may write, and the trainer: each with their own right.
+  const writer = (user, id) => { const row = access(user, id, 'read'); return access(user, id, row.client_id === user.id ? 'write-client' : 'write-trainer'); };
+  const sameVersion = (row, version) => { if ((row?.version || 0) !== version) throw new HttpError(409, 'VERSION_CONFLICT', 'These details have changed. Reload them before saving.'); };
+  const saveOwn = (userId, content, at) => store.db.prepare(`INSERT INTO own_details(user_id,content_json,version,updated_at) VALUES(?,?,1,?)
+    ON CONFLICT(user_id) DO UPDATE SET content_json=excluded.content_json,version=version+1,updated_at=excluded.updated_at`).run(userId, content, at);
+  const savedVersion = receipt => JSON.parse(receipt.response_json).version;
+
+  return {
+    own(user) {
+      const row = ownRow(requireUser(user).id);
+      return { details: row ? own(row) : null };
+    },
+    saveOwn(user, body) {
+      requireUser(user);
+      withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'details.save-own', request: body,
+        authorizeReplay: receipt => { sameVersion(ownRow(user.id), savedVersion(receipt)); return true; } }, () => {
+        sameVersion(ownRow(user.id), expectedVersion(body.expectedVersion));
+        saveOwn(user.id, JSON.stringify(validateAnswers(body.answers, now())), now().toISOString());
+        return { version: ownRow(user.id).version };
+      });
+      return own(ownRow(user.id));
+    },
+    shared(user, relationshipId) {
+      const id = String(relationshipId ?? '');
+      access(user, id, 'read');
+      const row = sharedRow(id);
+      return { details: row?.version ? shared(row) : null, askedAt: row?.asked_at || null };
+    },
+    saveShared(user, body) {
+      requireUser(user);
+      const id = String(body.relationshipId ?? '');
+      let news = null;
+      withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'details.save-shared', request: body,
+        authorizeReplay: receipt => { writer(user, id); sameVersion(sharedRow(id), savedVersion(receipt)); return true; } }, () => {
+        const relationship = writer(user, id), before = sharedRow(id), by = relationship.client_id === user.id ? 'client' : 'trainer';
+        sameVersion(before, expectedVersion(body.expectedVersion));
+        const content = JSON.stringify(validateAnswers(body.answers, now())), at = now().toISOString();
+        const filledBy = !before?.filled_by || before.filled_by === by ? by : 'both';
+        store.db.prepare(`INSERT INTO client_details(relationship_id,content_json,filled_by,version,updated_at) VALUES(?,?,?,1,?)
+          ON CONFLICT(relationship_id) DO UPDATE SET content_json=excluded.content_json,filled_by=excluded.filled_by,version=version+1,updated_at=excluded.updated_at`)
+          .run(id, content, filledBy, at);
+        if (by === 'client') {
+          saveOwn(user.id, content, at);
+          // A later correction is not news.
+          if (!before?.filled_by || before.filled_by === 'trainer') news = relationship;
+        }
+        return { id, version: sharedRow(id).version };
+      });
+      if (news) notify(news.trainer_id, 'details', { name: (store.identities.findUser(news.client_id)?.name || 'Client').slice(0, 60), client: news.id });
+      return shared(sharedRow(id));
+    },
+    ask(user, body) {
+      requireUser(user);
+      const id = String(body.relationshipId ?? '');
+      let news = null;
+      const { data } = withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'details.ask', request: body,
+        authorizeReplay: () => !!access(user, id, 'write-trainer') }, () => {
+        const relationship = access(user, id, 'write-trainer'), last = sharedRow(id)?.asked_at, at = now();
+        if (last && at - Date.parse(last) < ASK_AGAIN_MS) return { id, askedAt: last };
+        store.db.prepare(`INSERT INTO client_details(relationship_id,asked_at,updated_at) VALUES(?,?,?)
+          ON CONFLICT(relationship_id) DO UPDATE SET asked_at=excluded.asked_at`).run(id, at.toISOString(), at.toISOString());
+        news = relationship;
+        return { id, askedAt: at.toISOString() };
+      });
+      if (news) {
+        const name = store.db.prepare('SELECT display_name FROM trainer_profiles WHERE user_id=?').pluck().get(user.id) || store.identities.findUser(user.id)?.name || 'Trainer';
+        notify(news.client_id, 'detailsAsked', { name: name.slice(0, 60), client: id });
+      }
+      return { askedAt: data.askedAt };
+    }
+  };
+}
