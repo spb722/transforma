@@ -15,14 +15,14 @@ const small = (page, area) => page.locator(area).locator('button:visible,input:v
   const { height, width } = item.getBoundingClientRect(); return height < 44 || width < 44;
 }).map(item => item.textContent.trim() || item.getAttribute('aria-label')));
 // 375 and 320 px, both themes, and all letters twice as large.
-async function look(page, name, area) {
+async function look(page, name, area, fullPage = area !== '[role=dialog]') {
   await page.locator(area).first().waitFor();
   ok(`${name}: every button fits a finger`, !(await small(page, area)).length, (await small(page, area)).join());
   for (const width of [375, 320]) {
     await page.setViewportSize({ width, height: 780 });
     for (const theme of SHOTS ? ['dark', 'light'] : ['dark']) {
       await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
-      if (SHOTS) { await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${name}-${width}-${theme}.png`, fullPage: area !== '[role=dialog]' }); }
+      if (SHOTS) { await page.waitForTimeout(350); await page.screenshot({ path: `${SHOTS}/${name}-${width}-${theme}.png`, fullPage }); }
     }
     ok(`${name}: nothing is wider than ${width} px`, await wide(page) <= 0, `${await wide(page)} px over`);
   }
@@ -32,7 +32,7 @@ async function look(page, name, area) {
     items.forEach((item, i) => { item.style.fontSize = `${sizes[i] * 2}px`; });
     return [...area.querySelectorAll('*')].filter(item => item.getBoundingClientRect().right > innerWidth + 1 || (item.matches('button,span,b,h2,h3') && item.scrollWidth > item.clientWidth + 1 && getComputedStyle(item).display !== 'inline')).map(item => `${item.className || item.tagName} ${item.textContent.slice(0, 20)}`);
   });
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-large.png`, fullPage: area !== '[role=dialog]' });
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}-large.png`, fullPage });
   ok(`${name}: twice as large at 320 px, nothing is cut off`, !over.length && await wide(page) <= 0, over.join());
   await page.locator(area).first().evaluate(area => { for (const item of [area, ...area.querySelectorAll('*')]) item.style.fontSize = ''; });
   await page.setViewportSize(phone.viewport);
@@ -109,7 +109,7 @@ async function marking() {
   ok('everything arrives, also words that were not added yet', lunch.items.map(item => item.note || `${item.name} ${item.count}`).join() === 'Masala dosa 1.5,maggi,chai' && lunch.open, JSON.stringify(lunch.items));
 
   console.log('\n== skipped, with a note ==');
-  await card.getByRole('button', { name: 'Skipped' }).tap(); await toast.getByRole('button', { name: 'Add a note' }).waitFor(); await look(page, 'meals-5-toast', '#toast');
+  await card.getByRole('button', { name: 'Skipped' }).tap(); await toast.getByRole('button', { name: 'Add a note' }).waitFor(); await look(page, 'meals-5-toast', '#toast', false);
   await toast.getByRole('button', { name: 'Add a note' }).tap(); await sheet.getByText('Evening snack, today. Your trainer can read it.').waitFor(); await look(page, 'meals-6-note', '[role=dialog]');
   await sheet.getByRole('textbox').fill('Not hungry'); await page.keyboard.press('Enter'); await sheet.waitFor({ state: 'detached' });
   for (let i = 0; i < 20 && !(await marks()).find(mark => mark.mealId === 'evening').note; i += 1) await page.waitForTimeout(100);
@@ -130,6 +130,11 @@ async function marking() {
   const remind = page.getByRole('switch', { name: /^Remind me at 9 PM/ }); await remind.tap(); await page.waitForFunction(() => document.querySelector('.meal-switch')?.getAttribute('aria-checked') === 'true');
   await page.reload(); await page.waitForFunction(() => document.querySelector('.meal-switch')?.getAttribute('aria-checked') === 'true'); ok('the reminder stays on', true);
 
+  console.log('\n== in a language with long words ==');
+  const there = page.url();
+  await page.goto('/#/settings'); await page.getByRole('button', { name: /^Language/ }).tap(); await page.getByRole('button', { name: /^Deutsch/ }).tap(); await page.getByText('Sprache', { exact: true }).waitFor(); await page.goto(there);
+  await page.getByText('Um 21 Uhr erinnern').waitFor(); await look(page, 'meals-12-german', '.meals');
+  await page.goto('/#/home'); await card.getByText('3 von 4 markiert').waitFor(); await look(page, 'meals-13-german-home', '.meal-card');
 }
 
 async function otherDays() {
