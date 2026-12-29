@@ -15,7 +15,7 @@ import { joinActive, print, versionOf } from './join.js'
 import { tidy } from './shape.js'
 import { GUEST, LEAVING, PERSON, blank, clashOf, clashesOf, clear, collect, dataOf, drop, dropOld, firstPerson, get as stored, isOld, isStored, isTrace,
   keepDamaged, keys, leftInOldPage, load, noteEdit, notedIn, oldWorkOfOthers, personOf, personText, recordOf, sendingBody, sendingOf, takeOver,
-  textOf, wipe, dropDietDrafts } from './shelf.js'
+  textOf, wipe, dropDietDrafts, mealTapsOf } from './shelf.js'
 
 // Something the person saved, not only the results of assigned workouts the server adds.
 const isProfile = state => Object.keys(state || {}).some(key => key !== 'workouts')
@@ -704,6 +704,7 @@ export const useStore = create((set, get) => {
     forgetDeleted(id) {
       if (get().user?.id === id) get().setUser(null, { forget: true })
       wipe(id)
+      drop(mealTapsOf(id))
     },
 
     // Demo build only: drop the seeded example profile back in (Settings → "Reset demo data").

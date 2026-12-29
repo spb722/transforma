@@ -1,9 +1,10 @@
 import { create } from 'zustand'
 import { coachingApi, mutationId, retryableCoachingMutation, sendResults } from '../lib/coaching/api.js'
 import { assignedOutbox } from '../lib/coaching/outbox.js'
+import { putTap, tapsToSend, withoutTap } from '../lib/coaching/meals.js'
 import { activeOwnRelationship } from '../lib/coaching/schedule.js'
 import { swapBody, withSwapped } from '../lib/coaching/swap.js'
-import { dropDietDrafts } from './shelf.js'
+import { dropDietDrafts, get as stored, isStored, mealTapsOf, parse } from './shelf.js'
 
 const ownCacheKey = userId => `coaching_v1_${userId}`
 const browserStorage = () => typeof localStorage === 'undefined' ? null : localStorage
@@ -27,13 +28,26 @@ function writeOwnCache(userId, value) {
   } catch { /* cache is optional */ }
 }
 
+// The same tap again would get the same answer.
+const REFUSED = [400, 404, 409, 422]
+// What the server has agreed to since this page was opened. An answer that was on its way meanwhile does not know it yet.
+const agreed = []
+const withMark = (relationshipId, { date, mealId, at }, mark) => workspace => {
+  if (workspace?.relationship?.id !== relationshipId || !workspace.meals) return workspace
+  const { marks } = workspace.meals, same = one => one.date === date && one.mealId === mealId
+  if (marks.some(one => same(one) && one.at > at)) return workspace
+  return { ...workspace, meals: { ...workspace.meals, marks: [...marks.filter(one => !same(one)), ...(mark ? [mark] : [])] } }
+}
+const withReminder = (relationshipId, reminder) => workspace => workspace?.relationship?.id === relationshipId && workspace.meals ? { ...workspace, meals: { ...workspace.meals, reminder } } : workspace
+
 async function fetchOwnWorkspace(relationshipId) {
+  const from = agreed.length
   const [workspace, sessions] = await Promise.all([
     coachingApi(`/workspace?relationshipId=${encodeURIComponent(relationshipId)}`),
     coachingApi(`/sessions?relationshipId=${encodeURIComponent(relationshipId)}`)
   ])
   const startedSession = sessions?.items?.find(item => item.state === 'started') || null
-  return { ...workspace, startedSession, cachedAt: Date.now() }
+  return { ...agreed.slice(from).reduce((now, change) => change(now), workspace), startedSession, cachedAt: Date.now() }
 }
 
 let unanswered = null     // a swap nobody knows the end of; trying again sends the same request
@@ -51,6 +65,20 @@ export const useCoachingStore = create((set, get) => {
   const late = error => { if (error.away) return null; throw error }
   // The page is not this person's any more. It locks by itself; what is on the screen may be being typed.
   const forget = (request, { status }) => { if (status === 401) writeOwnCache(request.userId, null) }
+  // Other tabs write there too, so it is read again before every change.
+  const readTaps = userId => (userId && parse(stored(mealTapsOf(userId)))) || {}
+  const changeTaps = (userId, relationshipId, change) => {
+    const all = readTaps(userId), mealTaps = { ...all, [relationshipId]: change(all[relationshipId] || []) }
+    if (!mealTaps[relationshipId].length) delete mealTaps[relationshipId]
+    isStored(mealTapsOf(userId), JSON.stringify(mealTaps))
+    set({ mealTaps })
+  }
+  const agree = change => {
+    agreed.push(change)
+    set(state => ({ ownWorkspace: change(state.ownWorkspace), ownViewedWorkspace: change(state.ownViewedWorkspace) }))
+    if (get().ownWorkspace) writeOwnCache(get().userId, get().ownWorkspace)
+  }
+  let sendingMeals = null
   return ({
   userId: null,
   bootstrap: null,
@@ -62,6 +90,8 @@ export const useCoachingStore = create((set, get) => {
   saving: false,
   error: null,
   lastLoadedAt: null,
+  mealTaps: {},          // meals marked here that the server does not have yet: { relationshipId: taps }
+  mealTrouble: null,     // 'offline' or 'waiting': why they are still here. 'refused': one that the server does not take
 
   bindUser(user) {
     const nextId = user?.id || null
@@ -79,9 +109,11 @@ export const useCoachingStore = create((set, get) => {
       loading: false,
       saving: false,
       error: null,
-      lastLoadedAt: null
+      lastLoadedAt: null,
+      mealTaps: readTaps(nextId),
+      mealTrouble: null
     })
-    if (nextId) get().syncAssignedResults().catch(() => {})
+    if (nextId) { get().syncAssignedResults().catch(() => {}); get().sendMeals() }
   },
 
   async syncAssignedResults() {
@@ -91,6 +123,53 @@ export const useCoachingStore = create((set, get) => {
     const sent = await sendResults(userId)
     if (get().userId === userId && generation === userGeneration) await get().refreshOwnCoaching()
     return sent
+  },
+
+  // The client says how a meal went; without a kind it is not marked any more. It counts at once, and goes to the server as soon as that answers.
+  tapMeal(relationshipId, { date, mealId, kind, note = '', items = [] }) {
+    const { userId, mealTaps, ownWorkspace, ownViewedWorkspace } = get()
+    const known = [...(mealTaps[relationshipId] || []), ...[ownWorkspace, ownViewedWorkspace].flatMap(one => one?.relationship?.id === relationshipId && one.meals?.marks || [])]
+    // Later than what it changes, also when that was made on a device whose clock is ahead.
+    const last = Math.max(0, ...known.filter(one => one.date === date && one.mealId === mealId).map(one => Date.parse(one.at) + 1))
+    changeTaps(userId, relationshipId, taps => putTap(taps, { date, mealId, kind, note, items, at: new Date(Math.max(Date.now(), last)).toISOString() }))
+    return get().sendMeals()
+  },
+
+  async sendMeals() {
+    const { userId } = get(), generation = userGeneration, tried = new Set()
+    if (!userId || sendingMeals === generation) return
+    sendingMeals = generation
+    const next = () => Object.entries(readTaps(userId)).flatMap(([relationshipId, taps]) => tapsToSend(taps).map(tap => ({ relationshipId, tap, key: [relationshipId, tap.date, tap.mealId, tap.at].join() }))).find(one => !tried.has(one.key))
+    let trouble = null, refused = false
+    try {
+      for (let one; (one = next());) {
+        const { relationshipId, tap, key } = one
+        tried.add(key)
+        try {
+          const { mark } = await coachingApi('/meal-marks', { method: 'PUT', owner: userId, body: { relationshipId, ...tap } })
+          if (generation !== userGeneration) return
+          agree(withMark(relationshipId, tap, mark))
+        } catch (error) {
+          if (error.away || generation !== userGeneration) return
+          if (!REFUSED.includes(error.status)) {
+            trouble = error.status ? 'waiting' : 'offline'
+            if (error.status) continue
+            break
+          }
+          refused = true
+        }
+        changeTaps(userId, relationshipId, taps => withoutTap(taps, tap))
+      }
+      if (tried.size) set({ mealTrouble: refused ? 'refused' : trouble })
+    } finally { if (sendingMeals === generation) sendingMeals = null }
+    // What it does not take is not on the page any more either.
+    if (refused) await Promise.all([get().ownWorkspace && get().refreshOwnCoaching(), get().ownViewedWorkspace && get().loadOwnWorkspace(get().ownViewedWorkspace.relationship.id)]).catch(() => {})
+  },
+
+  async setMealReminder(relationshipId, on) {
+    const { userId } = get()
+    const { reminder } = await coachingApi('/meal-reminder', { method: 'PUT', owner: userId, body: { relationshipId, on } })
+    if (get().userId === userId) agree(withReminder(relationshipId, reminder))
   },
 
   async loadBootstrap() {
@@ -124,7 +203,8 @@ export const useCoachingStore = create((set, get) => {
         writeOwnCache(request.userId, data)
         set({ ownWorkspace: data })
       }
-      set({ ownViewedWorkspace: data, lastLoadedAt: Date.now(), error: null })
+      set({ ownViewedWorkspace: data, lastLoadedAt: Date.now(), error: null, mealTaps: readTaps(request.userId) })
+      get().sendMeals()
       return data
     } catch (error) {
       if (current(request)) {
@@ -153,7 +233,8 @@ export const useCoachingStore = create((set, get) => {
       const workspace = await fetchOwnWorkspace(active.id)
       if (!current(request) || !current(bootstrapRequest)) return null
       writeOwnCache(request.userId, workspace)
-      set({ bootstrap, ownWorkspace: workspace, error: null, loading: false, lastLoadedAt: Date.now() })
+      set({ bootstrap, ownWorkspace: workspace, error: null, loading: false, lastLoadedAt: Date.now(), mealTaps: readTaps(request.userId) })
+      get().sendMeals()
       return { bootstrap, workspace }
     } catch (error) {
       if (!current(request) || !current(bootstrapRequest)) return late(error)

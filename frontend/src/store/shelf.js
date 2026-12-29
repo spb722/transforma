@@ -87,6 +87,8 @@ const dietsOf = who => `transforma_diet_v1_${who}_`
 export const dietDraftOf = (who, relationshipId) => dietsOf(who) + relationshipId
 // `keep`: the clients whose diets stay.
 export const dropDietDrafts = (who, keep = []) => drop(...keys(dietsOf(who)).filter(key => { const client = key.slice(dietsOf(who).length); return !client.includes('_') && !keep.includes(client) }))
+// Meals a client has marked here that the server does not have yet. They wait for their owner, like results for a trainer.
+export const mealTapsOf = who => 'transforma_meal_taps_v1_' + who
 export function wipe(who) {
   dropDietDrafts(who)
   drop(dataOf(who), sendingOf(who), clashOf(who), ...keys(damagedOf(who)), ...tabsOf(who).map(({ key }) => key))
