@@ -16,6 +16,6 @@ CREATE TABLE meal_settings (
   relationship_id TEXT PRIMARY KEY REFERENCES client_relationships(id) ON DELETE CASCADE,
   reminder INTEGER NOT NULL DEFAULT 0,
   reminded_on TEXT,
-  -- The days of the signs that the trainer has seen: {"missed:dinner":["2026-12-29", ...], "quiet:quiet":[last marked day]}.
+  -- The days of the signs that the trainer has seen: {"missed:dinner":["2026-12-29", ...], "quiet":[last marked day]}.
   seen_json TEXT NOT NULL DEFAULT '{}'
 );

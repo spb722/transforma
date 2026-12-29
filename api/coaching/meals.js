@@ -1,11 +1,12 @@
 /* The meals of a diet, day by day: what the client marked, and which days are rest days. Only the client marks.
    There is no version and no receipt: the later tap of a meal wins, so a tap can be sent as often as it takes. */
 import { authorizeRelationship } from './access.js';
-import { addDays, dateInZone, validIsoDate } from './dates.js';
+import { addDays, dateInZone, hourIn, validIsoDate } from './dates.js';
 import { FOODS, foodOf } from './diets.js';
 import { HttpError } from './validation.js';
 
-const KINDS = ['ate', 'other', 'skip'], LATEST_MS = 7 * 86_400_000;
+const KINDS = ['ate', 'other', 'skip'], DAY_MS = 86_400_000, REMIND_AT = 21;
+const OFTEN = 3, QUIET_DAYS = 3;            // when the trainer gets a sign
 const refuse = message => { throw new HttpError(422, 'VALIDATION_ERROR', message); };
 
 // Rounded to 10, or null when something in it has no calories. frontend/src/lib/coaching/meals.js counts the same way.
@@ -19,9 +20,9 @@ const mealsOn = (content, kind) => (kind !== 'rest' || !content.rest ? content.m
 }));
 
 function dietOf(store, relationshipId) {
-  const row = store.db.prepare(`SELECT r.content_json FROM plan_assignments a JOIN plan_revisions r ON r.id=a.current_revision_id
+  const row = store.db.prepare(`SELECT r.content_json,r.published_at FROM plan_assignments a JOIN plan_revisions r ON r.id=a.current_revision_id
     WHERE a.relationship_id=? AND a.kind='diet'`).get(relationshipId);
-  return row ? JSON.parse(row.content_json) : null;
+  return row ? { content: JSON.parse(row.content_json), since: row.published_at } : null;
 }
 
 /** [{ date, kind: 'workout' | 'rest' | null, workout }]. A date before the plan has begun is not a rest day, and without a plan there is none. */
@@ -56,21 +57,41 @@ function showCalories(store, relationship) {
   return !(json && JSON.parse(json).health?.includes('eating'));
 }
 
+const settingsOf = (store, relationshipId) => store.db.prepare('SELECT * FROM meal_settings WHERE relationship_id=?').get(relationshipId);
+
+/* [{ sign, key, days }]: a meal that keeps going wrong, and a client who stopped marking. `days` are those it is about: once
+   the trainer has seen all of them it stays away, until there is a new one. */
+function allSigns(store, relationshipId, diet, marks, instant, today) {
+  const wrong = diet.content.meals.flatMap(({ id, name }) => {
+    const missed = marks.filter(mark => mark.mealId === id && mark.kind !== 'ate');
+    return missed.length < OFTEN ? [] : [{ key: `missed:${id}`, days: missed.map(mark => mark.date),
+      sign: { id, type: 'missed', name, count: missed.length, skipped: missed.every(mark => mark.kind === 'skip') } }];
+  });
+  const last = store.db.prepare('SELECT max(date) FROM meal_marks WHERE relationship_id=? AND kind IS NOT NULL').pluck().get(relationshipId);
+  const quiet = last && last < addDays(today, -QUIET_DAYS) && instant - Date.parse(diet.since) > QUIET_DAYS * DAY_MS;
+  return quiet ? [...wrong, { key: 'quiet', days: [last], sign: { id: 'quiet', type: 'quiet', days: (Date.parse(today) - Date.parse(last)) / DAY_MS - 1 } }] : wrong;
+}
+function signsOf(store, relationshipId, ...rest) {
+  const seen = JSON.parse(settingsOf(store, relationshipId)?.seen_json || '{}');
+  return allSigns(store, relationshipId, ...rest).filter(({ key, days }) => !days.every(date => seen[key]?.includes(date))).map(({ sign }) => sign);
+}
+
 /** `workspace.meals`, for the client or for the trainer. Null without a diet, and a meal can only be marked with one. */
 export function mealsFor(store, relationship, instant, { client }) {
-  if (!dietOf(store, relationship.id)) return null;
-  const today = dateInZone(instant, relationship.time_zone), from = addDays(today, -6);
-  return { showCalories: !client || showCalories(store, relationship), ...(client && { reminder: false }),
-    days: daysOf(store, relationship.id, from, addDays(today, 7)), marks: marksOf(store, relationship.id, from, today), signs: [] };
+  const { id } = relationship, diet = dietOf(store, id);
+  if (!diet) return null;
+  const today = dateInZone(instant, relationship.time_zone), from = addDays(today, -6), marks = marksOf(store, id, from, today);
+  return { showCalories: !client || showCalories(store, relationship), ...(client && { reminder: !!settingsOf(store, id)?.reminder }),
+    days: daysOf(store, id, from, addDays(today, 7)), marks, signs: client ? [] : signsOf(store, id, diet, marks, instant, today) };
 }
 
 /** Today in the trainer's list. */
 export function mealsToday(store, relationship, instant) {
-  const content = dietOf(store, relationship.id);
-  if (!content) return null;
-  const today = dateInZone(instant, relationship.time_zone), [{ kind }] = daysOf(store, relationship.id, today, today);
-  const meals = mealsOn(content, kind), marks = marksOf(store, relationship.id, today, today);
-  return { marked: meals.filter(meal => marks.some(mark => mark.mealId === meal.id)).length, planned: meals.length, kind, signs: [] };
+  const { id } = relationship, diet = dietOf(store, id);
+  if (!diet) return null;
+  const today = dateInZone(instant, relationship.time_zone), marks = marksOf(store, id, addDays(today, -6), today), [{ kind }] = daysOf(store, id, today, today);
+  const meals = mealsOn(diet.content, kind), marked = meals.filter(meal => marks.some(mark => mark.date === today && mark.mealId === meal.id));
+  return { marked: marked.length, planned: meals.length, kind, signs: signsOf(store, id, diet, marks, instant, today) };
 }
 
 const noteOf = (value, most) => (value == null ? '' : typeof value === 'string' && value.trim().length <= most ? value.trim() : refuse(`A note has up to ${most} characters`));
@@ -81,7 +102,7 @@ function eatenOf(item) {
   return { ...food, name, calories: nutrition.calories };
 }
 
-export function mealService(store, { now = () => new Date() } = {}) {
+export function mealService(store, { now = () => new Date(), notify = () => {} } = {}) {
   const access = (user, id, permission) => authorizeRelationship(user, store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(String(id ?? '')), permission);
 
   // The diet at the time of the tap. An older one when the phone had not loaded the new one yet.
@@ -103,7 +124,7 @@ export function mealService(store, { now = () => new Date() } = {}) {
       const time = typeof tapped === 'string' && /T.+(Z|[+-]\d\d:\d\d)$/.test(tapped) ? Date.parse(tapped) : NaN;
       // A clock that is ahead must not win over every later tap, and must not lose its own.
       const moment = Number.isNaN(time) ? refuse('The time of this mark is missing') : new Date(Math.min(time, instant.getTime()));
-      if (!validIsoDate(date) || instant - moment > LATEST_MS || ![date, addDays(date, 1)].includes(dateInZone(moment, relationship.time_zone))) refuse('Meals can be marked for today and yesterday');
+      if (!validIsoDate(date) || instant - moment > 7 * DAY_MS || ![date, addDays(date, 1)].includes(dateInZone(moment, relationship.time_zone))) refuse('Meals can be marked for today and yesterday');
       if (items != null && (!Array.isArray(items) || items.length > 12 || (items.length && kind !== 'other'))) refuse('These foods cannot be saved');
       const words = kind ? noteOf(note, 200) : '', eaten = (kind && items ? items : []).map(eatenOf), at = moment.toISOString();
 
@@ -114,6 +135,35 @@ export function mealService(store, { now = () => new Date() } = {}) {
         ON CONFLICT(relationship_id,date,meal_id) DO UPDATE SET kind=excluded.kind,note=excluded.note,items_json=excluded.items_json,planned_json=excluded.planned_json,at=excluded.at`)
         .run(relationship.id, date, mealId, kind, words, JSON.stringify(eaten), kind && planned, at);
       return { mark: markOf(row()) };
+    },
+    setReminder(user, { relationshipId, on }) {
+      const relationship = access(user, relationshipId, 'write-client'), at = now(), zone = relationship.time_zone;
+      if (typeof on !== 'boolean') refuse('Switch the reminder on or off');
+      // Switched on after nine it starts tomorrow.
+      store.db.prepare(`INSERT INTO meal_settings(relationship_id,reminder,reminded_on) VALUES(?,?,?)
+        ON CONFLICT(relationship_id) DO UPDATE SET reminder=excluded.reminder,reminded_on=coalesce(excluded.reminded_on,reminded_on)`)
+        .run(relationship.id, Number(on), hourIn(at, zone) >= REMIND_AT ? dateInZone(at, zone) : null);
+      return { reminder: on };
+    },
+    /** Hides what is shown now. A sign returns with one more such day. */
+    seen(user, { relationshipId }) {
+      const relationship = access(user, relationshipId, 'write-trainer'), diet = dietOf(store, relationship.id), at = now(), today = dateInZone(at, relationship.time_zone);
+      const signs = diet ? allSigns(store, relationship.id, diet, marksOf(store, relationship.id, addDays(today, -6), today), at, today) : [];
+      store.db.prepare(`INSERT INTO meal_settings(relationship_id,seen_json) VALUES(?,?) ON CONFLICT(relationship_id) DO UPDATE SET seen_json=excluded.seen_json`)
+        .run(relationship.id, JSON.stringify(Object.fromEntries(signs.map(({ key, days }) => [key, days]))));
+      return { signs: [] };
+    },
+    /** Called every minute: one look a day at nine in the evening, where the client lives. */
+    remind() {
+      const at = now();
+      const rows = store.db.prepare("SELECT r.*,s.reminded_on FROM meal_settings s JOIN client_relationships r ON r.id=s.relationship_id WHERE s.reminder=1 AND r.status='active'").all();
+      for (const row of rows) try {
+        const today = dateInZone(at, row.time_zone);
+        if (hourIn(at, row.time_zone) !== REMIND_AT || row.reminded_on === today || !store.identities.isEnabled(row.client_id)) continue;
+        store.db.prepare('UPDATE meal_settings SET reminded_on=? WHERE relationship_id=?').run(today, row.id);        // first, so that trouble with sending never repeats it
+        const meals = mealsToday(store, row, at);
+        if (meals && meals.marked < meals.planned) notify(row.client_id, 'mealsOpen', { client: row.id });
+      } catch (error) { console.error('meal reminder failed', error.name); }
     }
   };
 }

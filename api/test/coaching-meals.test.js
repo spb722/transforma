@@ -10,7 +10,9 @@ import { planService, validateWorkoutContent } from '../coaching/plans.js';
 import { relationshipService } from '../coaching/relationships.js';
 import { relationshipHandlers } from '../coaching/routes.js';
 import { workspaceService } from '../coaching/workspaces.js';
+import { newsPage, newsText, PHONE_WORDS } from '../phone-words.js';
 import { identityAuthority, tempCoachingData, testMutationId, testUsers } from './coaching-helpers.mjs';
+import { boot, phone, register } from './server-helpers.mjs';
 
 const { trainerA: trainer, trainerB, clientA: client, clientB } = testUsers;
 const NOW = '2026-12-29T12:00:00.000Z', HOUR = 3_600_000, DAY = 24 * HOUR;      // a Tuesday, 17:30 in Kolkata
@@ -217,4 +219,111 @@ test('a meal that is left out on rest days does not count there', t => {
   assert.deepEqual(f.list(), { marked: 0, planned: 3, kind: 'rest', signs: [] });
   assert.equal(f.mark('ate', { mealId: 'snack', date: '2026-12-30' }).planned.name, 'Snack', 'a phone that did not know of the rest day');
   assert.equal(f.list().marked, 0);
+});
+
+/* Marks on several days: { '2026-12-24': 'skip', ... }, each tapped at 17:30 of its day. The clock ends where it was. */
+function past(f, marks, mealId = 'dinner') {
+  const back = f.now().toISOString();
+  for (const [date, kind] of Object.entries(marks)) { f.at(`${date}T12:00:00.000Z`); f.mark(kind, { date, mealId }); }
+  f.at(back);
+}
+function longAgo(t, diet = DIET) {
+  const f = setup(t, { diet: null });
+  f.at('2026-12-01T12:00:00.000Z'); f.publish('diet', diet); f.at(NOW);
+  return f;
+}
+
+test('a meal that went wrong three times in seven days is a sign for the trainer, not for the client', t => {
+  const f = longAgo(t);
+  past(f, { '2026-12-22': 'skip', '2026-12-24': 'skip', '2026-12-26': 'ate', '2026-12-27': 'skip' });
+  assert.deepEqual(f.see(trainer).signs, [], 'the first is eight days ago');
+  past(f, { [YESTERDAY]: 'skip' }); past(f, { [TODAY]: 'ate' }, 'breakfast');
+  const dinner = { id: 'dinner', type: 'missed', name: 'Dinner', count: 3, skipped: true };
+  assert.deepEqual([f.see(trainer).signs, f.list().signs, f.see().signs], [[dinner], [dinner], []]);
+  f.mark('other');
+  assert.deepEqual(f.see(trainer).signs, [{ ...dinner, count: 4, skipped: false }]);
+  past(f, { '2026-12-25': 'other', '2026-12-26': 'other', '2026-12-27': 'other' }, 'breakfast');
+  assert.deepEqual(f.see(trainer).signs.map(sign => sign.id), ['breakfast', 'dinner'], 'in the order of the day');
+  f.publish('diet', { ...DIET, meals: DIET.meals.slice(1) });
+  assert.deepEqual(f.see(trainer).signs.map(sign => sign.id), ['dinner'], 'breakfast is not in the diet any more');
+});
+
+test('"Seen" hides a sign until the meal goes wrong on one more day, also when an older day falls out of the week', t => {
+  const f = longAgo(t), ids = () => f.see(trainer).signs.map(sign => sign.id);
+  past(f, { '2026-12-23': 'skip', '2026-12-27': 'skip', [YESTERDAY]: 'other', [TODAY]: 'ate' });
+  assert.deepEqual(ids(), ['dinner']);
+  assert.deepEqual(f.seen(), { signs: [] });
+  assert.deepEqual([ids(), f.list().signs], [[], []]);
+  f.later(1); f.mark('ate'); assert.deepEqual(ids(), []);
+  f.later(DAY); past(f, { '2026-12-30': 'ate' }); assert.deepEqual(ids(), []);
+  f.later(1); f.mark('skip', { date: '2026-12-30' });
+  assert.deepEqual([ids(), f.see(trainer).signs[0].count], [['dinner'], 3], 'the 23rd is gone and the 30th came');
+  f.seen(); assert.deepEqual(ids(), []);
+});
+
+test('no marks for three days is a sign, for a diet that is older than that and was marked before', t => {
+  const f = longAgo(t), quiet = days => [{ id: 'quiet', type: 'quiet', days }];
+  assert.deepEqual(f.see(trainer).signs, [], 'nothing was ever marked');
+  past(f, { '2026-12-25': 'ate' });
+  assert.deepEqual([f.see(trainer).signs, f.list().signs, f.see().signs], [quiet(3), quiet(3), []], 'the 26th, 27th and 28th, and not yet today');
+  f.at('2026-12-28T12:00:00.000Z'); assert.deepEqual(f.see(trainer).signs, []);
+  f.at(NOW); f.seen(); f.later(DAY); assert.deepEqual(f.see(trainer).signs, [], 'seen, and still quiet');
+  f.mark('ate', { date: '2026-12-30' }); f.later(3 * DAY); assert.deepEqual(f.see(trainer).signs, []);
+  f.later(DAY); assert.deepEqual(f.see(trainer).signs, quiet(3), 'a new mark, and three more quiet days');
+  f.publish('diet', DIET); assert.deepEqual(f.see(trainer).signs, [], 'the diet is new');
+  f.later(3 * DAY + 1); assert.deepEqual(f.see(trainer).signs.map(sign => sign.type), ['quiet']);
+});
+
+test('only the trainer says "Seen"', t => {
+  const f = longAgo(t); past(f, { '2026-12-26': 'skip', '2026-12-27': 'skip', [YESTERDAY]: 'skip' });
+  for (const user of [client, trainerB, clientB]) assert.throws(() => f.call(user, 'POST /api/coaching/meal-signs/seen'), code('NOT_FOUND'));
+  assert.equal(f.see(trainer).signs.length, 1);
+});
+
+test('the reminder: off at first, and only the client switches it', t => {
+  const f = setup(t), put = (user, on) => f.call(user, 'PUT /api/coaching/meal-reminder', { on });
+  assert.equal(f.see().reminder, false);
+  assert.deepEqual([put(client, true), f.see().reminder], [{ reminder: true }, true]);
+  assert.deepEqual([put(client, false), f.see().reminder], [{ reminder: false }, false]);
+  for (const user of [trainer, clientB]) assert.throws(() => put(user, true), code('NOT_FOUND'));
+  for (const on of [undefined, null, 'yes', 1]) assert.throws(() => put(client, on), code('VALIDATION_ERROR'));
+});
+
+test('the reminder comes once, at 21:00 where the client lives, and only when a meal of today is not marked', t => {
+  const f = setup(t), news = [client.id, 'mealsOpen', { client: 'rel' }], at = iso => { f.at(iso); f.meals.remind(); return f.sent.length; }, remind = on => f.call(client, 'PUT /api/coaching/meal-reminder', { on });
+  assert.equal(at('2026-12-29T15:30:00.000Z'), 0, 'it is off');
+  f.at(NOW); remind(true);
+  assert.equal(at('2026-12-29T15:29:59.000Z'), 0);
+  assert.equal(at('2026-12-29T15:30:00.000Z'), 1); assert.deepEqual(f.sent, [news]);
+  assert.equal(at('2026-12-29T15:31:00.000Z'), 1);
+  f.at('2026-12-30T12:00:00.000Z'); for (const { id } of DIET.meals) f.mark('ate', { date: '2026-12-30', mealId: id });
+  assert.equal(at('2026-12-30T15:30:00.000Z'), 1, 'all are marked');
+  f.later(60_000); f.mark(null, { date: '2026-12-30' }); assert.equal(at('2026-12-30T15:40:00.000Z'), 1, 'one look a day');
+  assert.equal(at('2026-12-31T16:30:00.000Z'), 1, 'too late at 22:00');
+  f.at('2027-01-01T15:45:00.000Z'); remind(false); remind(true); assert.equal(at('2027-01-01T15:46:00.000Z'), 1, 'switched on after nine');
+  assert.equal(at('2027-01-02T15:30:00.000Z'), 2);
+  f.identities.users.get(client.id).disabled = true; assert.equal(at('2027-01-03T15:30:00.000Z'), 2);
+  f.identities.users.get(client.id).disabled = false; f.relationships.end(client, 'rel', 1); assert.equal(at('2027-01-04T15:30:00.000Z'), 2, 'coaching has ended');
+});
+
+test('the reminder without a diet, and for a rest day with a meal less', t => {
+  const f = setup(t, { diet: null }); f.call(client, 'PUT /api/coaching/meal-reminder', { on: true });
+  f.at('2026-12-29T15:30:00.000Z'); f.meals.remind(); assert.deepEqual(f.sent, []);
+  f.publish('diet', { ...DIET, rest: { ...WITH_REST.rest, meals: [{ id: 'snack', items: [] }] } }); f.train(day('Pull Day', 2));
+  f.at('2026-12-30T12:00:00.000Z'); for (const mealId of ['breakfast', 'lunch', 'dinner']) f.mark('ate', { date: '2026-12-30', mealId });
+  f.at('2026-12-30T15:30:00.000Z'); f.meals.remind(); assert.deepEqual(f.sent, []);
+});
+
+test('the words of the reminder say nothing about the food, and it opens the diet page', () => {
+  const details = { client: 'rel' };
+  assert.deepEqual(newsText('en', 'mealsOpen', details), { title: 'From your trainer', body: 'Some meals of today are not marked yet.', tag: 'mealsOpen-rel' });
+  for (const lang of Object.keys(PHONE_WORDS)) { const { title, body } = newsText(lang, 'mealsOpen', details); assert.ok(title === PHONE_WORDS[lang].title && body && !/[{}]/.test(body), lang); }
+  assert.equal(newsPage('mealsOpen', details), './#/coaching/rel/diet');
+});
+
+test('the server serves these routes, to who is signed in', async t => {
+  const call = await boot(t), routes = [['PUT', 'meal-marks'], ['PUT', 'meal-reminder'], ['POST', 'meal-signs/seen']];
+  for (const [method, route] of routes) assert.equal((await call(`/api/coaching/${route}`, { method, body: {} })).status, 401, route);
+  const cookie = (await register(call, phone())).setCookie.split(';')[0];
+  for (const [method, route] of routes) assert.equal((await call(`/api/coaching/${route}`, { method, cookie, body: { relationshipId: 'x' } })).status, 404, route);
 });

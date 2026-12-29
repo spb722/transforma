@@ -101,6 +101,8 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'POST /api/coaching/client-details/ask': ({ user, body }) => details.ask(user, body),
     'GET /api/coaching/foods': ({ user }) => { requireUser(user); return { foods: FOODS }; },
     'PUT /api/coaching/meal-marks': ({ user, body }) => meals.mark(requireUser(user), body),
+    'PUT /api/coaching/meal-reminder': ({ user, body }) => meals.setReminder(requireUser(user), body),
+    'POST /api/coaching/meal-signs/seen': ({ user, body }) => meals.seen(requireUser(user), body),
     'GET /api/coaching/workspace': ({ user, url }) => workspaces.get(requireUser(user), url.searchParams.get('relationshipId')),
     'GET /api/coaching/templates': ({ user, url }) => templates.list(requireTrainer(requireUser(user),config.trainerIds).id, url.searchParams.get('kind')),
     'GET /api/coaching/plan-sources': ({ user, url }) => plans.sources(requireTrainer(requireUser(user),config.trainerIds).id, { kind: url.searchParams.get('kind') || 'workout', limit: url.searchParams.get('limit') }),
