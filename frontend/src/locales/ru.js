@@ -1103,5 +1103,6 @@ export default {
   'Fill in my details': 'Заполнить мои данные',
   'Some answers come from your own details. {0} sees them only if you send them.': 'Часть ответов взята из ваших собственных данных. {0} увидит их, только если вы их отправите.',
   'Coaching has ended. Your own answers are still in Settings.': 'Коучинг завершён. Ваши собственные ответы остались в настройках.',
-  'The text under “{0}” is too long. Tap that line and make it shorter.': 'Текст в строке «{0}» слишком длинный. Нажмите на неё и сократите текст.'
+  'The text under “{0}” is too long. Tap that line and make it shorter.': 'Текст в строке «{0}» слишком длинный. Нажмите на неё и сократите текст.',
+  'Start now': 'Начать'
 }

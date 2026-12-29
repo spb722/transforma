@@ -36,35 +36,35 @@ export default function Details({ mode }) {
   const theirs = own || workspace?.relationship?.id !== relationshipId ? null : workspace
   const name = own ? '' : (trainer ? theirs?.client?.name : theirs?.trainer?.displayName) || ''
 
-  const [saved, setSaved] = useState(null)       // { details, askedAt }: what the server has; added: own answers filled in what is open there
-  const [mine, setMine] = useState(null)         // { base, first, answers }: base is what they were made from, first what the pages opened with
+  const [saved, setSaved] = useState(null)       // what the server has, see fetched
+  const [mine, setMine] = useState(null)         // { first, answers }: first is what the pages opened with
   const [turned, setTurned] = useState(null)     // the wheels, until Next or Done
   const [error, setError] = useState(''), [failed, setFailed] = useState(null), [busy, setBusy] = useState(false), [conflict, setConflict] = useState(false)
   const alone = useRef(null), sent = useRef(null), title = useRef(null), alive = useRef(true), shown = useRef(null)
 
   const path = own ? '/details' : '/client-details', query = own ? '' : `?relationshipId=${encodeURIComponent(relationshipId)}`
-  const start = (data, answers, base = answers) => { setSaved(data); setMine({ base, first: answers, answers }) }
+  const start = (data, answers) => { setSaved(data); setMine({ first: answers, answers }) }
+  // { details, askedAt, answers }. What the client has filled in alone is offered to the trainer: `alreadyMine` when the trainer
+  // has nothing yet, `added` when it goes into what is open there. Nothing is sent before the client says so.
+  const fetched = async () => {
+    const [data, ownOnes] = await Promise.all([coachingApi(path + query), mode === 'client' && coachingApi('/details')])
+    if (!ownOnes) return { ...data, answers: data.details?.answers }
+    const { answers, added } = withOwn(data.details?.answers, ownOnes.details?.answers)
+    return { ...data, answers: data.details || ownOnes.details ? answers : null, added, alreadyMine: !data.details && !!ownOnes.details, ownVersion: ownOnes.details?.version || 0 }
+  }
   const load = async () => {
     setFailed(null)
     try {
-      const [data, coaching] = await Promise.all([coachingApi(path + query), !own && store[trainer ? 'loadTrainerWorkspace' : 'loadOwnWorkspace'](relationshipId)])
+      const [data, coaching] = await Promise.all([fetched(), !own && store[trainer ? 'loadTrainerWorkspace' : 'loadOwnWorkspace'](relationshipId)])
       // The shared answers went with the coaching; a client's own are still there.
       if (mode === 'client' && coaching?.relationship.status === 'ended') return alive.current && nav('/details', { replace: true, state: from })
       const blank = { ...blankAnswers(), units: { height: 'cm', weight: S.unit === 'lb' ? 'lb' : 'kg' } }
-      // What this person has filled in alone is offered to the trainer; nothing is sent before they say so.
-      const ownOnes = mode === 'client' ? (await coachingApi('/details')).details : null
-      if (!alive.current) return
-      if (ownOnes && !data.details) start({ ...data, alreadyMine: true }, ownOnes.answers, blankAnswers())
-      else if (ownOnes) {
-        const { answers, added } = withOwn(data.details.answers, ownOnes.answers)
-        start({ ...data, added }, answers, data.details.answers)
-      }
-      else start(data, data.details?.answers || blank)
+      if (alive.current) start(data, data.answers || blank)
     } catch (problem) { if (alive.current && !problem.away) setFailed(problem) }
   }
   useEffect(() => { alive.current = true; load(); return () => { alive.current = false } }, [mode, relationshipId])
 
-  const { details, askedAt, alreadyMine, added } = saved || {}, answers = mine?.answers
+  const { details, askedAt, alreadyMine, added, ownVersion } = saved || {}, answers = mine?.answers
   const edit = STEPS.includes(params.get('edit')) ? params.get('edit') : null
   const page = edit || [...STEPS, 'check', 'sent'].find(one => one === params.get('page')) || (trainer ? 'card' : details || alreadyMine ? 'check' : 'start')
   const step = STEPS.includes(page) ? page : null
@@ -101,7 +101,7 @@ export default function Details({ mode }) {
     : problem.fields?.otherAllergy || problem.fields?.injury ? say('The text under “{0}” is too long. Tap that line and make it shorter.', say(STEP_NAMES[problem.fields.otherAllergy ? 'food' : 'health']))
     : problem.status ? problem.message : say('Could not connect. Check your internet, then try again.')
   const save = async (what, after) => {
-    const body = { ...(own ? {} : { relationshipId }), expectedVersion: details?.version || 0, answers: what }, print = JSON.stringify(body)
+    const body = { ...(own ? {} : { relationshipId }), ...(mode === 'client' && { ownVersion }), expectedVersion: details?.version || 0, answers: what }, print = JSON.stringify(body)
     // Trying again after a lost answer sends the same request, so that it is saved once.
     if (sent.current?.print !== print) sent.current = { print, id: mutationId() }
     setBusy(true); setError('')
@@ -110,17 +110,17 @@ export default function Details({ mode }) {
       if (!alive.current) return
       alone.current = null
       // At once, so that nothing counts as unsaved when the page is left.
-      flushSync(() => { setConflict(false); setTurned(null); start({ details: { ...details, ...result }, askedAt }, result.answers) })
+      flushSync(() => { setConflict(false); setTurned(null); start({ details: { ...details, ...result }, askedAt, ownVersion: ownVersion + 1 }, result.answers) })          // sharing saves the own ones too
       if (!own) (trainer ? store.loadTrainerWorkspace(relationshipId) : store.refreshOwnCoaching()).catch(() => {})
       after()
     } catch (problem) {
       if (problem.code !== 'VERSION_CONFLICT') { if (alive.current && !problem.away) setError(why(problem)); return }
       try {
-        const data = await coachingApi(path + query), latest = data.details?.answers || blankAnswers()
+        const data = await fetched(), latest = data.answers || blankAnswers()
         if (!alive.current) return
         alone.current = alone.current && latest
-        setSaved({ ...data, added }); setTurned(null); setConflict(true)
-        setMine({ base: latest, first: latest, answers: onTop(latest, mine.base, what) })
+        setSaved(data); setTurned(null); setConflict(true)
+        setMine({ first: latest, answers: onTop(latest, mine.first, what) })
         window.scrollTo(0, 0)
       } catch { if (alive.current) setError(say('Could not connect. Check your internet, then try again.')) }
     } finally { if (alive.current) setBusy(false) }
@@ -216,7 +216,7 @@ export default function Details({ mode }) {
           <Row title={t('Changed your mind?')} subtitle={t('Change or delete an answer at any time.')} />
         </div>
         <div className="details-foot">
-          <Button variant="primary" onClick={() => nav({ pathname, search: '?page=goal' }, { state: { ...from, welcome: first } })}>{t('Start')}</Button>
+          <Button variant="primary" onClick={() => nav({ pathname, search: '?page=goal' }, { state: { ...from, welcome: first } })}>{t('Start now')}</Button>
           <Button onClick={first ? later : () => nav(home)}>{t('Later')}</Button>
         </div>
       </>
