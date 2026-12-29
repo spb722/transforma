@@ -229,6 +229,17 @@ describe('the plate', () => {
     expect(plate).toHaveLength(PLATE_MOST)
     expect(addFoodTo(plate, foods, plate[0].foodId)[0].count).toBe(2)
   })
+  it('adds up to the same as the saved mark', () => {
+    const add = (plate, [foodId, steps]) => { let next = addFoodTo(plate, foods, foodId); for (let i = 0; i < Math.abs(steps); i++) next = changePlate(next, next.length - 1, Math.sign(steps)); return next }
+    const ids = Object.keys(foods), plates = [[['egg-boiled', 0], ['chicken-breast-cooked', 0]], ...Array.from({ length: 6000 }, (_, i) => [0, 1, 2].slice(0, 1 + i % 3).map(n => [ids[(i * 7 + n * 31) % ids.length], (i + n) % 6 - 1]))]
+    for (const wanted of plates) {
+      const plate = wanted.reduce(add, []), items = [tap('dinner', 'other', '20:30', { items: plate })]
+      // As the server counts: grams to 0.1, then each food to 0.1.
+      const server = plate.map(({ foodId, grams }) => Math.round(foods[foodId].per100.calories * (Math.round(grams * 10) / 10) / 10) / 10)
+      for (const list of [foods, null]) expect(laid([], items, DIET, list)[0].items.map(item => item.calories)).toEqual(server)
+      expect(plateSum(plate).calories).toBe(Math.round(server.reduce((sum, calories) => sum + calories, 0) / 10) * 10)
+    }
+  })
   it('adds up, and says when something is missing', () => {
     const plate = addFoodTo(addFoodTo([], foods, 'masala-dosa'), foods, 'banana')
     expect(plateSum(plate)).toEqual({ calories: 370, open: false })
@@ -247,10 +258,16 @@ describe('the week of the trainer', () => {
     const week = weekOf({ days: DAYS, marks, signs: [] }, DIET)
     expect(week.columns).toEqual([{ id: 'breakfast', name: 'Breakfast', hot: false }, { id: 'after', name: 'After workout', hot: false }, { id: 'dinner', name: 'Dinner', hot: true }])
     expect(week.rows.map(row => row.date)).toEqual([TODAY, YESTERDAY, '2026-12-27', '2026-12-26', '2026-12-25', '2026-12-24', '2026-12-23'])
-    expect(week.rows[0]).toEqual({ date: TODAY, kind: 'workout', workout: 'Push', cells: [marks[4], null, null] })
+    expect(week.rows[0]).toEqual({ date: TODAY, kind: 'workout', workout: 'Push', cells: [marks[4], null, null], leftOut: [] })
     expect(week.rows[1]).toMatchObject({ kind: 'rest', workout: null, cells: [marks[3], null, marks[2]] })
     expect([week.asPlanned, week.marked]).toEqual([1, 5])
-    expect(week.different).toEqual([{ date: TODAY, name: 'Breakfast', mark: marks[4] }, { date: '2026-12-24', name: 'Dinner', mark: marks[0] }])
+    expect(week.different).toEqual([{ date: TODAY, name: 'breakfast', mark: marks[4] }, { date: '2026-12-24', name: 'dinner', mark: marks[0] }])
+  })
+  it('tells a meal that is not eaten on rest days from one that was not marked', () => {
+    const rows = weekOf({ days: DAYS, marks: [...marks, mark('2026-12-26', 'after', 'ate')] }, DIET).rows
+    expect(rows.map(row => row.leftOut)).toEqual([[], ['after'], ['after'], [], [], ['after'], []])
+    expect(rows[1].cells[1]).toBe(null)
+    expect(weekOf({ days: DAYS, marks }, TYPED).rows.every(row => !row.leftOut.length)).toBe(true)
   })
   it('puts meals of an older diet after those of the diet now', () => {
     const old = mark('2026-12-25', 'lunch', 'skip', { note: 'Busy', planned: { name: 'Lunch', time: '', foods: ['Rice'], calories: null } })
@@ -258,6 +275,12 @@ describe('the week of the trainer', () => {
     expect(week.columns.at(-1)).toEqual({ id: 'lunch', name: 'Lunch', hot: false })
     expect(week.rows[4].cells).toEqual([null, null, null, old])
     expect(week.different[1]).toEqual({ date: '2026-12-25', name: 'Lunch', mark: old })
+  })
+  it('names what was different as the meal was called then', () => {
+    const gym = mark(TODAY, 'a1', 'skip', { note: 'No time', planned: { name: 'Before gym', time: '', foods: ['Banana'], calories: null } })
+    const week = weekOf({ days: DAYS, marks: [gym] }, { meals: [{ ...TYPED.meals[0], name: 'Late supper' }] })
+    expect(week.columns[0].name).toBe('Late supper')
+    expect(week.different).toEqual([{ date: TODAY, name: 'Before gym', mark: gym }])
   })
   it('works for a typed diet with many meals and for one without marks', () => {
     const content = { meals: Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, name: `Meal ${i}`, items: [] })) }
