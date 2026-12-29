@@ -1104,5 +1104,7 @@ export default {
   'Your trainer': 'Dein Trainer',
   '{0} needs a few details': '{0} braucht ein paar Angaben',
   'They help {0} make your plan.': 'Damit kann {0} deinen Plan machen.',
-  'Fill in my details': 'Meine Angaben ausfüllen'
+  'Fill in my details': 'Meine Angaben ausfüllen',
+  'Some answers come from your own details. {0} sees them only if you send them.': 'Einige Antworten kommen aus deinen eigenen Angaben. {0} sieht sie nur, wenn du sie sendest.',
+  'Coaching has ended. Your own answers are still in Settings.': 'Das Coaching ist beendet. Deine eigenen Antworten findest du weiter in den Einstellungen.'
 }

@@ -1086,5 +1086,7 @@ export default {
   'Your trainer': 'आपके ट्रेनर',
   '{0} needs a few details': '{0} को कुछ जानकारी चाहिए',
   'They help {0} make your plan.': 'इससे {0} को आपका प्लान बनाने में मदद मिलती है।',
-  'Fill in my details': 'मेरी जानकारी भरें'
+  'Fill in my details': 'मेरी जानकारी भरें',
+  'Some answers come from your own details. {0} sees them only if you send them.': 'कुछ जवाब आपकी अपनी जानकारी से हैं। {0} इन्हें तभी देखेंगे जब आप भेजेंगे।',
+  'Coaching has ended. Your own answers are still in Settings.': 'कोचिंग खत्म हो गई है। आपके अपने जवाब अब भी सेटिंग्स में हैं।'
 }

@@ -6,7 +6,7 @@ import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { useUI } from '../../store/useUI.js'
 import { coachingApi, coachingMutation, mutationId, retryableCoachingMutation } from '../../lib/coaching/api.js'
 import { ACTIVITIES, ALLERGIES, DIETS, GOALS, HEALTH, MEALS, STEPS, STEP_NAMES, answered, blankAnswers, careOf, listed, missingForDiet, problemOf, startValue, summaryOf, wheel, withAnswer, without } from '../../lib/coaching/details.js'
-import { onTop } from '../../lib/coaching/details-merge.js'
+import { onTop, withOwn } from '../../lib/coaching/details-merge.js'
 import { loadProblem, niceTime } from '../../lib/coaching/words.js'
 import { lastBW } from '../../lib/history.js'
 import { KG_PER_LB } from '../../lib/units.js'
@@ -36,7 +36,7 @@ export default function Details({ mode }) {
   const theirs = own || workspace?.relationship?.id !== relationshipId ? null : workspace
   const name = own ? '' : (trainer ? theirs?.client?.name : theirs?.trainer?.displayName) || ''
 
-  const [saved, setSaved] = useState(null)       // { details, askedAt }: what the server has
+  const [saved, setSaved] = useState(null)       // { details, askedAt }: what the server has; added: own answers filled in what is open there
   const [mine, setMine] = useState(null)         // { base, first, answers }: base is what they were made from, first what the pages opened with
   const [turned, setTurned] = useState(null)     // the wheels, until Next or Done
   const [error, setError] = useState(''), [failed, setFailed] = useState(null), [busy, setBusy] = useState(false), [conflict, setConflict] = useState(false)
@@ -52,15 +52,19 @@ export default function Details({ mode }) {
       if (mode === 'client' && coaching?.relationship.status === 'ended') return alive.current && nav('/details', { replace: true, state: from })
       const blank = { ...blankAnswers(), units: { height: 'cm', weight: S.unit === 'lb' ? 'lb' : 'kg' } }
       // What this person has filled in alone is offered to the trainer; nothing is sent before they say so.
-      const alreadyMine = mode === 'client' && !data.details ? (await coachingApi('/details')).details : null
+      const ownOnes = mode === 'client' ? (await coachingApi('/details')).details : null
       if (!alive.current) return
-      if (alreadyMine) start({ ...data, alreadyMine: true }, alreadyMine.answers, blankAnswers())
+      if (ownOnes && !data.details) start({ ...data, alreadyMine: true }, ownOnes.answers, blankAnswers())
+      else if (ownOnes) {
+        const { answers, added } = withOwn(data.details.answers, ownOnes.answers)
+        start({ ...data, added }, answers, data.details.answers)
+      }
       else start(data, data.details?.answers || blank)
     } catch (problem) { if (alive.current && !problem.away) setFailed(problem) }
   }
   useEffect(() => { alive.current = true; load(); return () => { alive.current = false } }, [mode, relationshipId])
 
-  const { details, askedAt, alreadyMine } = saved || {}, answers = mine?.answers
+  const { details, askedAt, alreadyMine, added } = saved || {}, answers = mine?.answers
   const edit = STEPS.includes(params.get('edit')) ? params.get('edit') : null
   const page = edit || [...STEPS, 'check', 'sent'].find(one => one === params.get('page')) || (trainer ? 'card' : details || alreadyMine ? 'check' : 'start')
   const step = STEPS.includes(page) ? page : null
@@ -91,6 +95,9 @@ export default function Details({ mode }) {
   const back = (fallback = pathname) => window.history.state?.idx > 0 ? nav(-1) : nav(fallback, { replace: true })
   const home = trainer ? `/studio/clients/${relationshipId}` : from?.back || (own ? '/settings' : `/coaching/${relationshipId}`)
 
+  // Nobody may write the shared answers any more once coaching has ended, and the server then does not know them.
+  const why = problem => !own && problem.code === 'NOT_FOUND' ? trainer ? `Coaching with ${name || 'this client'} has ended.` : t('Coaching has ended. Your own answers are still in Settings.')
+    : problem.status ? problem.message : say('Could not connect. Check your internet, then try again.')
   const save = async (what, after) => {
     const body = { ...(own ? {} : { relationshipId }), expectedVersion: details?.version || 0, answers: what }, print = JSON.stringify(body)
     // Trying again after a lost answer sends the same request, so that it is saved once.
@@ -105,12 +112,12 @@ export default function Details({ mode }) {
       if (!own) (trainer ? store.loadTrainerWorkspace(relationshipId) : store.refreshOwnCoaching()).catch(() => {})
       after()
     } catch (problem) {
-      if (problem.code !== 'VERSION_CONFLICT') { if (alive.current && !problem.away) setError(problem.status ? problem.message : say('Could not connect. Check your internet, then try again.')); return }
+      if (problem.code !== 'VERSION_CONFLICT') { if (alive.current && !problem.away) setError(why(problem)); return }
       try {
         const data = await coachingApi(path + query), latest = data.details?.answers || blankAnswers()
         if (!alive.current) return
         alone.current = alone.current && latest
-        setSaved(data); setTurned(null); setConflict(true)
+        setSaved({ ...data, added }); setTurned(null); setConflict(true)
         setMine({ base: latest, first: latest, answers: onTop(latest, mine.base, what) })
         window.scrollTo(0, 0)
       } catch { if (alive.current) setError(say('Could not connect. Check your internet, then try again.')) }
@@ -144,7 +151,7 @@ export default function Details({ mode }) {
       const result = await coachingMutation('/client-details/ask', { relationshipId })
       if (alive.current) setSaved(now => ({ ...now, askedAt: result.askedAt }))
       useUI.getState().toast(`${name} gets a message on the phone.`)
-    } catch (problem) { if (alive.current) setError(loadProblem(problem)) }
+    } catch (problem) { if (alive.current) setError(why(problem)) }
     if (alive.current) setBusy(false)
   }
 
@@ -227,6 +234,7 @@ export default function Details({ mode }) {
           <p className="details-sub">{asking && t('You filled these in before. {0} sees them only if you send them.', name) + ' '}{say('Tap a line to change it.')}</p>
         </div>
         {!own && !trainer && details && details.filledBy !== 'client' && <p className="details-filled">{details.filledBy === 'trainer' ? t('Filled in by {0}', name) : t('Filled in by you and {0}', name)}</p>}
+        {added && <p className="details-sub">{t('Some answers come from your own details. {0} sees them only if you send them.', name)}</p>}
         {rows(one => go(`?edit=${one}`))}
         <div className="details-foot">
           {problem}
