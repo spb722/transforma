@@ -1104,5 +1104,8 @@ export default {
   'Some answers come from your own details. {0} sees them only if you send them.': 'Algumas respostas vêm dos teus próprios dados. {0} só as vê se as enviares.',
   'Coaching has ended. Your own answers are still in Settings.': 'O coaching terminou. As tuas próprias respostas continuam nas Definições.',
   'The text under “{0}” is too long. Tap that line and make it shorter.': 'O texto em “{0}” é demasiado longo. Toca nessa linha e encurta-o.',
-  'Start now': 'Começar agora'
+  'Start now': 'Começar agora',
+  'Keep this change?': 'Manter esta alteração?',
+  'Keep': 'Manter',
+  'Don’t keep': 'Não manter'
 }

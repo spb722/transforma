@@ -1104,5 +1104,8 @@ export default {
   'Some answers come from your own details. {0} sees them only if you send them.': '일부 답변은 내 정보에서 가져왔어요. 보내야만 {0}님이 볼 수 있어요.',
   'Coaching has ended. Your own answers are still in Settings.': '코칭이 끝났어요. 내 답변은 설정에 그대로 있어요.',
   'The text under “{0}” is too long. Tap that line and make it shorter.': '“{0}”에 적은 글이 너무 길어요. 그 줄을 눌러 줄여 주세요.',
-  'Start now': '지금 시작'
+  'Start now': '지금 시작',
+  'Keep this change?': '이 변경을 유지할까요?',
+  'Keep': '유지',
+  'Don’t keep': '유지 안 함'
 }

@@ -1104,5 +1104,8 @@ export default {
   'Some answers come from your own details. {0} sees them only if you send them.': 'कुछ जवाब आपकी अपनी जानकारी से हैं। {0} इन्हें तभी देखेंगे जब आप भेजेंगे।',
   'Coaching has ended. Your own answers are still in Settings.': 'कोचिंग खत्म हो गई है। आपके अपने जवाब अब भी सेटिंग्स में हैं।',
   'The text under “{0}” is too long. Tap that line and make it shorter.': '“{0}” में लिखा टेक्स्ट बहुत लंबा है। उस लाइन पर टैप करके उसे छोटा करें।',
-  'Start now': 'शुरू करें'
+  'Start now': 'शुरू करें',
+  'Keep this change?': 'यह बदलाव रखें?',
+  'Keep': 'रखें',
+  'Don’t keep': 'न रखें'
 }

@@ -58,6 +58,8 @@ try {
   const at = (one, on = page) => on.getByRole('spinbutton', { name: one }).getAttribute('aria-valuetext');
   const is = async (what, one, value, on = page) => { await on.waitForFunction(([one, value]) => document.querySelector(`[role=spinbutton][aria-label="${one}"]`)?.getAttribute('aria-valuetext') === value, [one, value], { timeout: 3000 }).catch(() => {}); ok(what, await at(one, on) === value, await at(one, on)); };
 
+  const asks = async on => { await on.getByText('Keep this change?').waitFor({ timeout: 1500 }).catch(() => {}); return on.getByText('Keep this change?').isVisible(); };
+
   console.log('\n== making a profile without an invitation ==');
   await profile(asha, 'Asha'); await title('A few questions about you'); await page.getByText('Your profile is ready').waitFor(); await look(page, '1-welcome');
   ok('it says who sees it', await page.getByText('Only you. If a trainer invites you later').isVisible());
@@ -81,6 +83,7 @@ try {
   await weight.getByText('61 kg', { exact: true }).tap(); await is('a tap on a number', 'Weight', '61 kg');
   await button('ft').tap(); await is('the same height in feet', 'Height', '5 ft 4 in'); await button('lb').tap(); await is('and weight in pounds', 'Weight', '134 lb');
   await button('cm').tap(); await is('and back, unchanged', 'Height', '162 cm'); await button('kg').tap(); await is('both', 'Weight', '61 kg');
+  await button('Back').tap(); await title('About you'); await next(); await is('Back from a turned wheel keeps it', 'Height', '162 cm'); await is('both of them', 'Weight', '61 kg');
   await next(); await title('What is a normal day like?'); await button('Back').tap(); await is('Back shows them again', 'Height', '162 cm'); await next();
 
   console.log('\n== the rest of the pages ==');
@@ -93,7 +96,13 @@ try {
   await page.getByRole('checkbox', { name: 'None of these' }).tap(); await page.getByRole('checkbox', { name: /Injury or pain/ }).tap(); await page.getByLabel('Where is the injury or pain?').fill('left knee'); await look(page, '8-health'); await next();
   await title('Is this right?'); await look(page, '9-check');
   for (const line of ['Lose fat', 'about 29 years, female', '162 cm, 61 kg', 'On my feet sometimes', 'Eats all, allergy: peanut, kiwi', 'Breakfast, lunch, dinner', 'Injury or pain when moving (left knee)']) ok(`it says ${line}`, await page.getByText(line, { exact: true }).isVisible());
-  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await title('Is this right?'); ok('one page left without Done changes nothing', await page.getByText('Lose fat').isVisible());
+  await page.getByRole('button', { name: /^Goal/ }).tap(); await page.goBack(); await title('Is this right?'); ok('an answer that was only looked at asks nothing', !await asks(page));
+  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); ok('the browser’s Back asks about a changed answer', await asks(page));
+  await look(page, '23-keep'); await page.keyboard.press('Escape'); await title('What do you want most?'); ok('Escape stays on the page', await button('Build muscle').getAttribute('aria-pressed') === 'true');
+  await button('Back').tap(); ok('and so does the Back button of the page', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?'); ok('"Don’t keep" leaves it as it was', await page.getByText('Lose fat').isVisible());
+  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await asks(page); await button('Keep').tap(); await title('Is this right?'); ok('"Keep" keeps it', await page.getByText('Build muscle').isVisible());
+  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Lose fat').tap(); await button('Done').tap(); await title('Is this right?'); ok('Done asks nothing', !await asks(page));
+  await page.getByRole('button', { name: /^Height and weight/ }).tap(); await page.getByRole('spinbutton', { name: 'Height' }).focus(); await page.keyboard.press('ArrowDown'); await is('a turned wheel', 'Height', '163 cm'); await button('Back').tap(); ok('counts as a change too', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?'); ok('and goes back', await page.getByText('162 cm, 61 kg').isVisible());
   await page.getByRole('button', { name: /^Usual meals/ }).tap(); await button('Remove this answer').tap(); await page.getByText('Not answered').waitFor();
   await button('Save').tap(); await page.getByText('Your details are saved. You find them in Settings.').waitFor(); await page.waitForURL(/#\/home$/);
   const own = (await call(asha, 'GET', '/api/coaching/details')).details;
@@ -180,6 +189,18 @@ try {
   ok('then both have both', [sentNow, keptNow].every(one => one.activity === 3 && ['milk', 'peanut', 'fish'].every(x => one.allergies.includes(x)) && one.health.includes('diabetes')), JSON.stringify([sentNow, keptNow]));
   await button('See or change my answers', hers).tap(); await title('Is this right?', hers); await hers.getByRole('button', { name: /^Goal/ }).tap(); await button('Stay healthy', hers).tap(); await button('Done', hers).tap(); await title('Is this right?', hers); await button('Send to Rahul', hers).tap(); await title('Rahul has your answers', hers); ok('sending again from the same page works at once', true);
 
+  await desk.reload(); await desk.getByRole('button', { name: /^Daily activity.*Very active/ }).waitFor();
+  await desk.getByRole('button', { name: /^Usual meals/ }).tap(); await desk.getByRole('checkbox', { name: 'Lunch' }).tap(); await desk.goBack(); ok('the trainer is asked too', await asks(desk));
+  await button('Keep', desk).tap(); await desk.waitForURL(/\/details$/); await desk.getByRole('button', { name: /^Usual meals.*Lunch/ }).waitFor(); ok('and "Keep" saves it, as Done does', (await call(trainer, 'GET', theirs)).details.answers.meals?.join() === 'lunch');
+  await desk.goto(`/#/studio/clients/${third}/diet`); await desk.waitForTimeout(500); await desk.goto(`/#/studio/clients/${third}/details?edit=act&back=diet`); await desk.getByRole('button', { name: /^Mostly sitting/ }).tap(); await button('Back', desk).tap(); ok('also on the way back to the diet', await asks(desk));
+  await button('Don’t keep', desk).tap(); await desk.waitForURL(/\/diet$/); ok('"Don’t keep" saves nothing', (await call(trainer, 'GET', theirs)).details.answers.activity === 3); await desk.goto(`/#/studio/clients/${third}/details`);
+
+  // A tapped message changes the address from outside, like one that is typed.
+  await hers.evaluate(id => { location.hash = `#/coaching/${id}/details`; }, third); await title('Is this right?', hers); await hers.getByRole('button', { name: /^Goal/ }).tap(); await button('Lose fat', hers).tap(); await button('Back', hers).tap(); ok('after a tapped message, Back asks as well', await asks(hers));
+  await button('Keep', hers).tap(); await title('Is this right?', hers); await hers.evaluate(() => { location.hash = '#/home'; }); const leave = hers.getByText('Leave without saving?'); await leave.waitFor({ timeout: 3000 }).catch(() => {}); ok('and another message does not throw away what was typed', await leave.isVisible());
+  await button('Stay here', hers).tap().catch(() => {}); ok('staying keeps the page and its answers', hers.url().endsWith(`/coaching/${third}/details`) && await hers.getByText('Lose fat').isVisible(), hers.url());
+  await hers.evaluate(() => { location.hash = '#/home'; }); await button('Leave', hers).tap(); await hers.waitForURL(/#\/home$/); ok('and leaving leaves', !await hers.getByText('Is this right?').isVisible());
+
   console.log('\n== coaching ends while both are typing ==');
   await desk.getByRole('button', { name: /^Goal/ }).tap(); await title('What does Meera want most?', desk); await button('Lose fat', desk).tap();
   await hers.goto('/#/home'); await hers.goto(`/#/coaching/${third}/details`); await title('Is this right?', hers); await hers.getByRole('button', { name: /^Goal/ }).tap(); await button('Stay healthy', hers).tap(); await button('Done', hers).tap(); await title('Is this right?', hers);
@@ -193,7 +214,7 @@ try {
   await call(long, 'PUT', '/api/coaching/details', { expectedVersion: 0, answers: { ...blank, otherAllergy: 'a'.repeat(90) } });
   const { consentVersion } = await call(long, 'POST', '/api/coaching/invitations/preview', { token: await invite('Nobody') }), linked = (await call(long, 'POST', '/api/coaching/invitations/accept', { token: await invite('Lena'), consentVersion, confirmSharing: true })).id;
   await call(trainer, 'PUT', '/api/coaching/client-details', { relationshipId: linked, expectedVersion: 0, answers: { ...blank, otherAllergy: 'b'.repeat(90) } });
-  await lena.reload(); await lena.goto(`/#/coaching/${linked}/details`); await title('Is this right?', lena); await desk.goto(`/#/studio/clients/${linked}/details`); await desk.getByText('Filled in by you').waitFor(); await look(desk, '22-trainer-long-word'); await button('Send to Rahul', lena).tap(); await reads('the page says which answer to shorten', 'The text under “Food” is too long. Tap that line and make it shorter.', lena); await look(lena, '21-too-long');
+  await lena.reload(); await lena.goto(`/#/coaching/${linked}/details`); await title('Is this right?', lena); await desk.goto(`/#/studio/clients/${linked}/details`); ok('an address from outside asks about the open change', await asks(desk)); await button('Don’t keep', desk).tap(); await desk.getByText('Filled in by you').waitFor(); await look(desk, '22-trainer-long-word'); await button('Send to Rahul', lena).tap(); await reads('the page says which answer to shorten', 'The text under “Food” is too long. Tap that line and make it shorter.', lena); await look(lena, '21-too-long');
   await lena.getByRole('button', { name: /^Food/ }).tap(); await lena.getByLabel('Another allergy').fill('kiwi, sesame'); await button('Done', lena).tap(); await title('Is this right?', lena); await button('Send to Rahul', lena).tap(); await title('Rahul has your answers', lena); ok('and then it can be sent', true);
 
   console.log('\n== in another language ==');

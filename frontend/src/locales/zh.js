@@ -1104,5 +1104,8 @@ export default {
   'Some answers come from your own details. {0} sees them only if you send them.': '部分答案来自你自己的资料。只有你发送后，{0} 才能看到。',
   'Coaching has ended. Your own answers are still in Settings.': '教练指导已结束。你自己的答案仍在设置中。',
   'The text under “{0}” is too long. Tap that line and make it shorter.': '“{0}”中的文字太长。请点按该行并缩短文字。',
-  'Start now': '现在开始'
+  'Start now': '现在开始',
+  'Keep this change?': '保留此更改？',
+  'Keep': '保留',
+  'Don’t keep': '不保留'
 }

@@ -235,7 +235,15 @@ function Shell() {
 }
 
 // A data router, because only those can hold a navigation back (see lib/leave-guard.js).
+// It numbers the pages in the browser's history. A page opened from outside, by a tapped message or a typed address,
+// has no number, and going back to it could then not be held back. It gets one here, before the router looks.
+let place = 0
+window.addEventListener('popstate', () => {
+  if (!window.history.state) window.history.replaceState({ idx: place + 1 }, '')
+  place = window.history.state.idx ?? place
+}, true)
 const router = createHashRouter([{ path: '*', element: <Shell /> }])
+router.subscribe(() => { place = window.history.state?.idx ?? place })
 
 export default function App() {
   const boot = useStore(s => s.boot)

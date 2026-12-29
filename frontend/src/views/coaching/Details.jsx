@@ -71,7 +71,9 @@ export default function Details({ mode }) {
   const asking = alreadyMine && page === 'check'
   const change = patch => { setError(''); setMine(now => ({ ...now, answers: withAnswer(step, now.answers, patch) })) }
   const dirty = !!mine && (!same(mine.answers, mine.first) || !!turned)
-  useLeaveGuard(dirty, { title: say('Leave without saving?'), message: say('What you typed here will be lost.'), confirmText: say('Leave'), cancelText: say('Stay here') })
+  useLeaveGuard(dirty, { title: say('Leave without saving?'), message: say('What you typed here will be lost.'), confirmText: say('Leave'), cancelText: say('Stay here') },
+    // Back from one answer that was changed; "Keep" is Done.
+    edit && alone.current && (turned || !same(answers, alone.current)) ? { title: say('Keep this change?'), confirmText: say('Keep'), cancelText: say('Don’t keep'), onKeep: () => next(), anywhere: trainer } : null)
 
   // The trainer's page shows answers as soon as the client has sent them.
   useEffect(() => {
@@ -94,6 +96,8 @@ export default function Details({ mode }) {
   const go = search => nav({ pathname, search }, { state: from })
   const back = (fallback = pathname) => window.history.state?.idx > 0 ? nav(-1) : nav(fallback, { replace: true })
   const home = trainer ? `/studio/clients/${relationshipId}` : from?.back || (own ? '/settings' : `/coaching/${relationshipId}`)
+
+  const onward = () => params.get('back') === 'diet' ? back(`${home}/diet`) : back()
 
   // Nobody may write the shared answers any more once coaching has ended, and the server then does not know them.
   const why = problem => !own && problem.code === 'NOT_FOUND' ? trainer ? `Coaching with ${name || 'this client'} has ended.` : t('Coaching has ended. Your own answers are still in Settings.')
@@ -130,9 +134,9 @@ export default function Details({ mode }) {
   const stands = answers && (turned || { heightCm: startValue('height', answers), weightKg: (edit && from?.weightKg) || startValue('weight', answers, lastWeight) })
   const leaveStep = next => {
     if (!edit) { setMine(now => ({ ...now, answers: next })); setTurned(null); return go(`?page=${STEPS[STEPS.indexOf(step) + 1] || 'check'}`) }
-    if (trainer) return save(next, () => params.get('back') === 'diet' ? back(`${home}/diet`) : back())
+    if (trainer) return save(next, onward)
     alone.current = null
-    setMine(now => ({ ...now, answers: next })); setTurned(null); back()
+    flushSync(() => { setMine(now => ({ ...now, answers: next })); setTurned(null) }); back()
   }
   const next = () => {
     if (busy) return
@@ -140,6 +144,8 @@ export default function Details({ mode }) {
     if (problem) { setError(say(problem)); document.getElementById('birth-year')?.focus(); return }
     leaveStep(step === 'body' ? withAnswer('body', answers, stands) : answers)
   }
+  // In the row of pages a turned wheel is an answer at once, so that Back keeps it like the others.
+  const turn = patch => { setTurned({ ...stands, ...patch }); if (!edit) change(patch) }
   const drop = () => leaveStep(without(step, answers))
   const send = () => save(answers, () => {
     if (trainer) return nav(pathname)
@@ -193,7 +199,7 @@ export default function Details({ mode }) {
   return <div className="narrow details" onKeyDown={event => event.key === 'Enter' && event.target.tagName === 'INPUT' && next()}>
     <div className="details-bar">
       {page !== 'sent' && !(first && page === 'start') &&
-        <button className="iconbtn" aria-label={say('Back')} onClick={() => params.has('page') || edit ? back() : first ? later() : nav(home)}><Icon name="chevronLeft" /></button>}
+        <button className="iconbtn" aria-label={say('Back')} onClick={() => params.has('page') || edit ? onward() : first ? later() : nav(home)}><Icon name="chevronLeft" /></button>}
       <p>{saved ? bar : say('Your details')}{step && !edit && <small>{say('Step {0} of {1}', at + 1, STEPS.length)}</small>}</p>
     </div>
     {at >= 0 && !edit && !asking && saved && <div className="details-steps" aria-hidden="true">{[...STEPS, 'check'].map((one, i) => <i key={one} className={i <= at ? 'on' : undefined} />)}</div>}
@@ -246,7 +252,7 @@ export default function Details({ mode }) {
       </>
 
       : <>
-        <Question {...{ step, answers, change, stands, setTurned, name, own, trainer, say, heading, problem }} />
+        <Question {...{ step, answers, change, stands, turn, name, own, trainer, say, heading, problem }} />
         <div className="details-foot">
           {step !== 'about' && problem}
           <Button variant={edit || has || step === 'body' ? 'primary' : 'secondary'} disabled={busy} onClick={next}>{edit ? say('Done') : has || step === 'body' ? say('Next') : say('Skip')}</Button>
@@ -257,7 +263,7 @@ export default function Details({ mode }) {
 }
 
 // `say` translates, except on a trainer's pages, which are English like the rest of the studio.
-function Question({ step, answers: a, change, stands, setTurned, name, own, trainer, say, heading, problem }) {
+function Question({ step, answers: a, change, stands, turn, name, own, trainer, say, heading, problem }) {
   const one = (list, key) => <div className="sect-b details-list">{list.map(item => {
     const sub = trainer && item.theirSub || item.sub, on = a[key] === item.id
     return <button key={item.id} className="lrow tap" aria-pressed={on} onClick={() => change({ [key]: item.id })}>
@@ -283,8 +289,8 @@ function Question({ step, answers: a, change, stands, setTurned, name, own, trai
   if (step === 'body') return <>
     <div>{heading(say('Height and weight'))}<p className="details-sub">{trainer ? `Scroll to ${name}’s. A rough number is fine.` : t('Scroll to yours. A rough number is fine.')}</p></div>
     <div className="wheels">
-      <Measure kind="height" label={say('Height')} unitLabel={say('Unit of height')} units={['cm', 'ft']} unit={a.units.height} value={stands.heightCm} onTurn={heightCm => setTurned({ ...stands, heightCm })} onUnit={height => change({ units: { height } })} />
-      <Measure kind="weight" label={say('Weight')} unitLabel={say('Unit of weight')} units={['kg', 'lb']} unit={a.units.weight} value={stands.weightKg} onTurn={weightKg => setTurned({ ...stands, weightKg })} onUnit={weight => change({ units: { weight } })} />
+      <Measure kind="height" label={say('Height')} unitLabel={say('Unit of height')} units={['cm', 'ft']} unit={a.units.height} value={stands.heightCm} onTurn={heightCm => turn({ heightCm })} onUnit={height => change({ units: { height } })} />
+      <Measure kind="weight" label={say('Weight')} unitLabel={say('Unit of weight')} units={['kg', 'lb']} unit={a.units.weight} value={stands.weightKg} onTurn={weightKg => turn({ weightKg })} onUnit={weight => change({ units: { weight } })} />
     </div>
   </>
   if (step === 'act') return <>{heading(trainer ? `What is a normal day like for ${name}?` : t('What is a normal day like?'))}{one(ACTIVITIES, 'activity')}</>

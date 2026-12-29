@@ -1104,5 +1104,8 @@ export default {
   'Some answers come from your own details. {0} sees them only if you send them.': 'Niektóre odpowiedzi pochodzą z twoich własnych danych. {0} zobaczy je tylko, jeśli je wyślesz.',
   'Coaching has ended. Your own answers are still in Settings.': 'Coaching się zakończył. Twoje własne odpowiedzi są nadal w Ustawieniach.',
   'The text under “{0}” is too long. Tap that line and make it shorter.': 'Tekst w wierszu „{0}” jest za długi. Dotknij go i skróć tekst.',
-  'Start now': 'Zacznij'
+  'Start now': 'Zacznij',
+  'Keep this change?': 'Zachować tę zmianę?',
+  'Keep': 'Zachowaj',
+  'Don’t keep': 'Nie zachowuj'
 }
