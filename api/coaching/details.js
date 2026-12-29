@@ -122,6 +122,11 @@ export function detailsService(store, { now = () => new Date(), notify = () => {
       withMutation(store, { actorId: user.id, mutationId: body.mutationId, operation: 'details.save-shared', request: body,
         authorizeReplay: receipt => { writer(user, id); sameVersion(sharedRow(id), savedVersion(receipt)); return true; } }, () => {
         const relationship = writer(user, id), before = sharedRow(id), by = relationship.client_id === user.id ? 'client' : 'trainer';
+        // The own answers this page started from. Only their owner may name them: anybody else is refused before they are looked at.
+        if (body.ownVersion !== undefined) {
+          if (by !== 'client') invalid('ownVersion', 'is not known');
+          sameVersion(ownRow(user.id), expectedVersion(body.ownVersion));
+        }
         sameVersion(before, expectedVersion(body.expectedVersion));
         const answers = validateAnswers(body.answers, now()), content = JSON.stringify(answers), at = now().toISOString();
         const changed = changesOf(before, answers, at);
