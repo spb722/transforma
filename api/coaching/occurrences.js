@@ -59,6 +59,8 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
   // The workout that is planned for this date is somewhere else, done, or a day off.
   const isElsewhere = (row, date) => !!store.db.prepare(`SELECT id FROM workout_occurrences WHERE assignment_id=? AND is_one_time=0
     AND original_date=? AND id<>? AND cancellation_reason IS NOT 'plan_removed'`).get(row.assignment_id, date, row.id);
+  // It no longer waits where a swap had put it.
+  const goHome = (row, relationship) => store.db.prepare(`UPDATE workout_occurrences SET swap_json=NULL${row.original_date < dateInZone(now(), relationship.time_zone) ? '' : ',scheduled_date=original_date,override_date=NULL'} WHERE id=?`).run(row.id);
   // Takes workouts off the schedule until a plan needs them again: each on its original date, or on the one it is on if
   // that has nothing else or the original one is past.
   const takeOff = (rows, relationship, at) => {
@@ -67,10 +69,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         override_updated_at=NULL,version=version+1,updated_at=? WHERE id=?`).run(at, row.id);
       event(row, relationship.trainer_id, 'plan_removed', row.scheduled_date, null, at);
     }
-    const today = dateInZone(now(), relationship.time_zone);
-    for (const row of rows) if (row.override_date && !isElsewhere(row, row.scheduled_date)) {
-      store.db.prepare(`UPDATE workout_occurrences SET swap_json=NULL${row.original_date < today ? '' : ',scheduled_date=original_date,override_date=NULL'} WHERE id=?`).run(row.id);
-    }
+    for (const row of rows) if (row.override_date && !isElsewhere(row, row.scheduled_date)) goHome(row, relationship);
   };
 
   const loadWritable = (user, occurrenceId, { byClient = false } = {}) => {
@@ -238,8 +237,9 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
 
     /* What a plan that is sent does to the coming swapped workouts. Each one stays on its date with the new contents of its
        training day, as long as that is in the plan. Else it becomes the workout that the plan has for the date it is on,
-       and is no longer a swapped one. Else it goes. Gives the IDs of those that stay. The same plan sent again changes nothing.
-       A workout that shares its original date with another one counts as swapped as well. */
+       and is no longer a swapped one. Else it goes, if its original date is today or later: that gets what the plan has.
+       When that is past, the workout is still owed and stays as it is. So does a day off. Gives the IDs of those that stay.
+       The same plan sent again changes nothing. A workout that shares its original date with another one counts as swapped as well. */
     settleSwapped(result, relationship, { today, at, planned, overrideFor, dayIdOf, freeKey }) {
       const rows = store.db.prepare(`SELECT * FROM workout_occurrences o WHERE assignment_id=? AND is_one_time=0 AND scheduled_date>=?
         AND state NOT IN ('started','completed') AND (swap_json IS NOT NULL OR (state='scheduled' AND override_date IS NOT NULL
@@ -248,8 +248,9 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       const kept = new Set(), leaving = [], removed = row => row.cancellation_reason === 'plan_removed';
       const settle = row => {
         const own = result.content.days.find(day => day.id === dayIdOf(row)), day = own || planned(row.scheduled_date);
-        if (!day) return leaving.push(row);
+        if (!day && row.original_date >= today) return leaving.push(row);
         kept.add(row.id);
+        if (!day) return;
         const [state, reason] = removed(row) ? ['scheduled', null] : [row.state, row.cancellation_reason];
         if (own) store.db.prepare(`UPDATE workout_occurrences SET state=?,cancellation_reason=?,revision_id=?,prescription_json=?,prescription_override_json=?,
           updated_at=?,version=version+1 WHERE id=?`).run(state, reason, result.revisionId, prescription(result, day), overrideFor(row, day), at, row.id);
@@ -265,7 +266,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       for (const row of rows.filter(removed)) {
         if (!planned(row.scheduled_date)) continue;
         if (isElsewhere(row, row.scheduled_date) && !onDate(relationship.id, row.scheduled_date)) settle(row);
-        else store.db.prepare('UPDATE workout_occurrences SET swap_json=NULL WHERE id=?').run(row.id);
+        else goHome(row, relationship);
       }
       return kept;
     },
