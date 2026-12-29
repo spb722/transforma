@@ -1,8 +1,8 @@
 // A diet that is being made: kept on this device for each trainer and client until it is sent.
-import { fromContent, newDiet, withLatestAnswers } from './diet-maker.js'
+import { fromContent, newDiet, noLongerFits, withLatestAnswers } from './diet-maker.js'
 import { careOf } from './details.js'
+import { dietDraftOf as key } from '../../store/shelf.js'
 
-const key = (userId, relationshipId) => `transforma_diet_v1_${userId}_${relationshipId}`
 const careful = answers => careOf(answers).length > 0
 
 export function dietDraft(userId, relationshipId) {
@@ -25,9 +25,16 @@ export function startDiet(draft, answers, answeredAt, diet) {
   return withLatestAnswers(careful(answers) && !known ? { ...state, set: {} } : state, answers)
 }
 
-// A weigh-in counts more than the weight in the details, unless the details are newer.
-export function withWeighIn(answers, answeredAt, weighIns = []) {
+// Null, or the foods that no longer fit (perhaps none), when the client has told something after the diet was sent that calls for a look at it.
+export function dietDoubt(foods, details, diet) {
+  if (!details || !diet || details.updatedAt <= diet.publishedAt) return null
+  const misfits = noLongerFits(foods, details.answers, diet.content)
+  return misfits.length || careful(details.answers) || details.answers.otherAllergy.trim() ? misfits : null
+}
+
+// A weigh-in counts more than the weight in the details when its day is after the day they were last changed.
+export function withWeighIn(answers, answeredOn, weighIns = []) {
   const last = weighIns.reduce((a, b) => !a || b.date >= a.date ? b : a, null)
-  if (!last || !(Number(last.value) > 0) || (answers.weightKg && last.date < String(answeredAt || '').slice(0, 10))) return answers
+  if (!last || !(Number(last.value) > 0) || (answers.weightKg && last.date <= answeredOn)) return answers
   return { ...answers, weightKg: Math.round((last.unit === 'lb' ? last.value * 0.45359237 : last.value) * 10) / 10 }
 }

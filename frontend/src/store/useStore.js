@@ -15,7 +15,7 @@ import { joinActive, print, versionOf } from './join.js'
 import { tidy } from './shape.js'
 import { GUEST, LEAVING, PERSON, blank, clashOf, clashesOf, clear, collect, dataOf, drop, dropOld, firstPerson, get as stored, isOld, isStored, isTrace,
   keepDamaged, keys, leftInOldPage, load, noteEdit, notedIn, oldWorkOfOthers, personOf, personText, recordOf, sendingBody, sendingOf, takeOver,
-  textOf, wipe } from './shelf.js'
+  textOf, wipe, dropDietDrafts } from './shelf.js'
 
 // Something the person saved, not only the results of assigned workouts the server adds.
 const isProfile = state => Object.keys(state || {}).some(key => key !== 'workouts')
@@ -264,6 +264,7 @@ export const useStore = create((set, get) => {
   }
   // What the server has does not stay on a device where nobody is signed in.
   const leaveBehind = id => {
+    dropDietDrafts(id)
     if (collect(id, TAB)) return
     const there = recordOf(stored(dataOf(id)))
     if (there && !there.dirty && !there.state.active && !there.before && !clashOn(id)) wipe(id)

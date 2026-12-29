@@ -118,7 +118,7 @@ export default function Details({ mode }) {
   }
 
   const lastWeight = trainer ? kilos(theirs?.checkIn?.weightValue, theirs?.checkIn?.weightUnit) : kilos(lastBW(S)?.w, S.unit)
-  const stands = answers && (turned || { heightCm: startValue('height', answers), weightKg: startValue('weight', answers, lastWeight) })
+  const stands = answers && (turned || { heightCm: startValue('height', answers), weightKg: (edit && from?.weightKg) || startValue('weight', answers, lastWeight) })
   const leaveStep = next => {
     if (!edit) { setMine(now => ({ ...now, answers: next })); setTurned(null); return go(`?page=${STEPS[STEPS.indexOf(step) + 1] || 'check'}`) }
     if (trainer) return save(next, () => params.get('back') === 'diet' ? back(`${home}/diet`) : back())

@@ -2,15 +2,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
-import { misfitText } from '../../components/coaching/DietMisfit.jsx'
+import { doubtText } from '../../components/coaching/DietMisfit.jsx'
 import FoodSheet from '../../components/coaching/FoodSheet.jsx'
 import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
 import { ACTIVITIES, ALLERGIES, blankAnswers, careOf, DIETS, listed, missingForDiet } from '../../lib/coaching/details.js'
 import {
-  addFood, allowedFood, canChangeTarget, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, limitsOf, lineOf, noLongerFits, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
+  addFood, allowedFood, canChangeTarget, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, limitsOf, lineOf, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
   recommend, resetTarget, shareOf, shortName, targetsOf, targetsReady, titleOf, toContent, toggleGroup, toggleLeaveOut, toggleMeal, toggleUseOften, totalOf, typeTarget, unitName
 } from '../../lib/coaching/diet-maker.js'
-import { dietDraft, dropDietDraft, keepDietDraft, startDiet, withWeighIn } from '../../lib/coaching/diet-draft.js'
+import { dateInZone } from '../../lib/coaching/dates.js'
+import { dietDoubt, dietDraft, dropDietDraft, keepDietDraft, startDiet, withWeighIn } from '../../lib/coaching/diet-draft.js'
 import { loadFoods } from '../../lib/coaching/foods.js'
 import { saveProblem } from '../../lib/coaching/check-in-form.js'
 import { loadProblem } from '../../lib/coaching/words.js'
@@ -33,7 +34,7 @@ const Choices = ({ label, options, value, onChange }) => <div className="dm-seg"
 </div>
 
 export default function DietMaker({ workspace, load, onType }) {
-  const relationshipId = workspace.relationship.id, version = workspace.diet?.version || 0
+  const { id: relationshipId, timeZone } = workspace.relationship, version = workspace.diet?.version || 0
   const nav = useNavigate(), [params, setParams] = useSearchParams()
   const userId = useCoachingStore(store => store.userId), save = useCoachingStore(store => store.save)
   const name = workspace.client?.name?.split(' ')[0] || 'your client'
@@ -49,8 +50,8 @@ export default function DietMaker({ workspace, load, onType }) {
       coachingApi(`/progress?relationshipId=${encodeURIComponent(relationshipId)}&weeks=24`)
     ])
     const { answers, updatedAt } = details.details || {}
-    return { ...details, foods, answers: withWeighIn(answers || blankAnswers(), updatedAt, progress?.weight) }
-  }, [relationshipId])
+    return { ...details, foods, answers: withWeighIn(answers || blankAnswers(), updatedAt && dateInZone(new Date(updatedAt), timeZone), progress?.weight) }
+  }, [relationshipId, timeZone])
   const open = useCallback((found, diet) => {
     const draft = dietDraft(userId, relationshipId)
     setData(found); setDraftOf(draft ? draft.version : null)
@@ -94,7 +95,14 @@ export default function DietMaker({ workspace, load, onType }) {
   const ask = () => coachingMutation('/client-details/ask', { relationshipId })
     .then(({ askedAt }) => { setData(data => ({ ...data, askedAt })); toast(`${name} gets a message to fill in the details.`) }).catch(error => toast(loadProblem(error)))
   // The draft is what brings the trainer back to these pages.
-  const editDetails = step => { store(state); nav(`/studio/clients/${relationshipId}/details?edit=${step}&back=diet`) }
+  const editDetails = step => { store(state); nav(`/studio/clients/${relationshipId}/details?edit=${step}&back=diet`, { state: { weightKg: data.answers.weightKg } }) }
+
+  // Typing drops what only the pages know.
+  const type = () => {
+    if (draftOf === null && !fromContent(workspace.diet?.content)) return onType()
+    confirmSheet({ title: 'Type a diet yourself?', message: 'This makes it a typed diet. Targets and calories go away.', confirmText: 'Type it myself', cancelText: 'Keep the pages',
+      onConfirm: () => { dropDietDraft(userId, relationshipId); onType() } })
+  }
 
   const send = async () => {
     setSending(true); setProblem('')
@@ -141,7 +149,7 @@ export default function DietMaker({ workspace, load, onType }) {
         onReload={() => { dropDietDraft(userId, relationshipId); if (fromContent(workspace.diet?.content)) open(data, workspace.diet); else onType() }} />}
       {sent ? <Sent name={name} title={title} />
         : meal ? <MealPage {...shared} meal={meal} plan={plan} />
-          : page === 1 ? <ClientPage {...shared} ask={ask} editDetails={editDetails} onType={onType} misfits={noLongerFits(data.foods, data.answers, workspace.diet?.content)} />
+          : page === 1 ? <ClientPage {...shared} ask={ask} editDetails={editDetails} onType={type} doubt={dietDoubt(data.foods, data.details, workspace.diet)} />
             : page === 2 ? <TargetsPage {...shared} />
               : page === 3 ? <FoodsPage {...shared} />
                 : page === 4 ? <MealsPage {...shared} />
@@ -160,13 +168,13 @@ function Sent({ name, title }) {
     <p className="dm-sub">You can change it any time from {name}’s page.</p></>
 }
 
-function ClientPage({ data, state, change, name, careful, title, ask, editDetails, onType, misfits }) {
+function ClientPage({ data, state, change, name, careful, title, ask, editDetails, onType, doubt }) {
   const { answers, details, askedAt } = data, missing = missingForDiet(answers), activity = ACTIVITIES[answers.activity]
   const tile = (step, label, value, wide) => <button className={wide ? 'wide' : ''} onClick={() => editDetails(step)}><small>{label}</small>{value ? <b>{value}</b> : <b className="add">Add</b>}</button>
   const asked = askedAt && Date.now() - new Date(askedAt) < 864e5
   return <>
     <Title title={title}>Who is it for?</Title>
-    {misfits.length > 0 && <Say tone="warn">{misfitText(name, misfits)}</Say>}
+    {doubt && <Say tone="warn">{doubtText(name, doubt)}</Say>}
     {careful ? <Say tone="stop"><b>{name}’s details say: {careful}.</b> The app won’t suggest numbers for them.</Say>
       : missing.length ? <><Say>{details ? `Still missing: ${and(missing)}. Ask ${name}, or add it yourself.` : `${name} hasn’t filled in their details yet. Ask them, or add them yourself.`}</Say>
         <Button disabled={!!asked} onClick={ask}>{asked ? `You asked ${name}` : `Ask ${name} to fill them in`}</Button></>

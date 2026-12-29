@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import foods from '../../../../api/coaching/foods.json'
 import { blankAnswers } from './details.js'
 import { newDiet, planOf, toContent } from './diet-maker.js'
-import { dietDraft, dropDietDraft, keepDietDraft, startDiet, withWeighIn } from './diet-draft.js'
+import { dietDoubt, dietDraft, dropDietDraft, keepDietDraft, startDiet, withWeighIn } from './diet-draft.js'
 
 const asha = { ...blankAnswers(), goal: 'lose', sex: 'f', birthYear: new Date().getFullYear() - 29, heightCm: 162, weightKg: 68, activity: 1, diet: 'all', allergies: ['peanut'], health: [] }
 const sick = { ...asha, health: ['diabetes'] }
@@ -43,11 +43,27 @@ describe('a diet that is being made', () => {
 
 describe('the weight a diet is made for', () => {
   const weights = [{ date: '2026-12-01', value: 66, unit: 'kg' }, { date: '2026-11-01', value: 70, unit: 'kg' }]
-  it('is the newest weigh-in, unless the details are newer', () => {
-    expect(withWeighIn(asha, '2026-11-20T10:00:00Z', weights).weightKg).toBe(66)
-    expect(withWeighIn(asha, '2026-12-02T10:00:00Z', weights).weightKg).toBe(68)
-    expect(withWeighIn({ ...asha, weightKg: null }, '2026-12-02T10:00:00Z', weights).weightKg).toBe(66)
-    expect(withWeighIn(asha, null, [{ date: '2026-12-01', value: 150, unit: 'lb' }]).weightKg).toBe(68)
-    expect(withWeighIn(asha, '2026-11-20T10:00:00Z', []).weightKg).toBe(68)
+  it('is a weigh-in only when its day is after the day of the details', () => {
+    expect(withWeighIn(asha, '2026-11-30', weights).weightKg).toBe(66)
+    expect(withWeighIn(asha, '2026-12-01', weights).weightKg).toBe(68)
+    expect(withWeighIn(asha, '2026-12-02', weights).weightKg).toBe(68)
+    expect(withWeighIn({ ...asha, weightKg: null }, '2026-12-02', weights).weightKg).toBe(66)
+    expect(withWeighIn(asha, '', [{ date: '2026-12-01', value: 150, unit: 'lb' }]).weightKg).toBe(68)
+    expect(withWeighIn(asha, '2026-11-20', []).weightKg).toBe(68)
+  })
+})
+
+describe('a sent diet and details that changed', () => {
+  const diet = { publishedAt: '2026-12-20T10:00:00Z', content: toContent(foods, asha, newDiet(asha), 'x') }, after = answers => ({ updatedAt: '2026-12-21T10:00:00Z', answers: { ...asha, ...answers } })
+  it('calls for a look at the diet when it may no longer fit', () => {
+    expect(dietDoubt(foods, after({}), diet)).toBe(null)
+    expect(dietDoubt(foods, after({ health: ['kidney'] }), diet)).toEqual([])
+    expect(dietDoubt(foods, after({ otherAllergy: 'kiwi' }), diet)).toEqual([])
+    expect(dietDoubt(foods, after({ allergies: ['egg'] }), diet)).toContain('boiled egg')
+    expect(dietDoubt({}, after({ otherAllergy: 'kiwi' }), { ...diet, content: { name: 'typed', meals: [{ id: 'a', name: 'b', items: [{ name: 'Dosa', portion: '2' }] }] } })).toEqual([])
+  })
+  it('says nothing about answers that were there before', () => {
+    expect(dietDoubt(foods, { ...after({ health: ['kidney'] }), updatedAt: '2026-12-19T10:00:00Z' }, diet)).toBe(null)
+    expect(dietDoubt(foods, null, diet)).toBe(null); expect(dietDoubt(foods, after({}), null)).toBe(null)
   })
 })
