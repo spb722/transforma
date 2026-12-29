@@ -16,6 +16,8 @@
 .details-list .lrow{min-height:54px}
 .details-list .miss{color:var(--orange-text)}
 .details-list .chk{pointer-events:none}
+.details .seg-block{flex-wrap:wrap}
+.details .chip{max-width:100%;white-space:normal}
 .details .seg-block>button{min-height:50px;padding:6px;font-size:15px;letter-spacing:0;text-transform:none}
 .details .chips{flex-wrap:wrap;overflow:visible}
 .details .chip{min-height:44px;font-size:15px;text-transform:none;display:inline-flex;align-items:center;gap:6px}

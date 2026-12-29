@@ -8,7 +8,13 @@ const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const YEAR = new Date().getFullYear();
-const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+// The page cuts off what is too wide and never scrolls sideways, so its own width says nothing: look where every part and its text end.
+const wide = page => page.evaluate(() => {
+  const parts = [...document.querySelectorAll('.details, .details *, .details-card, .details-card *, .coaching-panel, .coaching-panel *')];
+  if (!parts.length) return NaN;
+  const text = part => { const range = document.createRange(); range.selectNodeContents(part); return range; };
+  return Math.max(0, ...parts.flatMap(part => [part, text(part)]).map(one => one.getBoundingClientRect()).filter(box => box.width).map(box => Math.ceil(Math.max(box.right - innerWidth, -box.left) - 0.5)));
+});
 const small = page => page.locator('.details, .coaching-main').locator('button:visible').evaluateAll(all => all.filter(button => {
   const { height, width } = button.getBoundingClientRect(); return height < 44 || width < 44 || button.scrollWidth > button.clientWidth + 1;
 }).map(button => `${button.textContent.trim() || button.getAttribute('aria-label')} ${Math.round(button.getBoundingClientRect().height)}`));
@@ -141,5 +147,7 @@ try {
 
   console.log('\n== in another language ==');
   await his.goto('/#/settings'); await his.getByRole('button', { name: /Language/ }).tap(); await his.getByRole('button', { name: 'हिन्दी' }).tap(); await his.goto(`/#/coaching/${relationships[0].id}/details`); await title('क्या यह सही है?', his); await look(his, '18-hindi');
+  // The longest words: the three kinds of food do not fit in one row at 320 px.
+  await his.goto('/#/settings'); await his.getByRole('button', { name: /भाषा/ }).tap(); await his.getByRole('button', { name: 'Русский' }).tap(); await his.goto(`/#/coaching/${relationships[0].id}/details?edit=food`); await title('Что вы едите?', his); await look(his, '19-russian');
 } catch (error) { ok('the test ran to its end', false, error.stack); if (SHOTS) for (const context of browser.contexts()) for (const page of context.pages()) await page.screenshot({ path: `${SHOTS}/end-${uuid().slice(0, 4)}.png` }).catch(() => {}); }
 finally { await browser.close(); }
