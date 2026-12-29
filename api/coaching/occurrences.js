@@ -4,7 +4,12 @@ import { addDays, dateInZone, isoWeekday, validIsoDate } from './dates.js';
 import { expectedVersion, HttpError } from './validation.js';
 import { validateWorkoutPrescription } from './plans.js';
 
-export const swapOf = row => (row.swap_json ? JSON.parse(row.swap_json) : null);
+const swapsOf = row => (row.swap_json ? JSON.parse(row.swap_json) : []);
+export const swapOf = row => swapsOf(row)[0] || null;
+// What a workout remembers on `date`: nothing on its original one. Of very many swaps, the first one and the last ones.
+const KEPT = 5;
+const remembered = (row, date, swaps) => (date === row.original_date || !swaps.length ? null
+  : JSON.stringify(swaps.length > KEPT ? [...swaps.slice(0, KEPT - 1), swaps.at(-1)] : swaps));
 // How far ahead a client can swap. The screens offer the same days.
 const CLIENT_DAYS = 6;
 
@@ -143,29 +148,36 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         matches.set(key, match);
       }
 
-      // After a swap, the workout of a date may be done, started or missed on another day already, and the one it traded
-      // with is on its date. That one stays there: a new plan gives it the workout of the weekday it comes from, or else
-      // the one of the date it is on. It goes when the plan has neither.
+      // A swapped workout has no date of its own in a plan any more when that date is past, or when the workout of the
+      // date it is on has been done, started or missed elsewhere. A plan that is sent gives it new contents or takes it away:
+      // the workout of its training day stays on a date whose own is elsewhere. Else the date gets its own.
       const planned = date => result.content.days.find(day => day.weekdays.includes(isoWeekday(date)));
-      const standIns = [], leaving = [];
-      for (const { id, state, original_date: date, scheduled_date: usedOn } of existingRows) {
-        if (usedOn === date || !(['started', 'completed'].includes(state) || usedOn < today)) continue;
-        const other = store.db.prepare(`SELECT * FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>?
-          AND (state<>'canceled' OR (cancellation_reason='plan_removed' AND is_one_time=0)) ORDER BY state='canceled',updated_at DESC`).get(result.id, date, id);
-        if (!other || other.is_one_time || claimed.has(other.id) || !(other.state === 'scheduled' || (other.state === 'canceled' && planned(date)))) continue;
-        const day = planned(other.original_date) || planned(date);
-        if (day) claimed.add(other.id);
-        if (refuseTaken && day) standIns.push({ row: other, day });
-        else if (refuseTaken && other.original_date < today) leaving.push(other);
+      const used = row => ['started', 'completed'].includes(row.state) || (row.state === 'scheduled' && row.scheduled_date < today);
+      const swapped = !refuseTaken ? [] : store.db.prepare(`SELECT * FROM workout_occurrences WHERE assignment_id=? AND is_one_time=0
+        AND swap_json IS NOT NULL AND scheduled_date>=? AND state NOT IN ('started','completed') ORDER BY state<>'scheduled',updated_at DESC`).all(result.id, today);
+      // The date's own workout is somewhere else, done, or a day off. Else the date gets it when the plan is sent.
+      const ownOf = (date, id) => existingRows.filter(row => row.original_date === date && row.id !== id).sort((a, b) => priority(a) - priority(b))[0];
+      const elsewhere = (date, id) => { const own = ownOf(date, id); return !!own && own.cancellation_reason !== 'plan_removed'; };
+      const standIns = [], leaving = [], held = new Set();
+      for (const row of swapped) {
+        const date = row.scheduled_date, own = ownOf(date, row.id), gone = elsewhere(date, row.id);
+        if (claimed.has(row.id) || !(row.original_date < today || (own && used(own)))) continue;
+        const day = gone ? planned(row.original_date) || planned(date) : !planned(date) && planned(row.original_date);
+        // One that went with an earlier plan comes back only to a date that would stay empty.
+        if (row.cancellation_reason === 'plan_removed' && !(gone && planned(date) && !held.has(date) && !onDate(relationship.id, date))) continue;
+        held.add(date);
+        if (day) { claimed.add(row.id); standIns.push({ row, day }); }
+        else leaving.push(row);
       }
 
       // Retire obsolete rows before inserting new dates. Explicit days off remain only
       // while their recurring training-day identity still exists in the revised plan.
-      for (const row of [...existingRows, ...leaving]) {
+      // Only a plan that is sent takes something away: it is still the same one when the calendar is extended.
+      for (const row of refuseTaken ? [...existingRows, ...leaving.filter(item => item.original_date < today)] : []) {
         // What is past, stays as it was: a workout may have come from a later date.
         if (claimed.has(row.id) || ['started', 'completed'].includes(row.state) || row.scheduled_date < today) continue;
         const dayId = row.recurrence_key.slice(0, row.recurrence_key.lastIndexOf(':'));
-        const retiresExplicitDayOff = row.state === 'canceled' && row.cancellation_reason === 'explicit' && !desiredDayIds.has(dayId);
+        const retiresExplicitDayOff = row.state === 'canceled' && row.cancellation_reason === 'explicit' && (leaving.includes(row) || !desiredDayIds.has(dayId));
         if (row.state !== 'scheduled' && !retiresExplicitDayOff) continue;
         store.db.prepare("UPDATE workout_occurrences SET state='canceled',cancellation_reason='plan_removed',version=version+1,updated_at=? WHERE id=?").run(at, row.id);
         event(row, relationship.trainer_id, 'plan_removed', row.scheduled_date, null, at);
@@ -174,9 +186,11 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       const overrideFor = (row, day) => (row.prescription_override_json
         ? JSON.stringify({ ...JSON.parse(row.prescription_override_json), planName: result.content.name, dayId: day.id }) : null);
       for (const { row, day } of standIns) {
-        store.db.prepare(`UPDATE workout_occurrences SET state='scheduled',cancellation_reason=NULL,revision_id=?,prescription_json=?,
-          prescription_override_json=?,updated_at=?,version=version+1 WHERE id=?`).run(result.revisionId, prescription(result, day), overrideFor(row, day), at, row.id);
-        if (row.state === 'canceled') event(row, relationship.trainer_id, 'plan_restored', row.scheduled_date, row.scheduled_date, at);
+        const returns = row.cancellation_reason === 'plan_removed';
+        store.db.prepare(`UPDATE workout_occurrences SET state=?,cancellation_reason=?,revision_id=?,prescription_json=?,
+          prescription_override_json=?,updated_at=?,version=version+1 WHERE id=?`)
+          .run(returns ? 'scheduled' : row.state, returns ? null : row.cancellation_reason, result.revisionId, prescription(result, day), overrideFor(row, day), at, row.id);
+        if (returns) event(row, relationship.trainer_id, 'plan_restored', row.scheduled_date, row.scheduled_date, at);
       }
 
       for (const [key, wanted] of desired) {
@@ -203,9 +217,9 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
             SET recurrence_key=?,revision_id=?,prescription_json=?,prescription_override_json=?,updated_at=?,version=version+1 WHERE id=?`)
             .run(key, result.revisionId, nextPrescription, nextOverride, at, existing.id);
         } else if (existing.cancellation_reason === 'plan_removed') {
-          // To its own date. To the one it had been moved to, when its own is taken.
+          // To its own date. To the one it had been moved to, when its own is taken and that one gets no other.
           const taken = date => store.db.prepare("SELECT * FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>? AND state<>'canceled'").get(result.id, date, existing.id);
-          const target = [existing.original_date, existing.scheduled_date].find(date => date >= today && !taken(date));
+          const target = [existing.original_date, existing.scheduled_date].find((date, moved) => date >= today && !taken(date) && !(moved && planned(date) && !elsewhere(date, existing.id)));
           if (!target) {
             const other = taken(existing.original_date);
             if (other.is_one_time || other.swap_json || !refuseTaken) continue;
@@ -288,7 +302,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       assertAvailableDate(row, target);
       const at = now().toISOString();
       store.db.prepare('UPDATE workout_occurrences SET scheduled_date=?,override_date=?,swap_json=NULL,version=version+1,updated_at=? WHERE id=?')
-        .run(target, scheduledDate === null ? null : target, at, row.id);
+        .run(target, target === row.original_date ? null : target, at, row.id);
       event(row, user.id, scheduledDate === null ? 'reset' : 'moved', row.scheduled_date, target, at);
       return shape(store.db.prepare('SELECT * FROM workout_occurrences WHERE id=?').get(row.id));
     },
@@ -312,22 +326,24 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         const dayOff = by === 'client' && store.db.prepare("SELECT id FROM workout_occurrences WHERE relationship_id=? AND scheduled_date=? AND cancellation_reason='explicit'").get(row.relationship_id, target);
         if (dayOff) throw new HttpError(409, 'DAY_OFF', 'Your trainer gave you a day off on this date');
       }
-      // Taken back: nobody has swapped then. A client who takes back what the trainer swapped, has.
-      const undoes = (item, partner, date) => {
-        const swap = swapOf(item);
-        return swap?.from === date && swap.with === (partner?.id || null) && (by === 'trainer' || swap.by === by);
-      };
-      const back = undoes(row, found, target) && (!found || undoes(found, row, from));
+      // Both go to where they came from: the swap is taken back, and what was known before it is known again. A client can
+      // take back their own. One of the two may be on its original date, and has no swap then.
+      const trade = [[row, target, found], ...(found ? [[found, from, row]] : [])];
+      const back = trade.some(([item, , partner]) => swapOf(item) && swapOf(item).with === (partner?.id || null))
+        && trade.every(([item, date]) => {
+          const swap = swapOf(item);
+          return swap ? swap.from === date && (by === 'trainer' || swap.by === by) : !item.override_date;
+        });
       const at = now().toISOString();
-      const put = (item, date, partner) => {
+      const put = ([item, date, partner]) => {
+        const swaps = swapsOf(item), next = back && swaps.length ? swaps.slice(1) : [{ by, with: partner?.id || null, from: item.scheduled_date }, ...swaps];
         store.db.prepare('UPDATE workout_occurrences SET scheduled_date=?,override_date=?,swap_json=?,version=version+1,updated_at=? WHERE id=?')
-          .run(date, date === item.original_date ? null : date, back ? null : JSON.stringify({ by, with: partner?.id || null, from: item.scheduled_date }), at, item.id);
+          .run(date, date === item.original_date ? null : date, remembered(item, date, next), at, item.id);
         event(item, user.id, 'moved', item.scheduled_date, date, at);
       };
       // A date holds one workout at any moment, so the other one steps aside first.
       if (found) store.db.prepare("UPDATE workout_occurrences SET scheduled_date='' WHERE id=?").run(found.id);
-      put(row, target, found);
-      if (found) put(found, from, row);
+      trade.forEach(put);
       const saved = id => shape(store.db.prepare('SELECT * FROM workout_occurrences WHERE id=?').get(id));
       return { id: row.id, relationshipId: row.relationship_id, today, occurrences: [row, ...(found ? [found] : [])].map(item => saved(item.id)) };
     },

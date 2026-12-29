@@ -95,7 +95,98 @@ test('swapping back leaves nothing behind: no override, no name', t => {
   }
   const f = setup(t);
   f.swap(trainer, TUE, THU); f.swap(client, TUE, THU);
-  assert.deepEqual([f.at(TUE).swap.by, f.at(TUE).overrideDate], ['client', null], 'a client who takes back what the trainer swapped is named');
+  assert.deepEqual([f.at(TUE), f.at(THU)].map(row => [row.overrideDate, row.swap]), [[null, null], [null, null]], 'on its own date there is nothing to say, whoever put it there');
+});
+
+// On its first date a workout has neither an override nor a swap. Elsewhere: by whom, with what, and from where.
+const story = (f, dates = [TUE, WED, THU, FRI]) => dates.map(date => f.at(date)).map(row => {
+  if (!row) return '-';
+  assert.equal(row.overrideDate, row.scheduledDate === row.originalDate ? null : row.scheduledDate);
+  assert.ok(row.overrideDate || !row.swap, `${row.prescription.dayName} is on its own date`);
+  const other = row.swap?.with && f.rows().find(item => item.id === row.swap.with).prescription.dayName;
+  return `${row.prescription.dayName}${row.swap ? ` ${row.swap.by} ${other || 'alone'} ${row.swap.from.slice(8)}` : row.overrideDate ? ' moved' : ''}`;
+}).join(', ');
+
+test('taking a second swap back restores the first one, whoever takes it back', t => {
+  for (const user of [client, trainer]) {
+    const f = setup(t);
+    f.swap(client, TUE, THU);
+    const once = story(f);
+    assert.equal(once, 'Chest client Legs 31, -, Legs client Chest 29, Shoulders');
+    f.swap(client, FRI, TUE);
+    assert.equal(story(f), 'Shoulders client Chest 01, -, Legs client Chest 29, Chest client Shoulders 29');
+    f.swap(user, TUE, FRI);
+    assert.equal(story(f), once, 'and so it can be taken back as well');
+    f.swap(user, TUE, THU);
+    assert.equal(story(f), 'Legs, -, Chest, Shoulders');
+  }
+});
+
+test('swaps can be taken back one after the other, and what is kept on a workout does not grow', t => {
+  const f = setup(t), days = [TUE, WED, THU, FRI, SAT, SUN], before = [];
+  for (const [from, to] of [[TUE, THU], [TUE, FRI], [TUE, SAT], [FRI, TUE], [TUE, WED]]) {
+    before.push([story(f, days), to, from]);
+    f.swap(client, from, to);
+    f.sound();
+  }
+  for (const [was, from, to] of before.reverse()) {
+    f.swap(client, from, to);
+    assert.equal(story(f, days), was);
+  }
+  assert.equal(f.store.db.prepare('SELECT max(length(swap_json)) FROM workout_occurrences').pluck().get(), null);
+  for (let i = 0; i < 60; i += 1) f.swap(client, TUE, [THU, FRI][i % 2]);
+  assert.ok(f.store.db.prepare('SELECT max(length(swap_json)) FROM workout_occurrences').pluck().get() < 500);
+  f.swap(client, TUE, SAT);
+  for (let i = 0; i < 60; i += 1) f.swap(client, [SAT, WED][i % 2], TUE) && f.swap(client, TUE, [WED, SAT][i % 2]);
+  assert.ok(f.store.db.prepare('SELECT max(length(swap_json)) FROM workout_occurrences').pluck().get() < 500);
+  assert.ok(f.rows().every(row => row.scheduledDate === row.originalDate || row.swap?.by === 'client'), 'and it is known who moved it');
+});
+
+test('a swap that brings one of the two home is taken back with the other', t => {
+  const f = setup(t);
+  f.swap(client, TUE, THU); f.swap(client, TUE, FRI);
+  const two = story(f);
+  f.swap(client, TUE, THU);                                     // Legs is on its own date again
+  assert.equal(story(f), 'Legs, -, Shoulders client Legs 29, Chest client Shoulders 29');
+  f.swap(client, TUE, THU);
+  // Legs came to Thursday from Tuesday once more, this time while Shoulders was there.
+  assert.equal(story(f), two.replace('Legs client Chest', 'Legs client Shoulders'));
+  f.swap(client, TUE, FRI); f.swap(client, TUE, THU);
+  assert.equal(story(f), 'Legs, -, Chest, Shoulders');
+});
+
+test('a date the trainer chose is theirs again once the swap after it is taken back', t => {
+  const f = setup(t);
+  f.occurrences.move(trainer, f.at(FRI).id, f.at(FRI).version, WED);
+  f.swap(client, TUE, WED); f.swap(client, TUE, WED);
+  assert.equal(story(f), 'Legs, Shoulders moved, Chest, -');
+});
+
+test('moved by date to where it came from, a workout is no longer moved', t => {
+  const f = setup(t);
+  f.occurrences.move(trainer, f.at(TUE).id, f.at(TUE).version, SAT);
+  const saved = f.occurrences.move(trainer, f.at(SAT).id, f.at(SAT).version, TUE);
+  assert.deepEqual([saved.scheduledDate, saved.overrideDate, saved.swap], [TUE, null, null]);
+});
+
+test('a plan is not refused for what a client swapped and took back', t => {
+  const f = setup(t, { 4: 'Chest', 5: 'Shoulders' });
+  f.swap(client, FRI, TUE); f.swap(client, TUE, THU); f.swap(client, TUE, THU);
+  assert.equal(story(f), 'Shoulders client alone 01, -, Chest, -');
+  f.publish({ 2: 'Legs', 4: 'Chest', 5: 'Shoulders' });
+  assert.equal(story(f), 'Shoulders client alone 01, -, Chest, -');
+  f.sound();
+});
+
+test('a plan is not refused because a workout that went with an earlier plan has no way back', t => {
+  const f = setup(t);
+  f.occurrences.move(trainer, f.at(FRI).id, f.at(FRI).version, addDays(SAT, 7));
+  f.publish({ 3: 'Push' });                                     // without Fridays
+  f.go(FRI);
+  f.swap(client, addDays(WED, 7), FRI); f.train(FRI);
+  f.publish({ 5: 'Shoulders', 6: 'Arms' });
+  assert.equal(f.week(SAT, 8), 'Sat Arms, Fri Shoulders, Sat Arms');
+  f.sound();
 });
 
 test('a free date: the workout moves, also to where the workout of the weekly plan has gone from', t => {
@@ -245,6 +336,62 @@ test('another weekly plan after a swap fills its own days, and every day once', 
     assert.equal(f.week(WED, 6), 'Thu Legs, Fri Shoulders, Mon Back', `${day} ${done}`);
     f.sound();
   }
+});
+
+test('nothing of the old plan is left on a coming day after a new one was sent', t => {
+  const left = (f, from) => f.rows().filter(row => row.state === 'scheduled' && row.scheduledDate >= from && !row.oneTime && row.prescription.planName !== 'New plan').map(row => `${row.scheduledDate} ${row.prescription.dayName}`);
+  const send = (f, week) => { f.publish(week, { name: 'New plan', prefix: 'new-', weight: 60 }); assert.deepEqual(left(f, WED), []); f.sound(); };
+  // Legs went from Tuesday to Saturday, and Tuesday is past.
+  for (const [week, expected] of [
+    [{ 3: 'Push', 6: 'Arms' }, 'Wed Push, Sat Arms, Wed Push'],                      // the new plan trains on Saturdays
+    [{ 2: 'Pull', 4: 'Push' }, 'Thu Push, Sat Pull, Tue Pull'],                      // it does not, and has something for Tuesdays
+    [{ 1: 'Push', 5: 'Pull' }, 'Fri Pull, Mon Push'],                                // neither
+  ]) {
+    const f = setup(t);
+    f.swap(client, TUE, SAT);
+    f.go(WED);
+    send(f, week);
+    assert.equal(f.week(WED, 8), expected);
+    f.swap(trainer, f.at(SAT) ? SAT : FRI, SUN);                 // and what was there does not come a second time
+    f.sound();
+    assert.equal(f.at(f.at(SAT) ? SAT : FRI), null);
+  }
+  const f = setup(t);
+  f.swap(client, TUE, THU); f.train(TUE);
+  f.go(WED);
+  f.swap(client, THU, WED);
+  send(f, { 1: 'Push', 5: 'Pull' });
+  assert.equal(f.week(), 'Tue Chest, Fri Pull, Mon Push');
+});
+
+test('a day off of the old plan does not bring the old workout back', t => {
+  const f = setup(t);
+  f.swap(client, TUE, SAT);
+  f.occurrences.cancel(trainer, f.at(SAT).id, f.at(SAT).version);
+  f.go(WED);
+  f.publish(WEEK, { weight: 45 });
+  assert.deepEqual(f.rows().filter(row => row.scheduledDate === SAT).map(row => [row.cancellationReason, row.prescription.exercises[0].sets[0].weight]), [['explicit', 45]], 'it is still a day off');
+  f.publish({ 3: 'Push' }, { name: 'New plan', prefix: 'new-' });
+  assert.ok(!f.rows().some(row => row.scheduledDate >= WED && row.cancellationReason === 'explicit'));
+  f.sound();
+});
+
+test('exercises chosen for one date stay with a swapped workout that gets new contents', t => {
+  const f = setup(t);
+  f.occurrences.customize(trainer, f.at(TUE).id, f.at(TUE).version, { dayName: 'Easy legs', unit: 'kg', exercises: [{ ...exercise(20), notes: 'Mind the knee' }] });
+  f.swap(client, TUE, SAT);
+  f.go(WED);
+  f.publish({ 2: 'Pull' }, { name: 'New plan', prefix: 'new-' });
+  assert.deepEqual([f.at(SAT).prescription.dayName, f.at(SAT).prescription.planName, f.at(SAT).customized], ['Easy legs', 'New plan', true]);
+  f.sound();
+});
+
+test('a workout the trainer moved with a plain date stays as it is when a plan is sent after its first date', t => {
+  const f = setup(t), legs = f.at(TUE);
+  f.occurrences.move(trainer, legs.id, legs.version, SAT);
+  f.go(WED);
+  f.publish({ 3: 'Push' }, { name: 'New plan', prefix: 'new-' });
+  assert.deepEqual([f.at(SAT).id, f.at(SAT).prescription.dayName], [legs.id, 'Legs']);
 });
 
 test('another weekly plan with neither of the two days takes away what is still to come, and only that', t => {
