@@ -48,7 +48,8 @@ const COUNTED = Object.fromEntries([
   ['payar-thoran', 'serving', 60, 1, 2, 1], ['cheera-thoran', 'serving', 60, 1, 2, 1], ['moru-curry', 'ladle', 60, 1, 2, 1], ['nadan-chicken-curry', 'katori', 150, 1, 2, .5],
   ['rajma-curry', 'katori', 150, 1, 2, .5], ['chapati', 'medium', 40, 1, 4, 1], ['dal-tadka', 'katori', 150, 1, 2, .5], ['cucumber-raita', 'katori', 150, .5, 1, .5],
   ['rice-kanji', 'bowl', 300, 1, 2, .5], ['palak-paneer', 'katori', 150, 1, 2, .5], ['chicken-breast-cooked', 'piece', 86, 1, 2, .5], ['broccoli-cooked', 'katori', 98, 1, 2, 1],
-  ['cucumber-raw', 'katori', 65, 1, 2, 1], ['ayala-fry', 'small fish', 60, 1, 2, 1], ['tofu-firm', 'serving', 100, 1, 2, .5]
+  ['cucumber-raw', 'katori', 65, 1, 2, 1], ['ayala-fry', 'small fish', 60, 1, 2, 1], ['tofu-firm', 'serving', 100, 1, 2, .5],
+  ['soya-chunks-dry', 'handful', 25, 1, 2, .5], ['paneer', 'serving', 50, 1, 2, .5]
 ].map(([foodId, unit, each, least, most, step]) => [foodId, { foodId, unit, each, least, most, step }]))
 
 const SNACKS = [
@@ -80,6 +81,17 @@ const SETS = {
     ['chapati', 'tofu-firm', 'cherupayar-curry'], ['chapati', 'kadala-curry', 'broccoli-cooked']
   ],
   bed: [['milk-low-fat'], ['greek-yoghurt-plain'], ['curd-whole-milk'], ['almonds'], ['guava']]
+}
+// More protein without meat and fish, for "Veg" and "Veg + egg" only.
+const MEATLESS = {
+  breakfast: [['plain-dosa', 'kerala-sambar', 'egg-boiled'], ['plain-dosa', 'kerala-sambar', 'paneer'], ['puttu', 'kadala-curry', 'milk-low-fat']],
+  lunch: [
+    ['matta-rice-cooked', 'cherupayar-curry', 'soya-chunks-dry'], ['matta-rice-cooked', 'kerala-sambar', 'soya-chunks-dry', 'curd-whole-milk'],
+    ['matta-rice-cooked', 'kadala-curry', 'soya-chunks-dry']
+  ],
+  dinner: [
+    ['chapati', 'dal-tadka', 'paneer'], ['chapati', 'paneer', 'broccoli-cooked'], ['chapati', 'dal-tadka', 'tofu-firm'], ['rice-kanji', 'cherupayar-curry', 'tofu-firm']
+  ]
 }
 // Sets with one of these come first, before all at breakfast.
 const KERALA = ['idli', 'puttu', 'wheat-puttu', 'appam', 'plain-dosa', 'matta-rice-cooked', 'rice-kanji']
@@ -211,7 +223,8 @@ const SHORT_NAMES = {
   'nadan-chicken-curry': 'chicken curry', 'chicken-breast-cooked': 'chicken breast', 'whey-protein-powder': 'whey protein', 'greek-yoghurt-plain': 'Greek yoghurt',
   'curd-whole-milk': 'curd', 'milk-low-fat': 'low-fat milk', 'oats-dry': 'oats', 'salted-buttermilk': 'sambharam', 'chickpeas-cooked': 'boiled chickpeas',
   'ayala-fry': 'fried ayala', 'tofu-firm': 'tofu', 'payar-thoran': 'beans thoran', 'plain-dosa': 'dosa', 'cucumber-raw': 'cucumber', 'broccoli-cooked': 'broccoli',
-  'bitter-gourd-cooked': 'bitter gourd', chapati: 'chapati', 'cheera-thoran': 'cheera thoran', 'kerala-egg-curry': 'egg curry', appam: 'appam', papaya: 'papaya'
+  'bitter-gourd-cooked': 'bitter gourd', chapati: 'chapati', 'cheera-thoran': 'cheera thoran', 'kerala-egg-curry': 'egg curry', appam: 'appam', papaya: 'papaya',
+  'soya-chunks-dry': 'dry soya chunks'
 }
 // 'fish curry'
 export const shortName = (foods, foodId) => SHORT_NAMES[foodId] || (foods[foodId]?.name || foodId).replace(/ \(.*/, '').toLowerCase().replace('kerala', 'Kerala')
@@ -220,7 +233,7 @@ export const capital = text => text[0].toUpperCase() + text.slice(1)
 export const half = count => count % 1 ? `${Math.floor(count) || ''}½` : `${count}`
 // 'katori', 'servings'
 export const unitName = ({ unit, count }) => count <= 1 ? unit : unit === 'glass' ? 'glasses'
-  : /^(serving|piece|ladle|spoon|small handful|handful|scoop|cup|egg|egg white)$/.test(unit) ? `${unit}s` : unit
+  : /^(serving|piece|ladle|spoon|small handful|handful|scoop|cup|bowl|egg|egg white)$/.test(unit) ? `${unit}s` : unit
 // '3 idli, 1 katori sambar, 2 boiled eggs'
 export const lineOf = (foods, items) => items.map(item => {
   const name = shortName(foods, item.foodId)
@@ -279,7 +292,8 @@ function suggestions(foods, answers, state, slot, used) {
   if (!targets.calories || !targets.protein) return []
   const share = shareOf(state)[slot] || .1
   const want = { calories: targets.calories * share, protein: targets.protein * share, fat: (targets.fat || 50) * share }
-  return SETS[slot].filter(foodIds => foodIds.every(id => allowedFood(foods, state, id))).map(foodIds => {
+  const sets = state.diet === 'all' ? SETS[slot] : [...SETS[slot], ...(MEATLESS[slot] || [])]
+  return sets.filter(foodIds => foodIds.every(id => allowedFood(foods, state, id))).map(foodIds => {
     const { items, score } = bestServings(foods, foodIds, want)
     const often = foodIds.filter(id => state.useOften.includes(id)).length
     const again = foodIds.filter(id => used.includes(id) && !DAILY.includes(id)).length

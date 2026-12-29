@@ -52,6 +52,29 @@ describe('the numbers of the approved mock-up', () => {
   })
 })
 
+describe('days without meat and fish', () => {
+  const daysOf = (diet, meals) => ['lose', 'keep', 'gain'].flatMap(goal => [['f', 55], ['f', 68], ['m', 85]].map(([sex, weightKg]) => {
+    const answers = { ...person(sex, weightKg, 162, 29, 1), goal, diet, meals }
+    const plan = planOf(foods, answers, newDiet(answers))
+    return { items: plan.flatMap(meal => meal.items), check: checkDay(targetsOf(answers, newDiet(answers)), totalOf(plan)) }
+  }))
+  it('have enough protein in at least 8 of 9 usual cases', () => {
+    for (const diet of ['veg', 'egg']) {
+      for (const meals of [THREE, FOUR, SEVEN]) expect(daysOf(diet, meals).filter(day => day.check.proteinShort).length).toBeLessThanOrEqual(1)
+    }
+  })
+  it('never hold more than 50 g of dry soya', () => {
+    const soya = ['veg', 'egg'].flatMap(diet => daysOf(diet, SEVEN)).map(day => day.items.filter(item => item.foodId === 'soya-chunks-dry').reduce((sum, item) => sum + item.grams, 0))
+    expect(Math.max(...soya)).toBe(50)
+  })
+  it('start with Kerala meals', () => {
+    expect(day(asha({ diet: 'veg' }))).toEqual([
+      '4 idli, ½ katori sambar, 2 katori curd', '1 katori matta rice, 1 katori cherupayar curry, 2 handfuls dry soya chunks',
+      '1 katori Greek yoghurt, 1 katori papaya', '1 medium chapati, 1½ katori dal tadka, 1 serving tofu'
+    ])
+  })
+})
+
 describe('starting a diet', () => {
   it('takes over the answers', () => {
     expect(newDiet(asha())).toEqual({ goal: 'lose', set: {}, diet: 'all', leaveOut: [], groups: [], useOften: [], allergies: ['peanut'], meals: FOUR, picks: {} })
