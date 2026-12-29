@@ -1,0 +1,303 @@
+// The trainer makes a diet in five short pages. What fits is worked out in lib/coaching/diet-maker.js; this only draws it.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import CoachingShell from '../../components/coaching/CoachingShell.jsx'
+import { misfitText } from '../../components/coaching/DietMisfit.jsx'
+import FoodSheet from '../../components/coaching/FoodSheet.jsx'
+import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
+import { ACTIVITIES, ALLERGIES, blankAnswers, careOf, DIETS, listed, missingForDiet } from '../../lib/coaching/details.js'
+import {
+  addFood, allowedFood, canChangeTarget, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, limitsOf, lineOf, noLongerFits, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
+  recommend, resetTarget, shareOf, shortName, targetsOf, targetsReady, titleOf, toContent, toggleGroup, toggleLeaveOut, toggleMeal, toggleUseOften, totalOf, typeTarget, unitName
+} from '../../lib/coaching/diet-maker.js'
+import { dietDraft, dropDietDraft, keepDietDraft, startDiet, withWeighIn } from '../../lib/coaching/diet-draft.js'
+import { loadFoods } from '../../lib/coaching/foods.js'
+import { saveProblem } from '../../lib/coaching/check-in-form.js'
+import { loadProblem } from '../../lib/coaching/words.js'
+import { useLeaveGuard } from '../../lib/leave-guard.js'
+import { useCoachingStore } from '../../store/useCoachingStore.js'
+import { useUI } from '../../store/useUI.js'
+import { Button, ConflictBanner } from '../../components/ui.jsx'
+import Icon from '../../components/Icon.jsx'
+import { confirmSheet } from '../../sheets.jsx'
+import '../../components/coaching/diet-maker.css'
+
+const fmt = n => Math.round(n).toLocaleString('en-US')
+const r10 = n => Math.round(n / 10) * 10
+const and = list => list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : list[0] || ''
+const PAGES = ['Client', 'Targets', 'Foods', 'Meals', 'Day']
+
+const Say = ({ tone = '', children }) => <div className={`dm-say ${tone}`}>{tone && <Icon name="warning" />}<span>{children}</span></div>
+const Choices = ({ label, options, value, onChange }) => <div className="dm-seg" role="group" aria-label={label}>
+  {options.map(option => <button key={option.id} aria-pressed={option.id === value} onClick={() => onChange(option.id)}>{option.label}</button>)}
+</div>
+
+export default function DietMaker({ workspace, load, onType }) {
+  const relationshipId = workspace.relationship.id, version = workspace.diet?.version || 0
+  const nav = useNavigate(), [params, setParams] = useSearchParams()
+  const userId = useCoachingStore(store => store.userId), save = useCoachingStore(store => store.save)
+  const name = workspace.client?.name?.split(' ')[0] || 'your client'
+  const [data, setData] = useState(null), [state, setState] = useState(null)
+  const [loadError, setLoadError] = useState(''), [problem, setProblem] = useState('')
+  const [draftOf, setDraftOf] = useState(null)      // the version of the diet this draft started from; null: nothing changed yet
+  const [kept, setKept] = useState(true), [sending, setSending] = useState(false), [sent, setSent] = useState(false)
+  const title = useRef(null)
+
+  const readDetails = useCallback(async () => {
+    const [details, foods, progress] = await Promise.all([
+      coachingApi(`/client-details?relationshipId=${encodeURIComponent(relationshipId)}`), loadFoods(),
+      coachingApi(`/progress?relationshipId=${encodeURIComponent(relationshipId)}&weeks=24`)
+    ])
+    const { answers, updatedAt } = details.details || {}
+    return { ...details, foods, answers: withWeighIn(answers || blankAnswers(), updatedAt, progress?.weight) }
+  }, [relationshipId])
+  const open = useCallback((found, diet) => {
+    const draft = dietDraft(userId, relationshipId)
+    setData(found); setDraftOf(draft ? draft.version : null)
+    setState(startDiet(draft, found.answers, found.details?.updatedAt, diet))
+  }, [userId, relationshipId])
+  const start = useCallback(() => {
+    setLoadError('')
+    return readDetails().then(found => open(found, workspace.diet)).catch(error => setLoadError(loadProblem(error)))
+  }, [readDetails, open])
+  useEffect(() => { start() }, [start])
+
+  // Only when the browser cannot keep the draft is there something to lose.
+  useLeaveGuard(!kept && !sent, { message: `This diet has not been sent to ${name}. Your changes will be lost.` })
+
+  const slot = params.get('meal')
+  const careful = data && listed(careOf(data.answers)), targets = state && targetsOf(data.answers, state)
+  const ready = state && targetsReady(data.answers, state)
+  // An address can name any page, but not one before it can be worked out.
+  const wanted = Math.min(5, Math.max(1, Number(params.get('page')) || 1))
+  const page = !state ? 1 : wanted > 1 && !careful && !ready ? 1 : wanted > 2 && !ready ? 2 : wanted > 4 && !state.meals.length ? 4 : wanted
+  const meal = page === 5 && state?.meals.includes(slot) ? DIET_MEALS.find(item => item.id === slot) : null
+  const moved = useRef(false)
+  useEffect(() => {
+    if (!state) return
+    if (moved.current) { window.scrollTo(0, 0); title.current?.focus({ preventScroll: true }) }
+    moved.current = true
+  }, [page, meal?.id, sent, !state])
+
+  const go = (page, meal) => nav({ search: `?page=${page}${meal ? `&meal=${meal}` : ''}` }, { state: { inside: true } })
+  const back = () => {
+    if (sent || (page === 1 && !meal)) nav(`/studio/clients/${relationshipId}`)
+    else if (window.history.state?.usr?.inside) nav(-1)
+    else setParams({ page: meal ? 5 : page - 1 }, { replace: true })
+  }
+  const store = state => setKept(keepDietDraft(userId, relationshipId, { version: draftOf ?? version, answers: data.answers, state }))
+  const change = next => {
+    setState(next); setProblem(''); store(next)
+    if (draftOf === null) setDraftOf(version)
+  }
+  const { toast } = useUI.getState()
+  const ask = () => coachingMutation('/client-details/ask', { relationshipId })
+    .then(({ askedAt }) => { setData(data => ({ ...data, askedAt })); toast(`${name} gets a message to fill in the details.`) }).catch(error => toast(loadProblem(error)))
+  // The draft is what brings the trainer back to these pages.
+  const editDetails = step => { store(state); nav(`/studio/clients/${relationshipId}/details?edit=${step}&back=diet`) }
+
+  const send = async () => {
+    setSending(true); setProblem('')
+    try {
+      // What the client must not eat may have changed while the diet was made.
+      const now = await readDetails()
+      if (now.details?.version !== data.details?.version) {
+        setData(now); setState(startDiet({ state, careful: !!careful }, now.answers))
+        setProblem(`${name}’s details have changed. Check the day again before you send it.`)
+        return
+      }
+      const content = toContent(data.foods, data.answers, state, `Diet for ${name}`)
+      await save(() => coachingMutation('/plans/publish', { relationshipId, kind: 'diet', expectedVersion: version, content }))
+      dropDietDraft(userId, relationshipId)
+      setKept(true); setDraftOf(null); setSent(true)
+      await load()
+    } catch (error) {
+      setProblem(saveProblem(error))
+      if (error.status === 409) await load()
+    } finally { setSending(false) }
+  }
+  const confirmSend = () => confirmSheet({
+    title: `Send this diet to ${name}?`, message: `${name} sees it straight away.${workspace.diet ? ' It replaces the diet they have now.' : ''}`,
+    confirmText: `Send to ${name}`, cancelText: 'Not yet', onConfirm: send
+  })
+
+  if (!state) return <CoachingShell mode="trainer" title={`Diet for ${name}`} eyebrow={workspace.client?.name} action={<Button icon="chevronLeft" onClick={back}>Back</Button>}>
+    <section className="coaching-panel">{loadError
+      ? <div className="coaching-error" role="alert"><p>{loadError}</p><div className="coaching-actions"><Button onClick={start}>Try again</Button><Button onClick={onType}>Type a diet yourself</Button></div></div>
+      : <p role="status">Loading {name}’s details…</p>}</section>
+  </CoachingShell>
+
+  const plan = page === 5 ? planOf(data.foods, data.answers, state) : []
+  const empty = plan.filter(entry => !entry.items.length)
+  const next = ['Next: targets', 'Next: foods', 'Next: meals', 'See the day', `Send to ${name}`][page - 1]
+  const stop = page === 1 ? !careful && !ready : page === 2 ? !ready : page === 4 ? !state.meals.length : page === 5 ? sending || empty.length === plan.length : false
+  const shared = { data, state, change, name, targets, careful, title }
+  const eyebrow = sent ? 'Sent' : meal ? 'Change a meal' : `${page} of 5${draftOf !== null && kept ? ', saved as a draft' : ''}`
+
+  return <CoachingShell mode="trainer" title={`Diet for ${name}`} eyebrow={eyebrow} action={<Button icon="chevronLeft" onClick={back}>Back</Button>}>
+    <div className="dm">
+      <div className="dm-progress" aria-hidden="true">{PAGES.map((label, i) => <i key={label} className={i < page ? 'on' : ''} />)}</div>
+      {draftOf !== null && draftOf !== version && !sent && <ConflictBanner className="coaching-draft-notice" message={`A newer diet was sent to ${name} while you were editing. Sending yours replaces it.`} reloadLabel="Use the newer one"
+        onReload={() => { dropDietDraft(userId, relationshipId); if (fromContent(workspace.diet?.content)) open(data, workspace.diet); else onType() }} />}
+      {sent ? <Sent name={name} title={title} />
+        : meal ? <MealPage {...shared} meal={meal} plan={plan} />
+          : page === 1 ? <ClientPage {...shared} ask={ask} editDetails={editDetails} onType={onType} misfits={noLongerFits(data.foods, data.answers, workspace.diet?.content)} />
+            : page === 2 ? <TargetsPage {...shared} />
+              : page === 3 ? <FoodsPage {...shared} />
+                : page === 4 ? <MealsPage {...shared} />
+                  : <DayPage {...shared} plan={plan} empty={empty} openMeal={id => go(5, id)} />}
+      {problem && !sent && <p className="coaching-error" role="alert">{problem}</p>}
+      <div className="dm-foot">{sent || meal ? <Button variant="primary" onClick={back}>Done</Button>
+        : <Button variant="primary" disabled={stop} onClick={() => page === 5 ? confirmSend() : go(page + 1)}>{sending ? 'Sending…' : next}</Button>}</div>
+    </div>
+  </CoachingShell>
+}
+
+const Title = ({ title, children }) => <h2 ref={title} tabIndex={-1}>{children}</h2>
+
+function Sent({ name, title }) {
+  return <><div className="dm-big"><Icon name="check" /><Title title={title}>Sent to {name}</Title><p>{name} sees the new diet now and gets a message on their phone.</p></div>
+    <p className="dm-sub">You can change it any time from {name}’s page.</p></>
+}
+
+function ClientPage({ data, state, change, name, careful, title, ask, editDetails, onType, misfits }) {
+  const { answers, details, askedAt } = data, missing = missingForDiet(answers), activity = ACTIVITIES[answers.activity]
+  const tile = (step, label, value, wide) => <button className={wide ? 'wide' : ''} onClick={() => editDetails(step)}><small>{label}</small>{value ? <b>{value}</b> : <b className="add">Add</b>}</button>
+  const asked = askedAt && Date.now() - new Date(askedAt) < 864e5
+  return <>
+    <Title title={title}>Who is it for?</Title>
+    {misfits.length > 0 && <Say tone="warn">{misfitText(name, misfits)}</Say>}
+    {careful ? <Say tone="stop"><b>{name}’s details say: {careful}.</b> The app won’t suggest numbers for them.</Say>
+      : missing.length ? <><Say>{details ? `Still missing: ${and(missing)}. Ask ${name}, or add it yourself.` : `${name} hasn’t filled in their details yet. Ask them, or add them yourself.`}</Say>
+        <Button disabled={!!asked} onClick={ask}>{asked ? `You asked ${name}` : `Ask ${name} to fill them in`}</Button></>
+        : <p className="dm-sub">{details.filledBy === 'trainer' ? 'You filled this in.' : `${name} filled this in.`} Tap a box to correct it.</p>}
+    <div className="dm-tiles">
+      {tile('about', 'Age', answers.birthYear && `${new Date().getFullYear() - answers.birthYear} years`)}
+      {tile('about', 'Sex', answers.sex && (answers.sex === 'f' ? 'Female' : 'Male'))}
+      {tile('body', 'Height', answers.heightCm && `${answers.heightCm} cm`)}
+      {tile('body', 'Weight', answers.weightKg && `${answers.weightKg} kg`)}
+      {tile('act', 'Daily activity', activity && (activity.theirLabel || activity.label), true)}
+    </div>
+    <div className="dm-label">Goal</div>
+    <Choices label="Goal" options={DIET_GOALS} value={state.goal} onChange={goal => change({ ...state, goal, set: careful ? state.set : {} })} />
+    <button className="dm-link" onClick={onType}>Type a diet yourself</button>
+  </>
+}
+
+const ROWS = [['protein', 'Protein'], ['fat', 'Fat'], ['fibre', 'Fibre']]
+function TargetsPage({ data, state, change, name, targets, careful, title }) {
+  const { answers } = data
+  if (careful) return <>
+    <Title title={title}>Daily targets</Title>
+    <Say tone="stop">A doctor or dietitian should set these numbers, because {name}’s details say: {careful}.</Say>
+    <p className="dm-sub">Type the numbers {name} got from them.</p>
+    <div className="dm-list">{[['calories', 'Calories (kcal)'], ['protein', 'Protein (g)'], ['fat', 'Fat (g)'], ['fibre', 'Fibre (g), if given']].map(([key, label]) =>
+      <label className="dm-type" key={key}><span>{label}</span><input inputMode="numeric" autoComplete="off" value={state.set[key] ?? ''} onChange={event => change(typeTarget(state, key, event.target.value))} /></label>)}</div>
+    {targets.calories > 0 && targets.protein > 0 && targets.fat > 0 && (targets.carbs > 0 ? <p className="dm-sub" role="status">That leaves {targets.carbs} g of carbs.</p>
+      : <Say tone="warn">Protein and fat alone are more than these calories. Check the numbers.</Say>)}
+  </>
+  const suggested = recommend(answers, state), limits = limitsOf(answers, state)
+  const note = (key, unit) => <span className="dm-note">{state.set[key] != null && state.set[key] !== suggested[key]
+    ? <>Suggested {fmt(suggested[key])} {unit} <button aria-label={`Reset ${key}`} onClick={() => change(resetTarget(state, key))}>Reset</button></> : 'Suggested'}</span>
+  const step = (key, by) => <button aria-label={`${by < 0 ? 'Less' : 'More'} ${key}`} onClick={() => change(changeTarget(answers, state, key, by))}
+    disabled={!canChangeTarget(answers, state, key, by)}><Icon name={by < 0 ? 'minus' : 'plus'} /></button>
+  return <>
+    <Title title={title}>Daily targets</Title>
+    {!answers.health && <Say tone="warn">Health is open. Ask {name} before you set targets.</Say>}
+    <div className="dm-big"><div className="dm-calories">{step('calories', -50)}<output><b>{fmt(targets.calories)}</b> kcal</output>{step('calories', 50)}</div>{note('calories', 'kcal')}</div>
+    {targets.calories <= limits.calories[0] && <Say tone="warn">This is the lowest. {name}’s body needs about {fmt(r10(suggested.rest))} kcal even at rest.</Say>}
+    <div className="dm-list">
+      {ROWS.map(([key, label]) => <div className="dm-row" key={key}><div><b>{label}</b>{note(key, 'g')}</div><div className="dm-step">{step(key, -5)}<output>{targets[key]} g</output>{step(key, 5)}</div></div>)}
+      <div className="dm-row"><div><b>Carbs</b><span className="dm-note">Fills what is left</span></div><output className="dm-fixed">{targets.carbs} g</output></div>
+    </div>
+    <button className="dm-link" onClick={() => useUI.getState().openSheet(close => <Explain {...{ suggested, state, close }} />)}>How is this worked out?</button>
+  </>
+}
+
+function Explain({ suggested, state, close }) {
+  const goal = DIET_GOALS.find(item => item.id === state.goal), change = Math.round((goal.share - 1) * 100)
+  const rows = [
+    ['Their body at rest', `${fmt(r10(suggested.rest))} kcal`], ['With their daily activity', `${fmt(r10(suggested.use))} kcal`],
+    [`Goal: ${goal.label.toLowerCase()}`, change ? `${Math.abs(change)} % ${change < 0 ? 'less' : 'more'}` : 'no change'], ['Suggested calories', `${fmt(suggested.calories)} kcal`],
+    [`Protein, ${goal.proteinPerKg} g for each kg they weigh`, `${suggested.protein} g`], ['Fat, about 28 % of the calories', `${suggested.fat} g`], ['Fibre, 15 g for every 1,000 kcal', `${suggested.fibre} g`]
+  ]
+  return <div className="dm"><h3>How it is worked out</h3>
+    <dl className="dm-calc">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <p className="dm-sub">It is an estimate from their age, height, weight and sex. Their weight over the next weeks shows whether it fits.</p>
+    <Button variant="secondary" onClick={close}>Close</Button></div>
+}
+
+function FoodsPage({ data, state, change, name, title }) {
+  const { foods, answers } = data, food = id => capital(shortName(foods, id))
+  const often = [...new Set([...OFTEN_FOODS, ...state.useOften])].filter(id => allowedFood(foods, state, id))
+  const chip = (id, on, tone, label, onClick, more) => <button key={id} className={`dm-chip ${on ? tone : ''}`} aria-pressed={on} onClick={onClick} {...more}>{on && <Icon name={tone === 'no' ? 'xmark' : 'check'} />}{label}</button>
+  return <>
+    <Title title={title}>Which foods?</Title>
+    <Choices label="Kind of food" options={DIETS} value={state.diet} onChange={diet => change({ ...state, diet })} />
+    {answers.otherAllergy && <Say tone="warn">{name} also wrote this allergy: <b>{answers.otherAllergy}</b>. The app cannot check it, so look at each meal yourself.</Say>}
+    {!answers.allergies && <Say tone="warn">Allergies are open. Ask {name} before you choose foods.</Say>}
+    <div className="dm-label">Leave out</div>
+    <div className="dm-chips">
+      {state.allergies.map(id => <span className="dm-chip no" key={id}><Icon name="lock" />{ALLERGIES.find(item => item.id === id)?.label} allergy</span>)}
+      {state.leaveOut.map(id => chip(id, true, 'no', food(id), () => change(toggleLeaveOut(state, id)), { 'aria-label': `${food(id)}, left out` }))}
+      {FOOD_GROUPS.map(({ id, label }) => chip(id, state.groups.includes(id), 'no', label, () => change(toggleGroup(state, id))))}
+    </div>
+    <div className="dm-label">Use often</div>
+    <div className="dm-chips">{often.map(id => chip(id, state.useOften.includes(id), 'yes', food(id), () => change(toggleUseOften(state, id))))}</div>
+    <button className="dm-search" onClick={() => useUI.getState().openSheet(close => <FoodSheet {...{ foods, close }} state={state} onChange={change} />)}><Icon name="magnifier" />Find another food</button>
+  </>
+}
+
+function MealsPage({ state, change, targets, title }) {
+  const share = shareOf(state), count = state.meals.length
+  return <>
+    <Title title={title}>Which meals?</Title>
+    <p className="dm-sub" role="status">{count ? `${count} ${count === 1 ? 'meal' : 'meals'} a day, about ${fmt(targets.calories)} kcal together.` : 'Switch on at least one meal.'}</p>
+    <div className="dm-list">{DIET_MEALS.map(({ id, name, time }) => {
+      const on = state.meals.includes(id)
+      return <button key={id} className="dm-meal" role="switch" aria-checked={on} onClick={() => change(toggleMeal(state, id))}>
+        <span className="n"><b>{name}</b><span className="dm-sub">{time}</span></span>{on && <span className="k">{fmt(r10(targets.calories * share[id]))} kcal</span>}<span className={`sw${on ? ' on' : ''}`} aria-hidden="true"><span className="knob" /></span>
+      </button>
+    })}</div>
+  </>
+}
+
+const NUTRIENTS = [['calories', 'Calories', ''], ['protein', 'Protein', ' g'], ['carbs', 'Carbs', ' g'], ['fat', 'Fat', ' g'], ['fibre', 'Fibre', ' g']]
+function DayPage({ data, state, name, targets, title, plan, empty, openMeal }) {
+  const { foods, answers } = data
+  const day = totalOf(plan), { low, caloriesOver, proteinShort } = checkDay(targets, day)
+  return <>
+    <Title title={title}>{name}’s day</Title>
+    <div className="dm-sum">{NUTRIENTS.filter(([key]) => targets[key] > 0).map(([key, label, unit]) =>
+      <div key={key}><span>{label}</span><span className="dm-track" aria-hidden="true"><i className={low[key] ? 'off' : ''} style={{ width: `${Math.min(100, day[key] / targets[key] * 100)}%` }} /></span><span><b>{fmt(day[key])}</b> of {fmt(targets[key])}{unit}</span></div>)}</div>
+    {answers.otherAllergy && <Say tone="warn">{name} also wrote this allergy: <b>{answers.otherAllergy}</b>. The app cannot check it, so look at each meal yourself.</Say>}
+    {empty.length > 0 && <Say tone="warn"><b>{listed(empty.map(entry => entry.name))}: no food.</b> A meal without food is not sent. Tap it to add some.</Say>}
+    {caloriesOver > 0 && <Say tone="warn"><b>{fmt(caloriesOver)} kcal over.</b> Tap a meal and make a serving smaller.</Say>}
+    {proteinShort > 0 && <Say tone="warn"><b>{proteinShort} g of protein short.</b> Tap a meal and add {proteinHint(foods, state)}.</Say>}
+    <div className="dm-list">{plan.map(entry => <button className="dm-meal" key={entry.slot} onClick={() => openMeal(entry.slot)}>
+      <span className="n"><b>{entry.name}</b><span className="dm-sub">{entry.items.length ? lineOf(foods, entry.items) : 'Nothing fits. Tap to add food'}</span></span><span className="k">{fmt(r10(entry.nutrition.calories))} kcal</span><Icon name="chevronRight" />
+    </button>)}</div>
+    <p className="dm-sub">Calories are estimates. Home cooking differs.</p>
+  </>
+}
+
+function MealPage({ data, state, change, targets, title, meal, plan }) {
+  const { foods, answers } = data, now = plan.find(entry => entry.slot === meal.id), share = shareOf(state)[meal.id]
+  const others = offersFor(foods, answers, state, meal.id)
+  const head = ({ items, nutrition }) => <><span className="dm-dot" aria-hidden="true" /><span className="n"><b>{titleOf(foods, items)}</b><span className="dm-sub">{fmt(r10(nutrition.calories))} kcal, {Math.round(nutrition.protein)} g protein</span></span></>
+  const add = () => useUI.getState().openSheet(close => <FoodSheet {...{ foods, state, close }} onPick={id => change(addFood(foods, answers, state, meal.id, id))} />)
+  return <>
+    <Title title={title}>{meal.name}</Title>
+    <p className="dm-sub">Aim for about {fmt(r10(targets.calories * share))} kcal and {Math.round(targets.protein * share)} g of protein.</p>
+    {now.items.length ? <div className="dm-offer on"><div className="dm-offer-head">{head(now)}</div>
+      {now.items.map((item, i) => { const label = shortName(foods, item.foodId); return <div className="dm-item" key={item.foodId}>
+        <span className="n">{capital(label)}<small>{unitName(item)}, {Math.round(item.grams)} g</small></span>
+        <span className="dm-step"><button aria-label={`Less ${label}`} onClick={() => change(changeCount(foods, answers, state, meal.id, i, -1))}><Icon name="minus" /></button><output>{half(item.count)}</output>
+          <button aria-label={`More ${label}`} disabled={item.count >= 9} onClick={() => change(changeCount(foods, answers, state, meal.id, i, 1))}><Icon name="plus" /></button></span>
+      </div> })}
+      <button className="dm-link" onClick={add}><Icon name="plus" />Add a food</button></div>
+      : <><Say>No suggestion fits what is left out.</Say><Button onClick={add}>Add a food</Button></>}
+    {others.length > 0 && <><div className="dm-label">Or pick another</div><div className="dm-list">{others.map(offer =>
+      <button className="dm-offer dm-offer-head" key={offer.id} onClick={() => change(pickOffer(state, meal.id, offer))}>{head(offer)}</button>)}</div></>}
+  </>
+}
