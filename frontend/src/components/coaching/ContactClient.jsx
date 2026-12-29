@@ -112,7 +112,7 @@ export default function ContactClient({ workspace, mode }) {
       <p>Open a draft in WhatsApp, review it and send it yourself. Opening WhatsApp does not send a message.</p>
       <label className="contact-client-field">Workout date<input disabled={busy} type="date" value={date} onChange={e => { setDate(e.target.value); setOccurrenceId('') }} /></label>
       <label className="contact-client-field">Workout context<select disabled={busy} value={occurrenceId} onChange={e => setOccurrenceId(e.target.value)}><option value="">General workout follow-up</option>{rows.map(row => <option key={row.id} value={row.id}>{row.prescription?.dayName || 'Workout'}</option>)}</select></label>
-      {last && <p role="status"><strong>Already marked contacted for this context:</strong> {niceTime(last.confirmedAt)}. Check before sending another message.</p>}
+      {last && <p role="status"><strong>{occurrence ? 'Already marked contacted for this context' : 'You already sent a general message'}:</strong> {niceTime(last.confirmedAt)}. Check before sending another message.</p>}
       <Button disabled={busy || !date || !active} onClick={open}>Open WhatsApp draft</Button>
       {opened && <><label className="contact-client-consent"><input disabled={busy} type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> I sent the message myself in WhatsApp.</label><Button disabled={busy || !confirmed} onClick={mark}>Mark contacted</Button></>}
     </>}
