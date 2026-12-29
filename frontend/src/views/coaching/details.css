@@ -1,5 +1,5 @@
 /* The short pages about a person: one question at a time, the buttons always in reach. */
-.details{display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - 60px)}
+.details{display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - var(--sat) - 8px)}
 #app:has(>.details){padding-bottom:0}
 .details-bar{display:flex;align-items:center;gap:12px}
 .details-bar p{font-weight:600;min-width:0;overflow-wrap:anywhere}
@@ -10,6 +10,7 @@
 .details h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
 .details h1:focus{outline:none}
 .details-sub{color:var(--label-2);font-size:14px;line-height:1.4}
+.details h1+.details-sub{margin-top:6px}
 .details-label{font-size:14px;font-weight:600;margin-bottom:7px}
 .details-error{color:var(--red-text);font-size:15px}
 .details-list .lrow{min-height:54px}
@@ -22,6 +23,8 @@
 .details-joined .icn{font-size:20px;flex:none}
 .details-foot{position:sticky;bottom:0;margin-top:auto;display:grid;gap:8px;padding:10px 0 calc(14px + var(--sab));background:var(--bg);z-index:1}
 .details-foot .btn{min-height:50px}
+/* large letters or a very low window: the buttons would hide half the page, so they stay under it */
+@media(max-height:34em){.details-foot{position:static}}
 .details .btn,.details-notes{overflow-wrap:anywhere}
 .details-notes{display:grid;gap:2px;margin-bottom:18px}
 .details-notes>.inline-banner{margin-bottom:8px}
@@ -29,7 +32,7 @@
 .details-filled{color:var(--trainer-text);font-size:14px;font-weight:500;margin-bottom:12px}
 
 /* two wheels side by side, under each other when the letters are large */
-.wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.2em,100%),1fr));gap:14px 12px}
+.wheels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(7.6em,100%),1fr));gap:14px 12px}
 .wheels .seg-block{margin-top:8px}
 .wheel{position:relative;background:var(--surface)}
 .wheel::before{content:'';position:absolute;inset:0;margin:auto;height:max(48px,1.9em);background:var(--trainer-fill);font-size:24px}

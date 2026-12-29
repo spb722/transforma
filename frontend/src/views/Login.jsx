@@ -52,7 +52,7 @@ export function RegisterSheet({ close }) {
       if (!coachingToken) await nav('/details?welcome', { flushSync: true })
       setUser(u, { created: true }); close()
       if (hasData(useStore.getState().S)) { await sync(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
-      else { await sync(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
+      else { await sync(); if (coachingToken) useUI.getState().toast(t('Welcome, {0}', u.name)) }          // the page with the questions says it itself
     } catch (e) { fail(passkeyStopped(e) ? t('The passkey was not created. Your name is still here, so you can try again.') : e.message || t('Registration failed')) }
     setBusy(false)
   }

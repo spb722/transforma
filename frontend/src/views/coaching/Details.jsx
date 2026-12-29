@@ -42,7 +42,7 @@ export default function Details({ mode }) {
   const [mine, setMine] = useState(null)         // { base, first, answers }: base is what they were made from, first what the pages opened with
   const [turned, setTurned] = useState(null)     // the wheels, until Next or Done
   const [error, setError] = useState(''), [failed, setFailed] = useState(null), [busy, setBusy] = useState(false), [conflict, setConflict] = useState(false)
-  const alone = useRef(null), sent = useRef(null), title = useRef(null), alive = useRef(true)
+  const alone = useRef(null), sent = useRef(null), title = useRef(null), alive = useRef(true), shown = useRef(null)
 
   const path = own ? '/details' : '/client-details', query = own ? '' : `?relationshipId=${encodeURIComponent(relationshipId)}`
   const start = (data, answers, base = answers) => { setSaved(data); setMine({ base, first: answers, answers }) }
@@ -74,7 +74,7 @@ export default function Details({ mode }) {
   // The trainer's page shows answers as soon as the client has sent them.
   useEffect(() => {
     if (page !== 'card') return
-    store.startRevalidation(async () => { const data = await coachingApi(path + query); if (alive.current) start(data, data.details?.answers || blankAnswers()) })
+    store.startRevalidation(async () => { const data = await coachingApi(path + query); if (alive.current && shown.current === 'card') start(data, data.details?.answers || blankAnswers()) })
     return store.stopRevalidation
   }, [page])
   // One page changed alone: leaving it without Done leaves everything as it was.
@@ -83,7 +83,6 @@ export default function Details({ mode }) {
     alone.current = mine.answers
     return () => { const was = alone.current; if (was) setMine(now => ({ ...now, answers: was })) }
   }, [edit, !!saved])
-  const shown = useRef(null)
   useEffect(() => {
     setTurned(null); setError('')
     if (shown.current && shown.current !== page) { window.scrollTo(0, 0); title.current?.focus({ preventScroll: true }) }
