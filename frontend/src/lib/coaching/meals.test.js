@@ -261,7 +261,7 @@ describe('the week of the trainer', () => {
     expect(week.rows[0]).toEqual({ date: TODAY, kind: 'workout', workout: 'Push', cells: [marks[4], null, null], leftOut: [] })
     expect(week.rows[1]).toMatchObject({ kind: 'rest', workout: null, cells: [marks[3], null, marks[2]] })
     expect([week.asPlanned, week.marked]).toEqual([1, 5])
-    expect(week.different).toEqual([{ date: TODAY, name: 'Breakfast', mark: marks[4] }, { date: '2026-12-24', name: 'Dinner', mark: marks[0] }])
+    expect(week.different).toEqual([{ date: TODAY, name: 'breakfast', mark: marks[4] }, { date: '2026-12-24', name: 'dinner', mark: marks[0] }])
   })
   it('tells a meal that is not eaten on rest days from one that was not marked', () => {
     const rows = weekOf({ days: DAYS, marks: [...marks, mark('2026-12-26', 'after', 'ate')] }, DIET).rows
@@ -275,6 +275,12 @@ describe('the week of the trainer', () => {
     expect(week.columns.at(-1)).toEqual({ id: 'lunch', name: 'Lunch', hot: false })
     expect(week.rows[4].cells).toEqual([null, null, null, old])
     expect(week.different[1]).toEqual({ date: '2026-12-25', name: 'Lunch', mark: old })
+  })
+  it('names what was different as the meal was called then', () => {
+    const gym = mark(TODAY, 'a1', 'skip', { note: 'No time', planned: { name: 'Before gym', time: '', foods: ['Banana'], calories: null } })
+    const week = weekOf({ days: DAYS, marks: [gym] }, { meals: [{ ...TYPED.meals[0], name: 'Late supper' }] })
+    expect(week.columns[0].name).toBe('Late supper')
+    expect(week.different).toEqual([{ date: TODAY, name: 'Before gym', mark: gym }])
   })
   it('works for a typed diet with many meals and for one without marks', () => {
     const content = { meals: Array.from({ length: 12 }, (_, i) => ({ id: `m${i}`, name: `Meal ${i}`, items: [] })) }
