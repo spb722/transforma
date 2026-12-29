@@ -1,6 +1,7 @@
 import { authorizeRelationship, validateMutationRequest, requireUser, requireTrainer } from './access.js';
 import { dateRange, HttpError, publicError } from './validation.js';
 import { withMutation } from './mutations.js';
+import { FOODS } from './diets.js';
 
 function limiter({ max, windowMs }) {
   const buckets = new Map();
@@ -16,7 +17,7 @@ function limiter({ max, windowMs }) {
   };
 }
 
-export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, checkIns, progress, history, fees, config, notify = () => {} }) {
+export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, details, checkIns, progress, history, fees, config, notify = () => {} }) {
   const limitPreview = limiter({ max: 30, windowMs: 60_000 });
   const relationship = (user, relationshipId, permission) => authorizeRelationship(user, store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(relationshipId), permission);
   const occurrenceRelationship = (user, occurrenceId) => {
@@ -88,6 +89,12 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'GET /api/coaching/contact': ({ user, url }) => contacts.get(requireUser(user),url.searchParams.get('relationshipId')),
     'POST /api/coaching/contact/preference': ({ user, body }) => contacts.savePreference(requireUser(user),body.relationshipId,body),
     'POST /api/coaching/contact/confirm': ({ user, body }) => contacts.confirm(requireTrainer(requireUser(user),config.trainerIds),body.relationshipId,body),
+    'GET /api/coaching/details': ({ user }) => details.own(user),
+    'PUT /api/coaching/details': ({ user, body }) => details.saveOwn(user, body),
+    'GET /api/coaching/client-details': ({ user, url }) => details.shared(user, url.searchParams.get('relationshipId')),
+    'PUT /api/coaching/client-details': ({ user, body }) => details.saveShared(user, body),
+    'POST /api/coaching/client-details/ask': ({ user, body }) => details.ask(user, body),
+    'GET /api/coaching/foods': ({ user }) => { requireTrainer(requireUser(user), config.trainerIds); return { foods: FOODS }; },
     'GET /api/coaching/workspace': ({ user, url }) => workspaces.get(requireUser(user), url.searchParams.get('relationshipId')),
     'GET /api/coaching/templates': ({ user, url }) => templates.list(requireTrainer(requireUser(user),config.trainerIds).id, url.searchParams.get('kind')),
     'GET /api/coaching/plan-sources': ({ user, url }) => plans.sources(requireTrainer(requireUser(user),config.trainerIds).id, { kind: url.searchParams.get('kind') || 'workout', limit: url.searchParams.get('limit') }),

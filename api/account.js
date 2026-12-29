@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 
 const GHOST = 'deleted-';                // stands where the ID of somebody deleted was
 const OF_COACHING = [
-  'client_contact_confirmations', 'client_contact_preferences', 'invitations',
+  'client_contact_confirmations', 'client_contact_preferences', 'client_details', 'invitations',
   ['check_in_responses', 'check_in_id', 'weekly_check_ins'], 'weekly_check_ins',
   'assigned_sessions', ['occurrence_events', 'occurrence_id', 'workout_occurrences'], 'workout_occurrences',
   ['plan_revisions', 'assignment_id', 'plan_assignments'], 'plan_assignments', ['fee_events', 'fee_id', 'fees'], 'fees'
@@ -60,6 +60,7 @@ export function accountService({ db, save, store, states, endCoaching, forget = 
     run('UPDATE plan_assignments SET source_template_id=NULL WHERE source_template_id IN (SELECT id FROM plan_templates WHERE trainer_id=?)', userId);
     run('DELETE FROM plan_templates WHERE trainer_id=?', userId);
     run('DELETE FROM trainer_profiles WHERE user_id=?', userId);
+    run('DELETE FROM own_details WHERE user_id=?', userId);
     for (const [table, column] of [['client_relationships', 'trainer_id'], ['client_relationships', 'ended_by'], ['plan_revisions', 'published_by'],
       ['occurrence_events', 'actor_id'], ['fees', 'created_by'], ['fee_events', 'actor_id']]) run(`UPDATE ${table} SET ${column}=? WHERE ${column}=?`, ghost, userId);
     run('DELETE FROM sync_receipts WHERE client_id=?', userId);
