@@ -1,6 +1,7 @@
 /* What a person tells about themselves: who reads it, who writes it, and what a trainer never learns. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { dirname } from 'node:path';
 import { accountService } from '../account.js';
 import { openCoachingDb } from '../coaching/db.js';
 import { detailsService, validateAnswers } from '../coaching/details.js';
@@ -105,10 +106,12 @@ test('only the two of the coaching may read and write', t => {
   for (const act of [f.shared, user => f.save(user, 1), f.ask]) assert.throws(() => act(trainer), code('NOT_FOUND'), 'no trainer any more');
 });
 
-test('after coaching has ended the client still reads, the trainer does not, and nobody writes', t => {
+test('after coaching has ended the shared answers are gone, the own ones stay, and nobody writes', t => {
   const f = setup(t);
-  f.save(client, 0); f.end();
-  assert.deepEqual(f.shared(client).details.answers, ANSWERS);
+  f.save(client, 0); f.save(trainer, 1, { goal: 'gain' }); f.ask(trainer); f.end();
+  assert.deepEqual(f.all('client_details'), []);
+  assert.deepEqual(f.shared(client), { details: null, askedAt: null });
+  assert.deepEqual([f.own(client).answers, f.own(client).version], [ANSWERS, 1], 'the own answers are as they were');
   assert.throws(() => f.shared(trainer), code('NOT_FOUND'));
   for (const user of [client, trainer]) assert.throws(() => f.save(user, 1), code('NOT_FOUND'));
   assert.throws(() => f.ask(trainer), code('NOT_FOUND'));
@@ -116,6 +119,40 @@ test('after coaching has ended the client still reads, the trainer does not, and
   f.store.insertRelationship({ id: 'again', trainerId: trainer.id, clientId: client.id, timeZone: 'UTC', consentText: 'yes', now: NOW });
   assert.deepEqual(f.shared(trainer, 'again'), { details: null, askedAt: null });
   assert.equal(f.call(trainer, 'GET /api/coaching/overview').items[0].detailsFilled, false);
+});
+
+test('answers that only the trainer typed become the own ones when coaching ends, whoever ends it', t => {
+  for (const user of [client, trainer]) {
+    const f = setup(t);
+    f.save(trainer, 0);
+    assert.equal(f.own(client), null);
+    f.relationships.end(user, 'rel', 1); f.relationships.end(client, 'rel', 1);
+    assert.deepEqual(f.own(client), { answers: ANSWERS, version: 1, updatedAt: NOW });
+    assert.deepEqual([f.all('client_details'), f.all('own_details').length], [[], 1]);
+  }
+  const f = setup(t);
+  f.ask(trainer); f.end();
+  assert.deepEqual([f.all('client_details'), f.own(client)], [[], null], 'asked, but never answered');
+});
+
+test('a save that meets the ending cannot bring the shared answers back', t => {
+  // The save finds the coaching ended, new or repeated, whatever version it names.
+  const f = setup(t);
+  f.save(client, 0, ANSWERS, 'sent'); f.save(trainer, 1, ANSWERS, 'typed'); f.end();
+  for (const version of [0, 1, 2]) for (const user of [client, trainer]) assert.throws(() => f.save(user, version, { goal: 'keep' }), code('NOT_FOUND'));
+  assert.throws(() => f.save(client, 0, ANSWERS, 'sent'), code('NOT_FOUND'));
+  assert.throws(() => f.save(trainer, 1, ANSWERS, 'typed'), code('NOT_FOUND'));
+  assert.throws(() => f.ask(trainer), code('NOT_FOUND'));
+  assert.deepEqual([f.all('client_details'), f.own(client).answers, f.own(client).version], [[], ANSWERS, 1]);
+  // The ending waits for the write lock, so a second process cannot save in the middle of it.
+  const g = setup(t), other = openCoachingDb({ dataDir: dirname(g.store.path), identities: g.identities });
+  t.after(() => other.close());
+  other.db.pragma('busy_timeout = 0');
+  g.save(client, 0);
+  const late = detailsService(other), body = { mutationId: testMutationId('late'), relationshipId: 'rel', expectedVersion: 1, answers: ANSWERS };
+  relationshipService(g.store, { beforeEnd: () => assert.throws(() => late.saveShared(client, body), /locked/) }).end(client, 'rel', 1);
+  assert.throws(() => late.saveShared(client, body), code('NOT_FOUND'));
+  assert.deepEqual(g.all('client_details'), []);
 });
 
 test('a repeated request saves and tells once, and the right is checked again', t => {
@@ -198,15 +235,15 @@ test('answers: what is kept', () => {
   assert.equal(keep({ health: ['heart'], injury: 'knee' }).injury, '');
 });
 
-test('deleting an account takes the details with it; the client of a trainer who leaves keeps theirs', t => {
+test('deleting an account takes the details with it; the client of a trainer who leaves keeps their own', t => {
   for (const user of [client, trainer]) {
     const f = setup(t);
     f.saveOwn(trainer, 0); f.saveOwn(client, 0); f.save(client, 0, ANSWERS); f.save(trainer, 1); f.ask(trainer);
     accountService({ db: { users: [...f.identities.users.values()] }, save: () => {}, store: f.store, states: { purge: () => {} }, endCoaching: f.relationships.end }).remove(user.id);
     assert.deepEqual(f.all('own_details').map(row => row.user_id), [user === client ? trainer.id : client.id]);
-    assert.equal(f.all('client_details').length, user === client ? 0 : 1);
+    assert.deepEqual(f.all('client_details'), []);
     if (user === client) assert.equal(f.all('mutation_receipts').filter(row => row.response_json.includes('rel')).length, 0);
-    else assert.deepEqual(f.shared(client).details.answers, ANSWERS);
+    else assert.deepEqual([f.shared(client).details, f.own(client).answers], [null, ANSWERS]);
   }
 });
 

@@ -175,7 +175,7 @@ const coachingWorkspaces = workspaceService(coachingStore, {
   readPersonalState: readState,
   occurrences: coachingOccurrences
 });
-// Shown on a locked phone, so a client reads what changed and nothing about it. Only the trainer's own news carry a name.
+// Shown on a locked phone, so a client reads what changed and nothing about it. Only the trainer's own news carry a client's name.
 function coachingNews(userId, news, details) {
   const { title, body, tag } = newsText('en', news, details);
   sendPush(userId, { title, body, tag: `coaching-${tag}`, url: newsPage(news, details) }).catch(error => console.error('coaching push failed', error.message));

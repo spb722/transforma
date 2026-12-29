@@ -5,7 +5,7 @@ CREATE TABLE own_details (
   version INTEGER NOT NULL DEFAULT 1,
   updated_at TEXT NOT NULL
 );
--- The answers inside one coaching, for the client and their trainer. Version 0 without content: the trainer has asked, nobody has answered.
+-- The answers inside one coaching, for the client and their trainer, until it ends. Version 0 without content: the trainer has asked, nobody has answered.
 CREATE TABLE client_details (
   relationship_id TEXT PRIMARY KEY REFERENCES client_relationships(id),
   content_json TEXT,

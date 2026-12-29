@@ -51,6 +51,15 @@ export function validateAnswers(value, now = new Date()) {
 
 export const detailsFilled = (store, relationshipId) => !!store.db.prepare('SELECT 1 FROM client_details WHERE relationship_id=? AND version>0').get(relationshipId);
 
+/** Coaching ends: the shared answers go, and only the person's own ones stay. Somebody whose trainer typed them all has none
+    yet, so these become their own. Inside the transaction that ends the coaching, after which nobody may write them any more. */
+export function endSharedDetails(store, relationship) {
+  store.db.prepare(`INSERT INTO own_details(user_id,content_json,version,updated_at)
+    SELECT ?,content_json,1,updated_at FROM client_details WHERE relationship_id=? AND version>0
+    ON CONFLICT(user_id) DO NOTHING`).run(relationship.client_id, relationship.id);
+  store.db.prepare('DELETE FROM client_details WHERE relationship_id=?').run(relationship.id);
+}
+
 export function detailsService(store, { now = () => new Date(), notify = () => {} } = {}) {
   const ownRow = userId => store.db.prepare('SELECT * FROM own_details WHERE user_id=?').get(userId);
   const sharedRow = id => store.db.prepare('SELECT * FROM client_details WHERE relationship_id=?').get(id);
