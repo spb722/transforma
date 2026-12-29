@@ -1086,5 +1086,8 @@ export default {
   'Your trainer': 'Tu entrenador',
   '{0} needs a few details': '{0} necesita algunos datos',
   'They help {0} make your plan.': 'Ayudan a {0} a hacer tu plan.',
-  'Fill in my details': 'Rellenar mis datos'
+  'Fill in my details': 'Rellenar mis datos',
+  'Some answers come from your own details. {0} sees them only if you send them.': 'Algunas respuestas vienen de tus propios datos. {0} solo las ve si las envías.',
+  'Coaching has ended. Your own answers are still in Settings.': 'El coaching ha terminado. Tus propias respuestas siguen en Ajustes.',
+  'The text under “{0}” is too long. Tap that line and make it shorter.': 'El texto de «{0}» es demasiado largo. Toca esa línea y acórtalo.'
 }

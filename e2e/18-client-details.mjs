@@ -8,7 +8,13 @@ const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const YEAR = new Date().getFullYear();
-const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+// The page cuts off what is too wide and never scrolls sideways, so its own width says nothing: look where every part and its text end.
+const wide = page => page.evaluate(() => {
+  const parts = [...document.querySelectorAll('.details, .details *, .details-card, .details-card *, .coaching-panel, .coaching-panel *')];
+  if (!parts.length) return NaN;
+  const text = part => { const range = document.createRange(); range.selectNodeContents(part); return range; };
+  return Math.max(0, ...parts.flatMap(part => [part, text(part)]).map(one => one.getBoundingClientRect()).filter(box => box.width).map(box => Math.ceil(Math.max(box.right - innerWidth, -box.left) - 0.5)));
+});
 const small = page => page.locator('.details, .coaching-main').locator('button:visible').evaluateAll(all => all.filter(button => {
   const { height, width } = button.getBoundingClientRect(); return height < 44 || width < 44 || button.scrollWidth > button.clientWidth + 1;
 }).map(button => `${button.textContent.trim() || button.getAttribute('aria-label')} ${Math.round(button.getBoundingClientRect().height)}`));
@@ -139,7 +145,47 @@ try {
   await desk.getByText('Filled in by you').waitFor(); await desk.getByText('Missing for the diet:').waitFor(); await desk.getByText('Health is open.').waitFor(); ok('it says what is missing', await desk.getByText('age, height, weight, daily activity.').isVisible()); await look(desk, '17-trainer-missing');
   await his.goto(`/#/coaching/${relationships[0].id}/details`); await his.getByText('Filled in by Rahul').waitFor(); ok('and the client sees who filled them in', true);
 
+  console.log('\n== own answers, "Not now", and the trainer fills in a part ==');
+  const meera = await person('Meera'), hers = meera.page; await profile(meera, 'Meera'); await title('A few questions about you', hers);
+  const blank = { goal: null, sex: null, birthYear: null, heightCm: null, weightKg: null, units: { height: 'cm', weight: 'kg' }, activity: null, diet: null, allergies: null, otherAllergy: '', meals: null, health: null, healthHidden: false, injury: '' };
+  const alone = { ...blank, goal: 'lose', sex: 'f', birthYear: YEAR - 40, heightCm: 162.6, weightKg: 60.8, units: { height: 'ft', weight: 'lb' }, allergies: ['peanut'], otherAllergy: 'kiwi', health: ['diabetes', 'pain'], injury: 'left knee' };
+  await call(meera, 'PUT', '/api/coaching/details', { expectedVersion: 0, answers: alone });
+  await hers.goto(`/#/join/${await invite('Meera')}`); await hers.getByRole('checkbox').tap(); await button('Join coaching', hers).tap(); await title('Share these with Rahul?', hers);
+  const inUnits = await hers.getByRole('button', { name: /^Height and weight/ }).textContent(); ok('height and weight in the unit chosen', inUnits.includes('5 ft 4 in, 134 lb'), inUnits);
+  const third = hers.url().match(/coaching\/([^/]+)\/details/)[1], theirs = `/api/coaching/client-details?relationshipId=${third}`; await button('Not now', hers).tap(); await hers.waitForURL(/#\/home$/);
+  await call(trainer, 'PUT', '/api/coaching/client-details', { relationshipId: third, expectedVersion: 0, answers: { ...blank, goal: 'gain', activity: 2, allergies: ['milk'], health: ['med'] } });
+  await hers.goto('/#/settings'); await hers.reload(); await hers.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?', hers);
+  const note = hers.getByText('Some answers come from your own details. Rahul sees them only if you send them.'); await note.waitFor({ timeout: 4000 }).catch(() => {});
+  ok('a line says that own answers are there too', await note.isVisible()); await look(hers, '20-own-too');
+  const lines = await hers.locator('.details-list').textContent(); for (const part of ['Build muscle', 'about 40 years, female', '5 ft 4 in, 134 lb', 'Active', 'milk', 'peanut', 'kiwi', 'iabetes', 'edicine every day', 'left knee']) ok(`the client reads ${part}`, lines.includes(part), lines);
+  const before = (await call(trainer, 'GET', theirs)).details; ok('nothing went to the trainer', before.version === 1 && before.answers.sex === null && !JSON.stringify(before).includes('peanut'));
+  await button('Back', hers).tap(); await title('Settings', hers); ok('and leaving does not ask, nothing was typed', await hers.getByText('Leave without saving?').count() === 0);
+  await hers.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?', hers); await button('Send to Rahul', hers).tap(); await title('Rahul has your answers', hers);
+  const all = (await call(trainer, 'GET', theirs)).details.answers, still = (await call(meera, 'GET', '/api/coaching/details')).details.answers, whole = a => a.goal === 'gain' && a.sex === 'f' && a.birthYear === YEAR - 40 && a.weightKg === 60.8 && a.activity === 2 && ['milk', 'peanut'].every(x => a.allergies.includes(x)) && a.otherAllergy === 'kiwi' && ['diabetes', 'med', 'pain'].every(x => a.health.includes(x)) && a.injury === 'left knee';
+  ok('after sending, the trainer has the answers of both', whole(all), JSON.stringify(all)); ok('and so have the own ones', whole(still), JSON.stringify(still));
+  await button('See or change my answers', hers).tap(); await title('Is this right?', hers); ok('the line is gone', !await note.isVisible());
+  await call(trainer, 'PUT', '/api/coaching/client-details', { relationshipId: third, expectedVersion: 2, answers: { ...all, units: { height: 'ft', weight: 'lb' } } });
+  await desk.goto(`/#/studio/clients/${third}/details`); const hersLine = desk.getByRole('button', { name: /^Height and weight/ }); await hersLine.waitFor(); ok('the trainer reads the unit chosen too', (await hersLine.textContent()).includes('5 ft 4 in, 134 lb'), await hersLine.textContent());
+
+  console.log('\n== coaching ends while both are typing ==');
+  await desk.getByRole('button', { name: /^Goal/ }).tap(); await title('What does Meera want most?', desk); await button('Lose fat', desk).tap();
+  await hers.goto('/#/home'); await hers.goto(`/#/coaching/${third}/details`); await title('Is this right?', hers); await hers.getByRole('button', { name: /^Goal/ }).tap(); await button('Stay healthy', hers).tap(); await button('Done', hers).tap(); await title('Is this right?', hers);
+  const link = (await call(meera, 'GET', '/api/coaching/bootstrap')).relationships.find(one => one.id === third); await call(meera, 'POST', '/api/coaching/relationships/end', { relationshipId: third, expectedVersion: link.version });
+  const reads = async (what, text, on) => { await on.getByText(text).waitFor({ timeout: 4000 }).catch(() => {}); ok(what, await on.getByText(text).isVisible(), (await on.getByRole('alert').allTextContents()).join(' ')); };
+  await button('Done', desk).tap(); await reads('the trainer reads that coaching has ended', 'Coaching with Meera has ended.', desk);
+  await button('Send to Rahul', hers).tap(); await reads('and the client that the own answers are still there', 'Coaching has ended. Your own answers are still in Settings.', hers);
+
+  console.log('\n== typed texts that are too long together ==');
+  const long = await person('Lena'), lena = long.page; await profile(long, 'Lena'); await title('A few questions about you', lena);
+  await call(long, 'PUT', '/api/coaching/details', { expectedVersion: 0, answers: { ...blank, otherAllergy: 'a'.repeat(90) } });
+  const { consentVersion } = await call(long, 'POST', '/api/coaching/invitations/preview', { token: await invite('Nobody') }), linked = (await call(long, 'POST', '/api/coaching/invitations/accept', { token: await invite('Lena'), consentVersion, confirmSharing: true })).id;
+  await call(trainer, 'PUT', '/api/coaching/client-details', { relationshipId: linked, expectedVersion: 0, answers: { ...blank, otherAllergy: 'b'.repeat(90) } });
+  await lena.reload(); await lena.goto(`/#/coaching/${linked}/details`); await title('Is this right?', lena); await desk.goto(`/#/studio/clients/${linked}/details`); await desk.getByText('Filled in by you').waitFor(); await look(desk, '22-trainer-long-word'); await button('Send to Rahul', lena).tap(); await reads('the page says which answer to shorten', 'The text under “Food” is too long. Tap that line and make it shorter.', lena); await look(lena, '21-too-long');
+  await lena.getByRole('button', { name: /^Food/ }).tap(); await lena.getByLabel('Another allergy').fill('kiwi, sesame'); await button('Done', lena).tap(); await title('Is this right?', lena); await button('Send to Rahul', lena).tap(); await title('Rahul has your answers', lena); ok('and then it can be sent', true);
+
   console.log('\n== in another language ==');
   await his.goto('/#/settings'); await his.getByRole('button', { name: /Language/ }).tap(); await his.getByRole('button', { name: 'हिन्दी' }).tap(); await his.goto(`/#/coaching/${relationships[0].id}/details`); await title('क्या यह सही है?', his); await look(his, '18-hindi');
+  // The longest words: the three kinds of food do not fit in one row at 320 px.
+  await his.goto('/#/settings'); await his.getByRole('button', { name: /भाषा/ }).tap(); await his.getByRole('button', { name: 'Русский' }).tap(); await his.goto(`/#/coaching/${relationships[0].id}/details?edit=food`); await title('Что вы едите?', his); await look(his, '19-russian');
 } catch (error) { ok('the test ran to its end', false, error.stack); if (SHOTS) for (const context of browser.contexts()) for (const page of context.pages()) await page.screenshot({ path: `${SHOTS}/end-${uuid().slice(0, 4)}.png` }).catch(() => {}); }
 finally { await browser.close(); }

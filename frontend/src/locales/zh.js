@@ -1086,5 +1086,8 @@ export default {
   'Your trainer': '你的教练',
   '{0} needs a few details': '{0} 需要一些资料',
   'They help {0} make your plan.': '这能帮助 {0} 制定你的计划。',
-  'Fill in my details': '填写我的资料'
+  'Fill in my details': '填写我的资料',
+  'Some answers come from your own details. {0} sees them only if you send them.': '部分答案来自你自己的资料。只有你发送后，{0} 才能看到。',
+  'Coaching has ended. Your own answers are still in Settings.': '教练指导已结束。你自己的答案仍在设置中。',
+  'The text under “{0}” is too long. Tap that line and make it shorter.': '“{0}”中的文字太长。请点按该行并缩短文字。'
 }
