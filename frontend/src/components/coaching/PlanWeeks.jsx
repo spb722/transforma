@@ -1,7 +1,8 @@
 // The coming days of a client, week by week, and swapping two of them with two taps.
 import { useEffect, useRef, useState } from 'react'
-import { clientSwapsOf, movable, swapTo, undoOf, weeksOf } from '../../lib/coaching/swap.js'
+import { clientSwapsOf, inThisWeek, movable, swapTo, undoOf, weeksOf } from '../../lib/coaching/swap.js'
 import { shiftDay } from '../../lib/coaching/schedule.js'
+import { keepFocus } from '../../lib/focus.js'
 import { loadProblem, niceDay } from '../../lib/coaching/words.js'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { useUI } from '../../store/useUI.js'
@@ -18,7 +19,7 @@ export async function sendSwap(swap, today, undo = true) {
   if (sending) return false
   sending = true
   const { toast } = useUI.getState()
-  const dayOf = date => (date < shiftDay(today, 7) ? niceDay(date).slice(0, 3) : niceDay(date))
+  const dayOf = date => (inThisWeek(date, today) ? niceDay(date).slice(0, 3) : niceDay(date))
   try {
     const saved = await useCoachingStore.getState().swapDays(swap)
     toast(`${saved.occurrences.map(row => `${nameOf(row)} is on ${dayOf(row.scheduledDate)}`).join(', ')}.`, undo ? { label: 'Undo', run: () => sendSwap(undoOf(swap, saved), today, false) } : null)
@@ -26,7 +27,7 @@ export async function sendSwap(swap, today, undo = true) {
   } catch (error) {
     toast(error.away ? error.message : !error.status || error.status >= 500 ? loadProblem(error) : 'This schedule was changed somewhere else. The latest is shown now.')
     return false
-  } finally { sending = false }
+  } finally { sending = false; keepFocus('.workout-changes input', '.day-act') }
 }
 
 export default function PlanWeeks({ workspace, today, clientName, onView }) {
@@ -81,8 +82,8 @@ export default function PlanWeeks({ workspace, today, clientName, onView }) {
           {button(day)}
         </li>
       })}</ul>
-      {i === 0 && active && clientSwapsOf(workspace, today).map((swap, _, every) => <div className="day-back" key={swap.row.id}>
-        <span>{!swap.other ? `${clientName} moved ${nameOf(swap.row)} to ${niceDay(swap.row.scheduledDate)}.` : every.length > 1 ? `${clientName} swapped ${nameOf(swap.row)} and ${nameOf(swap.other)}.` : `${clientName} swapped these two days.`}</span>
+      {i === 0 && active && clientSwapsOf(workspace, today).map(swap => <div className="day-back" key={swap.row.id}>
+        <span>{!swap.other ? `${clientName} moved ${nameOf(swap.row)} to ${niceDay(swap.row.scheduledDate)}.` : `${clientName} swapped ${nameOf(swap.row)} and ${nameOf(swap.other)}.`}</span>
         <button type="button" aria-label={`Put back: ${nameOf(swap.row)} on ${niceDay(swap.date)}${swap.other ? `, ${nameOf(swap.other)} on ${niceDay(swap.row.scheduledDate)}` : ''}`} aria-busy={!!saving} onClick={() => {
           go('back', swap, false).then(() => list.current?.querySelector(`[data-date="${swap.date}"] .day-act`)?.focus())
         }}>Put back</button>

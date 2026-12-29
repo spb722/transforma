@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bringToToday, clientSwapsOf, movedByTrainer, swapBack, swapBody, swapTo, todaySwaps, undoOf, weeksOf, withSwapped } from './swap.js'
+import { bringToToday, clientSwapsOf, inThisWeek, movedByTrainer, swapBack, swapBody, swapTo, todaySwaps, undoOf, weeksOf, withSwapped } from './swap.js'
 import { shiftDay } from './schedule.js'
 
 const TUE = '2026-12-29', WED = '2026-12-30', THU = '2026-12-31', FRI = '2027-01-01', SAT = '2027-01-02', MON = '2027-01-04'
@@ -12,8 +12,9 @@ const space = (rows = [row('Legs', TUE), row('Chest', THU), row('Shoulders', FRI
 const change = (workspace, id, more) => space(workspace.occurrences.map(item => (item.id === id ? { ...item, ...more } : item)))
 const names = swaps => swaps.map(({ date, other }) => `${date.slice(8)} ${other?.id || 'free'}`)
 // As the server answers.
-const answer = ({ row: a, date, other }, by = 'client') => ({ relationshipId: 'rel', occurrences: [{ ...a, scheduledDate: date, version: a.version + 1, swap: { by, with: other?.id || null, from: a.scheduledDate } },
-  ...(other ? [{ ...other, scheduledDate: a.scheduledDate, version: other.version + 1, swap: { by, with: a.id, from: date } }] : [])] })
+const placed = (item, date, swap) => ({ ...item, scheduledDate: date, version: item.version + 1, overrideDate: date === item.originalDate ? null : date, swap: date === item.originalDate ? null : swap })
+const answer = ({ row: a, date, other }, by = 'client') => ({ relationshipId: 'rel', occurrences: [placed(a, date, { by, with: other?.id || null, from: a.scheduledDate }),
+  ...(other ? [placed(other, a.scheduledDate, { by, with: a.id, from: date })] : [])] })
 const after = (workspace, swap, by) => withSwapped(workspace, answer(swap, by))
 
 describe('what a client can do about today', () => {
@@ -54,6 +55,21 @@ describe('what a client can do about today', () => {
     expect(bringToToday(space(), row('Later', shiftDay(TUE, 7)), TUE, false)).toBe(null)
     expect(bringToToday(change(space(), 'Legs', { state: 'canceled', cancellationReason: 'explicit' }), chest, TUE, false)).toBe(null)
   })
+  it('after a second swap was taken back: the first one, also with a workout that is on its own date and has no swap', () => {
+    const at = (id, date, original, swap) => row(id, date, { originalDate: original, overrideDate: date === original ? null : date, swap })
+    // Legs came home by the last swap; Shoulders went to Thursday with it.
+    const home = space([at('Legs', TUE, TUE, null), at('Shoulders', THU, FRI, { by: 'client', with: 'Legs', from: TUE }), at('Chest', FRI, THU, { by: 'client', with: 'Shoulders', from: TUE })])
+    expect(todaySwaps(home, TUE, false)).toMatchObject({ row: { id: 'Legs' }, moved: { id: 'Shoulders' }, back: { date: TUE, other: { id: 'Legs' } } })
+    expect(clientSwapsOf(home, TUE).map(swap => [swap.row.id, swap.date])).toEqual([['Shoulders', TUE]])
+    // Legs went out again, and says it was with Shoulders; Chest is back from its second swap.
+    const first = space([at('Chest', TUE, THU, { by: 'client', with: 'Legs', from: THU }), at('Legs', THU, TUE, { by: 'client', with: 'Shoulders', from: TUE })])
+    expect(todaySwaps(first, TUE, false)).toMatchObject({ moved: { id: 'Legs' }, back: { date: THU, other: { id: 'Legs' } } })
+    expect(clientSwapsOf(first, TUE)).toHaveLength(1)
+    // What the trainer has moved is not the client's to take back.
+    const theirs = space([at('Chest', TUE, THU, { by: 'client', with: 'Legs', from: THU }), at('Legs', THU, TUE, { by: 'trainer', with: 'Chest', from: TUE })])
+    expect(todaySwaps(theirs, TUE, false).back).toBe(null)
+    expect(todaySwaps(space([at('Chest', TUE, THU, { by: 'client', with: 'Legs', from: THU }), at('Legs', THU, FRI, null)]), TUE, false).back).toBe(null)
+  })
   it('names the trainer only for what the trainer has moved', () => {
     expect([{ overrideDate: null }, { overrideDate: THU }, { overrideDate: THU, swap: { by: 'trainer' } }, { overrideDate: THU, swap: { by: 'client' } }].map(movedByTrainer)).toEqual([false, true, true, false])
   })
@@ -61,9 +77,11 @@ describe('what a client can do about today', () => {
 
 describe('the trainer', () => {
   it('sees every day of this week and the next, and later weeks with rest days', () => {
-    const weeks = weeksOf(space([...space().occurrences, row('Once', '2027-01-27'), row('Far', '2027-03-10', { oneTime: true })]), TUE)
-    expect(weeks.map(week => [week.start, week.days.length])).toEqual([['2026-12-28', 6], ['2027-01-04', 7], ['2027-01-11', 7], ['2027-01-18', 7], ['2027-01-25', 7], ['2027-03-08', 7]])
+    const weeks = weeksOf(space([...space().occurrences, row('Once', '2027-01-26'), row('Far', '2027-03-10', { oneTime: true })]), TUE)
+    expect(weeks.map(week => [week.start, week.days.length])).toEqual([['2026-12-28', 6], ['2027-01-04', 7], ['2027-01-11', 7], ['2027-01-18', 7], ['2027-01-25', 2], ['2027-03-08', 1]])
+    expect([weeks[4].days[1].date, weeks[5].days[0].date]).toEqual(['2027-01-26', '2027-03-10'])          // 28 days are written, and one is further away
     expect(weeks[0].days.map(day => day.row?.id || 'Rest')).toEqual(['Legs', 'Rest', 'Chest', 'Shoulders', 'Rest', 'Rest'])
+    expect(['2027-01-03', '2027-01-04'].map(date => inThisWeek(date, TUE))).toEqual([true, false])
     expect(weeksOf(space([]), '2027-01-03').map(week => week.days.length)).toEqual([1, 7])
     expect(weeksOf(change(space(), 'Chest', { state: 'canceled', cancellationReason: 'explicit' }), TUE)[0].days[2]).toEqual({ date: THU, row: null, dayOff: true })
   })

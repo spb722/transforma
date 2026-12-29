@@ -7,6 +7,7 @@ import { ownAssignmentSchedule } from '../../lib/coaching/schedule.js'
 import { bringToToday, onDate, todaySwaps, undoOf } from '../../lib/coaching/swap.js'
 import { assignedTargetLabel } from '../../lib/coaching/logger.js'
 import { dateLocale, t } from '../../lib/i18n.js'
+import { keepFocus } from '../../lib/focus.js'
 import { fmtDate } from '../../lib/format.js'
 import Icon from '../Icon.jsx'
 
@@ -29,7 +30,7 @@ async function send(swap, today, undo = true) {
     if (!error.status || error.status >= 500) throw error
     toast(problemOf(error))
     return false
-  } finally { sending = false }
+  } finally { sending = false; keepFocus('[data-swap]', '.trainer-block button') }
 }
 
 /* For the card of today: { today, row, back, line, open, toToday(row), send(swap) }. `line`: where today's workout has gone.
@@ -55,7 +56,7 @@ export function SwapButton({ swaps, ...rest }) {
   const { row, back, open, busy, today } = swaps
   if (!back && !open) return null
   const word = back ? t('Swap back') : t('Swap day')
-  return <button type="button" aria-label={[word, row && nameOf(row), fmtDate(today, true)].filter(Boolean).join(', ')} aria-busy={busy} onClick={() => { if (!busy) { if (back) swaps.send(back, false); else open() } }} {...rest}>
+  return <button type="button" data-swap="" aria-label={[word, row && nameOf(row), fmtDate(today, true)].filter(Boolean).join(', ')} aria-busy={busy} onClick={() => { if (!busy) { if (back) swaps.send(back, false); else open() } }} {...rest}>
     {!back && <Icon name="swap" />}<span>{word}</span>
   </button>
 }

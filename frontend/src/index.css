@@ -360,7 +360,7 @@ h4.sec{
 .swap-head button{flex:none;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;background:var(--surface-2)}
 .swap-list{display:grid;gap:2px;margin:8px 0 18px}
 .swap-day{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px 8px 12px;text-align:left;background:var(--surface-2)}
-.swap-date{width:42px;flex:none;font-size:12px;line-height:1.25;color:var(--label-2)}
+.swap-date{width:3.5em;flex:none;font-size:12px;line-height:1.25;color:var(--label-2)}
 .swap-date b{display:block;font-size:17px;font-weight:600;color:var(--label)}
 .swap-name{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
 .swap-name small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--label-2)}

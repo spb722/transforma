@@ -25,10 +25,14 @@ export function swapTo(workspace, row, date, today, { client = false } = {}) {
   if (other) return movable(other, today) ? { row, date, other } : null
   return (client && isDayOff(workspace, date)) || stillToCome(workspace, date) ? null : { row, date, other: null }
 }
-// The swap that takes the last one back, as long as both days are still as it left them.
+// The swap that takes the last one back, as long as both days are still as it left them. The other workout may be on its
+// original date, and has no swap then.
 export function swapBack(workspace, row, today, options) {
-  const { from, with: partner = null } = row?.swap || {}, back = from ? swapTo(workspace, row, from, today, options) : null
-  return back && (back.other?.id || null) === partner && (!back.other || (back.other.swap?.with === row.id && back.other.swap.from === row.scheduledDate)) ? back : null
+  const back = row?.swap?.from ? swapTo(workspace, row, row.swap.from, today, options) : null, other = back?.other
+  if (!back || (options?.client && [row, other].some(item => item?.swap && item.swap.by !== 'client'))) return null
+  if (!other) return row.swap.with ? null : back
+  if (row.swap.with !== other.id && other.swap?.with !== row.id) return null
+  return (other.swap ? other.swap.from === row.scheduledDate : !other.overrideDate) ? back : null
 }
 
 /* What a client can do about today, for the card. `busy`: a workout is open on this device, or today's is finished here
@@ -41,7 +45,7 @@ export function todaySwaps(workspace, today, busy) {
   const back = [current, ...rowsOf(workspace).filter(row => row.swap?.from === today && row.scheduledDate <= last)]
     .filter(row => row?.swap?.by === 'client').map(row => swapBack(workspace, row, today, CLIENT)).find(swap => swap && swap.date <= last) || null
   return {
-    row: current, back, moved: back?.other || (back && back.row !== current ? back.row : null),
+    row: current, back, moved: [back?.row, back?.other].find(item => item && item !== current) || null,
     choices: current ? Array.from({ length: CLIENT_DAYS }, (_, i) => swapTo(workspace, current, shiftDay(today, i + 1), today, CLIENT)).filter(Boolean) : []
   }
 }
@@ -53,22 +57,24 @@ export function bringToToday(workspace, row, today, busy) {
 
 /* ---------- the trainer's page ---------- */
 
+const WRITTEN_DAYS = 28      // how far ahead the server writes the weekly plan
 const monday = date => shiftDay(date, 1 - weekday(date))
+// Then the weekday alone says which day is meant.
+export const inThisWeek = (date, today) => date < shiftDay(monday(today), 7)
 /* The days from today on, by week: [{ start, days: [{ date, row, dayOff }] }]. The first ends on Sunday. Rest days are
-   always there. Weeks after the ones the plan is written for are there only if they have a workout. */
+   there as far as the plan is written. After that only days that have something, as nobody knows yet what the others get. */
 export function weeksOf(workspace, today) {
   const dates = rowsOf(workspace).filter(row => row.scheduledDate >= today && (row.state !== 'canceled' || row.cancellationReason === 'explicit')).map(row => row.scheduledDate)
   const last = dates.reduce((a, b) => (a > b ? a : b), shiftDay(monday(today), 13)), weeks = []
   for (let start = monday(today); start <= last; start = shiftDay(start, 7)) {
-    const days = Array.from({ length: 7 }, (_, i) => shiftDay(start, i)).filter(date => date >= today)
-    if (start > shiftDay(today, 28) && !days.some(date => dates.includes(date))) continue
-    weeks.push({ start, days: days.map(date => ({ date, row: onDate(workspace, date), dayOff: isDayOff(workspace, date) })) })
+    const days = Array.from({ length: 7 }, (_, i) => shiftDay(start, i)).filter(date => date >= today && (date <= shiftDay(today, WRITTEN_DAYS) || dates.includes(date)))
+    if (days.length) weeks.push({ start, days: days.map(date => ({ date, row: onDate(workspace, date), dayOff: isDayOff(workspace, date) })) })
   }
   return weeks
 }
 // Swaps by the client that the trainer can put back, each once.
 export const clientSwapsOf = (workspace, today) => rowsOf(workspace).filter(row => row.swap?.by === 'client').map(row => swapBack(workspace, row, today))
-  .filter(swap => swap && (!swap.other || swap.row.scheduledDate < swap.date))
+  .filter((swap, _, all) => swap && !all.some(item => item?.row === swap.other && item.date > swap.date))
 
 /* ---------- sending ---------- */
 

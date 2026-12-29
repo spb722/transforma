@@ -6,7 +6,8 @@ import { dateInZone } from '../../lib/coaching/dates.js'
 import { shiftDay } from '../../lib/coaching/schedule.js'
 import { swapTo } from '../../lib/coaching/swap.js'
 import { LANGS } from '../../lib/i18n.js'
-import PlanWeeks from './PlanWeeks.jsx'
+import { useUI } from '../../store/useUI.js'
+import PlanWeeks, { sendSwap } from './PlanWeeks.jsx'
 import { SwapButton, useSwaps } from './SwapDays.jsx'
 
 const asked = vi.hoisted(() => ({ bodies: [], answer: null, personal: { workouts: [], active: null } }))
@@ -57,10 +58,25 @@ describe('the week of the trainer', () => {
   it('says who swapped, and lets it be put back in one tap', () => {
     const html = week(swapped('client'))
     expect(html.match(/Swapped by Asha<\/small>/g)).toHaveLength(2)
-    expect(html).toContain('Asha swapped these two days.')
+    expect(html).toMatch(/Asha swapped (Legs and Chest|Chest and Legs)\./)
     expect(html).toContain('Put back')
     expect(week(swapped('trainer'))).toContain('>From ')
     expect(week(swapped('trainer'))).not.toContain('Put back')
+  })
+  it('names the workouts, however many days were swapped', () => {
+    const last = shiftDay(today, 3), html = week(space({ occurrences: [
+      row('Arms', today, { overrideDate: today, swap: { by: 'client', with: 'Chest', from: last } }), row('Legs', later, { overrideDate: later, swap: { by: 'client', with: 'Chest', from: today } }),
+      row('Chest', last, { overrideDate: last, originalDate: later, swap: { by: 'client', with: 'Arms', from: today } })] }))
+    expect(html.match(/Swapped by Asha<\/small>/g)).toHaveLength(3)
+    expect(html).toContain('Asha swapped Arms and Chest.')
+    expect(html).not.toContain('two days')
+  })
+  it('says the date of a day that is not in this week', async () => {
+    const said = [], away = shiftDay(today, 8 - (new Date(`${today}T12:00:00Z`).getUTCDay() || 7) + 1)      // Tuesday of next week
+    asked.answer = () => ({ relationshipId: 'rel', occurrences: [row('Legs', away), row('Chest', today)] })
+    const { toast } = useUI.getState(); vi.stubGlobal('requestAnimationFrame', () => {}); useUI.setState({ toast: text => said.push(text) })
+    await sendSwap(swapTo(space(), space().occurrences[0], later, today), today); useUI.setState({ toast })
+    expect(said[0]).toMatch(/^Legs is on Tue, \d+ \w+( \d+)?, Chest is on \w{3}\.$/)
   })
   it('has every rest day, and no buttons after the end of coaching', () => {
     expect(week(space()).match(/<li /g).length).toBe(14 - ((new Date(`${today}T12:00:00Z`).getUTCDay() || 7) - 1))

@@ -16,6 +16,19 @@ const wide = page => page.evaluate(() => document.documentElement.scrollWidth - 
 const small = (page, area) => page.locator(area).locator('button:visible').evaluateAll(all => all.filter(button => {
   const { height, width } = button.getBoundingClientRect(); return height < 44 || width < 44 || button.scrollWidth > button.clientWidth + 1;
 }).map(button => button.textContent.trim()));
+// Words that break in the middle, with letters of twice the size: a line in such a place holds only a part of a word.
+const broken = (page, area) => page.locator(area).evaluateAll(all => {
+  const found = [], range = document.createRange();
+  for (const area of all) for (const walk = document.createTreeWalker(area, NodeFilter.SHOW_TEXT); walk.nextNode();) {
+    const { textContent: text, parentElement } = walk.currentNode;
+    if (!parentElement.getClientRects().length || parentElement.closest('.sr-only')) continue;
+    for (const { 0: word, index } of text.matchAll(/\S+/g)) {
+      range.setStart(walk.currentNode, index); range.setEnd(walk.currentNode, index + word.length);
+      if (new Set([...range.getClientRects()].map(box => Math.round(box.top))).size > 1) found.push(word);
+    }
+  }
+  return found;
+});
 const focus = page => page.evaluate(() => document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent || '');
 
 // At 360 px in both themes, and then back.
@@ -83,15 +96,26 @@ try {
   await card.getByRole('heading', { name: 'Chest' }).waitFor(); await card.getByText(/^Legs is now on/).waitFor(); await shot(page, 'client-4-done');
   await is('both workouts have moved', week('Chest', '-', 'Legs', LONG, '-', '-', 'Back'));
   ok('the focus is on "Swap back"', /^Swap back, Chest/.test(await focus(page)), await focus(page)); ok('Undo fits a finger', !(await small(page, '#toast')).length);
-  await toast.getByRole('button', { name: 'Undo' }).tap(); await card.getByRole('heading', { name: 'Legs' }).waitFor(); await swapDay.waitFor(); await is('Undo puts both back', START);
+  await page.evaluate(() => document.activeElement.blur()); await toast.getByRole('button', { name: 'Undo' }).press('Enter');     // with a keyboard, from nowhere
+  await card.getByRole('heading', { name: 'Legs' }).waitFor(); await swapDay.waitFor(); await is('Undo puts both back', START);
+  ok('after Undo the focus is on "Swap day"', /^Swap day, Legs/.test(await focus(page)), await focus(page));
 
   console.log('\n== the client rests today, and brings a day forward ==');
   await swapDay.tap(); await sheet.locator('.swap-free button').first().tap(); await card.getByRole('heading', { name: 'Rest day' }).waitFor(); await shot(page, 'client-5-rest');
   await is('Legs went to a free day', week('-', 'Legs', 'Chest', LONG, '-', '-', 'Back')); await toast.waitFor(); 
   await card.getByRole('button', { name: /^Swap back/ }).tap(); await card.getByRole('heading', { name: 'Legs' }).waitFor(); await is('Swap back brings it back', START);
+  await swapDay.tap(); await sheet.locator('.swap-list').getByRole('button', { name: /Chest/ }).tap(); await card.getByRole('heading', { name: 'Chest' }).waitFor(); await toast.getByText('Chest is today.').waitFor();
   const number = n => String(Number(day(n).slice(8))); const cell = async n => { if (weekday(n) <= weekday(0)) await page.getByRole('button', { name: 'Next week' }).tap(); await page.locator('.daycell').filter({ has: page.locator('.num', { hasText: new RegExp(`^${number(n)}$`) }) }).tap(); };
+  await cell(3); await card.getByRole('button', { name: 'Do it today' }).tap(); await toast.getByText(`${LONG} is today.`).waitFor(); await is('a second swap', week(LONG, '-', 'Legs', 'Chest', '-', '-', 'Back'));
+  await toast.getByRole('button', { name: 'Undo' }).tap(); await toast.getByText('Chest is today.').waitFor(); await is('Undo takes back only that one', week('Chest', '-', 'Legs', LONG, '-', '-', 'Back'));
+  await page.reload(); await card.getByText(/^Legs is now on/).waitFor(); ok('and the first is still the client\'s own', await page.getByText('Moved by your trainer').count() === 0);
+  await card.getByRole('button', { name: /^Swap back/ }).tap(); await card.getByRole('heading', { name: 'Legs' }).waitFor(); await is('and can be taken back as well', START);
   await cell(3); await card.getByRole('heading', { name: LONG }).waitFor(); await card.getByText(/^Legs moves to/).waitFor(); await shot(page, 'client-6-coming-day');
   await card.getByRole('button', { name: 'Do it today' }).tap(); await card.getByText(/^Legs is now on/).waitFor(); await is('it is done today, Legs that day', week(LONG, '-', 'Chest', 'Legs', '-', '-', 'Back')); await shot(page, 'client-7-long-name');
+  ok('the focus is on the card', !/^(|\s*Home.*)$/.test(await focus(page)) && await card.evaluate(card => card.contains(document.activeElement)), await focus(page));
+  await toast.getByRole('button', { name: 'Undo' }).tap(); await card.getByRole('heading', { name: 'Legs' }).waitFor(); await is('Undo here as well', START);
+  ok('and the focus is on the card again', await card.evaluate(card => card.contains(document.activeElement)), await focus(page));
+  await cell(3); await card.getByRole('button', { name: 'Do it today' }).tap(); await card.getByText(/^Legs is now on/).waitFor();
   await page.goto('/#/workout'); await page.getByRole('button', { name: /^Swap back/ }).waitFor(); await shot(page, 'client-8-start');
   await page.goto('/#/plan'); await page.getByText('Your trainer plans this. You can swap days.').waitFor(); await shot(page, 'client-9-plan');
   await page.goto(`/#/coaching`); await page.getByRole('button', { name: /^Swap back/ }).waitFor(); await shot(page, 'client-10-coaching');
@@ -115,6 +139,13 @@ try {
   await at(0).getByRole('button', { name: /^Swap Legs/ }).tap(); await hint.getByText('Tap the day to swap Legs with').waitFor(); await weeks.evaluate(list => list.scrollIntoView()); await shot(desk, 'trainer-2-choose');
   ok('own row says Cancel, workouts "Swap here", rest days "Move here"', /Cancel$/.test(await at(0).textContent()) && /Swap here$/.test(await at(2).textContent()) && /Move here$/.test(await at(1).textContent()));
   ok('the focus is on Cancel', /^Cancel, Legs/.test(await focus(desk)), await focus(desk));
+  for (const [size, scale] of [['200 %', 2], ['130 %', 1.3], ['the usual size', 1]]) {   // every text grows, as with a browser's text setting
+    await desk.setViewportSize({ width: 360, height: 780 });
+    await weeks.evaluate((area, scale) => { for (const item of [area, ...area.querySelectorAll('*')]) { item.dataset.size ||= parseFloat(getComputedStyle(item).fontSize); } for (const item of [area, ...area.querySelectorAll('*')]) item.style.fontSize = scale === 1 ? '' : `${item.dataset.size * scale}px`; }, scale);
+    const words = await broken(desk, '.day-list'); ok(`choosing, ${size}: no word is broken`, !words.length, words.join()); ok('and nothing is too wide', await wide(desk) <= 0 && !(await small(desk, '.day-weeks')).length, (await small(desk, '.day-weeks')).join());
+    if (SHOTS) await desk.screenshot({ path: `${SHOTS}/trainer-2-choose-${scale}.png` });
+  }
+  await desk.setViewportSize(phone.viewport);
   await at(0).getByRole('button', { name: /^Cancel/ }).tap(); ok('Cancel ends it', await hint.textContent() === ''); await is('without a change', START);
   await at(0).getByRole('button', { name: /^Swap Legs/ }).tap(); const row = await at(2).boundingBox(); await desk.touchscreen.tap(row.x + 40, row.y + row.height / 2);   // the whole row, not only its word
   await told.getByText(/Legs is on .*Chest is on/).waitFor(); await at(2).getByText('Legs').waitFor(); await shot(desk, 'trainer-3-done'); await is('two taps swap two days', week('Chest', '-', 'Legs', LONG, '-', '-', 'Back'));
@@ -129,7 +160,9 @@ try {
   ok('its buttons fit a finger', !(await small(desk, '.workout-changes')).length, (await small(desk, '.workout-changes')).join());
   await details.getByRole('button', { name: 'Swap with Chest' }).tap(); await told.getByText(/Legs is on/).waitFor(); await is('a taken date is a swap, not the end of the road', week('-', 'Chest', 'Legs', LONG, '-', '-', 'Back'));
   await details.getByRole('button', { name: /^Put back on/ }).tap(); await at(0).getByText('Legs').waitFor(); await is('and it goes back to its first date', week('Legs', 'Chest', '-', LONG, '-', '-', 'Back'));
+  ok('the focus stays on the page of the workout', await details.evaluate(details => details.contains(document.activeElement)), await focus(desk));
   await weeks.getByRole('button', { name: 'Show all' }).tap(); await shot(desk, 'trainer-5-all');
+  const lastDay = await weeks.locator('[data-date]').last().getAttribute('data-date'); ok('the list ends with the last day that is written', lastDay === day(28), lastDay);
   await details.getByRole('button', { name: 'Close details' }).tap(); await desk.waitForTimeout(200); ok('closed, the focus is on its row', /^Legs/.test(await focus(desk)), await focus(desk));
 
   console.log('\n== a workout that has begun stays ==');
