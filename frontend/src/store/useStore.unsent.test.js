@@ -345,7 +345,7 @@ describe('signing out on purpose', () => {
     server.offline = true
     use(A).update(log('unsent', 20))
     const left = await use(A).signOut()
-    expect(left).toEqual({ changes: true, active: false, results: false, versions: false })
+    expect(left).toEqual({ changes: true, active: false, results: false, versions: false, meals: false })
     expect(A.store.getState().user.id).toBe('a')
     expect(sets(S(A))).toEqual({ sent: 10, unsent: 20 })
     expect(await use(A).signOut(true)).toBeFalsy()
@@ -353,10 +353,13 @@ describe('signing out on purpose', () => {
   })
   it('counts a workout in progress, and results still waiting for the trainer', async () => {
     use(A).update(s => { s.active = { id: 'now', name: 'Legs', entries: [] } })
-    expect(await use(A).signOut()).toEqual({ changes: false, active: true, results: false, versions: false })
+    expect(await use(A).signOut()).toEqual({ changes: false, active: true, results: false, versions: false, meals: false })
     use(A).update(s => { s.active = null })
     A.storage.setItem('transforma_coaching_outbox_v1_a', JSON.stringify([{ sessionId: 's1' }]))
-    expect(await use(A).signOut()).toEqual({ changes: false, active: false, results: true, versions: false })
+    expect(await use(A).signOut()).toEqual({ changes: false, active: false, results: true, versions: false, meals: false })
+    A.storage.setItem('transforma_coaching_outbox_v1_a', '[]'); A.storage.setItem('transforma_meal_taps_v1_a', JSON.stringify({ rel: [{ mealId: 'dinner' }] }))
+    expect(await use(A).signOut()).toEqual({ changes: false, active: false, results: false, versions: false, meals: true })
+    A.storage.setItem('transforma_meal_taps_v1_a', '{}'); expect(await use(A).signOut()).toBeFalsy()
   })
   it('asks the same before signing out everywhere', async () => {
     server.refusePut = { status: 500 }

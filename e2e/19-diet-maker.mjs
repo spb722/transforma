@@ -116,7 +116,7 @@ try {
 
   console.log('\n== the client reads it ==');
   await client.page.goto(`/#/coaching/${relationshipId}/diet`); await client.page.getByText('Daily targets').waitFor();
-  ok('each meal has its calories', await client.page.getByText(/about [\d,]+ kcal/).count() === 4); ok('they are called estimates', await client.page.getByText(/are estimates/).count() === 1);
+  ok('each meal has its calories', await client.page.getByText(/about [\d,]+ kcal/).count() === 4); ok('they are called estimates', await client.page.getByText(/^These numbers are estimates/).count() === 1);
   await look(client.page, 'web-11-client-diet', '.coaching-main');
 
   console.log('\n== changing it later ==');

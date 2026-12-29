@@ -104,7 +104,7 @@ export default function ClientWorkspace({ mode }) {
   const counts = `${workspace?.personalSummary?.workouts || 0} workouts and ${workspace?.personalSummary?.weighIns || 0} weigh-ins`
   const sharing = !active ? (trainer ? 'Coaching has ended.' : 'Coaching has ended, so your trainer can no longer see your records. They stay with you.')
     : trainer ? `While coaching is active, you can see ${workspace.client?.name || 'this client'}’s workout and weight history, the plans you gave them, check-ins and fees. Their history has ${counts}.`
-      : `While coaching is active, your trainer can see your workout and weight history, the plans they gave you, your check-ins and fees. Your history has ${counts}.`
+      : `While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees. Your history has ${counts}.`
   // A client's own page is not titled with their own name.
   const title = trainer ? workspace?.client?.name || 'Client workspace' : 'Your coaching'
   const eyebrow = trainer ? 'Client workspace' : workspace?.trainer?.displayName ? `With ${workspace.trainer.displayName}` : 'Coaching'
