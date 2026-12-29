@@ -193,7 +193,7 @@ const coachingHandlers = relationshipHandlers({
   sessions: coachingSessions,
   sessionFeedback: sessionFeedbackService(coachingStore),
   contacts: contactService(coachingStore),
-  details: detailsService(coachingStore, { notify: coachingNews }),
+  details: detailsService(coachingStore, { notify: coachingNews, emptyLog: () => states.emptyLog() }),
   checkIns: coachingCheckIns,
   progress: coachingProgress,
   history: coachingHistory,
