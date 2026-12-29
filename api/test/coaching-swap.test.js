@@ -162,6 +162,18 @@ test('a date the trainer chose is theirs again once the swap after it is taken b
   assert.equal(story(f), 'Legs, Shoulders moved, Chest, -');
 });
 
+test('what a trainer has moved is theirs again when the client takes the next swap back', t => {
+  for (const swaps of [true, false]) {
+    const f = setup(t);
+    f.swap(client, TUE, THU);
+    if (swaps) f.swap(trainer, THU, WED); else f.occurrences.move(trainer, f.at(THU).id, f.at(THU).version, WED);
+    f.swap(client, WED, TUE);
+    assert.equal(f.at(TUE).swap, null);
+    f.swap(client, TUE, WED);
+    assert.deepEqual([f.at(TUE).swap.by, f.at(WED).swap.by, f.at(WED).overrideDate], ['client', 'trainer', WED]);
+  }
+});
+
 test('moved by date to where it came from, a workout is no longer moved', t => {
   const f = setup(t);
   f.occurrences.move(trainer, f.at(TUE).id, f.at(TUE).version, SAT);
@@ -333,7 +345,7 @@ test('another weekly plan after a swap fills its own days, and every day once', 
     assert.equal(f.at(TUE).prescription.dayName, 'Chest', 'what was done or missed stays in the past');
     f.sound();
     f.publish(WEEK);                                            // and back to the old one
-    assert.equal(f.week(WED, 6), 'Thu Legs, Fri Shoulders, Mon Back', `${day} ${done}`);
+    assert.equal(f.week(WED, 6), 'Thu Chest, Fri Shoulders, Mon Back', `${day} ${done}`);
     f.sound();
   }
 });
@@ -344,17 +356,16 @@ test('nothing of the old plan is left on a coming day after a new one was sent',
   // Legs went from Tuesday to Saturday, and Tuesday is past.
   for (const [week, expected] of [
     [{ 3: 'Push', 6: 'Arms' }, 'Wed Push, Sat Arms, Wed Push'],                      // the new plan trains on Saturdays
-    [{ 2: 'Pull', 4: 'Push' }, 'Thu Push, Sat Pull, Tue Pull'],                      // it does not, and has something for Tuesdays
-    [{ 1: 'Push', 5: 'Pull' }, 'Fri Pull, Mon Push'],                                // neither
+    [{ 2: 'Pull', 4: 'Push' }, 'Thu Push, Tue Pull'],                                // it does not
   ]) {
     const f = setup(t);
     f.swap(client, TUE, SAT);
     f.go(WED);
     send(f, week);
     assert.equal(f.week(WED, 8), expected);
-    f.swap(trainer, f.at(SAT) ? SAT : FRI, SUN);                 // and what was there does not come a second time
+    f.swap(trainer, f.at(SAT) ? SAT : THU, SUN);                 // and what was there does not come a second time
     f.sound();
-    assert.equal(f.at(f.at(SAT) ? SAT : FRI), null);
+    assert.equal(f.at(SAT), null);
   }
   const f = setup(t);
   f.swap(client, TUE, THU); f.train(TUE);
@@ -381,8 +392,10 @@ test('exercises chosen for one date stay with a swapped workout that gets new co
   f.occurrences.customize(trainer, f.at(TUE).id, f.at(TUE).version, { dayName: 'Easy legs', unit: 'kg', exercises: [{ ...exercise(20), notes: 'Mind the knee' }] });
   f.swap(client, TUE, SAT);
   f.go(WED);
-  f.publish({ 2: 'Pull' }, { name: 'New plan', prefix: 'new-' });
+  f.publish({ 1: 'Legs' }, { name: 'New plan' });
   assert.deepEqual([f.at(SAT).prescription.dayName, f.at(SAT).prescription.planName, f.at(SAT).customized], ['Easy legs', 'New plan', true]);
+  f.publish({ 6: 'Arms' }, { name: 'Another plan', prefix: 'new-' });
+  assert.deepEqual([f.at(SAT).prescription.dayName, f.at(SAT).customized], ['Arms', false], 'and go with it');
   f.sound();
 });
 
@@ -409,13 +422,75 @@ test('another weekly plan with neither of the two days takes away what is still 
   }
 });
 
-test('another weekly plan while the swap is still open: the workout stays on the day it was swapped to', t => {
+test('another weekly plan while the swap is still open: every date gets the workout of the plan', t => {
   const f = setup(t);
   f.swap(client, TUE, THU);
   f.publish({ 3: 'Push', 4: 'Pull' }, { name: 'New plan', prefix: 'new-' });
-  assert.equal(f.week(), 'Tue Pull, Wed Push');
+  assert.equal(f.week(), 'Wed Push, Thu Pull');
+  assert.equal(story(f), '-, Push, Pull, -');
   assert.equal(f.week(addDays(TUE, 7)), 'Wed Push, Thu Pull');
   f.sound();
+});
+
+// What is planned from today on, without versions and revisions.
+const plannedOn = (f, today) => f.rows().filter(row => row.scheduledDate >= today && row.cancellationReason !== 'plan_removed')
+  .map(row => [row.id, row.scheduledDate, row.originalDate, row.state, row.prescription.dayName, row.swap]).sort((a, b) => (a[1] + a[0] < b[1] + b[0] ? -1 : 1));
+function sameAgain(f, today, days, options) {
+  const before = plannedOn(f, today);
+  f.publish(days, options);
+  assert.deepEqual(plannedOn(f, today), before);
+  f.sound();
+}
+
+test('the same plan sent twice changes nothing, on the same day or the next', t => {
+  const f = setup(t, { 2: 'Legs', 5: 'Arms', 7: 'Chest' });
+  f.swap(client, TUE, SUN); f.train(TUE);
+  f.go(WED);
+  const next = { 4: 'Push', 5: 'Pull', 7: 'Core' }, named = { name: 'New plan', prefix: 'new-' };
+  f.publish(next, named);
+  assert.equal(f.week(), 'Tue Chest, Thu Push, Fri Pull, Sun Core');
+  f.swap(client, SUN, WED);
+  sameAgain(f, WED, next, named);
+  assert.equal(f.at(WED).prescription.dayName, 'Core');
+  sameAgain(f, WED, next, named);
+
+  const g = setup(t, { 2: 'Legs', 5: 'Arms' }), later = { 1: 'Push', 5: 'Pull', 6: 'Core' };
+  g.swap(client, FRI, TUE); g.train(TUE);
+  g.publish(later, named);
+  assert.equal(g.week(), 'Tue Arms, Fri Pull, Sat Core, Mon Push');
+  g.swap(trainer, FRI, SAT);
+  sameAgain(g, TUE, later, named);
+  assert.equal(g.week(), 'Tue Arms, Fri Core, Sat Pull, Mon Push');
+  g.go(WED);
+  sameAgain(g, WED, later, named);
+});
+
+test('a workout of an earlier plan does not come back once its date had something else', t => {
+  const f = setup(t);
+  f.swap(client, TUE, THU); f.train(TUE); f.go(WED);
+  f.publish({ 1: 'Back' });                                     // Legs goes, and Thursday is free
+  const once = f.occurrences.create(trainer, { relationshipId: 'rel', scheduledDate: THU, prescription: { dayName: 'Once', unit: 'kg', exercises: [exercise(1)] } });
+  f.publish(WEEK);
+  assert.equal(f.at(THU).id, once.id);
+  f.occurrences.move(trainer, once.id, once.version, SAT);
+  sameAgain(f, WED, WEEK);
+});
+
+test('a swapped workout stays on its date as long as its training day is in the plan', t => {
+  const f = setup(t, { 2: 'Legs' }), next = { 2: 'Legs', 4: 'Core' };
+  f.swap(client, TUE, THU);
+  f.publish(next, { weight: 45 });
+  assert.deepEqual([f.week(TUE, 7), f.at(THU).prescription.exercises[0].sets[0].weight], ['Thu Legs', 45]);
+  f.go(WED);
+  sameAgain(f, WED, next, { weight: 45 });
+  assert.equal(f.week(WED, 9), 'Thu Legs, Tue Legs, Thu Core');
+  // Also when the plan has it on another weekday now. The date it came from gets what the plan has for it.
+  const g = setup(t);
+  g.swap(client, TUE, SAT);
+  g.publish({ 2: 'Push', 3: 'Legs' });
+  assert.equal(g.week(), 'Tue Push, Wed Legs, Sat Legs');
+  g.occurrences.move(trainer, g.at(SAT).id, g.at(SAT).version, SUN);
+  sameAgain(g, TUE, { 2: 'Push', 3: 'Legs' });
 });
 
 test('a plan that wants the day a workout was swapped to is taken, and its own workout comes once that day is free', t => {
@@ -449,9 +524,10 @@ test('a plan without the swapped days and then with them again brings each back 
   f.publish(WEEK);
   assert.equal(f.week(), 'Tue Legs, Thu Chest, Fri Shoulders, Mon Back');
   f.swap(client, TUE, THU);
-  f.publish({ 4: 'Chest', 5: 'Shoulders' });                    // only Legs, now on Thursday, goes
-  assert.equal(f.week(), 'Tue Chest, Fri Shoulders');
-  f.occurrences.reset(trainer, f.at(TUE).id, f.at(TUE).version);
+  f.publish({ 4: 'Chest', 5: 'Shoulders' });                    // Legs goes, and Thursday has what the plan says
+  assert.equal(f.week(), 'Tue Chest, Thu Chest, Fri Shoulders');
+  sameAgain(f, TUE, { 4: 'Chest', 5: 'Shoulders' });
+  f.publish({ 5: 'Shoulders' });
   f.publish(WEEK);
   assert.equal(f.week(), 'Tue Legs, Thu Chest, Fri Shoulders, Mon Back');
   f.sound();
