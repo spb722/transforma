@@ -85,7 +85,8 @@ export function load(who) {
 // The diets a trainer is making for their clients. Like in tabsOf, an ID of a person may start with another one.
 const dietsOf = who => `transforma_diet_v1_${who}_`
 export const dietDraftOf = (who, relationshipId) => dietsOf(who) + relationshipId
-export const dropDietDrafts = who => drop(...keys(dietsOf(who)).filter(key => !key.slice(dietsOf(who).length).includes('_')))
+// `keep`: the clients whose diets stay.
+export const dropDietDrafts = (who, keep = []) => drop(...keys(dietsOf(who)).filter(key => { const client = key.slice(dietsOf(who).length); return !client.includes('_') && !keep.includes(client) }))
 export function wipe(who) {
   dropDietDrafts(who)
   drop(dataOf(who), sendingOf(who), clashOf(who), ...keys(damagedOf(who)), ...tabsOf(who).map(({ key }) => key))
