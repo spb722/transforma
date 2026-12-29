@@ -352,12 +352,14 @@ export function changeCount(foods, answers, state, slot, index, direction) {
   return withPick(state, slot, items.filter(item => item.count > 0))
 }
 
+// What one serving in the food list is called: 'katori'.
+export const unitOf = food => food.serving.name.replace(/^1 /, '').replace(/( \/ |, | from | \().*/, '')
+
 export function addFood(foods, answers, state, slot, foodId) {
   const items = itemsNow(foods, answers, state, slot)
   const index = items.findIndex(item => item.foodId === foodId)
   if (index >= 0) return changeCount(foods, answers, state, slot, index, 1)
-  const { name, grams } = foods[foodId].serving
-  const counted = COUNTED[foodId] || { foodId, unit: name.replace(/^1 /, '').replace(/( \/ |, | from | \().*/, ''), each: grams, step: .5 }
+  const counted = COUNTED[foodId] || { foodId, unit: unitOf(foods[foodId]), each: foods[foodId].serving.grams, step: .5 }
   return withPick(state, slot, [...items, { ...counted, count: 1 }])
 }
 
