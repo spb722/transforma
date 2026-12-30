@@ -948,7 +948,6 @@ export default {
   'Tap a number to log the set': 'सेट दर्ज करने के लिए किसी संख्या पर टैप करें',
   '{0} left': '{0} और संभव',
   'Weight comes after set {0}': 'वज़न सेट {0} के बाद आएगा',
-  'More reps first, then more weight.': 'पहले ज़्यादा रेप्स, फिर ज़्यादा वज़न।',
   'Next set': 'अगला सेट',
   'Change “{0}”': '“{0}” बदलें',
   'First time: pick a weight you can lift easily.': 'पहली बार: ऐसा वज़न चुनें जिसे आप आसानी से उठा सकें।',

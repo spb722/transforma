@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { applyPrescription, nextPrescription } from './progression.js'
-import { fillFirst, fillNext, firstWeight, gotReps, nextSet } from './auto-weight.js'
+import { fillFirst, fillNext, firstWeight, nextWeight } from './auto-weight.js'
 import { fingerprint } from './format.js'
 
 // A leg exercise with reps that a trainer set, so only the weight changes.
-const nextWeight = (set, reps, unit, leave, kind = 'legs') => nextSet(set, { reps }, unit, leave, kind)?.w ?? null
-const next = (w, r, rir, reps, unit = 'kg') => nextWeight({ w, r, rir }, reps, unit)
+const legs = (set, reps, unit, leave, kind = 'legs') => nextWeight(set, reps, unit, { leave, kind })
+const next = (w, r, rir, reps, unit = 'kg') => legs({ w, r, rir }, reps, unit)
 const SQUAT = '0743', BENCH = '0025', CURL = '0294'      // legs, upper body, small
 
 describe('the next set', () => {
@@ -43,10 +43,10 @@ describe('the next set', () => {
     expect(climb(10, 2, 'kg')).toEqual([10, 12.5, 15, 17.5])
     expect(climb(3, 1, 'kg')).toEqual([3, 4, 5, 6])
     expect(climb(20, 2, 'lb')).toEqual([20, 25, 30, 35])
-    for (let w = 1; w < 200; w += 0.5) for (const unit of ['kg', 'lb']) for (const leave of [1, 2]) expect(nextWeight({ w, r: 8, rir: 4 }, 8, unit, leave)).toBeGreaterThan(w)
+    for (let w = 1; w < 200; w += 0.5) for (const unit of ['kg', 'lb']) for (const leave of [1, 2]) expect(legs({ w, r: 8, rir: 4 }, 8, unit, leave)).toBeGreaterThan(w)
   })
   it('stays when more should be left, reps are missing or fewer than 4 were left', () => {
-    const kept = (r, rir, leave) => nextWeight({ w: 10, r, rir }, 8, 'kg', leave)
+    const kept = (r, rir, leave) => legs({ w: 10, r, rir }, 8, 'kg', leave)
     expect([kept(8, 4, 3), kept(8, 4, 4), kept(7, 4, 1), kept(8, 3, 1)]).toEqual([10, 10, 10, 10])
   })
   it('is something a gym has', () => {
@@ -59,59 +59,35 @@ describe('the next set', () => {
 })
 
 describe('the size of the exercise', () => {
-  const heavier = (w, kind, leave) => nextWeight({ w, r: 8, rir: 4 }, 5, 'kg', leave, kind)
+  const heavier = (w, kind, leave) => legs({ w, r: 8, rir: 4 }, 5, 'kg', leave, kind)
   it('lets legs go up by 15 percent at most, the upper body by 10, and a small exercise by one step', () => {
     expect(['legs', 'upper', 'small'].map(kind => heavier(100, kind, 1))).toEqual([115, 110, 102.5])
   })
   it('goes up one step at a time where 3 or more should be left', () => {
     expect(['legs', 'upper', 'small'].map(kind => heavier(100, kind, 3))).toEqual([102.5, 102.5, 102.5])
   })
-  it('keeps the weight of a small exercise with fixed reps where one step is too much', () => {
-    expect([10, 40].map(w => nextWeight({ w, r: 8, rir: 4 }, 8, 'kg', 1, 'small'))).toEqual([10, 42.5])
-  })
   // Everybody says "4 or more" after each set.
-  const easy = (id, w, target, count = 6) => {
-    const entry = { id, target: { sets: count, left: 1, ...target }, plan: { reps: target.repsMin }, sets: Array.from({ length: count }, () => ({ w: 0, r: target.repsMin })) }
+  const easy = (id, w, target) => {
+    const entry = { id, target: { sets: 4, left: 1, ...target }, sets: Array.from({ length: 4 }, () => ({ w: 0, r: target.repsMin })) }
     entry.sets[0].w = w
     entry.sets.forEach((set, i) => { Object.assign(set, { rir: 4, done: true }); fillNext(entry, i, 'kg') })
-    return entry.sets.map(set => `${set.w}×${set.r}`).join(' ')
+    expect(entry.sets.map(set => set.r)).toEqual(Array(4).fill(target.repsMin))
+    return entry.sets.map(set => set.w)
   }
-  it('gives a small exercise more reps first, then one step', () => {
-    expect(easy(CURL, 10, { repsMin: 8, reps: 12 })).toBe('10×8 10×10 10×12 12.5×8 12.5×10 12.5×12')
-    expect(easy(CURL, 40, { repsMin: 12, reps: 15 })).toBe('40×12 40×14 40×15 42.5×12 42.5×14 42.5×15')
+  it('changes only the weight during a workout, never the reps', () => {
+    expect(easy(SQUAT, 40, { repsMin: 8, reps: 12 })).toEqual([40, 45, 50, 55])
+    expect(easy(SQUAT, 10, { repsMin: 8, reps: 12 })).toEqual([10, 12.5, 15, 17.5])
+    expect(easy(BENCH, 40, { repsMin: 8, reps: 12 })).toEqual([40, 42.5, 45, 47.5])
+    expect(easy(CURL, 10, { repsMin: 12, reps: 15 })).toEqual([10, 12.5, 15, 17.5])
+    expect(easy(CURL, 40, { repsMin: 12, reps: 15 })).toEqual([40, 42.5, 45, 47.5])
   })
-  it('gives a large one more weight, but more reps first where a step is large', () => {
-    expect(easy(SQUAT, 40, { repsMin: 8, reps: 12 }, 4)).toBe('40×8 45×8 50×8 55×8')
-    expect(easy(BENCH, 40, { repsMin: 8, reps: 12 }, 4)).toBe('40×8 42.5×8 45×8 47.5×8')
-    expect(easy(SQUAT, 10, { repsMin: 8, reps: 12 }, 4)).toBe('10×8 10×10 10×12 12.5×8')
-    expect(easy(BENCH, 20, { repsMin: 8, reps: 12 }, 4)).toBe('20×8 20×10 20×12 22.5×8')
+  it('goes back down when the step was too much', () => {
+    const entry = { id: CURL, target: { left: 1 }, sets: [{ w: 12.5, r: 8, rir: 0, done: true }, { w: 0, r: 12 }] }
+    fillNext(entry, 0, 'kg'); expect(entry.sets[1]).toEqual({ w: 10, r: 12 })
   })
-  const two = (rir, { r = 10, w = 10, target, ...set } = {}) => ({ id: CURL, plan: { reps: 8 }, target: { sets: 2, repsMin: 8, reps: 12, left: 2, ...target }, sets: [{ w, r, rir, done: true }, { w: 0, r: 8, ...set }] })
-  const after = entry => { fillNext(entry, 0, 'kg'); return [entry.sets[1].w, entry.sets[1].r] }
-  it('adds only as many reps as were left over, and follows a corrected answer', () => {
-    expect([4, 3, 2].map(rir => after(two(rir)))).toEqual([[10, 12], [10, 11], [10, 10]])
-    const entry = two(4); after(entry); entry.sets[0].rir = 0
-    expect(after(entry)).toEqual([10, 8])
-  })
-  it('goes up from the top only if the low reps can be done with it, or after "4 or more"', () => {
-    const top = (rir, w) => after(two(rir, { r: 12, w }))
-    expect([2, 3, 4].map(rir => top(rir, 10))).toEqual([[10, 12], [10, 12], [12.5, 8]])
-    expect([2, 3].map(rir => top(rir, 40))).toEqual([[40, 12], [42.5, 8]])
-  })
-  it('never asks for more in a lighter week, nor without an answer', () => {
-    expect(after(two(4, { target: { light: true } }))).toEqual([10, 8])
-    expect(after(two(undefined))).toEqual([10, 8])
-  })
-  it('never changes the reps of a trainer', () => { expect(after(two(4, { target: { sets: [{ reps: 10 }, { reps: 8 }] } }))[1]).toBe(8) })
-  it('knows when a set got more reps instead of more weight', () => {
-    const [more, same] = [two(4), two(2, { r: 8 })]; after(more); after(same)
-    expect([gotReps(more, 1), gotReps(same, 1), gotReps(more, 0)]).toEqual([true, false, false])
-  })
-  it('never makes a set harder than the last one after an answer that left too little', () => {
-    for (const id of [SQUAT, BENCH, CURL]) for (const w of [3, 8, 10, 12, 22.5, 60]) for (let r = 5; r <= 8; r++) for (const left of [1, 2, 3, 4]) for (let rir = 0; rir < left; rir++) {
-      const [weight, reps] = after({ ...two(rir, { r, w, target: { left } }), id })
-      expect(weight).toBeLessThanOrEqual(w); expect(reps).toBe(8)
-    }
+  it('gets no heavier in a lighter week', () => {
+    const entry = { id: SQUAT, target: { left: 1, light: true }, sets: [{ w: 40, r: 8, rir: 4, done: true }, { w: 0, r: 8 }] }
+    fillNext(entry, 0, 'kg'); expect(entry.sets[1].w).toBe(40)
   })
 })
 
@@ -255,7 +231,7 @@ describe('an exercise that says how many reps to leave', () => {
       const S = last(sets, changes), cfg = { id: '0025', ...target, ...changes }
       S.workouts[0].entries[0].id = cfg.id
       const plan = nextPrescription(S, cfg), [entry] = fillFirst(S, [{ id: cfg.id, target: cfg, plan, sets: applyPrescription([{ w: 0, r: 0 }, { w: 0, r: 0 }], plan) }], 'kg', today)
-      expect(Object.keys(entry.plan)).toEqual(['kind', 'why', 'reps'])
+      expect(Object.keys(entry.plan)).toEqual(['kind', 'why'])
       return entry.sets.map(set => [set.w, set.r])
     }
     const raise = { reps: 15, repsMin: 12, left: 1 }

@@ -948,7 +948,6 @@ export default {
   'Tap a number to log the set': '点一个数字即可记录这一组',
   '{0} left': '还能做 {0} 次',
   'Weight comes after set {0}': '重量在第 {0} 组后给出',
-  'More reps first, then more weight.': '先增加次数，再增加重量。',
   'Next set': '下一组',
   'Change “{0}”': '修改“{0}”',
   'First time: pick a weight you can lift easily.': '第一次：选一个你能轻松举起的重量。',
