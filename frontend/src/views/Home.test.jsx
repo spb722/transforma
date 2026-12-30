@@ -49,6 +49,11 @@ describe('Home with a plan', () => {
     for (const words of ['Starts on Monday 4 January', 'First workout: Full body A', 'Start today instead', 'Look at my plan', '12 weeks, 3 days a week', 'Start light']) expect(html).toContain(words)
     expect(html).not.toContain('Rest day')
   })
+  it('does not send somebody who does the plan again to look for weights', () => {
+    start(FULL_BODY, undefined, '2026-12-21'); did('a', '2026-12-28'); start(FULL_BODY)
+    expect(text(<Home />)).toContain('Starts on Monday 4 January'); expect(text(<Home />)).not.toContain('Start light')
+    on(2027, 1, 4); expect(text(<Home />)).toContain('Week 1 of 12'); expect(text(<Home />)).not.toContain('Start light')
+  })
   it('keeps showing the own workout of a day before the start', () => {
     state.S.routines = [own]; state.S.week = { 3: 'mine' }
     start(FULL_BODY)

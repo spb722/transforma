@@ -115,7 +115,8 @@ function askGoal(user) {
   return asked.goal
 }
 
-export function Match({ plans, goal, known }) {
+// `own` is the goal from "Your details", if there is one.
+export function Match({ plans, goal, own }) {
   const nav = useNavigate(), S = useStore(s => s.S), answers = { ...answersOf(S), goal }
   if (!answers.level || !answers.place || !answers.days) return <Navigate to="/plans" replace />
   const [best, ...others] = rank(plans, answers), missing = differs(best, answers)
@@ -140,7 +141,7 @@ export function Match({ plans, goal, known }) {
       return <PlanCard key={plan.id} plan={plan} note={not.length > 0 && t('Different: {0}', listed(not))} />
     })}</div></Part>
     <div className="plans-list">
-      <PlanRow title={t('Goal: {0}', t(find(GOALS, goal).label))} sub={known ? t('From your details. Tap to change') : t('Tap to change')} onClick={goals} />
+      <PlanRow title={t('Goal: {0}', t(find(GOALS, goal).label))} sub={goal === own ? t('From your details. Tap to change') : t('Tap to change')} onClick={goals} />
       <PlanRow title={t('Change my answers')} onClick={() => nav('/plans')} />
       <PlanRow title={t('See all {0} plans', plans.length)} onClick={() => nav('/plans/all')} />
     </div>
@@ -151,7 +152,7 @@ function MatchPage({ plans }) {
   useEffect(() => { let here = true; askGoal(user).then(goal => here && setOwn(goal)); return () => { here = false } }, [user?.id])
   const chosen = find(GOALS, params.get('goal'))?.id
   if (!chosen && own === undefined) return <Loading />
-  return <Match plans={plans} goal={chosen || own || 'fit'} known={(chosen || own) === own} />
+  return <Match plans={plans} goal={chosen || own || 'fit'} own={own} />
 }
 
 /* ---- all plans ---- */

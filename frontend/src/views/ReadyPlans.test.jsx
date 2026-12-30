@@ -47,6 +47,11 @@ describe('the result', () => {
     const html = text(at('/plans/match', <Match plans={plans} goal="fit" />))
     expect(html).toContain('Fits you best'); expect(html).toContain('Learn the gym, 3 days'); expect(html).toContain('These could fit too')
   })
+  it('says that the goal is from the details only when it is', () => {
+    state.S.planAnswers = { level: 'new', place: 'gym', days: 3 }
+    const said = (goal, own) => text(at('/plans/match', <Match plans={plans} goal={goal} own={own} />)).includes('From your details')
+    expect([said('fit', null), said('lose', 'lose'), said('fit', 'lose')]).toEqual([false, true, false])
+  })
   it('says what is different when nothing fits exactly, and what is needed at home', () => {
     state.S.planAnswers = { level: 'advanced', place: 'none', days: 6 }
     const html = text(at('/plans/match', <Match plans={plans} goal="fit" />))

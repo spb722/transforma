@@ -15,7 +15,11 @@ const Bar = ({ now, lighter, done }) => <div className="plans-weeks" role="img" 
   {Array.from({ length: now.of }, (_, i) => <i key={i} className={[done || i + 1 < now.week ? 'past' : i + 1 === now.week && now.state === 'on' ? 'now' : '', lighter.includes(i + 1) ? 'light' : ''].join(' ')} />)}
 </div>
 const FirstDays = () => <p className="plans-warn">{t('In the first workouts you find your weights. Start light. After each set the app asks how many more you could do.')}</p>
-const findsWeights = S => S.routines.some(routine => Object.values(S.program.routines).includes(routine.id) && routine.ex?.some(ex => ex.autoWeight))
+// Not when somebody does the plan again: then the weights are known.
+const findsWeights = S => {
+  const ids = Object.values(S.program.routines)
+  return S.routines.some(routine => ids.includes(routine.id) && routine.ex?.some(ex => ex.autoWeight)) && !S.workouts.some(w => ids.includes(w.routineId) && w.d < S.program.start)
+}
 
 // Nobody trains this person and nothing is planned: what do they want?
 export function ChoosePlan({ coach, onEmpty, onTrainer }) {

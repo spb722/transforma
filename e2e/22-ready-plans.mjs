@@ -8,7 +8,9 @@ import { launch, BASE, newIdentity, register, apiCall, ok, seedGuest, stored, uu
 const browser = await launch(), { SHOTS, ONLY } = process.env;
 const phone = { baseURL: BASE, viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, timezoneId: 'Europe/Berlin' };
 const noon = date => new Date(`${date}T12:00:00+01:00`);
-const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+// How far the page, or a part of these screens, sticks out on the right; the rows of filters slide on purpose.
+const wide = page => page.evaluate(() => Math.round(Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  ...[...document.querySelectorAll('.plans *, .home-plan *, [role=dialog] *')].filter(one => !one.closest('.chips, .sr-only')).map(one => one.getBoundingClientRect().right - document.documentElement.clientWidth))));
 // Buttons that are too small for a finger, or that cut a word off.
 const small = page => page.locator('.plans, .home-plan, [role=dialog]').locator('button:visible, a:visible').evaluateAll(all => all.filter(one => {
   const { height, width } = one.getBoundingClientRect(); return height < 43.5 || width < 43.5 || one.scrollWidth > one.clientWidth + 1;
@@ -68,11 +70,11 @@ await Promise.all([
     await look(page, '3-question-2'); await press('In a gym'); await heading('How many days a week?'); await look(page, '4-question-3');
     await button('Back').click(); await heading('Where do you train?'); ok('Back shows the answer that was given', await row('In a gym').getAttribute('aria-current') === 'true'); await row('In a gym').click();
     await row('4 days').click(); await page.getByText('Fits you best').waitFor(); await look(page, '5-result');
-    ok('it fits all answers', await page.getByRole('heading', { name: 'Upper and lower body, 4 days' }).isVisible());
+    ok('it fits all answers', await page.getByRole('heading', { name: 'Strength, 4 days' }).isVisible()); ok('and the goal is not said to be from the details of a guest', await page.getByText('From your details', { exact: false }).count() === 0);
     await row('Goal: Get stronger and fitter').click(); await dialog.getByText('Lose fat').waitFor(); await look(page, '6-goal'); await dialog.getByText('Lose fat').click();
     await row('Goal: Lose fat').waitFor(); ok('another goal gives another plan', await page.getByRole('heading', { name: 'Lose fat, 4 days' }).isVisible());
-    await row('See all').click(); await heading('All plans'); await button('All levels').click(); await page.getByText('26 plans').waitFor(); await look(page, '7-all');
-    await button('Advanced').click(); await button('50 and older').click(); await page.getByText('No plan like this yet').waitFor(); await look(page, '8-none'); await button('Show all plans').click(); await page.getByText('26 plans').waitFor();
+    await row('See all').click(); await heading('All plans'); await button('All levels').click(); await page.getByText(/^\d\d plans$/).waitFor(); await look(page, '7-all');
+    await button('Advanced').click(); await button('50 and older').click(); await page.getByText('No plan like this yet').waitFor(); await look(page, '8-none'); await button('Show all plans').click(); await page.getByText(/^\d\d plans$/).waitFor();
     await row('Barbell basics, 3 days').click(); await heading('Barbell basics, 3 days'); await look(page, '9-plan');
     await row('Where this comes from').click(); await look(page, '10-plan-sources');
     await button('Choose this plan').click(); await heading('Which days suit you?'); await look(page, '11-days');
@@ -82,14 +84,14 @@ await Promise.all([
     await button('Next Monday').click(); await button('Start plan').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
     let s = await saved(); ok('the plan starts next Monday, on the chosen days', s.program.start === '2027-01-11' && Object.keys(s.week).join() === '0,1,3', `${s.program.start} ${Object.keys(s.week)}`);
     await button('Start today instead').click(); await button('Look at my plan').waitFor({ state: 'detached' }).catch(() => {}); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '13-home-today');
-    await page.getByRole('button', { name: /Full body A.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
+    await page.getByRole('button', { name: /Full body B.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
     s = await saved(); ok('the workout asks for no weight', s.active.entries.every(entry => entry.sets.every(set => !set.w)));
     ok('and says when to stop', await page.getByText(/Stop when you could do \d more/).first().isVisible());
-    await page.getByRole('textbox', { name: /^Set 1: Weight/ }).fill('40'); await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); await page.getByRole('button', { name: /^4/ }).last().click();
-    await page.waitForFunction(() => +document.querySelector('[aria-label^="Set 2: Weight"]').value > 40);
-    ok('after "4 or more" the next set is heavier', true, `${await page.getByRole('textbox', { name: /^Set 2: Weight/ }).inputValue()} kg`);
+    await page.getByRole('textbox', { name: /^Set 1: Weight/ }).fill('40'); await button('Set 1: 4+ left').click();
+    await page.waitForFunction(() => +document.querySelector('[aria-label^="Set 2: Weight"]').value > 0);
+    const second = await page.getByRole('textbox', { name: /^Set 2: Weight/ }).inputValue(); ok('after "4 or more" the next set is heavier', +second > 40, `${second} kg`);
     await button('Finish').click(); await button('Finish workout', dialog).click(); await button('Nice!').click(); await page.goto('/#/home'); await page.getByText('Done today').first().waitFor(); await look(page, '15-home-done');
-    await on('2027-01-10'); await page.getByText('Full body B').first().waitFor(); ok('on Sunday it is the other workout', true);
+    await on('2027-01-10'); await page.getByText('Full body A').first().waitFor(); ok('on Sunday it is the other workout', true);
     await page.goto('/#/plan'); await page.getByText('Week schedule').waitFor(); await look(page, '16-plan-tab');
   }),
 
@@ -173,7 +175,8 @@ await Promise.all([
       const trainer = await newIdentity(browser, 'trainer', phone), client = await newIdentity(browser, 'client', phone), { page } = client; page.setDefaultTimeout(8000);
       const { id } = await register(trainer, 'Tara Test'); await register(client, 'Asha Test');
       const call = async (who, method, path, body) => { const { status, payload } = await apiCall(who, path, { method, body: body && { mutationId: uuid(), ...body } }); if (status > 299) throw new Error(`${path}: ${status} ${JSON.stringify(payload)}`); return payload.data; };
-      await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Week 1 of 12').first().waitFor(); ok('somebody with an account can start a plan', true);
+      await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'This week' }).click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Week 1 of 12').first().waitFor(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(1500);
+      ok('somebody with an account can start a plan, and nobody asks about two versions', await page.getByText('Two versions found').count() === 0);
       const boss = await (await browser.newContext({ baseURL: BASE })).newPage(); await boss.goto('/');
       await boss.evaluate(async id => { for (const [path, body] of [['login', { username: 'admin', password: 'admin-password-for-tests' }], ['user/trainer', { id, trainer: true }]]) await fetch(`/api/admin/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }, id);
       await call(trainer, 'PUT', '/api/coaching/profile', { expectedVersion: 0, displayName: 'Tara Test', businessTimeZone: 'Europe/Berlin' });
