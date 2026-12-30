@@ -195,6 +195,15 @@ export function stopProgram(s, keep = []) {
   s.dayPlan = { ...p.moved, ...s.dayPlan }
   if (ran) s.week = { ...Object.fromEntries(Object.entries(p.before).filter(([, id]) => !id || there.has(id))), ...since }
 }
+// The next day with a workout of the plan from its start on, as [day, workout], also when it was moved by hand.
+function firstWorkout(s) {
+  const { start, routines } = s.program, ids = Object.values(routines)
+  const on = day => (s.dayPlan[day] ? ids.find(id => id === s.dayPlan[day]) : programRoutineId(s, day, start))
+  return [0, 1, 2, 3, 4, 5, 6].map(n => later(start, n)).map(day => [day, on(day)]).find(([, id]) => id) || []
+}
+// Workouts that take turns: the other row first. S.week stays as it is, for older versions.
+const turn = p => { if (p.alternate) p.alternate = [...p.alternate.slice(1), p.alternate[0]] }
+const beginWithFirst = s => { const [, id] = firstWorkout(s); if (id && id !== s.program.routines[s.program.row[0]]) turn(s.program) }
 /* Starts a plan on `days` from the day `start`, instead of the one before it. The same plan again keeps its
    workouts, with the exercises that were swapped. */
 export function startProgram(s, plan, { days, start, ids = newId }) {
@@ -221,24 +230,31 @@ export function startProgram(s, plan, { days, start, ids = newId }) {
     before, ...(Object.keys(moved).length && { moved })
   }
   s.week = { ...since, ...training }
+  beginWithFirst(s)
 }
 // Other days for the running plan. What was moved from today on belonged to the old ones.
 export function changeDays(s, days, today = here()) {
   const p = active(s)
   if (!p) return
-  const ids = idsOf(p), row = p.alternate?.[0] || p.row
+  const ids = idsOf(p)
   for (const [day, id] of Object.entries(s.dayPlan)) if (day >= today && (id === 'rest' ? day >= p.start : ids.includes(id))) delete s.dayPlan[day]
-  s.week = { ...Object.fromEntries(Object.entries(s.week).filter(([, id]) => !ids.includes(id))), ...spread(days, row, p.routines) }
+  s.week = { ...Object.fromEntries(Object.entries(s.week).filter(([, id]) => !ids.includes(id))), ...spread(days, p.row, p.routines) }
 }
-/* "Start today instead" of next Monday. Whoever taps that wants to train now, so on a day without a workout
-   the first one is put there. */
+/* "Start today instead" of next Monday. Whoever taps that wants to train now, so on a day without a workout the next
+   one is moved there. It is not added: nobody gets the same workout two days running. */
 export function startToday(s, today = here()) {
   const p = active(s)
   if (!p || p.start <= today) return
   const moved = Object.entries(s.dayPlan).filter(([day]) => day >= today && day < p.start)
   for (const [day] of moved) delete s.dayPlan[day]
   s.program = { ...s.program, start: today, ...(moved.length && { moved: { ...p.moved, ...Object.fromEntries(moved) } }) }
-  if (!programRoutineId(s, today, today)) s.dayPlan[today] = p.routines[p.row[0]]
+  beginWithFirst(s)
+  const [day, id] = firstWorkout(s)
+  if (!id || day === today) return
+  s.dayPlan[today] = id
+  s.dayPlan[day] = 'rest'
+  // Moved out of next week: this week is trained then, so next week is the second one and goes on with its next workout.
+  if (mondayOf(day) > mondayOf(today)) turn(s.program)
 }
 // Puts one of `swapsFor` in the place of an exercise, for good. Sets, reps, rest and the pair stay.
 export function swapExercise(s, routineId, index, { id, autoWeight, why }) {

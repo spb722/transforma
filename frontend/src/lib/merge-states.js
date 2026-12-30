@@ -179,27 +179,33 @@ function settleProgram(out, base, sides, known, later, clashes) {
     const days = planned(side.week), training = some(days, ([, id]) => ids.includes(id)), own = some(days, ([, id]) => !ids.includes(id))
     if (Object.keys(training).length) return { program, ids, training, own, before: some(planned(program.before), () => true) }
     // Without a plan the week is the person's own. What was put on a free day while the plan of the base ran is told apart.
-    const since = ([day, id]) => !!from && Object.keys(from.training).length > 0 && from.own[day] === id
+    const since = ([day, id]) => !!from && Object.keys(from.training).length > 0 && from.own[day] === id && from.before[day] !== id
     return { program, ids, training, own: some(days, since), before: some(days, day => !since(day)) }
   }
   const from = read(base), both = sides.map(side => read(side, from)), [mine, theirs] = both
-  const one = same(mine.program, theirs.program), running = side => Object.keys(side.training).length > 0
-  const kept = !one ? (same(out.program ?? null, mine.program) ? mine : theirs)
-    : same(mine.training, from.training) ? theirs : same(theirs.training, from.training) ? mine : later(mine, theirs)
+  const running = side => Object.keys(side.training).length > 0, untouched = side => same(side.program, from.program) && same(side.training, from.training)
+  const kept = untouched(mine) ? theirs : untouched(theirs) ? mine : later(mine, theirs), lost = kept === mine ? 1 : 0
   const gone = new Set(both.flatMap(side => side.ids).filter(id => !kept.ids.includes(id)))
+  if (kept.program || out.program) out.program = kept.program
   if (both.some(running)) {
     const join = part => mergeMap(known, from[part], mine[part], theirs[part], () => later)
-    const own = join('own'), before = join('before')
+    const free = join('own'), before = join('before')
     if (running(kept)) {
       // A day the plan needs now: the own workout on it waits until the plan stops.
-      for (const day of Object.keys(own)) if (kept.training[day]) before[day] ??= own[day]
+      for (const day of Object.keys(free)) if (kept.training[day]) before[day] ??= free[day]
       if (!same(before, kept.before)) out.program = { ...kept.program, before }
     }
-    out.week = running(kept) ? { ...own, ...kept.training } : { ...own, ...before }
+    out.week = running(kept) ? { ...free, ...kept.training } : { ...free, ...before }
   }
-  const settled = clashes.filter(({ list, id }) => !(list === 'week' && both.some(running)) && !(list === 'routines' && gone.has(id)))
+  // Days the lost plan had put aside, and which the other side still has.
+  for (const [day, id] of Object.entries(isMap(both[lost].program?.moved) ? both[lost].program.moved : {})) if (own(sides[1 - lost].dayPlan, day) === id) out.dayPlan[day] = id
+  const settled = clashes.filter(({ list, id, kept, other }) => !(list === 'week' && both.some(running)) && !(list === 'routines' && gone.has(id))
+    && !(list === 'dayPlan' && (gone.has(kept) || gone.has(other))))
   clashes.splice(0, clashes.length, ...settled)
-  if (gone.size) out.routines = (out.routines || []).filter(({ id }) => !gone.has(id) || Object.values(out.week || {}).includes(id))
+  if (!gone.size) return
+  out.routines = (out.routines || []).filter(({ id }) => !gone.has(id) || Object.values(out.week || {}).includes(id))
+  const there = new Set(out.routines.map(({ id }) => id))
+  if (isMap(out.dayPlan)) out.dayPlan = Object.fromEntries(Object.entries(out.dayPlan).filter(([, id]) => !gone.has(id) || there.has(id)))
 }
 
 /* Gives { state, clashes }. A clash is a record both sides changed: { list, id, kept, other }, where

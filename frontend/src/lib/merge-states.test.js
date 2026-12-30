@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { parseWorkoutCSV, mergeImport } from './import-csv.js'
 import { addGuestWork, markEdits, mergeStates as merge, sameOnServer, unsentRecords, withoutRev } from './merge-states.js'
 import { DEF, clean, clone, withDefaults } from './state.js'
-import { changeDays, startProgram, stopProgram } from './ready-plans.js'
+import { changeDays, startProgram, startToday, stopProgram } from './ready-plans.js'
 import ready from './ready-plans.json'
 import { convertState } from './units.js'
 import { saveWorkout } from './workout-edit.js'
@@ -850,9 +850,36 @@ describe('a ready-made plan and its week', () => {
       expect(clashes).toEqual([])
     }
     for (const sides of [[mine, { ...onA, _ts: 900 }], [{ ...onA, _ts: 900 }, mine]]) expect(essence(merge(onA, ...sides).state)).toEqual(essence(mine))
-    // "Start today instead" on the other one: the later plan brings its days along.
-    const today = clone(onA); today.program.start = '2027-01-01'
-    for (const sides of [[mine, { ...today, _ts: 400 }], [{ ...today, _ts: 400 }, mine]]) expect(merge(onA, ...sides)).toMatchObject({ state: { week: onA.week, program: today.program }, clashes: [] })
+    // "Start today instead", another plan or a stop on the other one: whoever was later has the plan and its days.
+    const today = clone(onA); startToday(today, '2027-01-01')
+    for (const other of [today, starts(onA, B, [1, 2, 4, 6]), stops(onA)]) for (const _ts of [200, 400]) for (const sides of [[mine, { ...other, _ts }], [{ ...other, _ts }, mine]]) {
+      const { state, clashes } = merge(onA, ...sides)
+      expect(essence(state)).toEqual(essence(_ts > mine._ts ? other : mine))
+      expect(clashes).toEqual([])
+    }
+  })
+  it('keeps an own workout that stands on a day of the running week and of the week before the plan', () => {
+    const both = { ...onA, week: { ...onA.week, 2: 'own1' } }
+    for (const [one, two] of [[300, 900], [900, 300]]) for (const flip of [false, true]) {
+      const sides = [stops(both, one), starts(both, B, [1, 3, 4, 6], two)], { state } = merge(both, ...(flip ? sides.reverse() : sides))
+      expect(state.program ? state.program.before : state.week).toMatchObject({ 2: 'own1' })
+    }
+  })
+  it('leaves no moved day to a workout that went with its plan, and asks nothing about it', () => {
+    const [monday, friday] = ['2027-01-04', '2027-01-08'], moved = { ...onA, dayPlan: { [monday]: 'beginner-b', [friday]: 'beginner-b' } }
+    const other = { ...starts(onA, B, [1, 2, 4, 6], 900) }; other.dayPlan = { [monday]: Object.values(other.program.routines)[1] }
+    for (const sides of [[moved, other], [other, moved]]) expect(merge(onA, ...sides)).toMatchObject({ state: { dayPlan: other.dayPlan }, clashes: [] })
+    for (const sides of [[moved, stops(onA, 900)], [stops(onA, 900), moved]]) expect(merge(onA, ...sides).state.dayPlan).toEqual({})
+  })
+  it('keeps a moved day of the own week when the start that had put it aside does not count', () => {
+    const base = { ...onA, dayPlan: { '2027-01-02': 'own1' } }, today = clone(base), days = clone(base)
+    startToday(today, '2027-01-01'); changeDays(days, [2, 4, 6], '2027-01-01')
+    expect(today.dayPlan['2027-01-02']).not.toBe('own1')
+    for (const sides of [[{ ...today, _ts: 300 }, { ...days, _ts: 400 }], [{ ...days, _ts: 400 }, { ...today, _ts: 300 }]]) expect(merge(base, ...sides).state.dayPlan).toMatchObject({ '2027-01-02': 'own1' })
+  })
+  it('adds nothing to data from before the plans', () => {
+    const { program, planAnswers, ...old } = was
+    expect(merge(old, old, { ...old, _ts: 300 }).state).not.toHaveProperty('program')
   })
   it('keeps the day of a workout that was deleted from the plan, and does not bring the workout back', () => {
     const less = { ...onA, routines: onA.routines.filter(r => r.id !== 'beginner-b'), _ts: 300 }
