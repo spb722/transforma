@@ -53,7 +53,7 @@ programRoutineId(S, iso, today)                    // undefined: the program has
 exercisesFor(S, routine, iso, today)               // the routine's exercises with this week's sets and `left`
 startProgram(s, plan, { days:[1,3,5], start, ids })   // changes the draft s, like the other update functions
 changeDays(s, days), stopProgram(s)
-swapsFor(plans, planId, ex, here, known)           // up to 4 entries { id, autoWeight?, why? } for the same muscle and of the same mode as `ex`, from plans of the same place and the same or a lower level; `here`: ids already in that workout; `known`: exercises by id
+swapsFor(plans, planId, ex, here, known)           // up to 4 entries { id, autoWeight?, why?, level? } for the same muscle and of the same mode as `ex`, from plans of the same place: the own level, then lower ones, then one level higher (those also have `level`); `here`: ids already in that workout; `known`: exercises by id
 ```
 Rules:
 - **Is it active?** Only while its parts are sound and at least one of its routines still exists and stands in S.week. One function in ready-plans.js decides that and every other one begins with it, so broken data is the same as no program. Screens ask programState, never S.program itself. Starting a plan while an old `program` is not active takes S.week as `before`, not the old `before`. Whatever replaces the week (Coach, import, deleting routines) thereby ends it, without extra code.
@@ -118,3 +118,11 @@ Shared rules files are owned by task 1: take them from the marker (see rules.md)
 7. swapsFor gets the workout's other exercises and only offers the same mode; `why` changes with the exercise.
 8. Places that read S.week directly are named (Screens, 5).
 9. The server's files are in api/state/, because its Dockerfile copies that folder. ready-plans.js has no imports.
+
+## Decided after the reviews
+- **Two devices**: the later plan, days or stop wins without a question and takes its training days along. Own workouts, own days and finished workouts of both sides stay.
+- **Start today instead** moves the next planned workout to today. Plans whose workouts take turns always begin with A.
+- **Reps** start again at the low number only when the weight went up. A lighter week never asks for more weight than last time, and the weeks after it go on from before it.
+- **Deleting a workout** of a running plan leaves its day as a rest day and the others keep their letters; with the last one the plan ends.
+- **Swapping** says the level of a harder exercise. Where nothing similar is left the row has no swap sign.
+- **Coach** cannot change the days of a running plan; those suggestions are greyed out. Undoing brings back a plan that ended with its last workout.
