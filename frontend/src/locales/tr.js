@@ -948,7 +948,6 @@ export default {
   'Tap a number to log the set': 'Seti kaydetmek için bir sayıya dokun',
   '{0} left': '{0} tekrar kaldı',
   'Weight comes after set {0}': 'Ağırlık {0}. setten sonra belli olur',
-  'More reps first, then more weight.': 'Önce daha fazla tekrar, sonra daha fazla ağırlık.',
   'Next set': 'Sonraki set',
   'Change “{0}”': '“{0}” yanıtını değiştir',
   'First time: pick a weight you can lift easily.': 'İlk kez: kolayca kaldırabileceğin bir ağırlık seç.',
