@@ -1,0 +1,154 @@
+{
+  "id": "advanced-gym-strength-muscle-5",
+  "name": "Strength and muscle, 5 days",
+  "short": "Two heavy days for strength, then three days with more reps for muscle.",
+  "level": "advanced",
+  "goals": [
+    "gain",
+    "fit"
+  ],
+  "kind": "upper-lower",
+  "place": "gym",
+  "needs": [],
+  "days": 5,
+  "minutes": 70,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "5": "d",
+    "6": "e"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Upper body, heavy",
+      "ex": [
+        { "id": "0025", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Heavy, but every rep is clean." },
+        { "id": "0841", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Add weight only if you can do 6 without it." },
+        { "id": "1457", "sets": 3, "reps": 7, "repsMin": 5, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0606", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Your chest rests on the pad, so your lower back is fresh for tomorrow." },
+        { "id": "0447", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Lower body, heavy",
+      "ex": [
+        { "id": "0043", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Heavy, but every rep is clean." },
+        { "id": "0032", "sets": 3, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Three sets are enough: it tires you more than the others." },
+        { "id": "0739", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0586", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0605", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Back and shoulders",
+      "ex": [
+        { "id": "0861", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "2330", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0405", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0238", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0334", "sets": 4, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Legs",
+      "ex": [
+        { "id": "0743", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 150, "left": 1, "sg": null, "why": "" },
+        { "id": "0085", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0585", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0599", "sets": 4, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0594", "sets": 4, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0472", "sets": 3, "reps": 15, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "e",
+      "name": "Chest and arms",
+      "ex": [
+        { "id": "0314", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0251", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "Too easy? Hold a weight between your feet or use a belt." },
+        { "id": "0227", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0318", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0194", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0313", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0241", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [1, 6],
+      "name": "Build",
+      "say": "Reach the top number of reps in every set, then add a little weight. Week 6 is lighter: about half the sets, same moves.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [7, 12],
+      "name": "One heavy set more",
+      "say": "Do one set more of each main lift on the two heavy days. Week 12 is lighter again.",
+      "sets": 1,
+      "left": 2
+    }
+  ],
+  "lighter": [ 6, 12 ],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "You know the right weights, and you can do a rep or two more on most exercises."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 5 times a week, eat enough protein and sleep well, your main lifts should be a little heavier. In one 8-week study, men with training experience added about 12 percent to the squat and 8 to 10 percent to the bench press. After many years of training, expect less."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 5 times a week and eat enough protein, your muscles can grow a little. In one 9-week study of hard leg training, people with about 3 years of training got 6 to 14 percent thicker thigh muscles. After many years of training, expect less."
+    }
+  ],
+  "next": [
+    "advanced-gym-strength-4",
+    "advanced-gym-push-pull-legs-6"
+  ],
+  "notFor": [
+    "pain in the lower back when you lift from the floor",
+    "people who train alone without safety bars",
+    "weeks when you cannot come 5 times"
+  ],
+  "warmUp": "5 minutes of easy cycling, rowing or walking. Then 2 or 3 light sets of the first exercise, each one heavier than the last. Do 1 light set before every other big exercise.",
+  "tips": [
+    "Keep the rest day after the two heavy days.",
+    "On the heavy days, stop when a rep gets slow or crooked.",
+    "The heavy and the lighter days use different exercises, so each one keeps its own weight in the app."
+  ],
+  "basedOn": [
+    {
+      "title": "PHAT: Power Hypertrophy Adaptive Training (Layne Norton, 2016)",
+      "url": "https://biolayne.com/articles/training/phat-power-hypertrophy-adaptive-training/",
+      "what": "Two heavy days, one rest day, then back and shoulders, legs, chest and arms with more reps"
+    },
+    {
+      "title": "Effects of Periodization on Strength and Muscle Hypertrophy (Moesgaard and others, 2022)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/35044672?resultType=core&format=json",
+      "what": "Trained people got stronger when heavy and light days changed within the week"
+    },
+    {
+      "title": "Proximity to Failure, Strength Gain, and Muscle Hypertrophy (Robinson and others, 2024)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/38970765?resultType=core&format=json",
+      "what": "Muscle grows more when you stop closer to your limit; strength does not need it"
+    },
+    {
+      "title": "Deloading Practices in Strength and Physique Sports (Rogerson and others, 2024)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/38499934?resultType=core&format=json",
+      "what": "A lighter week about every 5 to 6 weeks: fewer sets, same exercises"
+    }
+  ]
+}

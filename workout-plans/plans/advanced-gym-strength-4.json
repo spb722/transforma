@@ -1,0 +1,152 @@
+{
+  "id": "advanced-gym-strength-4",
+  "name": "Strength in blocks, 4 days",
+  "short": "Three blocks of 4 weeks: more reps first, then heavier, then very heavy.",
+  "level": "advanced",
+  "goals": [
+    "fit",
+    "gain"
+  ],
+  "kind": "strength",
+  "place": "gym",
+  "needs": [],
+  "days": 4,
+  "minutes": 75,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "5": "d"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Squat day",
+      "ex": [
+        { "id": "0043", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. Take the long rest." },
+        { "id": "0739", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0085", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Helps your deadlift." },
+        { "id": "0586", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0605", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Bench press day",
+      "ex": [
+        { "id": "0025", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. Take the long rest." },
+        { "id": "0606", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Your chest rests on the pad, so your lower back is fresh for deadlifts." },
+        { "id": "0314", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0861", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0060", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Deadlift day",
+      "ex": [
+        { "id": "0032", "sets": 3, "reps": 6, "repsMin": 4, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. It has fewer sets because it tires you more." },
+        { "id": "0042", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "A lighter squat, so you squat twice a week." },
+        { "id": "0585", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0599", "sets": 4, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0175", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Overhead press day",
+      "ex": [
+        { "id": "1457", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. Stand tall and keep your belly tight." },
+        { "id": "0841", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Too hard with extra weight? Do it without." },
+        { "id": "0289", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "A second bench press in the week, with less weight." },
+        { "id": "0334", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0447", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    }
+  ],
+  "progress": "waves",
+  "phases": [
+    {
+      "weeks": [1, 4],
+      "name": "Block 1: more reps",
+      "say": "Main lifts: 6 to 8 reps, stop with 3 left. Week 4 is lighter: about half the sets, same moves.",
+      "sets": 0,
+      "left": 3,
+      "reps": 8,
+      "repsMin": 6
+    },
+    {
+      "weeks": [5, 8],
+      "name": "Block 2: heavier",
+      "say": "Main lifts: 4 to 6 reps with more weight, stop with 2 left. Week 8 is lighter.",
+      "sets": 0,
+      "left": 2,
+      "reps": 6,
+      "repsMin": 4
+    },
+    {
+      "weeks": [9, 12],
+      "name": "Block 3: very heavy",
+      "say": "Main lifts: 2 to 4 reps and one set more, stop with 2 left. Never grind a rep. Week 12 is lighter.",
+      "sets": 1,
+      "left": 2,
+      "reps": 4,
+      "repsMin": 2
+    }
+  ],
+  "lighter": [ 4, 8, 12 ],
+  "expect": [
+    {
+      "when": "After the first block",
+      "say": "The main lifts feel safer and steadier. The weights are not at their highest yet, and that is planned."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 4 times a week, eat enough protein and sleep well, your main lifts should be a little heavier. In one 8-week study, men with training experience added about 12 percent to the squat and 8 to 10 percent to the bench press. After many years of training, expect less."
+    },
+    {
+      "when": "After a year",
+      "say": "Progress is slow now, and that is normal. In people who compete in powerlifting, squat, bench press and deadlift together went up by about 44 kg a year in women and 55 kg in men. The strongest men gained about 37 kg. People differed very much."
+    }
+  ],
+  "next": [
+    "advanced-gym-upper-lower-4",
+    "advanced-gym-strength-muscle-5"
+  ],
+  "notFor": [
+    "pain in the lower back, knees or shoulders when you lift heavy",
+    "people who train alone without safety bars",
+    "people who have not learned these four lifts well"
+  ],
+  "warmUp": "5 minutes of easy cycling, rowing or walking. Then 2 or 3 light sets of the first exercise, each one heavier than the last. Do 1 light set before every other big exercise.",
+  "tips": [
+    "Use the safety bars for squats and bench press, or ask somebody to stand by.",
+    "Rest the full 4 minutes on the main lift. Short rests cost you reps.",
+    "You do not have to test your one-rep best. The weight you lift for 3 clean reps shows your progress."
+  ],
+  "basedOn": [
+    {
+      "title": "Powerlifting programs (StrengthLog)",
+      "url": "https://www.strengthlog.com/powerlifting-programs/",
+      "what": "Strength plans in blocks: 4 weeks to prepare, 4 to focus, 3 with very heavy weights"
+    },
+    {
+      "title": "ACSM Position Stand: Progression Models in Resistance Training (2009)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/19204579?resultType=core&format=json",
+      "what": "For advanced people: 1 to 6 reps with 3 to 5 minutes of rest"
+    },
+    {
+      "title": "Effects of Periodization on Strength and Muscle Hypertrophy (Moesgaard and others, 2022)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/35044672?resultType=core&format=json",
+      "what": "Planned changes in weight and reps gave more strength than always doing the same"
+    },
+    {
+      "title": "ACSM Position Stand: Resistance Training Prescription, An Overview of Reviews (Currier and others, 2026)",
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/41843416?resultType=core&format=json",
+      "what": "Heavy weights (80 percent or more of your best) and 2 or more days a week for strength"
+    }
+  ]
+}
