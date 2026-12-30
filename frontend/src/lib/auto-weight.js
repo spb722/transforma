@@ -63,18 +63,22 @@ export function firstWeight(S, id, asked, unit, today, leave) {
     // A trainer's workout keeps the unit it was sent in. In the other unit it becomes what a gym has there: 45 kg, 100 lb.
     const from = workout.assignedPrescription?.unit || S.unit || 'kg', rate = from === unit ? 1 : from === 'lb' ? KG_PER_LB : 1 / KG_PER_LB
     const all = entry.sets.map(set => ({ ...set, w: rate === 1 ? set?.w || 0 : nearest((set?.w || 0) * rate, unit) })), sets = all.filter(lifted), [first] = sets
+    if (!first) continue                    // 1 lb is 0 kg
     const reps = asked > 0 ? asked : first.r
-    // Without an answer nothing is assumed to have been left.
-    const left = set => spare(set.rir ?? (set.rpe != null ? Math.max(0, 10 - set.rpe) : 0))
+    // Without an answer nothing is assumed to have been left; in a ready-made plan as much as was asked, if the reps were
+    // made. Otherwise a lighter week would leave its weight behind for good.
+    const low = entry.target?.repsMin || entry.target?.reps || 0, planned = set => (leave != null && set.r >= low ? entry.target?.left ?? 0 : 0)
+    const left = set => spare(set.rir ?? (set.rpe != null ? Math.max(0, 10 - set.rpe) : planned(set)))
     const found = weightOf(Math.max(...sets.map(set => strength(set.w, set.r + left(set)))), reps + goal)
     if ((Date.parse(today) - Date.parse(workout.d)) / 86_400_000 > BREAK_DAYS) {
       const weight = loadable(Math.min(found * AFTER_BREAK, first.w), first.w, unit, first.w)
       return { weight, why: [weight < first.w ? 'A little lighter after your break.' : 'Based on your last workout.'] }
     }
     // Who managed everything does not get less, and more if the first set was easy. When more should be left than last
-    // time, as in a lighter week, it may be less.
+    // time, as in a lighter week, it may be less. A plan waits with a step that is large for the weight, 10 to 12.5 kg.
     const managed = managedAll(entry.target, all, first, reps, leave), easier = goal > (entry.target?.left ?? SPARE)
-    const least = !managed || easier ? 0 : left(first) > goal && first.r >= reps ? first.w + stepFor(first.w, unit) : first.w
+    const step = stepFor(first.w, unit), more = left(first) > goal && first.r >= reps && (leave == null || step <= first.w * (FASTEST - 1) + 1e-9)
+    const least = !managed || easier ? 0 : more ? first.w + step : first.w
     const wanted = Math.max(found, least), most = wanted <= first.w ? first.w : fastest(Math.max(...sets.map(set => set.w)), unit)
     const weight = loadable(wanted, most, unit, first.w)
     return { weight, why: [weight > first.w && managed ? 'Last time was easy, so a little more today.' : 'Based on your last workout.'] }

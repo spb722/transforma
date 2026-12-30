@@ -150,13 +150,17 @@ function settleRecords(out, rows, copies) {
   out.exWeights = Object.fromEntries(weights)
 }
 
+const workoutsOf = side => Object.values(isMap(side.program?.routines) ? side.program.routines : {})
 // A day of the week never points to a routine that is gone. If one side deleted it and the other
 // still plans it, the routine stays.
+// A plan is the exception: the day of a workout deleted from it stays, so that the others keep theirs.
 function settleWeek(out, copies) {
   const here = new Set((out.routines || []).map(r => r.id)), back = [], gone = new Set()
+  const has = (side, id) => (records(side.routines) || []).some(r => r.id === id)
+  const deleted = new Set(workoutsOf(out).filter(id => copies.slice(0, 2).some(side => same(side.program, out.program) && !has(side, id))))
   let known = null                                       // looked through once, not for every day
   for (const [day, id] of Object.entries(out.week || {})) {
-    if (!id || here.has(id)) continue
+    if (!id || here.has(id) || deleted.has(id)) continue
     known ||= new Map(copies.flatMap(copy => records(copy.routines) || []).reverse().map(r => [r.id, r]))
     if (known.has(id)) { back.push(known.get(id)); here.add(id) } else gone.add(day)
   }
@@ -164,15 +168,30 @@ function settleWeek(out, copies) {
   if (gone.size) out.week = Object.fromEntries(Object.entries(out.week).filter(([day]) => !gone.has(day)))
 }
 
+/* Both sides have the same plan. Its training days come from one side as a whole, or a plan with three days could get
+   four. The other days of the week are joined one by one, as always. */
+function settleDays(out, base, sides, later, clashes) {
+  const ids = workoutsOf(out), daysOf = ({ week }) => Object.fromEntries(Object.entries(isMap(week) ? week : {}).filter(([, id]) => ids.includes(id)))
+  const [was, mine, theirs] = [base, ...sides].map(daysOf)
+  if (same(mine, theirs) || !sides.every(side => isMap(side.week))) return
+  const both = !same(mine, was) && !same(theirs, was)
+  const kept = both ? later(...sides) : same(mine, was) ? sides[1] : sides[0], other = kept === sides[0] ? sides[1] : sides[0]
+  out.week = { ...Object.fromEntries(Object.entries(out.week).filter(([, id]) => !ids.includes(id))), ...daysOf(kept) }
+  // Each clash says what is in the week now. When both changed the training days, one for the whole week says it all.
+  const found = clashes.filter(({ list }) => !(both && list === 'week'))
+    .map(clash => (clash.list === 'week' && same(out.week[clash.id], clash.other) ? { ...clash, kept: clash.other, other: clash.kept } : clash))
+  if (both) found.push({ list: 'settings', id: 'week', kept: out.week, other: other.week })
+  clashes.splice(0, clashes.length, ...found)
+}
+
 /* A started ready-made plan is `program`, its workouts and the days of the week together. If the two sides have
    different ones, the whole week comes from the side whose plan is kept, and the workouts of the other plan go.
    What was finished with them stays. A side without the key has no opinion, and nobody misses an empty week. */
-function settleProgram(out, base, sides, clashes) {
+function settleProgram(out, base, sides, later, clashes) {
   const [mine, theirs] = sides.map(side => (side.program === undefined ? base.program : side.program) ?? null)
-  if (same(mine, theirs)) return
+  if (same(mine, theirs)) return settleDays(out, base, sides, later, clashes)
   const [kept, other] = same(out.program ?? null, mine) ? sides : [sides[1], sides[0]]
-  const idsOf = side => Object.values(isMap(side.program?.routines) ? side.program.routines : {})
-  const week = isMap(kept.week) ? kept.week : {}, gone = new Set(idsOf(other).filter(id => !idsOf(kept).includes(id) && !Object.values(week).includes(id)))
+  const week = isMap(kept.week) ? kept.week : {}, gone = new Set(workoutsOf(other).filter(id => !workoutsOf(kept).includes(id) && !Object.values(week).includes(id)))
   const planned = Object.values(isMap(other.week) ? other.week : {}).filter(Boolean)
   const found = clashes.filter(({ list, id }) => list !== 'week' && !(list === 'routines' && gone.has(id)))
   if (!found.some(clash => clash.id === 'program') && planned.length && !same(other.week, base.week) && !same(other.week, week) && !planned.some(id => gone.has(id))) {
@@ -227,7 +246,7 @@ export function mergeStates(...copies) {
   out.unit = unit
   out.exWeights ||= {}
   settleRecords(out, history, [B, L, R])
-  settleProgram(out, B, [L, R], clashes)
+  settleProgram(out, B, [L, R], later, clashes)
   settleWeek(out, [L, R, B])
 
   // The workout in progress never leaves the phone. If its session was finished somewhere else, it

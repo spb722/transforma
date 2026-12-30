@@ -35,6 +35,8 @@ An address of its own: an older image answers 404, and never stores a copy meant
   `bodyweight`, `week`, `dayPlan`, `reminder`, `coach` or `settings`. `kept` is in the state, `other` is kept 30 days.
 - `program`, a started ready-made plan, is one value, and the whole `week` goes with it: if two devices have different
   plans, the week comes from the one that is kept, and the workouts of the other plan go. Finished ones stay.
+  With the same plan its training days come from one side as a whole. The day of a workout that was deleted from a
+  running plan stays in `week`, so the others keep their days; it is a rest day.
 - `replace: true` (reset, restoring a backup): the profile becomes exactly `state`. Needs `base` to be the current `rev`.
 
 | Error | `code` | Meaning, and what the client does |

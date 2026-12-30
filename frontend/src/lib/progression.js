@@ -146,7 +146,8 @@ export function stallCount(sessions) {
 
 /* Exercises of a ready-made plan (lib/ready-plans.js): `left` marks those with reps, `most` those held for a time.
    The number climbs from the low one to the top, from what was really done last time. With weight it then starts again
-   at the low one, and auto-weight.js finds the heavier weight; without, it stays. Never a deload. */
+   at the low one, and auto-weight.js finds the heavier weight; without, it stays. Never a deload. A lighter week
+   (`light`) asks for no more than last time. */
 const ofPlan = (cfg, mode) => (mode === 'time' ? cfg.most > 0 : mode === 'reps' && cfg.left != null)
 function climb(S, cfg, mode) {
   const timed = mode === 'time', [low, top] = timed ? [cfg.sec, cfg.most] : [cfg.repsMin || cfg.reps, cfg.reps]
@@ -154,13 +155,15 @@ function climb(S, cfg, mode) {
   // The server lists a trainer's workouts after the others, so the newest is found by its date.
   const last = sessionsFor(S, cfg.id, cfg).filter(s => s.mode === mode).reduce((a, b) => (a && a.d > b.d ? a : b), null)
   if (!last) return ask('first', low, 'First time doing this one. Next time the app builds on what you log today.')
-  const sets = timed ? last.held : last.reps
+  const sets = timed ? last.held : last.reps, made = sets.filter(n => n > 0), least = made.length ? Math.min(...made) : 0
+  const within = n => Math.min(top, Math.max(low, n)), say = timed ? 'Try {0} seconds today.' : 'Try {0} reps today.'
+  if (cfg.light) return ask('hold', within(least), say, within(least))
   if (sets.every(n => n >= top)) {
     return cfg.autoWeight ? ask('up', low, 'You reached {0} reps in every set, so more weight and {1} reps today.', top, low)
       : ask('hold', top, 'You reached the top. Do it slower, or swap it for a harder one.')
   }
-  const made = sets.filter(n => n > 0), least = made.length ? Math.min(...made) : 0, next = Math.min(top, Math.max(low, least + (timed ? DEFAULT_SEC_INCREMENT : 1)))
-  return ask(next > least ? 'up' : 'hold', next, timed ? 'Try {0} seconds today.' : 'Try {0} reps today.', next)
+  const next = within(least + (timed ? DEFAULT_SEC_INCREMENT : 1))
+  return ask(next > least ? 'up' : 'hold', next, say, next)
 }
 
 /**
