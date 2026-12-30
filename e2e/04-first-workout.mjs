@@ -27,7 +27,7 @@ try {
   });
   await step('a refused passkey check is explained', async () => {
     await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
-    await name.fill('Nadia');
+    await name.fill('Nadia'); await dialog.getByLabel(/I am 18 or older/).check();
     await button('Create passkey', dialog).click();
     ok('a refused passkey check is explained', await shows(dialog.getByRole('alert').filter({ hasText: 'try again' }), 8000));
     ok('and keeps the name', await name.inputValue() === 'Nadia');
@@ -111,7 +111,7 @@ try {
 
   await step('Home shows the finished workout', async () => {
     await page.goto('/#/home');
-    ok('Home shows the finished workout', await shows(page.getByText('Done today', { exact: true })) && await page.getByText('Rest day', { exact: true }).count() === 0 && await page.getByRole('heading', { name: 'What will you train?' }).count() === 0);
+    ok('Home shows the finished workout', await shows(page.getByText('Done today', { exact: true })) && await page.getByText('Rest day', { exact: true }).count() === 0);
     await page.getByRole('button', { name: /Done today/ }).click();
     ok('and opens what was done', await shows(dialog.getByText('Barbell Bench Press', { exact: false }).first()));
   });

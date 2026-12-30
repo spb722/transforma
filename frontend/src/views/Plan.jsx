@@ -61,8 +61,8 @@ export default function Plan() {
         {[1, 2, 3, 4, 5, 6, 0].map(d => {
           const planned = program ? programRoutineId(S, dateOf(d)) : undefined, ofPlan = program && Object.values(S.program.routines).includes(S.week[d])
           const r = S.routines.find(x => x.id === (planned === undefined ? S.week[d] : planned))
-          return <button key={d} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => ofPlan ? nav('/plans/days') : dayAssignSheet(d)}>
-            <div className="grow" style={{ fontSize: 15, fontWeight: 600 }}>{t(DAYN[d])}</div>
+          return <button key={d} className="row between" style={{ width: '100%', textAlign: 'left', flexWrap: 'wrap' }} onClick={() => ofPlan ? nav('/plans/days') : dayAssignSheet(d)}>
+            <div className="grow" style={{ fontSize: 15, fontWeight: 600, flexBasis: 'auto', minWidth: 'auto' }}>{t(DAYN[d])}</div>
             {r ? <span className="tag acc"><Icon name={glyphOf(r.emoji)} />{r.name}</span> : <span className="tag">{t('Rest')}</span>}
             <Icon name="chevronRight" className="chev" /></button>
         })}

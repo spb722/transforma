@@ -24,6 +24,7 @@ const findsWeights = S => {
 // Nobody trains this person and nothing is planned: what do they want?
 export function ChoosePlan({ coach, onEmpty, onTrainer }) {
   const nav = useNavigate()
+  usePlans()                                                     // so that the questions lead to a plan without the internet as well
   return <section className="home-plan" style={{ marginTop: 18 }}>
     <div className="trainer-block plans-best">
       <h2>{t('What will you train?')}</h2>

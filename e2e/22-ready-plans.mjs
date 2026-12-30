@@ -90,6 +90,8 @@ await Promise.all([
     await page.getByRole('textbox', { name: /^Set 1: Weight/ }).fill('40'); await button('Set 1: 4+ left').click();
     await page.waitForFunction(() => +document.querySelector('[aria-label^="Set 2: Weight"]').value > 0);
     const second = await page.getByRole('textbox', { name: /^Set 2: Weight/ }).inputValue(); ok('after "4 or more" the next set is heavier', +second > 40, `${second} kg`);
+    await button('Set 2: 1 left').click(); await page.waitForFunction(() => +document.querySelector('[aria-label^="Set 3: Weight"]').value > 0);
+    const third = await page.getByRole('textbox', { name: /^Set 3: Weight/ }).inputValue(); ok('1 left where the plan asks for 3 makes the next set lighter', +third < +second, `${third} kg`);
     await button('Finish').click(); await button('Finish workout', dialog).click(); await button('Nice!').click(); await page.goto('/#/home'); await page.getByText('Done today').first().waitFor(); await look(page, '15-home-done');
     await on('2027-01-10'); await page.getByText('Full body A').first().waitFor(); ok('on Sunday it is the other workout', true);
     await page.goto('/#/plan'); await page.getByText('Week schedule').waitFor(); await look(page, '16-plan-tab');
@@ -149,6 +151,9 @@ await Promise.all([
 
   part('without the internet', async tools => {
     const { page, context, button, go, heading, row } = tools;
+    await page.waitForLoadState('networkidle'); await context.setOffline(true);
+    await button('Find my plan').click(); await row('Not yet').click(); await row('In a gym').click(); await row('3 days').click();
+    ok('somebody who has seen Home finds a plan without the internet', await page.getByText('Fits you best').waitFor().then(() => true, () => false)); await context.setOffline(false); await page.reload();
     await begin(tools, 'beginner-gym-full-body-3'); await page.getByText('Week 1 of 12').first().waitFor(); await context.setOffline(true);
     await row('Barbell basics').click(); await heading('Barbell basics, 3 days'); await row('Change my days').click(); await heading('Which days suit you?'); await button('Save my days').click(); await heading('Barbell basics, 3 days');
     await go('/plans?q=1'); await heading('How long have you trained?'); ok('the plan and the questions open without the internet', true);
