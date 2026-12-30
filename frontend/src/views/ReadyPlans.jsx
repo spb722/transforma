@@ -220,7 +220,7 @@ export function OnePlan({ plan, mine }) {
     {plan.expect && <Part title={t('What you can expect')}><div className="plans-list plans-when">{plan.expect.map(({ when, say }) => <div key={when}><b>{when}</b>{say}</div>)}</div></Part>}
     <Part title={t('How it goes on')}>
       <div className="plans-list plans-when">{plan.phases.map(({ weeks: [from, to], name, say }) => <div key={from}><b>{from === to ? t('Week {0}', from) : t('Weeks {0} to {1}', from, to)}: {name}</b>{say}</div>)}</div>
-      {plan.lighter.length > 0 && <p className="details-sub">{many(plan.lighter.length, 'Lighter week: {1}. About half the sets, so that your body can rest.', 'Lighter weeks: {1}. About half the sets, so that your body can rest.').replace('{1}', listed(plan.lighter.map(String)))}</p>}
+      {plan.lighter.length > 0 && <p className="details-sub">{t(plan.lighter.length === 1 ? 'Lighter week: {0}. About half the sets, so that your body can rest.' : 'Lighter weeks: {0}. About half the sets, so that your body can rest.', listed(plan.lighter.map(String)))}</p>}
     </Part>
     {plan.notFor?.length > 0 && <Part title={t('Choose another plan if you have')}><ul className="plans-dots">{plan.notFor.map(line => <li key={line}>{line}</li>)}</ul></Part>}
     {plan.basedOn && <div className="plans-list"><Fold title={t('Where this comes from')} sub={many(plan.basedOn.length, '{0} source', '{0} sources')}>
