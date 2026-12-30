@@ -59,12 +59,12 @@ export const seedGuest = (page, state) => page.evaluate(state => localStorage.se
 })), state);
 
 /** Drive the real "Create new profile" sheet: name -> Create passkey. */
-export async function register(identity, name) {
+export async function register(identity, name, { old } = {}) {
   const { page } = identity;
   await page.goto('/');
   await page.getByRole('button', { name: 'Create new profile' }).click();
   await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check();
+  if (!old) await page.getByLabel(/I am 18 or older/).check();                     // a page from before the terms has no such box
   await page.getByRole('button', { name: 'Create passkey' }).click();
   // A new profile opens the questions about the person; the other tests go on from Home. An old page has no such questions.
   const later = page.getByRole('button', { name: 'Later', exact: true });
