@@ -3,7 +3,7 @@
 import { DAYN, fmtDate } from './format.js'
 import { t } from './i18n.js'
 
-const SETTINGS = { week: 'Week schedule', dayPlan: 'Plan', reminder: 'Workout day reminder', coach: 'Coach', targetW: 'Target weight', restSec: 'Rest timer' }
+const SETTINGS = { week: 'Week schedule', dayPlan: 'Plan', reminder: 'Workout day reminder', coach: 'Coach', targetW: 'Target weight', restSec: 'Rest timer', program: 'Workout plan' }
 
 function nameOf({ list, id, other }) {
   if (list === 'week') return `${t(SETTINGS.week)} (${t(DAYN[id])})`

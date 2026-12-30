@@ -33,6 +33,8 @@ An address of its own: an older image answers 404, and never stores a copy meant
   nothing; back come the first clashes, the state and `rev` of now. Known for 30 days, the latest 500, at most 2 MB.
 - `clashes`: at most 100 and 200 KB, `moreClashes` counts the rest. `list` is `workouts`, `routines`, `customEx`,
   `bodyweight`, `week`, `dayPlan`, `reminder`, `coach` or `settings`. `kept` is in the state, `other` is kept 30 days.
+- `program`, a started ready-made plan, is one value, and the whole `week` goes with it: if two devices have different
+  plans, the week comes from the one that is kept, and the workouts of the other plan go. Finished ones stay.
 - `replace: true` (reset, restoring a backup): the profile becomes exactly `state`. Needs `base` to be the current `rev`.
 
 | Error | `code` | Meaning, and what the client does |

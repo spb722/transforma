@@ -1,6 +1,6 @@
 /* What of one copy of a profile is not in the result of a save. Pure. docs/SYNC.md */
 import { recount } from './records.js';
-import { clean, isMap, same } from './state.js';
+import { WHOLE, clean, isMap, same } from './state.js';
 import { inUnit } from './units.js';
 
 export const LISTS = ['workouts', 'routines', 'customEx', 'bodyweight'];
@@ -56,7 +56,7 @@ export function missingIn(result, from, base) {
       continue;
     }
     const gone = (value, now, then) => value != null && !same(value, now) && !(was && same(value, then));
-    if (isMap(copy[k]) && isMap(result[k])) {
+    if (isMap(copy[k]) && isMap(result[k]) && !WHOLE.includes(k)) {
       const old = isMap(was?.[k]) ? was[k] : {};
       let parts = Object.keys(from[k]).filter(id => gone(copy[k][id], result[k][id], old[id]));
       if (k === 'exWeights' && parts.length) parts = typedWeights(from, parts);
@@ -80,7 +80,7 @@ export function partsOf(state) {
   for (const [k, value] of Object.entries(state)) {
     if (OUTSIDE.has(k) || value == null || k === 'routines') continue;
     if (LISTS.includes(k)) for (const item of value) out.push(canon([k, entered(k, item)]));
-    else if (isMap(value)) { for (const id of k === 'exWeights' ? typedWeights(state, Object.keys(value)) : Object.keys(value)) if (value[id] != null) out.push(canon([k, id, value[id]])); }
+    else if (isMap(value) && !WHOLE.includes(k)) { for (const id of k === 'exWeights' ? typedWeights(state, Object.keys(value)) : Object.keys(value)) if (value[id] != null) out.push(canon([k, id, value[id]])); }
     else out.push(canon([k, value]));
   }
   return { order, rest: out };
@@ -91,6 +91,7 @@ export function tidy(value) {
   const { active, _rev, capabilities, relationships, trainer, coaching, ...state } = clean(value);
   for (const k of LISTS) if (k in state) { if (Array.isArray(state[k])) state[k] = state[k].filter(isMap); else delete state[k]; }
   for (const k of MAPS) if (k in state && !isMap(state[k])) delete state[k];
+  for (const k of WHOLE) if (state[k] != null && !isMap(state[k])) delete state[k];
   // The days of the week, as getDay() counts them. The merge looks up a routine for each.
   if (state.week) state.week = Object.fromEntries(Object.entries(state.week).filter(([day]) => /^[0-6]$/.test(day)));
   // Coach reads the file itself, and expects only objects in it (coach/payload.js).

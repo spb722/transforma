@@ -1,6 +1,7 @@
 /* A trainer can leave the weights of an exercise to the app (`autoWeight` in the plan). After each set the client says
    how many more reps they could have done; it is kept with the set as `rir`. From that comes the weight of the next set
-   and, next time, of the first one. The website has the same file: both must find the same weights. */
+   and, next time, of the first one. The website has the same file: both must find the same weights.
+   An exercise of a ready-made plan says itself how many reps to leave (`left`, see ready-plans.js). */
 import { KG_PER_LB } from './units.js'
 
 export const ANSWERS = [0, 1, 2, 3, 4]      // the last one stands for "4 or more"
@@ -8,7 +9,7 @@ const MOST_ASKED = 4, OPEN_END = 5
 export const answerText = left => (left >= MOST_ASKED ? `${MOST_ASKED}+` : `${left}`)
 export const findsWeight = exercise => exercise?.autoWeight === true && exercise.mode === 'reps'
 
-const SPARE = 2                             // reps a set should leave, so nobody trains to the limit
+const SPARE = 2                             // reps a set should leave when nothing else is said, so nobody trains to the limit
 const FASTEST = 1.15                        // no more than this at once, whatever the numbers say
 const BREAK_DAYS = 28, AFTER_BREAK = 0.9
 
@@ -28,10 +29,10 @@ const strength = (weight, reps) => weight * (1 + reps / 30)
 const weightOf = (most, reps) => most / (1 + reps / 30)
 const spare = left => (left >= MOST_ASKED ? OPEN_END : left)
 
-// The weight for the next set, or null while nobody has said how the last one felt.
-export function nextWeight({ w, r, rir }, reps, unit) {
+// The weight for the next set, or null while nobody has said how the last one felt. `leave`: reps it should leave.
+export function nextWeight({ w, r, rir }, reps, unit, leave = SPARE) {
   if (!(w > 0) || !(r > 0) || !(reps > 0) || rir == null) return null
-  const wanted = weightOf(strength(w, r + spare(rir)), reps + SPARE)
+  const wanted = weightOf(strength(w, r + spare(rir)), reps + leave)
   // Rounding never turns "not heavier" into heavier.
   return loadable(wanted, wanted <= w ? w : fastest(w, unit), unit, w)
 }
@@ -41,9 +42,21 @@ const when = workout => [workout.d || '', workout.start || 0]
 // The server lists a trainer's workouts after the others, so the newest is found by its date.
 const newestFirst = workouts => [...workouts].sort((a, b) => { const [d, start] = when(a), [e, begun] = when(b); return d === e ? begun - start : d < e ? 1 : -1 })
 
+/* Was everything done that the last workout asked for? A trainer lists a goal for each set. In a workout of one's own
+   `sets` is a number; it only counts for an exercise with `leave`. There reps can be a range, today asks for up to one
+   more than last time, and who had nearly nothing left did not manage it. */
+function managedAll(target, all, first, reps, leave) {
+  if (Array.isArray(target?.sets)) return first.r >= reps && target.sets.length > 0 && target.sets.every((goal, i) => all[i]?.done && all[i].r >= (goal?.reps || 0))
+  if (leave == null || !(target?.sets > 0) || all.length < target.sets) return false
+  const low = target.repsMin || target.reps || 0, enough = Math.min(leave, target.left ?? SPARE) - 1
+  return all.slice(0, target.sets).every(set => set.done && set.r >= low) && first.r >= reps - 1 && (first.rir == null || first.rir >= enough)
+}
+
 /* The first set, from the last time this exercise was done: with this trainer, another one or alone. Always
-   { weight, why }; the weight is null when there is no last time. `today` is a date such as 2026-12-29. */
-export function firstWeight(S, id, asked, unit, today) {
+   { weight, why }; the weight is null when there is no last time. `today` is a date such as 2026-12-29. `leave`: how
+   many reps to leave, if the exercise says so. */
+export function firstWeight(S, id, asked, unit, today, leave) {
+  const goal = leave ?? SPARE
   for (const workout of newestFirst(S.workouts)) {
     const entry = workout.entries?.find(item => item.id === id && item.sets?.some(lifted))
     if (!entry) continue
@@ -53,15 +66,15 @@ export function firstWeight(S, id, asked, unit, today) {
     const reps = asked > 0 ? asked : first.r
     // Without an answer nothing is assumed to have been left.
     const left = set => spare(set.rir ?? (set.rpe != null ? Math.max(0, 10 - set.rpe) : 0))
-    const found = weightOf(Math.max(...sets.map(set => strength(set.w, set.r + left(set)))), reps + SPARE)
+    const found = weightOf(Math.max(...sets.map(set => strength(set.w, set.r + left(set)))), reps + goal)
     if ((Date.parse(today) - Date.parse(workout.d)) / 86_400_000 > BREAK_DAYS) {
       const weight = loadable(Math.min(found * AFTER_BREAK, first.w), first.w, unit, first.w)
       return { weight, why: [weight < first.w ? 'A little lighter after your break.' : 'Based on your last workout.'] }
     }
-    // Who managed everything does not get less, and more if the first set was easy.
-    const goals = Array.isArray(entry.target?.sets) ? entry.target.sets : []
-    const managed = first.r >= reps && goals.length > 0 && goals.every((goal, i) => all[i]?.done && all[i].r >= (goal?.reps || 0))
-    const least = !managed ? 0 : left(first) > SPARE ? first.w + stepFor(first.w, unit) : first.w
+    // Who managed everything does not get less, and more if the first set was easy. When more should be left than last
+    // time, as in a lighter week, it may be less.
+    const managed = managedAll(entry.target, all, first, reps, leave), easier = goal > (entry.target?.left ?? SPARE)
+    const least = !managed || easier ? 0 : left(first) > goal && first.r >= reps ? first.w + stepFor(first.w, unit) : first.w
     const wanted = Math.max(found, least), most = wanted <= first.w ? first.w : fastest(Math.max(...sets.map(set => set.w)), unit)
     const weight = loadable(wanted, most, unit, first.w)
     return { weight, why: [weight > first.w && managed ? 'Last time was easy, so a little more today.' : 'Based on your last workout.'] }
@@ -73,14 +86,14 @@ export function firstWeight(S, id, asked, unit, today) {
 export function fillFirst(S, entries, unit, today) {
   return entries.map(entry => {
     if (!findsWeight(entry.target) || !entry.sets.length) return entry
-    const { weight, why } = firstWeight(S, entry.id, entry.sets[0].r, unit, today)
+    const { weight, why } = firstWeight(S, entry.id, entry.sets[0].r, unit, today, entry.target.left)
     return { ...entry, plan: { kind: 'auto', why }, sets: entry.sets.map((set, i) => ({ ...set, w: i ? 0 : weight || 0 })) }
   })
 }
 
 // Fills in the set after one that was logged. One that is done already keeps its weight, and those behind it have theirs
-// from that one. Without an answer the weight stays the same.
-export function fillNext(sets, i, unit) {
+// from that one. Without an answer the weight stays the same. `leave`: the target's `left`, if it has one.
+export function fillNext(sets, i, unit, leave) {
   const next = sets[i + 1]
-  if (next && !next.done) next.w = nextWeight(sets[i], next.r, unit) ?? (sets[i].w || next.w)
+  if (next && !next.done) next.w = nextWeight(sets[i], next.r, unit, leave) ?? (sets[i].w || next.w)
 }
