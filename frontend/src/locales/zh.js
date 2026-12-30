@@ -1247,6 +1247,7 @@ export default {
   'Choose exercises as you go': '边练边选动作',
   'Your plan starts again': '你的计划重新开始了',
   'You finished your plan': '你完成了计划',
+  '{0} weeks, {1} workouts.': '{0} 周，{1} 次训练。',
   '{0} weeks, {1} of {2} workouts.': '{0} 周，完成 {1}/{2} 次训练。',
   'What fits next': '接下来适合什么',
   'Do this plan again': '再做一遍这个计划',

@@ -38,13 +38,14 @@ export function answersOf(S) {
 export const daysOf = S => Object.keys(S.week).filter(day => Object.values(S.program.routines).includes(S.week[day])).map(day => +day || 7).sort((a, b) => a - b)
 const usualDays = plan => Object.keys(plan.week).map(Number).sort((a, b) => a - b)
 const later = (iso, days) => { const date = new Date(`${iso}T12:00:00`); date.setDate(date.getDate() + days); return isoOf(date) }
-const mondayOf = iso => later(iso, -((new Date(`${iso}T12:00:00`).getDay() + 6) % 7))
+const weekdayOf = iso => new Date(`${iso}T12:00:00`).getDay()
+const mondayOf = iso => later(iso, -((weekdayOf(iso) + 6) % 7))
 // The letter that stands for a workout in the days and in the list.
 export const letterOf = (ids, id) => ids.length < 2 ? '•' : String.fromCharCode(65 + ids.indexOf(id))
 
 /* ---- parts ---- */
 // `title` is the heading of the page unless the page has a bigger one, which it then gives as `heading`.
-function Page({ title, sub, heading, note, steps, foot, children }) {
+function Page({ title, sub, lead, heading, note, steps, foot, children }) {
   const nav = useNavigate(), top = useRef(null)
   useEffect(() => { top.current?.focus({ preventScroll: true }) }, [heading])
   const Title = heading ? 'p' : 'h1'
@@ -54,16 +55,17 @@ function Page({ title, sub, heading, note, steps, foot, children }) {
       <Title {...(!heading && { ref: top, tabIndex: -1 })}>{title}{sub && <small>{sub}</small>}</Title>
     </header>
     {steps && <div className="details-steps" aria-hidden="true">{[1, 2, 3].map(n => <i key={n} className={n <= steps ? 'on' : ''} />)}</div>}
+    {lead}
     {heading && <div><h1 ref={top} tabIndex={-1}>{heading}</h1>{note && <p className="details-sub">{note}</p>}</div>}
     {children}
-    {foot && <footer className="details-foot">{foot}</footer>}
+    {foot && <footer className={'details-foot' + (lead ? ' at-end' : '')}>{foot}</footer>}
   </div>
 }
 export const PlanRow = ({ title, sub, icon = 'chevronRight', tag, children, ...rest }) => <button className="plans-row" {...rest}>
   <span><b>{title}</b>{sub && <small>{sub}</small>}{children}</span>{tag && <span className="tag">{tag}</span>}{icon && <Icon name={icon} />}
 </button>
 const Part = ({ title, children }) => <section className="plans-part"><h2>{title}</h2>{children}</section>
-const Warn = ({ children }) => <p className="plans-warn"><Icon name="warning" /><span>{children}</span></p>
+const Warn = ({ id, children }) => <p id={id} className="plans-warn"><Icon name="warning" /><span>{children}</span></p>
 const Facts = ({ plan }) => <div className="plans-facts">
   <div><b>{plan.weeks}</b>{t('weeks')}</div><div><b>{plan.days}</b>{t('days a week')}</div><div><b>{plan.minutes}</b>{t('minutes')}</div>
 </div>
@@ -162,12 +164,16 @@ export function AllPlans({ plans }) {
   const show = next => setParams({ level, kind, ...next }, { replace: true })
   const order = plan => LEVELS.findIndex(item => item.id === plan.level) * 10 + plan.days
   const left = plans.filter(plan => (level === 'all' || plan.level === level) && (find(FILTERS, kind)?.fits(plan) ?? true)).sort((a, b) => order(a) - order(b))
+  const top = useRef(null)
+  useEffect(() => { for (const chip of top.current.querySelectorAll('.chip.on')) chip.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [])
   const chips = (words, now, key, choices) => <div className="chips" role="group" aria-label={words}>
     {choices.map(({ id, name, label }) => <button key={id} className={'chip' + (now === id ? ' on' : '')} aria-pressed={now === id} onClick={() => show({ [key]: id })}>{t(name || label)}</button>)}
   </div>
   return <Page title={t('All plans')}>
-    {chips(t('Level'), level, 'level', [{ id: 'all', name: 'All levels' }, ...LEVELS])}
-    {chips(t('Kind of plan'), kind, 'kind', FILTERS)}
+    <div ref={top} className="plans-filters">
+      {chips(t('Level'), level, 'level', [{ id: 'all', name: 'All levels' }, ...LEVELS])}
+      {chips(t('Kind of plan'), kind, 'kind', FILTERS)}
+    </div>
     <p className="details-sub" role="status">{many(left.length, '{0} plan', '{0} plans')}</p>
     {left.length ? <div className="plans-list">{left.map(plan => <PlanCard key={plan.id} plan={plan} note={plan.short} />)}</div>
       : <div className="card plans-part"><h2>{t('No plan like this yet')}</h2><p className="details-sub">{t('Take away one filter to see more.')}</p><Button onClick={() => show({ level: 'all', kind: 'all' })}>{t('Show all plans')}</Button></div>}
@@ -192,12 +198,12 @@ function Fold({ title, sub, open, children }) {
 }
 const Days = ({ of }) => <div className="plans-days">{WEEK.map(day => <span key={day} className={of(day) ? 'on' : ''}>{dayName(day)}<span>{of(day) || '–'}</span></span>)}</div>
 
-/* `mine` is there for the plan that runs: { day, swap, below }. `day` gives the workout of a day of this week, `swap` opens the
+/* `mine` is there for the plan that runs: { keys, day, swap, below }. `keys` are its workouts, also a deleted one, so that the letters stay; `day` gives the workout of a day of this week, `swap` opens the
    exercises to swap for, `below` are the ways to change it. Some parts are missing when the plan is not in the file any more. */
 export function OnePlan({ plan, mine }) {
   const nav = useNavigate(), S = useStore(s => s.S), user = answersOf(S).level
   const rank = level => LEVELS.findIndex(item => item.id === level), hard = user && rank(plan.level) > rank(user)
-  const keys = plan.routines.map(routine => routine.id), letter = key => key ? letterOf(keys, key) : null
+  const keys = mine?.keys || plan.routines.map(routine => routine.id), letter = key => key ? letterOf(keys, key) : null
   const choose = () => {
     const now = programState(S, todayISO()), start = () => nav(`/plans/start?id=${plan.id}`)
     if (!now || now.state === 'done') return start()
@@ -214,7 +220,7 @@ export function OnePlan({ plan, mine }) {
     <Part title={t('Your week')}><Days of={day => letter(mine ? mine.day(day) : plan.week[day])} />
       {plan.alternate && <p className="details-sub">{t('The workouts take turns, so next week starts with the other one.')}</p>}</Part>
     <Part title={t('The workouts')}>
-      <div className="plans-list">{plan.routines.map((routine, i) => <Fold key={routine.id} open={!i} title={`${plan.routines.length > 1 ? `${letter(routine.id)}. ` : ''}${routine.name}`} sub={exCount(routine.ex.length)}>
+      <div className="plans-list">{plan.routines.map((routine, i) => <Fold key={routine.id} open={!i} title={`${keys.length > 1 ? `${letter(routine.id)}. ` : ''}${routine.name}`} sub={exCount(routine.ex.length)}>
         <Exercises list={routine.ex} onSwap={mine?.swap && (at => mine.swap(routine, at))} /></Fold>)}</div>
       {mine?.swap && <p className="details-sub">{t('Tap an exercise to swap it for a similar one.')}</p>}
     </Part>
@@ -242,14 +248,15 @@ export function StartPlan({ plans, edit }) {
   const plan = edit ? S.program : find(plans, params.get('id')), monday = mondayOf(today) === today
   const [days, setDays] = useState(() => !plan ? [] : running && S.program.id === plan.id ? daysOf(S) : usualDays(plan)), [week, setWeek] = useState(monday)
   if (!plan || (edit && !running)) return <Navigate to="/plans/all" replace />
-  const ready = days.length === plan.days, tight = plan.days < 4 && days.some(day => days.includes(day % 7 + 1))
+  const ready = days.length === plan.days, late = ready && !days.some(day => day >= (weekdayOf(today) || 7)), now = week && !late, tight = plan.days < 4 && days.some(day => days.includes(day % 7 + 1))
   const start = () => {
-    change(s => startProgram(s, plan, { days, start: week ? today : later(mondayOf(today), 7) }))
+    change(s => startProgram(s, plan, { days, start: now ? today : later(mondayOf(today), 7) }))
     toast(t('Your plan is saved')); nav('/home', { replace: true })
   }
   const keep = () => { change(s => changeDays(s, days)); toast(t('Saved')); nav(-1) }
-  return <Page title={edit ? t('Change my days') : t('Start the plan')} sub={plan.name} heading={t('Which days suit you?')} note={t('Choose {0} days. A free day between two hard ones helps you.', plan.days)}
-    foot={<Button variant="primary" disabled={!ready} onClick={edit ? keep : start}>{edit ? t('Save my days') : t('Start plan')}</Button>}>
+  return <Page title={edit ? t('Change my days') : t('Start the plan')} sub={plan.name} lead={!edit && <Warn id="doctor">{t('Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.')}</Warn>}
+    heading={t('Which days suit you?')} note={t('Choose {0} days. A free day between two hard ones helps you.', plan.days)}
+    foot={<Button variant="primary" disabled={!ready} aria-describedby={edit ? undefined : 'doctor'} onClick={edit ? keep : start}>{edit ? t('Save my days') : t('Start plan')}</Button>}>
     <div className="plans-days tap" role="group" aria-label={t('Training days')}>{WEEK.map(day => {
       const on = days.includes(day)
       return <button key={day} className={on ? 'on' : ''} aria-pressed={on} onClick={() => setDays(on ? days.filter(one => one !== day) : [...days, day].sort((a, b) => a - b))}>{dayName(day)}</button>
@@ -258,9 +265,8 @@ export function StartPlan({ plans, edit }) {
     {ready && tight && <Warn>{t('Two of these days follow each other. That works too, but a free day between them is better.')}</Warn>}
     {!edit && <>
       <Part title={t('When do you start?')}><div className="seg-block" role="group" aria-label={t('When do you start?')}>
-        {[[true, 'This week'], [false, 'Next Monday']].map(([value, label]) => <button key={label} className={week === value ? 'on' : ''} aria-pressed={week === value} onClick={() => setWeek(value)}>{t(label)}</button>)}
+        {[!late && [true, 'This week'], [false, 'Next Monday']].filter(Boolean).map(([value, label]) => <button key={label} className={now === value ? 'on' : ''} aria-pressed={now === value} onClick={() => setWeek(value)}>{t(label)}</button>)}
       </div></Part>
-      <Warn>{t('Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.')}</Warn>
     </>}
   </Page>
 }
@@ -286,11 +292,11 @@ export function MyPlan({ plans }) {
     .map(({ key, real }) => ({ ...real, id: key, real: real.id }))
   const plan = { ...plans && find(plans, program.id), name, days, weeks, minutes, alternate, lighter, phases, routines }
   // This week while it runs; before the start and after the end the days as they are planned.
-  const day = n => { const id = now.state === 'on' ? programRoutineId(S, later(mondayOf(today), n - 1), today) : S.week[n % 7]; return keys.find(key => program.routines[key] === id) }
+  const day = n => { const id = now.state === 'on' ? programRoutineId(S, later(mondayOf(today), n - 1), today) : S.week[n % 7]; return routines.find(one => one.real === id)?.id }
   const stop = () => confirmSheet({ title: t('Stop this plan?'), message: t('Every workout you did is kept. The plan disappears from Home.'), confirmText: t('Keep the plan'), cancelText: t('Stop the plan'),
     onCancel: () => { change(stopProgram); toast(t('The plan is stopped')); nav('/home', { replace: true }) } })
   return <OnePlan plan={plan} mine={{
-    day, swap: plans && ((routine, at) => useUI.getState().openSheet(close => <SwapSheet routine={routine} at={at} plans={plans} close={close} />)),
+    keys, day, swap: plans && ((routine, at) => useUI.getState().openSheet(close => <SwapSheet routine={routine} at={at} plans={plans} close={close} />)),
     below: <div className="plans-list">
       <PlanRow title={t('Change my days')} sub={listed(daysOf(S).map(dayName))} onClick={() => nav('/plans/days')} />
       <PlanRow title={t('Choose another plan')} sub={t('Your workouts and weights are kept')} onClick={() => nav('/plans/all')} />

@@ -1247,6 +1247,7 @@ export default {
   'Choose exercises as you go': 'Wybieraj ćwiczenia na bieżąco',
   'Your plan starts again': 'Twój plan zaczyna się od nowa',
   'You finished your plan': 'Plan ukończony',
+  '{0} weeks, {1} workouts.': '{0} tyg., treningi: {1}.',
   '{0} weeks, {1} of {2} workouts.': '{0} tyg., treningi: {1} z {2}.',
   'What fits next': 'Co pasuje dalej',
   'Do this plan again': 'Zrób ten plan jeszcze raz',

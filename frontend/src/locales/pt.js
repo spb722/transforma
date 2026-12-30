@@ -1247,6 +1247,7 @@ export default {
   'Choose exercises as you go': 'Escolhe os exercícios pelo caminho',
   'Your plan starts again': 'O teu plano recomeça',
   'You finished your plan': 'Terminaste o teu plano',
+  '{0} weeks, {1} workouts.': '{0} semanas, {1} treinos.',
   '{0} weeks, {1} of {2} workouts.': '{0} semanas, {1} de {2} treinos.',
   'What fits next': 'O que serve a seguir',
   'Do this plan again': 'Fazer este plano outra vez',

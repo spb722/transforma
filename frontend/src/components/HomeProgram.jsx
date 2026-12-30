@@ -24,7 +24,6 @@ const findsWeights = S => {
 // Nobody trains this person and nothing is planned: what do they want?
 export function ChoosePlan({ coach, onEmpty, onTrainer }) {
   const nav = useNavigate()
-  usePlans()                                                     // so that the questions lead to a plan without the internet as well
   return <section className="home-plan" style={{ marginTop: 18 }}>
     <div className="trainer-block plans-best">
       <h2>{t('What will you train?')}</h2>
@@ -32,7 +31,7 @@ export function ChoosePlan({ coach, onEmpty, onTrainer }) {
       <button className="trainer-cta" onClick={() => nav('/plans')}><span>{t('Find my plan')}</span><Icon name="arrowRight" /></button>
     </div>
     <PlanRow title={t('See all plans')} sub={t('From the first day to advanced')} onClick={() => nav('/plans/all')} />
-    <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />
+    {onTrainer && <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />}
     <PlanRow title={t('Train without a plan')} sub={t('Choose exercises as you go')} onClick={onEmpty} />
     {coach && <PlanRow title={t('Let the Coach build it')} onClick={coach} />}
   </section>
@@ -50,7 +49,7 @@ export function ProgramAhead({ now }) {
     const next = program.next.map(id => plans?.find(plan => plan.id === id)).filter(Boolean)
     return <section className="home-plan" style={{ marginTop: 18 }}>
       <div className="trainer-block plans-best">
-        <div><h2>{t('You finished your plan')}</h2><p className="plans-text">{program.name}: {t('{0} weeks, {1} of {2} workouts.', now.of, now.workouts, now.total)}</p></div>
+        <div><h2>{t('You finished your plan')}</h2><p className="plans-text">{program.name}: {t(now.workouts > now.total ? '{0} weeks, {1} workouts.' : '{0} weeks, {1} of {2} workouts.', now.of, now.workouts, now.total)}</p></div>
         <Bar now={now} lighter={program.lighter} done />
       </div>
       {next.length > 0 && <><h2 className="home-plan-h">{t('What fits next')}</h2>{next.map(plan => <PlanCard key={plan.id} plan={plan} note={plan.short} />)}</>}

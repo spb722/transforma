@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import file from '../lib/ready-plans.json'
+import { deleteRoutine } from '../lib/own-week.js'
 import { startProgram } from '../lib/ready-plans.js'
 import { AllPlans, Match, MyPlan, OnePlan, Questions, StartPlan } from './ReadyPlans.jsx'
 
@@ -94,6 +95,16 @@ describe('days and start', () => {
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(4)             // three days and Next Monday
     expect(button(html, 'Start plan')).not.toContain('disabled')
   })
+  it('says the sentence about the doctor before anything else', () => {
+    const html = text(at('/plans/start?id=beginner-gym-full-body-3', <StartPlan plans={plans} />))
+    expect(html.indexOf('Ask your doctor first')).toBeLessThan(html.indexOf('Which days suit you?'))
+  })
+  it('offers only next Monday when none of the days is left this week', () => {
+    vi.setSystemTime(new Date(2027, 0, 9, 12))
+    expect(text(at('/plans/start?id=beginner-gym-full-body-3', <StartPlan plans={plans} />))).not.toContain('This week')
+    vi.setSystemTime(new Date(2027, 0, 8, 12))
+    expect(text(at('/plans/start?id=beginner-gym-full-body-3', <StartPlan plans={plans} />))).toContain('This week')
+  })
   it('starts this week when it is Monday', () => {
     vi.setSystemTime(new Date(2027, 0, 4, 12))
     const html = at('/plans/start?id=beginner-gym-full-body-3', <StartPlan plans={plans} />)
@@ -118,6 +129,14 @@ describe('my plan', () => {
     state.S.routines.pop()
     const html = text(at('/plans/mine', <MyPlan plans={null} />))
     expect(html).toContain('Barbell basics, 3 days'); expect(html).toContain('Stop this plan')
+  })
+  it('keeps the letters of the workouts when one is deleted', () => {
+    withPlan('beginner-gym-upper-lower-4', [1, 2, 4, 5]); vi.setSystemTime(new Date(2027, 0, 4, 12))
+    deleteRoutine(state.S, state.S.program.routines.la)
+    const html = text(at('/plans/mine', <MyPlan plans={plans} />))
+    expect(html).toMatch(/Mon A Tue – Wed – Thu C Fri D/); expect(html).toContain('C. Upper body B'); expect(html).not.toContain('B. ')
+    vi.setSystemTime(new Date(2026, 11, 30, 12))
+    expect(text(at('/plans/mine', <MyPlan plans={plans} />))).toMatch(/Mon A Tue – Wed – Thu C Fri D/)
   })
   it('opens with a broken plan in the data', () => {
     withPlan('beginner-gym-full-body-3')

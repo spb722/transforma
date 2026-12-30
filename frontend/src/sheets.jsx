@@ -4,7 +4,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, allExercises } from './lib/exercises.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
+import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
@@ -26,7 +26,8 @@ import { exportFile } from './lib/export-file.js'
 import { coachingApi, mutationId, sendResults } from './lib/coaching/api.js'
 import { assignedOutbox } from './lib/coaching/outbox.js'
 import { fillFirst } from './lib/auto-weight.js'
-import { exercisesFor, programRoutineId } from './lib/ready-plans.js'
+import { choicesFor, setDay, weekRows } from './lib/own-week.js'
+import { exercisesFor, programState } from './lib/ready-plans.js'
 import { assignedWorkoutFromSnapshot, resultPayload, assignedTargetLabel, assignedWorkoutResume } from './lib/coaching/logger.js'
 import ExerciseCatalogPicker from './components/ExerciseCatalogPicker.jsx'
 import { useCoachingStore } from './store/useCoachingStore.js'
@@ -466,6 +467,8 @@ export const exercisePicker = onPick => ui().openSheet(close => <ExercisePicker 
 // Progression settings for one exercise (issue #17). Shown inside the config sheet because
 // "how does this lift go up" belongs next to sets and reps, not in a separate screen. Left
 // on "follow the routine" it inherits, so most people never touch it.
+// The low end of a range of reps. An exercise of a ready-made plan without one asks for one number of reps.
+export const lowReps = c => c.repsMin || (c.left != null ? null : Math.max(1, (c.reps || 10) - 2))
 function ProgressionFields({ ex, mode, c, setC, routine, unit }) {
   const options = POLICIES_FOR[mode] || ['off']
   if (options.length < 2) return null
@@ -483,7 +486,7 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit }) {
     {active !== 'off' && <div className="row cfgrow" style={{ marginBottom: 18 }}>
       <Stepper label={mode === 'time' ? t('Step (seconds)') : t('Step ({0})', unit)} value={inc}
         step={mode === 'time' ? 5 : 1.25} decimal={mode !== 'time'} onChange={v => setC(x => ({ ...x, inc: v }))} />
-      {active === 'double' && <Stepper label={t('Reps from')} value={c.repsMin || Math.max(1, (c.reps || 10) - 2)}
+      {active === 'double' && <Stepper label={t('Reps from')} value={lowReps(c) || c.reps}
         step={1} decimal={false} onChange={v => setC(x => ({ ...x, repsMin: v }))} />}
     </div>}
   </>
@@ -512,7 +515,8 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
     else {
       const reps = Math.max(1, Math.round(c.reps) || 10)
       const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...prog }
-      if (policyFor({ ...c, id: ex.id }, routine, 'reps') === 'double') out.repsMin = Math.min(reps, Math.max(1, Math.round(c.repsMin) || Math.max(1, reps - 2)))
+      const low = lowReps({ ...c, reps })
+      if (low && policyFor({ ...c, id: ex.id }, routine, 'reps') === 'double') out.repsMin = Math.min(reps, Math.max(1, Math.round(low)))
       onSave(out)
     }
   }
@@ -661,8 +665,7 @@ function PlanImport({ bundle, close }) {
 /* ============================ day override / assign ============================ */
 function DayOverride({ iso, close }) {
   const st = useStore(s => s.S)
-  const wd = new Date(iso + 'T12:00:00').getDay()
-  const planned = programRoutineId(st, iso), weeklyR = st.routines.find(r => r.id === (planned === undefined ? st.week[wd] : planned))
+  const weekly = weeklyRoutineId(st, iso), weeklyR = st.routines.find(r => r.id === weekly)
   const hasOvr = st.dayPlan[iso] !== undefined
   const effId = effectiveRoutineId(st, iso)
   const logged = st.workouts.filter(w => w.d === iso)
@@ -689,16 +692,19 @@ function DayOverride({ iso, close }) {
 export const dayOverrideSheet = iso => ui().openSheet(close => <DayOverride iso={iso} close={close} />)
 
 function DayAssign({ day, close }) {
-  const st = useStore(s => s.S)
-  const set = v => { update(s => { if (v) s.week[day] = v; else delete s.week[day] }); close() }
+  const st = useStore(s => s.S), planned = weekRows(st).find(row => row.day === day).routine?.id, program = programState(st, todayISO())
+  const set = v => { update(s => setDay(s, day, v)); close() }
   return <>
     <h3>{t(DAYN[day])}</h3>
     <div className="list">
-      <div className="item" onClick={() => set('')}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div>{!st.week[day] && <Icon name="check" className="accent" />}</div>
-      {st.routines.map(r => <div key={r.id} className="item" onClick={() => set(r.id)}>
+      <div className="item" onClick={() => set('')}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div>{!planned && <Icon name="check" className="accent" />}</div>
+      {choicesFor(st).map(r => <div key={r.id} className="item" onClick={() => set(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        {st.week[day] === r.id && <Icon name="check" className="accent" />}</div>)}
+        {planned === r.id && <Icon name="check" className="accent" />}</div>)}
+      {program && program.state !== 'done' && <button className="item" style={{ width: '100%', textAlign: 'left' }} onClick={() => { close(); nav('/plans/days') }}>
+        <span className="lrow-i"><Icon name="calendar" /></span>
+        <div className="grow"><div className="tt">{t('Change my days')}</div><div className="ss">{st.program.name}</div></div><Icon name="chevronRight" className="chev" /></button>}
     </div>
   </>
 }
@@ -819,6 +825,12 @@ export function WorkoutRow({ w, onClick }) {
 export function startFlow(routineId) {
   bwSheet({ required: true, onDone: bw => beginWorkout(routineId, bw) })
 }
+// Without a last time the app finds no weight, but the person may have typed one for this exercise.
+const typedWeight = entry => {
+  const { target, sets: [first, ...rest] } = entry
+  if (entry.plan?.kind !== 'auto' || first?.w > 0 || !(target.weight > 0)) return entry
+  return { ...entry, plan: { kind: 'auto', why: ['First time doing this one. Next time the app builds on what you log today.'] }, sets: [{ ...first, w: target.weight }, ...rest] }
+}
 export function beginWorkout(routineId, bw) {
   const st = S()
   const r = routineId ? st.routines.find(x => x.id === routineId) : null
@@ -829,7 +841,7 @@ export function beginWorkout(routineId, bw) {
   const entries = fillFirst(st, (r ? exercisesFor(st, r, todayISO()) : []).map(cfg => {
     const plan = nextPrescription(st, cfg, r)
     return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan, sets: applyPrescription(buildSets(st, cfg), plan) }
-  }), st.unit, todayISO())
+  }), st.unit, todayISO()).map(typedWeight)
   update(s => {
     s.active = { id: uid(), d: todayISO(), start: Date.now(), routineId, name: r ? r.name : t('My workout'), bw: bw || null, cur: 0, entries }
   })

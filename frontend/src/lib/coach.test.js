@@ -6,6 +6,11 @@ import {
   CHANGE_TYPES, SNAPSHOT_MAX, LOG_MAX, CONSENT_VERSION
 } from './coach.js'
 import { registerCustom } from './exercises.js'
+import { isoOf } from './format.js'
+import { startProgram } from './ready-plans.js'
+import file from './ready-plans.json'
+
+const { plans } = file
 
 // The two runtimes share no build step, so the client's copy of the fingerprint logic is
 // checked against the server's actual source rather than against a transcribed expectation.
@@ -202,6 +207,18 @@ describe('applying changes', () => {
     const removed = apply(state(), proposal([change({ type: 'remove-routine', target: { routineId: 'r2' } })]), ['c1'])
     expect(removed.routines.map(r => r.id)).toEqual(['r1'])
     expect(removed.week[3]).toBeUndefined()      // Wednesday pointed at r2
+  })
+
+  it('keeps the day of a workout of a ready-made plan, and brings it back', () => {
+    const s = state({ week: {}, program: null }), plan = plans.find(one => one.id === 'beginner-gym-full-body-3'), today = isoOf(new Date())
+    startProgram(s, plan, { days: [1, 3, 5], start: today })
+    const { b } = s.program.routines, before = JSON.parse(JSON.stringify([s.routines, s.week, s.program]))
+    applyChangeSet(s, proposal([change({ type: 'remove-routine', target: { routineId: b } })]), ['c1'])
+    expect(s.routines.some(r => r.id === b)).toBe(false); expect(s.week[3]).toBe(b)
+    revertLast(s); expect([s.routines, s.week, s.program]).toEqual(before)
+    applyChangeSet(s, proposal(Object.values(s.program.routines).map((routineId, i) => change({ id: `c${i}`, type: 'remove-routine', target: { routineId } }))), ['c0', 'c1'])
+    expect(s.program).toBe(null); expect(s.week).toEqual({})
+    revertLast(s); expect([s.routines, s.week, s.program]).toEqual(before)
   })
 
   it('moves a day, and clears one', () => {

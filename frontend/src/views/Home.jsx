@@ -25,6 +25,7 @@ import MealCard from '../components/coaching/Meals.jsx'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { beginAssignedWorkout } from '../sheets.jsx'
 import { useUI } from '../store/useUI.js'
+import { usePlans } from '../lib/plans-file.js'
 import { programState } from '../lib/ready-plans.js'
 import { ChoosePlan, ProgramAhead, ProgramRow, todayOfPlan } from '../components/HomeProgram.jsx'
 import { letterOf } from './ReadyPlans.jsx'
@@ -99,6 +100,7 @@ export default function Home() {
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   // A ready-made plan waits while a trainer's plan is active.
   const program = coachPlanActive ? null : programState(S, todayISO()), planIds = program ? Object.values(S.program.routines) : []
+  usePlans(!coachPlanActive)                                     // so that a plan can be found, and its exercises swapped, without the internet as well
   const nothingPlanned = !coachPlanActive && !program && !S.routines.length && !S.active
   const aboutToday = !S.active && todayOfPlan(S, program)
   const bw = lastBW(S)
@@ -189,7 +191,7 @@ export default function Home() {
           : coachPlanActive ? null
             : doneToday ? t('See what you did') : routine ? t('Start') : null
   const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done today') : routine ? routine.name : t('Rest day')
-  const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine ? ' · ' + t('rescheduled') : ''
+  const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine && !planIds.includes(routine.id) ? ' · ' + t('rescheduled') : ''
   const coachMeta = S.active ? t('In progress. Tap below to carry on.')
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? (exerciseCount === 1 ? t('1 exercise') : t('{0} exercises', exerciseCount)) : null].filter(Boolean).join(' · ')
 
@@ -213,7 +215,7 @@ export default function Home() {
 
     {program && <ProgramAhead now={program} />}
     {nothingPlanned && <ChoosePlan onEmpty={() => startFlow(null)} coach={coachOn && (() => nav(hasConsent(S, config) ? '/coach/intake' : '/coach'))}
-      onTrainer={() => user ? nav('/coaching') : useUI.getState().toast(t('Open the link your trainer sent you.'))} />}
+      onTrainer={!coaching.active && (() => user ? nav('/coaching') : useUI.getState().toast(t('Open the link your trainer sent you.')))} />}
 
     {coachPlanActive ? (
       <div className="trainer-block" style={{ marginTop: 22 }}>

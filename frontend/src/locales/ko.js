@@ -1247,6 +1247,7 @@ export default {
   'Choose exercises as you go': '하면서 운동을 고르세요',
   'Your plan starts again': '계획이 다시 시작돼요',
   'You finished your plan': '계획을 끝냈어요',
+  '{0} weeks, {1} workouts.': '{0}주, 운동 {1}회.',
   '{0} weeks, {1} of {2} workouts.': '{0}주, 운동 {2}회 중 {1}회.',
   'What fits next': '다음에 맞는 계획',
   'Do this plan again': '이 계획 다시 하기',

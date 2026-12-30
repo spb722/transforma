@@ -121,15 +121,17 @@ export function bestWeightFor(S, exId) {
   }))
   return best
 }
-// What was moved to a day by hand counts first, then a ready-made plan, then the week.
+// What a ready-made plan says for a day; where it has no say, the week.
+export function weeklyRoutineId(S, iso, today = todayISO()) {
+  const planned = programRoutineId(S, iso, today)
+  return planned === undefined ? S.week[new Date(iso + 'T12:00:00').getDay()] || null : planned
+}
+// What was moved to a day by hand counts first.
 export function effectiveRoutineId(S, iso, today = todayISO()) {
   const ov = S.dayPlan[iso]
   if (ov === 'rest') return null
   if (ov && S.routines.some(r => r.id === ov)) return ov
-  const planned = programRoutineId(S, iso, today)
-  if (planned !== undefined) return planned
-  const wd = new Date(iso + 'T12:00:00').getDay()
-  return S.week[wd] || null
+  return weeklyRoutineId(S, iso, today)
 }
 export function effectiveRoutine(S, iso) {
   const id = effectiveRoutineId(S, iso)

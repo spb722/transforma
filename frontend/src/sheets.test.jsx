@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import file from './lib/ready-plans.json'
 import { startProgram } from './lib/ready-plans.js'
-import { beginWorkout, dayOverrideSheet } from './sheets.jsx'
+import { beginWorkout, dayAssignSheet, dayOverrideSheet, lowReps } from './sheets.jsx'
 
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
@@ -43,6 +43,15 @@ it('gives half the sets in a lighter week, and keeps pairs together', () => {
   expect(light.length).toBe(usual.length); expect(light[0].target.left).toBe(4)
   expect(light.map(entry => entry.sg)).toEqual(state.S.routines[0].ex.map(ex => ex.sg))
 })
+it('starts with the weight that was typed when there is no last time', () => {
+  start('beginner-gym-full-body-3', [1, 3, 5])
+  const typed = state.S.routines[0].ex[0]; typed.weight = 60
+  const [first, second] = begin('a')
+  expect(first.sets.map(set => set.w)).toEqual([60, 0, 0]); expect(first.plan.why[0]).not.toContain('pick a weight')
+  expect(second.sets[0].w).toBe(0)
+  did('a', '2027-01-04', [{ id: typed.id, target: first.target, sets: first.sets.map(set => ({ ...set, done: true, w: 40, rir: 3 })) }]); on(1, 8)
+  expect(begin('a')[0].sets[0].w).toBeLessThan(50)
+})
 it('leaves the weights of own workouts alone', () => {
   state.S.routines = [{ id: 'mine', name: 'Mine', ex: [{ id: '0025', sets: 3, reps: 8, weight: 60 }] }]
   beginWorkout('mine', null)
@@ -53,4 +62,17 @@ it('names the workout of the right week in the sheet of a day', () => {
   start('beginner-gym-full-body-3', [1, 3, 5]); did('a', '2027-01-04'); on(1, 11)
   dayOverrideSheet('2027-01-11')
   expect(renderToStaticMarkup(state.sheet(() => {})).replace(/<[^>]*>/g, ' ')).toMatch(/Weekly plan:\s+Full body B/)
+})
+const sheet = () => renderToStaticMarkup(state.sheet(() => {})).replace(/<[^>]*>/g, ' ')
+it('a day of the week offers no workout of the plan, but the way to its days', () => {
+  state.S.routines = [{ id: 'mine', name: 'Mine', ex: [] }]
+  dayAssignSheet(2); expect(sheet()).toContain('Mine'); expect(sheet()).not.toContain('Change my days')
+  start('beginner-gym-full-body-3', [1, 3, 5])
+  dayAssignSheet(2); expect(sheet()).toContain('Mine'); expect(sheet()).not.toContain('Full body'); expect(sheet()).toContain('Change my days')
+})
+it('adds no lower number of reps to an exercise of a plan that has none', () => {
+  expect(lowReps({ reps: 5, left: 2 })).toBe(null)
+  expect(lowReps({ reps: 5, left: 2, repsMin: 3 })).toBe(3)
+  expect(lowReps({ reps: 10 })).toBe(8)
+  expect(lowReps({ reps: 2 })).toBe(1)
 })

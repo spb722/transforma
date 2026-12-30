@@ -1247,6 +1247,7 @@ export default {
   'Choose exercises as you go': 'Выбирайте упражнения по ходу',
   'Your plan starts again': 'Ваш план начинается заново',
   'You finished your plan': 'Вы завершили план',
+  '{0} weeks, {1} workouts.': 'Недель: {0}, тренировок: {1}.',
   '{0} weeks, {1} of {2} workouts.': 'Недель: {0}, тренировок: {1} из {2}.',
   'What fits next': 'Что подойдёт дальше',
   'Do this plan again': 'Пройти этот план ещё раз',

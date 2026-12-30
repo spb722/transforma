@@ -1247,6 +1247,7 @@ export default {
   'Choose exercises as you go': 'Egzersizleri ilerledikçe seç',
   'Your plan starts again': 'Planın yeniden başlıyor',
   'You finished your plan': 'Planını bitirdin',
+  '{0} weeks, {1} workouts.': '{0} hafta, {1} antrenman.',
   '{0} weeks, {1} of {2} workouts.': '{0} hafta, {2} antrenmandan {1} tanesi.',
   'What fits next': 'Sırada ne uyar',
   'Do this plan again': 'Bu planı tekrar yap',

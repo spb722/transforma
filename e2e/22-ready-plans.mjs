@@ -3,7 +3,7 @@
  * Needs a TEST server like 16-auto-weight.mjs. The clock of the pages stands on Wednesday 6 January 2027.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] [ONLY=words of a part] node 22-ready-plans.mjs */
-import { launch, BASE, newIdentity, register, apiCall, ok, seedGuest, stored, uuid } from './lib.mjs';
+import { launch, BASE, newIdentity, register, signIn, exportCredentials, importCredentials, apiCall, ok, seedGuest, stored, uuid } from './lib.mjs';
 
 const browser = await launch(), { SHOTS, ONLY } = process.env;
 const phone = { baseURL: BASE, viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, timezoneId: 'Europe/Berlin' };
@@ -149,6 +149,69 @@ await Promise.all([
     ok('broken data of a plan counts as no plan', true);
   }),
 
+  part('days of the week and workouts, by hand', async tools => {
+    const { page, button, dialog, saved, go, heading, row, on } = tools;
+    const rows = () => page.locator('.blocklist').first().locator('button').allInnerTexts().then(all => all.map(text => text.split('\n').at(-1).trim().toLowerCase()).join(' | '));
+    const day = name => page.locator('.blocklist').first().getByRole('button', { name: new RegExp(`^${name}`) }), choice = name => dialog.locator('.item', { hasText: name }).first();
+    await begin(tools, 'beginner-gym-full-body-3', 'Next Monday'); await page.getByText('Starts on').waitFor(); await go('/plan'); await page.getByText('Week schedule').waitFor();
+    ok('before the start the Plan tab shows the own week', await rows() === 'rest | my own day | rest | rest | rest | my own day | my own day', await rows());
+    await day('Sunday').click(); await choice('Rest day').click(); await dialog.waitFor({ state: 'detached' }); await day('Friday').click(); await choice('My own day').click(); await dialog.waitFor({ state: 'detached' });
+    ok('and a change is there at once', await rows() === 'rest | my own day | rest | rest | my own day | my own day | rest', await rows());
+    await on('2027-01-11'); await page.getByText('Week schedule').waitFor(); await page.waitForFunction(() => document.body.innerText.includes('Full body A') || document.body.innerText.includes('Full Body A'));
+    const usual = await rows(); ok('from the start on it shows the plan', /^Full Body A \| Rest \| Full Body B \| Rest \| Full Body A \| Rest \| Rest$/i.test(usual), usual);
+    await day('Tuesday').click(); await choice('My own day').waitFor(); await look(page, '40-day'); ok('a day offers no workout of the plan', await dialog.getByText(/^Full body/).count() === 0);
+    await choice('Change my days').click(); await heading('Which days suit you?'); ok('and leads to the days of the plan', await page.getByText('Mon, Wed and Fri').isVisible()); await button('Back').click();
+    // The editor: nothing changed is nothing changed, and a typed weight counts.
+    const edit = async change => { await page.locator('.list .item').first().click(); await dialog.getByText('Reps', { exact: true }).first().waitFor(); await change?.(); await button('Save', dialog).click(); await dialog.waitFor({ state: 'detached' }); };
+    await go('/plan'); await page.locator('.blocklist').nth(1).getByRole('button', { name: /^Full body A/ }).click(); await page.getByText('Barbell Full Squat', { exact: false }).first().waitFor();
+    const squat = async () => (await saved()).routines.find(one => one.name === 'Full body A').ex[0], was = await squat(); await edit(); let is = await squat();
+    ok('saving an exercise without a change adds no lower number of reps', is.reps === was.reps && !('repsMin' in is), JSON.stringify(is));
+    await edit(async () => { const box = dialog.locator('.stp-w', { hasText: 'Weight' }).locator('input'); await box.fill('60'); await box.press('Tab'); }); is = await squat(); ok('a weight can be typed', is.weight === 60, JSON.stringify(is));
+    await go('/home'); await page.getByRole('button', { name: /Full body A.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByRole('textbox', { name: /^Set 1: Weight/ }).waitFor();
+    ok('and the workout starts with it', await page.getByRole('textbox', { name: /^Set 1: Weight/ }).inputValue() === '60' && await page.getByRole('textbox', { name: /^Set 1: Reps/ }).inputValue() === String(was.reps));
+    await button('Discard').click(); await button('Discard', dialog).click(); await go('/plan');
+    // Deleting B: A stays on Monday and Friday, and the next week goes on.
+    await page.locator('.blocklist').nth(1).getByRole('button', { name: /^Full body B/ }).click(); await button('Delete routine').click(); await button('Delete', dialog).click(); await page.getByText('Week schedule').waitFor();
+    ok('without the deleted workout the others keep their days', /^Full Body A \| Rest \| Rest \| Rest \| Full Body A \| Rest \| Rest$/i.test(await rows()), await rows());
+    await go('/plans/mine'); await row('Stop this plan').click(); await button('Stop the plan', dialog).click(); await page.getByText('Week streak').waitFor();
+    const s = await saved(); ok('after stopping, the own week is the one that was changed before the start', JSON.stringify(Object.entries(s.week).sort()) === '[["2","own"],["5","own"]]' && s.routines.length === 1, JSON.stringify(s.week));
+  }, mine),
+
+  part('the doctor sentence and the last days of a week', async tools => {
+    const { page, button, go, heading, on } = tools, wrong = [];
+    // How far the sentence is above the button, and whether the button waits behind it at the end of the page.
+    const place = () => page.evaluate(() => { const at = one => one.getBoundingClientRect(), text = at(document.querySelector('#doctor')), start = at(document.querySelector('.details-foot')); return { top: text.top, end: text.bottom, start: start.top }; });
+    for (const lang of ['en', 'de', 'ru']) for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) for (const scale of [1, 2]) {
+      await page.setViewportSize({ width, height }); if (scale === 1) { await seedGuest(page, { lang }); await page.reload(); await page.waitForFunction(lang => document.documentElement.lang === lang, lang); }
+      await go('/home'); await go('/plans/start?id=beginner-gym-full-body-3'); await page.locator('#doctor').waitFor(); if (scale === 2) await setText(page, 2);
+      const { top, end, start } = await place(); if (top < 0 || top > height / 2 || start < end) wrong.push(`${lang} ${width}x${height} x${scale}: ${Math.round(top)}-${Math.round(end)}, button ${Math.round(start)}`);
+    }
+    ok('the sentence about the doctor comes first, and the button after it', !wrong.length, wrong.join(' | '));
+    await seedGuest(page, {}); await page.setViewportSize(phone.viewport); await on('2027-01-09'); await go('/plans/start?id=beginner-gym-full-body-3'); await heading('Which days suit you?'); await button('Next Monday').waitFor();
+    ok('on Saturday a plan for Monday to Friday starts next Monday only', await button('This week').count() === 0);
+    await page.locator('.plans-days button', { hasText: 'Fri' }).click(); await page.locator('.plans-days button', { hasText: 'Sun' }).click(); await button('This week').waitFor(); ok('with Sunday it can start this week', true);
+  }),
+
+  part('the chosen filter is on the screen', async ({ page, go }) => {
+    await seedGuest(page, { planAnswers: { level: 'advanced', place: 'gym', days: 4 } }); await page.reload();
+    for (const width of [320, 375]) {
+      await page.setViewportSize({ width, height: 700 }); await go('/home'); await go('/plans/all'); const chip = page.locator('.chip.on').first(); await chip.waitFor(); await page.waitForTimeout(200);
+      const box = await chip.boundingBox(); ok(`the chosen level can be seen at ${width} px`, box.x >= 0 && box.x + box.width <= width && await page.evaluate(() => scrollY) === 0, `${Math.round(box.x)} to ${Math.round(box.x + box.width)}`);
+    }
+  }),
+
+  part('start today instead', async tools => {
+    const { page, button, saved, on, go } = tools, days = () => page.locator('.daycell').allInnerTexts().then(all => all.map(text => text.split('\n').at(-1).trim()).join(' '));
+    await on('2027-01-07'); await begin(tools, 'beginner-gym-full-body-3', 'Next Monday'); await button('Start today instead').click(); await page.getByText('Week 1 of 12').first().waitFor();
+    ok('on Thursday: A today, and not again on Friday', await days() === '— — — A — — —', await days()); ok('nothing is called rescheduled', await page.getByText('rescheduled').count() === 0); await look(page, '45-start-today');
+  }),
+
+  part('without the internet, with own workouts', async ({ page, context, button, go, heading, row }) => {
+    await page.waitForLoadState('networkidle'); await context.setOffline(true); await page.locator('.tabbar, nav').getByRole('button', { name: 'Plan' }).or(page.locator('nav a', { hasText: 'Plan' })).first().click();
+    await row('Ready-made plans').click(); await row('Not yet').click(); await row('In a gym').click(); await row('3 days').click();
+    ok('somebody with own workouts finds a plan without the internet', await page.getByText('Fits you best').waitFor().then(() => true, () => false));
+  }, mine),
+
   part('without the internet', async tools => {
     const { page, context, button, go, heading, row } = tools;
     await page.waitForLoadState('networkidle'); await context.setOffline(true);
@@ -174,6 +237,25 @@ await Promise.all([
     }
     ok('nothing is cut off at 320 px in any language', !wrong.length, wrong.join(' | '));
   }),
+
+  !ONLY || 'two devices'.includes(ONLY) ? (async () => {
+    try {
+      const one = await newIdentity(browser, 'phone', phone); await register(one, 'Mira Test'); const keys = await exportCredentials(one);
+      const two = await newIdentity(browser, 'tablet', phone); await importCredentials(two, keys, 100); await signIn(two);
+      const start = async ({ page }, id) => { await page.goto(`/#/plans/start?id=${id}`); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Starts on').waitFor(); };
+      const change = async ({ page }, from, to) => { await page.goto('/#/plans/days'); const day = name => page.locator('.plans-days button', { hasText: name }); await day('Mon').waitFor(); for (const name of [...from, ...to]) await day(name).click(); await page.getByRole('button', { name: 'Save my days' }).click(); };
+      const settle = async () => { for (const { page } of [one, two, one, two]) { await page.goto('/#/home'); await page.reload(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(400); } };
+      const asked = async () => (await Promise.all([one, two].map(({ page }) => page.getByText('Two versions found').count()))).join();
+      for (const { page } of [one, two]) { page.setDefaultTimeout(8000); await page.getByText('Synced').first().waitFor(); }
+      // Two plans at the same time: the later one, and no question.
+      await two.context.setOffline(true); await start(one, 'beginner-gym-full-body-3'); await one.page.waitForTimeout(800); await start(two, 'new-gym-full-body-3'); await two.context.setOffline(false); await settle();
+      let [a, b] = [await stored(one.page), await stored(two.page)];
+      ok('two plans at the same time: both devices have the later one, and nobody is asked', a.program.id === 'new-gym-full-body-3' && b.program.id === a.program.id && a.routines.length === 2 && await asked() === '0,0', `${a.program.id}, ${b.program.id}, ${a.routines.length}, ${await asked()}`);
+      // Other days on both: the days of one of them as a whole.
+      await two.context.setOffline(true); await change(one, ['Mon', 'Wed', 'Fri'], ['Tue', 'Thu', 'Sat']); await one.page.waitForTimeout(800); await change(two, ['Mon', 'Wed'], ['Tue', 'Sun']); await two.context.setOffline(false); await settle();
+      [a, b] = [await stored(one.page), await stored(two.page)].map(state => Object.keys(state.week).join()); ok('other days on both: three days, those of the later one', a === '0,2,5' && b === a && await asked() === '0,0', `${a} and ${b}, asked ${await asked()}`);
+    } catch (error) { ok('two devices', false, error.message.split('\n').slice(0, 4).join(' ')); }
+  })() : null,
 
   !ONLY || 'with a trainer'.includes(ONLY) ? (async () => {
     try {

@@ -1247,6 +1247,7 @@ export default {
   'Choose exercises as you go': 'चलते-चलते व्यायाम चुनें',
   'Your plan starts again': 'आपका प्लान फिर से शुरू हो रहा है',
   'You finished your plan': 'आपने अपना प्लान पूरा किया',
+  '{0} weeks, {1} workouts.': '{0} हफ़्ते, {1} वर्कआउट।',
   '{0} weeks, {1} of {2} workouts.': '{0} हफ़्ते, {2} में से {1} वर्कआउट।',
   'What fits next': 'आगे क्या सही रहेगा',
   'Do this plan again': 'यह प्लान फिर से करें',
