@@ -221,6 +221,26 @@ describe('applying changes', () => {
     revertLast(s); expect([s.routines, s.week, s.program]).toEqual(before)
   })
 
+  it('leaves the days of a ready-made plan to the plan', () => {
+    const s = state({ week: { 2: 'r1' }, program: null }), plan = plans.find(one => one.id === 'beginner-gym-full-body-3')
+    startProgram(s, plan, { days: [1, 3, 5], start: isoOf(new Date()) })
+    const { a, b } = s.program.routines, day = (weekday, before, after, i) => change({ id: `c${i}`, type: 'week', target: { weekday }, before, after })
+    // One of its workouts on another day, a rest or an own workout on one of its days; then an own day, which is no matter of the plan.
+    const marked = markStale(proposal([day(2, null, a, 0), day(3, b, 'rest', 1), day(5, a, 'r1', 2), day(4, null, 'r2', 3)]), s)
+    expect(marked.changes.map(c => c.status)).toEqual(['stale', 'stale', 'stale', 'proposed'])
+    applyChangeSet(s, marked, ['c0', 'c1', 'c2', 'c3'])
+    expect(s.week).toEqual({ 1: a, 3: b, 4: 'r2', 5: a })
+  })
+  it('swaps an exercise of a ready-made plan without the words about the old one, and asks no weight for one without', () => {
+    const s = state({ week: {}, program: null }), plan = plans.find(one => one.id === 'beginner-gym-full-body-3')
+    startProgram(s, plan, { days: [1, 3, 5], start: isoOf(new Date()) })
+    const { a } = s.program.routines, swap = (id, exId, to) => change({ id, type: 'swap-exercise', target: { routineId: a, exId }, before: undefined, after: { id: to } }), [squat, bench] = s.routines.find(r => r.id === a).ex.map(e => e.id)
+    applyChangeSet(s, proposal([swap('c1', squat, '0739'), swap('c2', bench, '0662')]), ['c1', 'c2'])
+    const [first, second] = s.routines.find(r => r.id === a).ex
+    expect(first).toMatchObject({ id: '0739', autoWeight: true, left: 2 }); expect(second).toMatchObject({ id: '0662', left: 2 })
+    expect('why' in first || 'why' in second || 'autoWeight' in second).toBe(false)
+  })
+
   it('moves a day, and clears one', () => {
     const moved = apply(state(), proposal([change({ type: 'week', target: { weekday: 6 }, before: null, after: 'r1' })]), ['c1'])
     expect(moved.week[6]).toBe('r1')
