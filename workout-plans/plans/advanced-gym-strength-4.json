@@ -1,0 +1,154 @@
+{
+  "id": "advanced-gym-strength-4",
+  "name": "Heavy strength, 4 days",
+  "short": "One big lift a day with few reps, then other moves for the same muscles.",
+  "level": "advanced",
+  "goals": [
+    "fit",
+    "gain"
+  ],
+  "kind": "strength",
+  "place": "gym",
+  "needs": [],
+  "days": 4,
+  "minutes": 75,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "5": "d"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Squat day",
+      "ex": [
+        { "id": "0043", "sets": 4, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. Take the long rest." },
+        { "id": "0739", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0085", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Helps your deadlift." },
+        { "id": "0586", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0605", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Bench press day",
+      "ex": [
+        { "id": "0025", "sets": 4, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. Take the long rest." },
+        { "id": "1350", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Your chest rests on the pad, so your lower back is fresh for deadlifts." },
+        { "id": "0314", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0861", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0060", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Deadlift day",
+      "ex": [
+        { "id": "0032", "sets": 3, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. It has fewer sets because it tires you more." },
+        { "id": "0042", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "A lighter squat, so you squat twice a week." },
+        { "id": "0585", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0599", "sets": 4, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0175", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Overhead press day",
+      "ex": [
+        { "id": "1457", "sets": 4, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The main lift of the day. Stand tall and keep your belly tight." },
+        { "id": "0841", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Too hard with extra weight? Do it without." },
+        { "id": "0289", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "A second bench press in the week, with less weight." },
+        { "id": "0334", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0447", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [1, 6],
+      "name": "Build",
+      "say": "Main lift: 3 to 5 reps, stop with 2 left. When all sets reach 5, add a little weight. Week 6 is lighter: about half the sets, same moves.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [7, 12],
+      "name": "One heavy set more",
+      "say": "Do one set more of the main lift each day. Still stop with 2 reps left and never fight for a rep. Week 12 is lighter again.",
+      "sets": 1,
+      "left": 2
+    }
+  ],
+  "lighter": [ 6, 12 ],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The heavy sets feel steadier. The weights go up in small steps, and not every week."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 4 times a week, eat enough protein and sleep well, your main lifts should be a little heavier. In two 8-week studies, men who had trained for some years added about 4 to 12 percent to the squat and 1 to 10 percent to the bench press. After many years of training, expect less."
+    },
+    {
+      "when": "After a year",
+      "say": "Progress is slow now, and that is normal. In people who compete in powerlifting, squat, bench press and deadlift together went up by about 44 kg a year in women and 55 kg in men. The strongest quarter of the men gained about 37 kg. People differed very much."
+    }
+  ],
+  "next": [
+    "advanced-gym-upper-lower-4",
+    "advanced-gym-strength-muscle-5"
+  ],
+  "notFor": [
+    "pain in the lower back, knees or shoulders when you lift heavy",
+    "people who train alone without safety bars",
+    "people who have not learned these four lifts well"
+  ],
+  "warmUp": "5 minutes of easy cycling, rowing or walking. Then 2 or 3 light sets of the first exercise, each one heavier than the last. Do 1 light set before every other big exercise.",
+  "tips": [
+    "Use the safety bars for squats and bench press, or ask somebody to stand by.",
+    "Rest the full 4 minutes on the main lift. Short rests cost you reps.",
+    "You do not have to test your one-rep best. The weight you lift for 3 clean reps shows your progress."
+  ],
+  "basedOn": [
+    {
+      "title": "GZCLP, as described by Liftosaur",
+      "url": "https://www.liftosaur.com/programs/gzclp",
+      "what": "Four kinds of day, each with one heavy lift, then a second lift with more reps and small exercises"
+    },
+    {
+      "title": "ACSM Position Stand: Progression Models in Resistance Training (2009)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "what": "For advanced people: 1 to 6 reps with 3 to 5 minutes of rest"
+    },
+    {
+      "title": "Effects of Periodization on Strength and Muscle Hypertrophy (Moesgaard and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35044672/",
+      "what": "Trained people got stronger when heavy and lighter work changed within the week, as the big lifts and their lighter relatives do here"
+    },
+    {
+      "title": "ACSM Position Stand: Resistance Training Prescription, An Overview of Reviews (Currier and others, 2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/",
+      "what": "Heavy weights (80 percent or more of your best) and 2 or more days a week for strength"
+    },
+    {
+      "title": "Effects of training frequency on muscular strength for trained men (Johnsen and van den Tillaar, 2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33643706/",
+      "what": "21 men, 8 weeks: squat up about 12 percent, bench press 8 to 10 percent"
+    },
+    {
+      "title": "Effects of exercise variation in resistance trained men (Baz-Valle and others, 2019)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6934277/",
+      "what": "21 men, 8 weeks: squat up 4 to 6 percent, bench press 1 to 5 percent"
+    },
+    {
+      "title": "Long-Term Strength Adaptation: a 15-year analysis of powerlifting athletes (Latella and others, 2020)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32865942/",
+      "what": "How many kilos competing lifters gain in a year"
+    }
+  ]
+}

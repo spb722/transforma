@@ -1,0 +1,237 @@
+{
+  "id": "new-dumbbells-gentle-3",
+  "name": "Strong and steady, 50 and older",
+  "short": "Three calm days: strength, balance and walking. A chair is always near.",
+  "level": "new",
+  "goals": [
+    "keep",
+    "fit"
+  ],
+  "kind": "full-body",
+  "place": "dumbbells",
+  "needs": [
+    "light dumbbells",
+    "a chair that does not slip",
+    "a free wall"
+  ],
+  "days": 3,
+  "minutes": 35,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Strong and steady A",
+      "ex": [
+        {
+          "id": "0291",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Sit down slowly and stand up, on a chair. Start without dumbbells, with your hands on your legs if you need them."
+        },
+        {
+          "id": "0659",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 3,
+          "sg": null,
+          "why": "Chest and arms. Closer to the wall is easier."
+        },
+        {
+          "id": "0292",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "The reps are for each side. Back. Lean on the chair with your free hand."
+        },
+        {
+          "id": "1373",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Calves, good for walking. Hold on to the wall."
+        },
+        {
+          "id": "0795",
+          "sets": 2,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "The reps are for each leg. Balance: hold on to the chair with two hands, later with one finger."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Strong and steady B",
+      "ex": [
+        {
+          "id": "3132",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "A small squat with your hands on the chair. Go only as deep as it feels good."
+        },
+        {
+          "id": "0404",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 3,
+          "sg": null,
+          "why": "Shoulders. Sit on the chair. Go only as high as it feels good."
+        },
+        {
+          "id": "0292",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "The reps are for each side. Back. Lean on the chair with your free hand."
+        },
+        {
+          "id": "3013",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Hips. Do it on your bed if the floor is hard for you."
+        },
+        {
+          "id": "2133",
+          "mode": "time",
+          "sets": 3,
+          "sec": 30,
+          "restSec": 60,
+          "why": "Walk tall with a light dumbbell in each hand. Turn slowly."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        4
+      ],
+      "name": "Learn",
+      "say": "One set of each is enough in week 1. On two other days, walk for 10 minutes.",
+      "sets": 0,
+      "left": 4
+    },
+    {
+      "weeks": [
+        5,
+        8
+      ],
+      "name": "Steadier",
+      "say": "Hold the chair with one hand. Take a little more weight when 12 reps feel easy. Walk for 20 minutes on two other days.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        9,
+        12
+      ],
+      "name": "Stronger",
+      "say": "Use only one finger for balance. Stand up from the chair a little faster, sit down slowly. Walk for 30 minutes on two or more other days.",
+      "sets": 0,
+      "left": 3
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 3 to 4 weeks",
+      "say": "The moves feel steadier and safer. This is mostly practice."
+    },
+    {
+      "when": "After 12 weeks",
+      "say": "In studies with people over 60, strength training at home made legs a little stronger, standing up from a chair easier and balance a little better. Do it nearly every week for this."
+    },
+    {
+      "when": "If you keep going",
+      "say": "In studies with people over 60, mostly in their seventies, plans with balance and strength together probably cut falls by about a third. For younger people we do not know."
+    }
+  ],
+  "next": [
+    "new-gym-full-body-2",
+    "new-dumbbells-full-body-3"
+  ],
+  "notFor": [
+    "people who fell in the last months or feel unsafe standing: train with a physiotherapist first"
+  ],
+  "warmUp": "5 minutes: walk around the room. Then, next to a wall, walk 10 steps heel to toe, 4 times. Stand on one leg for 10 seconds, twice each side.",
+  "tips": [
+    "Stand next to a wall or a heavy chair for every balance move, and wear shoes that do not slip.",
+    "Breathe out when you lift. Do not hold your breath.",
+    "A little pull in the muscle is fine. Sharp pain in a joint is not: make the move smaller or leave it out."
+  ],
+  "basedOn": [
+    {
+      "title": "WHO 2020 guidelines on physical activity and sedentary behaviour (Bull and others, 2020)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/",
+      "what": "For people of 65 and older: balance and strength on 3 or more days a week, plus walking or other movement."
+    },
+    {
+      "title": "Otago exercise programme, guide for physical therapists (CDC)",
+      "url": "https://geriatrictoolkit.missouri.edu/consumer/Otago-ImplementationGuideforPT.pdf",
+      "what": "Leg strength, balance next to something you can hold, 3 times a week, and walks of up to 30 minutes on 2 days."
+    },
+    {
+      "title": "Exercise for preventing falls in older people, a Cochrane review (Sherrington and others, 2019)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6360922/",
+      "what": "Balance together with strength is the mix that helps most against falls."
+    },
+    {
+      "title": "Resistance training for older adults: summary of the NSCA position stand (Len Kravitz)",
+      "url": "https://www.unm.edu/~lkravitz/Article%20folder/NSCApositionstand.html",
+      "what": "2 to 3 days a week and 10 to 15 reps for people who begin."
+    },
+    {
+      "title": "Strength training at home without a trainer for older adults: review (Mañas and others, 2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34022464/",
+      "what": "Legs, standing up and balance got a little better in people over 60. The number of falls did not change with strength alone."
+    }
+  ]
+}

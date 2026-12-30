@@ -1,0 +1,222 @@
+{
+  "id": "beginner-gym-full-body-3",
+  "name": "Barbell basics, 3 days",
+  "short": "Two workouts in turn around squat, bench press, deadlift and row.",
+  "level": "beginner",
+  "goals": [
+    "fit",
+    "gain",
+    "keep",
+    "lose"
+  ],
+  "kind": "full-body",
+  "place": "gym",
+  "needs": [],
+  "days": 3,
+  "minutes": 45,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Full body A",
+      "ex": [
+        {
+          "id": "0043",
+          "sets": 3,
+          "reps": 5,
+          "restSec": 150,
+          "left": 2,
+          "sg": null,
+          "why": "The main move for your legs. First while you are fresh."
+        },
+        {
+          "id": "0025",
+          "sets": 4,
+          "reps": 5,
+          "restSec": 150,
+          "left": 2,
+          "sg": null,
+          "why": "The main move for chest and arms. 4 sets, because the other workout has none for the chest."
+        },
+        {
+          "id": "0027",
+          "sets": 3,
+          "reps": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Back, as much pulling as pushing."
+        },
+        {
+          "id": "0599",
+          "sets": 2,
+          "reps": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of your legs, which squats train less."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "A steady middle helps in every big lift. Count both sides together."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Full body B",
+      "ex": [
+        {
+          "id": "0032",
+          "sets": 3,
+          "reps": 5,
+          "restSec": 150,
+          "left": 2,
+          "sg": null,
+          "why": "Hips, legs and back in one move."
+        },
+        {
+          "id": "0426",
+          "sets": 3,
+          "reps": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Shoulders and the back of the arms."
+        },
+        {
+          "id": "0198",
+          "sets": 3,
+          "reps": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The sides of your back. The road to your first pull-up."
+        },
+        {
+          "id": "0739",
+          "sets": 3,
+          "reps": 10,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "More work for your legs without tiring your back."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "A steady middle helps in every big lift. Count both sides together."
+        }
+      ]
+    }
+  ],
+  "progress": "linear",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Find your weights",
+      "say": "Start lighter than you think, with 3 reps left. Clean moves count more than weight now.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        3,
+        12
+      ],
+      "name": "Add a little each time",
+      "say": "All reps done? Next time a little more weight. Not all done? Same weight again.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 4 weeks",
+      "say": "The weight goes up nearly every time. Much of that is practice."
+    },
+    {
+      "when": "After 12 weeks",
+      "say": "Women new to training who did 3 hard sets twice a week for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
+    },
+    {
+      "when": "Later",
+      "say": "One day the weight stops going up every time. That is normal: then you are ready for the next plan."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone took off about half a kilo of fat in studies. What you eat matters more, so change that too."
+    }
+  ],
+  "next": [
+    "beginner-gym-upper-lower-4",
+    "intermediate-gym-upper-lower-4"
+  ],
+  "notFor": [
+    "pain in the lower back when you lift from the floor",
+    "pain in the shoulder when you press"
+  ],
+  "warmUp": "Walk or cycle easily for 5 minutes. Then do 2 or 3 light sets of the first lift with rising weight.",
+  "tips": [
+    "Set the safety bars in the rack for squat and bench press.",
+    "Use the 3D lessons for squat, bench press, deadlift and row.",
+    "Missed a day? Do the next workout in the row."
+  ],
+  "basedOn": [
+    {
+      "title": "Basic Beginner Routine (The Fitness Wiki)",
+      "url": "https://thefitness.wiki/routines/r-fitness-basic-beginner-routine/",
+      "what": "Two workouts in turn, 3 sets of 5 on the big lifts, a little more weight each time, 2 to 3 minutes of rest, about 3 months."
+    },
+    {
+      "title": "5×5 workout program (StrongLifts)",
+      "url": "https://stronglifts.com/stronglifts-5x5/workout-program/",
+      "what": "Three days with a rest day between them, weight up when all reps are done."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "2 to 3 heavier sets, at the start of the workout, on at least 2 days a week for strength."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
+    },
+    {
+      "title": "Split-body versus full-body training in women who had not trained before (randomised trial, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/",
+      "what": "What to expect after 12 weeks."
+    }
+  ]
+}

@@ -1,0 +1,315 @@
+{
+  "id": "intermediate-none-body-weight-4",
+  "name": "Body weight at home, 4 days",
+  "short": "Upper and lower body twice a week. You need a pull-up bar and a low bar.",
+  "level": "intermediate",
+  "goals": [
+    "fit",
+    "gain",
+    "lose",
+    "keep"
+  ],
+  "kind": "body-weight",
+  "place": "none",
+  "needs": [
+    "pull-up bar",
+    "a low bar that cannot move",
+    "chair"
+  ],
+  "days": 4,
+  "minutes": 50,
+  "weeks": 10,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "5": "d"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Upper body A",
+      "ex": [
+        {
+          "id": "0652",
+          "sets": 4,
+          "reps": 8,
+          "repsMin": 4,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "A main move. Too hard? Jump up and come down slowly for 4 seconds."
+        },
+        {
+          "id": "0279",
+          "sets": 4,
+          "reps": 15,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "A main move. Your feet are on the chair."
+        },
+        {
+          "id": "0499",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 1,
+          "sg": 1,
+          "why": "Back. Lie under the low bar and pull your chest to it."
+        },
+        {
+          "id": "0259",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 1,
+          "sg": 1,
+          "why": "Back of your arms and chest."
+        },
+        {
+          "id": "0472",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 6,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "Bend your knees if straight legs are too hard. Do not swing."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Lower body A",
+      "ex": [
+        {
+          "id": "2368",
+          "sets": 4,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 75,
+          "left": 2,
+          "sg": null,
+          "why": "The reps are for each leg. Easy? Put your back foot on the chair."
+        },
+        {
+          "id": "3645",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The reps are for each leg. Hips and the back of your legs."
+        },
+        {
+          "id": "3119",
+          "sets": 3,
+          "reps": 25,
+          "repsMin": 15,
+          "restSec": 75,
+          "left": 1,
+          "sg": null,
+          "why": "Go down for 3 seconds, wait for 1 at the bottom."
+        },
+        {
+          "id": "1387",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 45,
+          "left": 1,
+          "sg": null,
+          "why": "The reps are for each leg. Hold on to the wall."
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Upper body B",
+      "ex": [
+        {
+          "id": "1326",
+          "sets": 4,
+          "reps": 8,
+          "repsMin": 4,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "A main move. Your palms face you."
+        },
+        {
+          "id": "0662",
+          "sets": 4,
+          "reps": 20,
+          "repsMin": 10,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "A main move. Easy? Go down for 3 seconds."
+        },
+        {
+          "id": "0499",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 1,
+          "sg": 1,
+          "why": "Back. Easy? Put your feet on the chair."
+        },
+        {
+          "id": "3662",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 1,
+          "sg": 1,
+          "why": "Shoulders and chest. Start with your hips high."
+        },
+        {
+          "id": "0872",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 45,
+          "left": 1,
+          "sg": null,
+          "why": "Lift your hips slowly."
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Lower body B",
+      "ex": [
+        {
+          "id": "3470",
+          "sets": 4,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 75,
+          "left": 2,
+          "sg": null,
+          "why": "The reps are for each leg. Easy? Wear a backpack."
+        },
+        {
+          "id": "3523",
+          "sets": 4,
+          "reps": 20,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 1,
+          "sg": null,
+          "why": "Lie on the floor with both heels on the chair and lift your hips. Works the back of your legs too."
+        },
+        {
+          "id": "3119",
+          "sets": 3,
+          "reps": 25,
+          "repsMin": 15,
+          "restSec": 60,
+          "left": 1,
+          "sg": null,
+          "why": "The same slow squat as on day 2."
+        },
+        {
+          "id": "3544",
+          "mode": "time",
+          "sets": 2,
+          "sec": 30,
+          "restSec": 30,
+          "why": "The time is for each side. Put your arm on the floor when it gets easy."
+        },
+        {
+          "id": "1387",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 45,
+          "left": 1,
+          "sg": null,
+          "why": "The reps are for each leg."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        5
+      ],
+      "name": "Build",
+      "say": "Add reps. At the top number in every set, take a harder version. Week 5 is lighter: about half the sets, same moves.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [
+        6,
+        10
+      ],
+      "name": "Harder versions",
+      "say": "Slower, lower, or a backpack with books. Start again at the low number. Week 10 is lighter.",
+      "sets": 0,
+      "left": 1
+    }
+  ],
+  "lighter": [
+    5,
+    10
+  ],
+  "expect": [
+    {
+      "when": "After 2 to 4 weeks",
+      "say": "One or two more pull-ups and cleaner push-ups."
+    },
+    {
+      "when": "After 10 weeks",
+      "say": "If you train 4 times a week and eat enough protein, you can do more reps or harder versions. Muscles can grow with light weight too, if the sets are hard."
+    },
+    {
+      "when": "For very strong legs",
+      "say": "Here weights work better. Studies gain more top strength with heavy weights."
+    }
+  ],
+  "next": [
+    "intermediate-dumbbells-upper-lower-4",
+    "advanced-none-body-weight-4"
+  ],
+  "notFor": [
+    "people who cannot do 3 pull-ups or 10 push-ups yet",
+    "pain in the shoulders or elbows when you hang"
+  ],
+  "warmUp": "5 minutes: walk on the spot, arm circles, 10 easy squats, 8 push-ups on the wall, 20 seconds hanging.",
+  "tips": [
+    "Check that both bars hold you before every workout.",
+    "The last reps should be slow and hard. With body weight this matters more than the number.",
+    "A playground has all you need: a high bar, a low bar and a bench."
+  ],
+  "basedOn": [
+    {
+      "title": "Recommended Routine (Reddit bodyweight fitness community)",
+      "url": "https://redditbwf.github.io/wiki/recommended_routine.html",
+      "what": "Pull-up, row, push-up, squat and hip moves with harder versions step by step."
+    },
+    {
+      "title": "Low- versus high-load resistance training, a review (Schoenfeld and others, 2017)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/28834797/",
+      "what": "Light weight builds muscle as well as heavy weight when the sets are hard; heavy is better for top strength."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "Each muscle twice a week and about 10 sets a week."
+    }
+  ]
+}

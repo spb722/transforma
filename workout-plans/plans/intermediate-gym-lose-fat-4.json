@@ -1,0 +1,389 @@
+{
+  "id": "intermediate-gym-lose-fat-4",
+  "name": "Lose fat, 4 days",
+  "short": "Upper and lower body twice a week, with short easy cardio. You keep your muscle.",
+  "level": "intermediate",
+  "goals": [
+    "lose",
+    "keep",
+    "fit"
+  ],
+  "kind": "upper-lower",
+  "place": "gym",
+  "needs": [],
+  "days": 4,
+  "minutes": 65,
+  "weeks": 10,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "5": "d"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Upper body A",
+      "ex": [
+        {
+          "id": "0025",
+          "sets": 4,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 150,
+          "left": 2,
+          "sg": null,
+          "why": "A main move. Try to keep this weight while you lose fat."
+        },
+        {
+          "id": "0027",
+          "sets": 4,
+          "reps": 10,
+          "repsMin": 6,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "A main move for your back."
+        },
+        {
+          "id": "0405",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Shoulders."
+        },
+        {
+          "id": "0197",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Back."
+        },
+        {
+          "id": "0334",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 1,
+          "sg": 2,
+          "why": "The side of your shoulders."
+        },
+        {
+          "id": "0241",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 1,
+          "sg": 2,
+          "why": "Back of your arms."
+        },
+        {
+          "id": "3666",
+          "mode": "cardio",
+          "min": 15,
+          "why": "Easy: you can still talk."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Lower body A",
+      "ex": [
+        {
+          "id": "0043",
+          "sets": 4,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 150,
+          "left": 2,
+          "sg": null,
+          "why": "A main move. Try to keep this weight while you lose fat."
+        },
+        {
+          "id": "0085",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Hips and the back of your legs."
+        },
+        {
+          "id": "0739",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Front of your legs."
+        },
+        {
+          "id": "0586",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 1,
+          "sg": 1,
+          "why": "The back of your legs."
+        },
+        {
+          "id": "0605",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 1,
+          "sg": 1,
+          "why": "Calves."
+        },
+        {
+          "id": "0798",
+          "mode": "cardio",
+          "min": 10,
+          "why": "Very easy. Let your legs turn."
+        }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Upper body B",
+      "ex": [
+        {
+          "id": "0314",
+          "sets": 4,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Upper chest."
+        },
+        {
+          "id": "0197",
+          "sets": 4,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Back. Alone and with a longer rest than on day 1."
+        },
+        {
+          "id": "0577",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Chest."
+        },
+        {
+          "id": "0861",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Back."
+        },
+        {
+          "id": "0602",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 1,
+          "sg": 2,
+          "why": "Back of your shoulders."
+        },
+        {
+          "id": "0031",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 1,
+          "sg": 2,
+          "why": "Front of your arms."
+        },
+        {
+          "id": "2141",
+          "mode": "cardio",
+          "min": 15,
+          "why": "Easy: you can still talk."
+        }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Lower body B",
+      "ex": [
+        {
+          "id": "0739",
+          "sets": 4,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The main move today. You are fresher than on day 2, so you may do more reps."
+        },
+        {
+          "id": "0599",
+          "sets": 4,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "The back of your legs."
+        },
+        {
+          "id": "0381",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "The reps are for each leg. Hold the dumbbells low."
+        },
+        {
+          "id": "1409",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Hips. Put a pad under the bar."
+        },
+        {
+          "id": "0594",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 1,
+          "sg": 1,
+          "why": "Calves."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 14,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": 1,
+          "why": "Count both sides together. Keep your lower back on the floor."
+        },
+        {
+          "id": "0798",
+          "mode": "cardio",
+          "min": 10,
+          "why": "Very easy. Let your legs turn."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        5
+      ],
+      "name": "Hold and build",
+      "say": "More weight when you reach the top number in every set. Week 5 is lighter: about half the sets, same moves.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [
+        6,
+        10
+      ],
+      "name": "Keep what you have",
+      "say": "You may feel more tired now if you eat less. Keep the weights, and drop the last set of the small moves if you need to. Week 10 is lighter.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [
+    5,
+    10
+  ],
+  "expect": [
+    {
+      "when": "After 2 to 4 weeks",
+      "say": "Your weights hold or go up a little. That shows you eat enough to keep your muscle."
+    },
+    {
+      "when": "Fat, if you also eat a little less",
+      "say": "In studies of 12 to 48 weeks, people with overweight who lifted and ate less lost about 4 to 6 kg of fat and kept nearly all their muscle."
+    },
+    {
+      "when": "Fat, if you do not change your food",
+      "say": "Expect little: about 1 to 2 kg in studies with lifting and cardio. What you eat decides most of the fat loss."
+    },
+    {
+      "when": "After 10 weeks",
+      "say": "Keeping your strength while you lose fat is a good result at your level. Some people still get a little stronger."
+    }
+  ],
+  "next": [
+    "intermediate-gym-upper-lower-4"
+  ],
+  "notFor": [
+    "pain in the lower back when you bend forward",
+    "people who sleep badly or eat very little right now"
+  ],
+  "warmUp": "8 minutes: 3 minutes easy cardio, then 3 sets of the first exercise that get heavier, all below your work weight.",
+  "tips": [
+    "Lose slowly. If your weights fall for two weeks in a row, eat a little more.",
+    "Eat protein with every meal. It helps you keep your muscle.",
+    "Walk on your rest days. It uses energy and does not tire your legs."
+  ],
+  "basedOn": [
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "Each muscle twice a week and about 10 sets a week."
+    },
+    {
+      "title": "ACSM position stand: progression models in resistance training (2009)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "what": "3 to 4 days a week at this level."
+    },
+    {
+      "title": "Resistance training in people with overweight and obesity, a review (Lopez and others, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9285060/",
+      "what": "Lifting plus eating less: the most fat lost, muscle nearly kept."
+    },
+    {
+      "title": "Aerobic and strength training together, a review (Schumann and others, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/",
+      "what": "Cardio and strength in one plan do not stop muscle or strength."
+    },
+    {
+      "title": "Superset versus traditional resistance training, a review (Zhang and others, 2025)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12011898/",
+      "what": "Two exercises back to back save time and work as well."
+    }
+  ]
+}

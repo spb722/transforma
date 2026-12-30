@@ -1,0 +1,286 @@
+{
+  "id": "beginner-gym-push-pull-legs-3",
+  "name": "Push, pull, legs for beginners",
+  "short": "One day to push, one to pull, one for legs. Clear and easy to plan.",
+  "level": "beginner",
+  "goals": [
+    "gain",
+    "fit",
+    "keep"
+  ],
+  "kind": "push-pull-legs",
+  "place": "gym",
+  "needs": [],
+  "days": 3,
+  "minutes": 50,
+  "weeks": 12,
+  "week": {
+    "1": "push",
+    "3": "pull",
+    "5": "legs"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "push",
+      "name": "Push",
+      "ex": [
+        {
+          "id": "0025",
+          "sets": 4,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The main move for chest and arms."
+        },
+        {
+          "id": "0314",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "The upper chest and the front of the shoulders."
+        },
+        {
+          "id": "0426",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Shoulders and the back of the arms."
+        },
+        {
+          "id": "0334",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The side of the shoulders."
+        },
+        {
+          "id": "0241",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of the arms."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "A steady middle. Count both sides together."
+        }
+      ]
+    },
+    {
+      "id": "pull",
+      "name": "Pull",
+      "ex": [
+        {
+          "id": "0198",
+          "sets": 4,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The sides of your back. The road to your first pull-up."
+        },
+        {
+          "id": "0027",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The middle of your back."
+        },
+        {
+          "id": "0861",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "More for the back, without tiring the lower back."
+        },
+        {
+          "id": "0602",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of the shoulders, so front and back stay even."
+        },
+        {
+          "id": "0031",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The front of the arms."
+        }
+      ]
+    },
+    {
+      "id": "legs",
+      "name": "Legs",
+      "ex": [
+        {
+          "id": "0043",
+          "sets": 4,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 150,
+          "left": 2,
+          "sg": null,
+          "why": "The main move for your legs. First while you are fresh."
+        },
+        {
+          "id": "0085",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Hips and the back of your legs."
+        },
+        {
+          "id": "0739",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "More work for your legs without tiring your back."
+        },
+        {
+          "id": "0586",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of your legs."
+        },
+        {
+          "id": "0605",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "Calves."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Find your weights",
+      "say": "Start light, with 3 reps left. Each muscle has its own day, so some soreness is normal.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        3,
+        12
+      ],
+      "name": "Build",
+      "say": "First more reps, then more weight: at the top number in every set, add a little.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The moves feel less strange and you know your weights. Early strength comes mostly from practice, not from new muscle."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "Men in studies who trained regularly gained about 1 to 1.5 kg of lean weight, which includes muscle. In a study of women it was about 1 kg of muscle. You need enough food and protein."
+    },
+    {
+      "when": "Good to know",
+      "say": "Each muscle gets one day a week. If you miss a day, that muscle waits a week. A full body plan forgives that better."
+    }
+  ],
+  "next": [
+    "beginner-gym-upper-lower-4",
+    "intermediate-gym-push-pull-legs-3"
+  ],
+  "notFor": [
+    "weeks in which you often miss a day",
+    "pain in the shoulder when you press"
+  ],
+  "warmUp": "Walk or cycle easily for 5 minutes. Then do 2 or 3 light sets of the first lift with rising weight.",
+  "tips": [
+    "Set the safety bars in the rack for squat and bench press.",
+    "Eat enough protein. Muscle needs it to grow."
+  ],
+  "basedOn": [
+    {
+      "title": "Push pull legs split (StrengthLog)",
+      "url": "https://www.strengthlog.com/push-pull-legs/",
+      "what": "The split itself, and three days a week for people with little experience."
+    },
+    {
+      "title": "Review and meta-analysis of whole-body muscle growth (Benito and others, 2020)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7068252/",
+      "what": "How much muscle to expect, and not too many sets in one workout."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "About 10 sets a week for the big muscles when you want more muscle."
+    },
+    {
+      "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
+      "what": "Resting longer than 60 seconds helps muscle a little; longer than 90 seconds adds nothing clear."
+    },
+    {
+      "title": "Split-body versus full-body training in women who had not trained before (randomised trial, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/",
+      "what": "What to expect after 12 weeks."
+    },
+    {
+      "title": "Training often or seldom in untrained men (Franco and others, 2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31009427/",
+      "what": "18 men gained 1 to 1.5 kg of lean weight in 8 weeks."
+    }
+  ]
+}

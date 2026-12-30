@@ -1,0 +1,153 @@
+{
+  "id": "intermediate-gym-push-pull-4",
+  "name": "Push and pull, 4 days",
+  "short": "Pushing days and pulling days. The legs are part of every day.",
+  "level": "intermediate",
+  "goals": [
+    "gain",
+    "fit"
+  ],
+  "kind": "push-pull",
+  "place": "gym",
+  "needs": [],
+  "days": 4,
+  "minutes": 70,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "6": "d"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Push A",
+      "ex": [
+        { "id": "0043", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 180, "left": 2, "sg": null, "why": "The heaviest lift of the day, so it comes first." },
+        { "id": "0025", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 180, "left": 2, "sg": null, "why": "" },
+        { "id": "0405", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0585", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0241", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0605", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Pull A",
+      "ex": [
+        { "id": "0198", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0861", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "You sit, so your lower back rests after the squats of the day before." },
+        { "id": "0085", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "Start light today: your legs worked yesterday." },
+        { "id": "0586", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "The back of the shoulders." },
+        { "id": "0031", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Push B",
+      "ex": [
+        { "id": "0739", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "Hard for the legs, easy for the back. The deadlift comes next." },
+        { "id": "0314", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0188", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0334", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0194", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0594", "sets": 4, "reps": 15, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Pull B",
+      "ex": [
+        { "id": "0032", "sets": 3, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "Needs the most strength, so it comes first. Three good sets are enough." },
+        { "id": "0652", "sets": 4, "reps": 10, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Fewer than 6? Do the lat pulldown from the first pull day." },
+        { "id": "0027", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0599", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0313", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0175", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 60, "left": 2, "sg": null, "why": "" }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [1, 2],
+      "name": "Find your weights",
+      "say": "Stop every set with about 3 reps left. Write down what you lift.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [3, 6],
+      "name": "Build",
+      "say": "Stop the big lifts with about 2 reps left and the small ones with 1. Add reps first, then weight. Week 6 is lighter: do about half the sets of every exercise with the same moves, and stop with 4 reps left.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [7, 12],
+      "name": "Go on",
+      "say": "Start week 7 with the weights from week 5 and keep adding. Week 12 is lighter again. After it, start over with your new weights or choose the next plan.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [6, 12],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The weights fit and you feel less sore than in the first week. You often do one or two reps more than at the start."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 4 times a week, most of your lifts should have gone up. In one study, people with more than a year of training squatted about 14 to 17 percent more after 9 weeks of hard leg training with a coach. That is a good result, so yours can be smaller."
+    },
+    {
+      "when": "After about 3 months",
+      "say": "If you sleep and eat well, with enough protein, your muscles may be a little bigger. In the same study the front of the thigh was about 7 to 14 percent thicker after 9 weeks."
+    }
+  ],
+  "next": [
+    "intermediate-gym-push-pull-legs-5",
+    "advanced-gym-upper-lower-4"
+  ],
+  "notFor": [
+    "pain in the lower back when you lift from the floor",
+    "pain in the shoulder when pressing"
+  ],
+  "warmUp": "5 minutes of easy cycling, rowing or walking. Then 2 or 3 light sets of the first exercise, each one a little heavier. Do one light set before every other big lift.",
+  "tips": [
+    "Push means: chest, shoulders, back of the arms and front of the legs. Pull means the other side.",
+    "Do not hurry the deadlift. Put the bar down and stand up again before each rep.",
+    "Keep a free day between the leg press and the deadlift, so your hips and back are fresh."
+  ],
+  "basedOn": [
+    {
+      "title": "Andreas Abelsson: Push Pull Workout Routine, StrengthLog (2023)",
+      "url": "https://www.strengthlog.com/push-pull-workout-routine/",
+      "what": "4 days, squat on push days and deadlift on pull days, one day with heavier weights and one with more reps"
+    },
+    {
+      "title": "ACSM Position Stand: Resistance Training Prescription, An Overview of Reviews (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/",
+      "what": "10 or more sets a week for a muscle to grow; for strength heavy weights and at least 2 training days a week"
+    },
+    {
+      "title": "Rogerson and others: Deloading Practices in Strength and Physique Sports (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38499934/",
+      "what": "A lighter week about every 5 to 6 weeks: same moves, fewer sets"
+    },
+    {
+      "title": "Singer and others: Give it a rest (2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
+      "what": "Rest longer than 60 seconds; little more is won above 90 seconds for muscle"
+    },
+    {
+      "title": "Coleman and others: Gaining more from doing less? (2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/",
+      "what": "What to expect after 9 weeks"
+    }
+  ]
+}
