@@ -180,8 +180,7 @@ function BwSheet({ required, onDone, close }) {
   </>
 }
 export function bwSheet(opts = {}) {
-  const h = ui().openSheet(close => <BwSheet {...opts} close={close} />, { locked: !!opts.required })
-  return h
+  return ui().openSheet(close => <BwSheet {...opts} close={close} />)
 }
 
 /* ============================ import from another app ============================ */
@@ -829,7 +828,7 @@ export function startFlow(routineId) {
 const typedWeight = entry => {
   const { target, sets: [first, ...rest] } = entry
   if (entry.plan?.kind !== 'auto' || first?.w > 0 || !(target.weight > 0)) return entry
-  return { ...entry, plan: { kind: 'auto', why: ['First time doing this one. Next time the app builds on what you log today.'] }, sets: [{ ...first, w: target.weight }, ...rest] }
+  return { ...entry, plan: { ...entry.plan, why: ['First time doing this one. Next time the app builds on what you log today.'] }, sets: [{ ...first, w: target.weight }, ...rest] }
 }
 export function beginWorkout(routineId, bw) {
   const st = S()

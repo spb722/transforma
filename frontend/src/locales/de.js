@@ -966,6 +966,7 @@ export default {
   'Tap a number to log the set': 'Tippe auf eine Zahl, um den Satz einzutragen',
   '{0} left': '{0} übrig',
   'Weight comes after set {0}': 'Gewicht kommt nach Satz {0}',
+  'More reps first, then more weight.': 'Erst mehr Wiederholungen, dann mehr Gewicht.',
   'Next set': 'Nächster Satz',
   'Change “{0}”': '„{0}“ ändern',
   'First time: pick a weight you can lift easily.': 'Erstes Mal: Nimm ein Gewicht, das dir leichtfällt.',

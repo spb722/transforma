@@ -182,7 +182,7 @@ function ActiveWorkout() {
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
     // Correcting a set changes the weight that came from it.
-    if (e.sets[i].done && findsWeight(e.target)) fillNext(e.sets, i, A.unit || S.unit, e.target.left)
+    if (e.sets[i].done && findsWeight(e.target)) fillNext(e, i, A.unit || S.unit)
   })
   // How many more reps were possible: it logs the set, or corrects one that is logged.
   const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) setField(idx, i, 'rir', left); else toggle(idx, i, { left }) }
@@ -224,7 +224,7 @@ function ActiveWorkout() {
       if (e.sets[i].done) {
         beep(S.sound, 1040, 0.12); vibrate(30)
         if (left != null) { e.sets[i].rir = left; delete e.sets[i].rpe }
-        if (auto) fillNext(e.sets, i, A.unit || S.unit, e.target.left)
+        if (auto) fillNext(e, i, A.unit || S.unit)
         else fillWeight(ex, m, e.sets, i)
         const isLastExInUnit = idx === unit[unit.length - 1]
         const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
