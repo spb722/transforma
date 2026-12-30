@@ -150,6 +150,15 @@ describe('my plan', () => {
     vi.setSystemTime(new Date(2026, 11, 30, 12))
     expect(text(at('/plans/mine', <MyPlan plans={plans} />))).toMatch(/Mon A Tue – Wed – Thu C Fri D/)
   })
+  it('leaves the page for the days when the plan in the data is broken, or its workouts are gone', () => {
+    withPlan('beginner-gym-full-body-3'); const whole = state.S.program
+    for (const program of [{}, { ...whole, start: 7 }, { ...whole, weeks: '12' }, { ...whole, routines: null }]) {
+      state.S.program = program
+      expect(at('/plans/days', <StartPlan plans={plans} edit />)).toBe('')
+    }
+    state.S.program = whole; state.S.routines = []
+    expect(at('/plans/days', <StartPlan plans={plans} edit />)).toBe('')
+  })
   it('opens with a broken plan in the data', () => {
     withPlan('beginner-gym-full-body-3')
     for (const broken of [{}, { phases: null }, { phases: [null, { weeks: 3 }], lighter: 'x', next: 5 }, { alternate: [[null]], routines: [] }, { weeks: '12', start: 7, before: null }]) {

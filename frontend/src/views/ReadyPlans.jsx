@@ -247,9 +247,9 @@ function PlanById({ plans }) {
 /* ---- days and start ---- */
 export function StartPlan({ plans, edit }) {
   const nav = useNavigate(), [params] = useSearchParams(), S = useStore(s => s.S), today = todayISO(), running = programState(S, today)
-  const plan = edit ? S.program : find(plans, params.get('id')), monday = mondayOf(today) === today
+  const plan = edit ? running && S.program : find(plans, params.get('id')), monday = mondayOf(today) === today
   const [days, setDays] = useState(() => !plan ? [] : running && S.program.id === plan.id ? daysOf(S) : usualDays(plan)), [week, setWeek] = useState(monday)
-  if (!plan || (edit && !running)) return <Navigate to="/plans/all" replace />
+  if (!plan) return <Navigate to="/plans/all" replace />
   const ready = days.length === plan.days, late = ready && !days.some(day => day >= (weekdayOf(today) || 7)), now = week && !late, tight = plan.days < 4 && days.some(day => days.includes(day % 7 + 1))
   const start = () => {
     change(s => startProgram(s, plan, { days, start: now ? today : later(mondayOf(today), 7) }))
