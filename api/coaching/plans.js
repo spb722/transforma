@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { addDays, dateInZone } from './dates.js';
 import { HttpError, expectedVersion } from './validation.js';
 
 const finite = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
@@ -111,6 +112,11 @@ export function planService(store, { now = () => new Date(), validateContent = (
           store.db.prepare('UPDATE plan_assignments SET source_template_id = ?, version = version + 1, updated_at = ? WHERE id = ?')
             .run(sourceTemplateId, now().toISOString(), assignment.id);
           assignment.version += 1;
+          // At least one whole day without a plan. updated_at is when the last one was removed.
+          const today = dateInZone(now(), relationship.time_zone);
+          if (!assignment.current_revision_id && addDays(dateInZone(new Date(assignment.updated_at), relationship.time_zone), 1) < today) {
+            store.db.prepare('UPDATE plan_assignments SET since = ? WHERE id = ?').run(today, assignment.id);
+          }
         }
         const revisionNumber = (store.db.prepare('SELECT max(revision_number) AS n FROM plan_revisions WHERE assignment_id = ?').get(assignment.id).n || 0) + 1;
         const revisionId = crypto.randomUUID();

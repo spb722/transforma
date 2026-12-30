@@ -1,6 +1,6 @@
 // Makes a day of food from a person's answers: the numbers, the suggested meals and the diet to send.
 // The website and the phone app use this same file. foods is the list of api/coaching/foods.json, by food id.
-// state is plain JSON, so it can be kept as a draft; every change gives a new one.
+// state is plain JSON, so it can be kept as a draft; every change gives a new one. A draft from before there were rest days has no restCut and restPicks.
 import { careIds, missingForDiet } from './details.js'
 
 const nearest = (value, step) => Math.round(value / step) * step
@@ -110,7 +110,8 @@ export function newDiet(answers, previousContent) {
     leaveOut: before?.leaveOut || [], groups: before?.groups || [], useOften: before?.useOften || [],
     allergies: answers.allergies || [],
     meals: before?.meals?.length ? before.meals : answers.meals?.length ? answers.meals : USUAL_MEALS,
-    picks: {}
+    picks: {},
+    restCut: 0, restPicks: {}
   }
 }
 
@@ -127,7 +128,7 @@ export const careIsNew = (answers, changed, since) => careIds(answers).length > 
 export function withLatestAnswers(state, answers, changed, since) {
   const diet = canChooseDiet(answers, state.diet) ? state.diet : answers.diet
   const next = { ...state, diet, allergies: answers.allergies || [] }
-  return careIsNew(answers, changed, since) ? { ...next, set: {}, picks: {} } : next
+  return careIsNew(answers, changed, since) ? { ...next, set: {}, picks: {}, restCut: 0, restPicks: {} } : next
 }
 
 export const toggleMeal = (state, slot) => ({ ...state, meals: flip(state.meals, slot) })
@@ -175,6 +176,7 @@ export function targetsReady(answers, state) {
   return canSuggest(answers) || (calories > 0 && protein > 0 && fat > 0 && carbs > 0)
 }
 
+const LEAST_CARBS = 60
 // [least, most] of each number. Like the plus and minus below, only when canSuggest(answers).
 export function limitsOf(answers, state) {
   const { calories } = targetsOf(answers, state)
@@ -191,7 +193,7 @@ export function canChangeTarget(answers, state, key, step) {
   const targets = targetsOf(answers, state)
   const [least, most] = limitsOf(answers, state)[key]
   if (step < 0) return targets[key] > least
-  return targets[key] < most && (key === 'calories' || key === 'fibre' || targets.carbs >= 60)
+  return targets[key] < most && (key === 'calories' || key === 'fibre' || targets.carbs >= LEAST_CARBS)
 }
 export function changeTarget(answers, state, key, step) {
   const [least, most] = limitsOf(answers, state)[key]
@@ -339,9 +341,8 @@ export function offersFor(foods, answers, state, slot) {
     .filter(offer => offer.id !== now).slice(0, now ? 3 : 4)
 }
 
-const withPick = (state, slot, items) => ({
-  ...state, picks: { ...state.picks, [slot]: items.map(({ foodId, count, unit, each, step }) => ({ foodId, count, unit, each, step })) }
-})
+const pickOf = items => items.map(({ foodId, count, unit, each, step }) => ({ foodId, count, unit, each, step }))
+const withPick = (state, slot, items) => ({ ...state, picks: { ...state.picks, [slot]: pickOf(items) } })
 const itemsNow = (foods, answers, state, slot) => planOf(foods, answers, state).find(meal => meal.slot === slot)?.items || []
 
 export const pickOffer = (state, slot, offer) => withPick(state, slot, offer.items)
@@ -352,12 +353,14 @@ export function changeCount(foods, answers, state, slot, index, direction) {
   return withPick(state, slot, items.filter(item => item.count > 0))
 }
 
+// What one serving in the food list is called: 'katori'.
+export const unitOf = food => food.serving.name.replace(/^1 /, '').replace(/( \/ |, | from | \().*/, '')
+
 export function addFood(foods, answers, state, slot, foodId) {
   const items = itemsNow(foods, answers, state, slot)
   const index = items.findIndex(item => item.foodId === foodId)
   if (index >= 0) return changeCount(foods, answers, state, slot, index, 1)
-  const { name, grams } = foods[foodId].serving
-  const counted = COUNTED[foodId] || { foodId, unit: name.replace(/^1 /, '').replace(/( \/ |, | from | \().*/, ''), each: grams, step: .5 }
+  const counted = COUNTED[foodId] || { foodId, unit: unitOf(foods[foodId]), each: foods[foodId].serving.grams, step: .5 }
   return withPick(state, slot, [...items, { ...counted, count: 1 }])
 }
 
@@ -386,23 +389,100 @@ export function proteinHint(foods, state) {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : names[0] || 'a food with protein'
 }
 
+/* ---------- rest days ---------- */
+
+// How much less the client can eat on rest days, in steps of 50. null: not offered, as with a condition, or because the calories are as low as they may be.
+// Protein and fat stay, so enough carbs have to be left as well.
+export function restLimits(answers, state) {
+  if (!canSuggest(answers)) return null
+  const { calories, carbs } = targetsOf(answers, state)
+  const most = Math.floor(Math.min(calories - lowestCalories(answers), 4 * (carbs - LEAST_CARBS)) / 50) * 50
+  return most < 50 ? null : { suggested: within(nearest(calories * .1, 50), 50, most), least: 50, most }
+}
+// The cut that counts, 0 when it is off: the calories may have been lowered after it was chosen.
+export function restCutOf(answers, state) {
+  const limits = state.restCut ? restLimits(answers, state) : null
+  return limits ? within(state.restCut, limits.least, limits.most) : 0
+}
+// 0 switches it off. With another number the rest day is worked out again, without the trainer's own changes.
+export const withRestCut = (state, cut) => ({ ...state, restCut: cut, restPicks: {} })
+
+// kcal a day over the whole week.
+export const weekAverage = (answers, state, restDays) => nearest(targetsOf(answers, state).calories - restCutOf(answers, state) * restDays / 7, 10)
+
+// What it costs to make a food smaller, against 1 for each kcal the day is away from what is wanted: rice and bread first, then other
+// starchy foods, then the rest; as little protein as possible, and rather a little of two foods than a lot of one.
+const STARCHY = ['potato-boiled', 'sweet-potato-boiled', 'boiled-kappa', 'kappa-puzhukku', 'chakka-puzhukku']
+function costOf(food, item, count) {
+  if (count === item.count) return 0
+  const kind = ['rice', 'bread'].includes(food.group) ? 0 : ['grain', 'breakfast'].includes(food.group) || STARCHY.includes(item.foodId) ? 10 : 40
+  const part = (item.count - count) / item.count
+  return kind + 200 * part ** 2 + 4 * item.nutrition.protein * part
+}
+// The new counts of the items, about `want` kcal less together and never more than `room`. Of the ways that save the same (to 5 kcal) only the best is followed.
+function smallerCounts(foods, items, want, room) {
+  let ways = [{ saved: 0, cost: 0, counts: [] }]
+  for (const item of items) {
+    const best = new Map()
+    for (const way of ways) {
+      for (let count = item.count; count > 0; count -= item.step) {
+        const saved = way.saved + item.nutrition.calories * (item.count - count) / item.count
+        if (saved > Math.max(0, room)) break
+        const cost = way.cost + costOf(foods[item.foodId], item, count), near = nearest(saved, 5)
+        if (!(best.get(near)?.cost <= cost)) best.set(near, { saved, cost, counts: [...way.counts, count] })
+      }
+    }
+    ways = [...best.values()]
+  }
+  const score = way => Math.abs(way.saved - want) + (way.saved - want) ** 2 / 100 + way.cost
+  return ways.reduce((a, b) => score(b) < score(a) ? b : a).counts
+}
+
+const sameAs = items => items.map(item => `${item.foodId} ${item.count}`).join()
+
+// The rest day as a state of its own: every function for a day works on it. A meal the trainer changed by hand (restPicks) stays, as long as that
+// meal is still the same on workout days and the cut is the one it was made for. The other meals have the same foods in smaller servings, and save
+// what those do not. workMeals and ownMeals are for keepRestDay and toContent.
+export function restDay(foods, answers, state) {
+  const cut = restCutOf(answers, state)
+  if (!cut) return state
+  const { calories, protein, fat, fibre } = targetsOf(answers, state)
+  const plan = planOf(foods, answers, state), eaten = totalOf(plan).calories
+  const workMeals = Object.fromEntries(plan.map(({ slot, items }) => [slot, sameAs(items)]))
+  const own = Object.fromEntries(plan.flatMap(({ slot, items }) => {
+    const kept = cut === state.restCut && items.length ? state.restPicks?.[slot] : null
+    return kept?.of === workMeals[slot] && kept.items.every(item => allowedFood(foods, state, item.foodId)) ? [[slot, kept.items]] : []
+  }))
+  const others = plan.filter(meal => !own[meal.slot])
+  const saved = eaten - totalOf([...others, ...Object.values(own).flat().map(item => portion(foods, item, item.count))]).calories
+  const counts = smallerCounts(foods, others.flatMap(meal => meal.items), eaten * cut / calories - saved, eaten - atRest(answers) - saved)
+  const smaller = Object.fromEntries(others.map(({ slot, items }) => [slot, pickOf(items.map(item => ({ ...item, count: counts.shift() })))]))
+  return { ...state, set: { calories: calories - cut, protein, fat, fibre }, picks: { ...smaller, ...own }, restCut: 0, restPicks: {}, workMeals, ownMeals: Object.keys(own) }
+}
+
+// changed: the rest day after the trainer changed one of its meals. The other meals are worked out again around it.
+export const keepRestDay = (state, changed, slot) => ({ ...state, restPicks: { ...state.restPicks, [slot]: { of: changed.workMeals[slot], items: changed.picks[slot] } } })
+
 /* ---------- the diet that is sent ---------- */
 
-// name and portion are what every app version and the old diet page show. A meal without food is not sent.
+// name and portion are what every app version and the old diet page show. A meal without food is not sent. rest holds only the meals that are
+// different on rest days, or that the trainer changed by hand (own); one without food is not eaten then.
 export function toContent(foods, answers, state, name) {
   const { goal, diet, leaveOut, groups, useOften } = state
-  const plan = planOf(foods, answers, state)
+  const plan = planOf(foods, answers, state), filled = plan.filter(meal => meal.items.length)
+  const itemsOf = meal => meal.items.map(item => ({
+    name: capital(shortName(foods, item.foodId)), portion: `${half(item.count)} ${unitName(item)} (${Math.round(item.grams)} g)`, notes: '',
+    foodId: item.foodId, count: item.count, unit: item.unit, grams: item.grams, nutrition: nutrients(key => tenths(item.nutrition[key]))
+  }))
+  const cut = restCutOf(answers, state), rest = cut ? restDay(foods, answers, state) : null
+  const isOwn = meal => rest.ownMeals.includes(meal.slot)
+  const other = rest ? planOf(foods, answers, rest).filter(meal => isOwn(meal) || sameAs(meal.items) !== rest.workMeals[meal.slot]) : []
   return {
     name, notes: '',
     targets: targetsOf(answers, state),
     setup: { goal, diet, leaveOut, groups, useOften, meals: plan.map(meal => meal.slot) },
-    meals: plan.filter(meal => meal.items.length).map(meal => ({
-      id: meal.slot, slot: meal.slot, name: meal.name, time: meal.time, notes: '',
-      items: meal.items.map(item => ({
-        name: capital(shortName(foods, item.foodId)), portion: `${half(item.count)} ${unitName(item)} (${Math.round(item.grams)} g)`, notes: '',
-        foodId: item.foodId, count: item.count, unit: item.unit, grams: item.grams, nutrition: nutrients(key => tenths(item.nutrition[key]))
-      }))
-    }))
+    meals: filled.map(meal => ({ id: meal.slot, slot: meal.slot, name: meal.name, time: meal.time, notes: '', items: itemsOf(meal) })),
+    ...(rest && { rest: { cut, targets: targetsOf(answers, rest), meals: other.map(meal => ({ id: meal.slot, ...(isOwn(meal) && { own: true }), items: itemsOf(meal) })) } })
   }
 }
 
@@ -411,16 +491,19 @@ export function fromContent(content, answers) {
   if (!content?.setup || !content.targets) return null
   const { goal, diet, leaveOut = [], groups = [], useOften = [], meals = [] } = content.setup
   const { calories, protein, fat, fibre } = content.targets
-  const itemsOf = slot => content.meals.find(meal => meal.slot === slot)?.items.filter(item => item.foodId) || []
+  const picksOf = items => items.filter(item => item.foodId).map(({ foodId, count, unit, grams }) => ({ foodId, count, unit, each: grams / count, step: COUNTED[foodId]?.step || .5 }))
+  const picks = Object.fromEntries(meals.map(slot => [slot, picksOf(content.meals.find(meal => meal.slot === slot)?.items || [])]))
+  // The other rest-day meals are worked out again from the diet as it is then.
+  const own = (content.rest?.meals || []).filter(meal => meal.own && picks[meal.id])
   const state = {
-    goal: goal || 'keep', set: { calories, protein, fat, ...(fibre && { fibre }) }, diet: diet || 'all', leaveOut, groups, useOften, allergies: [], meals,
-    picks: Object.fromEntries(meals.map(slot => [slot, itemsOf(slot).map(({ foodId, count, unit, grams }) => ({ foodId, count, unit, each: grams / count, step: COUNTED[foodId]?.step || .5 }))]))
+    goal: goal || 'keep', set: { calories, protein, fat, ...(fibre && { fibre }) }, diet: diet || 'all', leaveOut, groups, useOften, allergies: [], meals, picks,
+    restCut: content.rest?.cut || 0, restPicks: Object.fromEntries(own.map(({ id, items }) => [id, { of: sameAs(picks[id]), items: picksOf(items) }]))
   }
   return answers ? withLatestAnswers(state, answers) : state
 }
 
 // Foods in a sent diet that today's answers do not allow any more, as short names.
 export function noLongerFits(foods, answers, content) {
-  const ids = (content?.meals || []).flatMap(meal => idsOf(meal.items)).filter(id => foods[id])
+  const ids = [...content?.meals || [], ...content?.rest?.meals || []].flatMap(meal => idsOf(meal.items)).filter(id => foods[id])
   return [...new Set(ids)].filter(id => allergic(foods[id], answers.allergies || []) || !ofKind(foods[id], answers.diet)).map(id => shortName(foods, id))
 }

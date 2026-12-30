@@ -1,0 +1,347 @@
+{
+  "id": "beginner-gym-upper-lower-4",
+  "name": "Upper and lower for beginners",
+  "short": "Two days for the upper body, two for the legs. Every muscle twice a week.",
+  "level": "beginner",
+  "goals": [
+    "gain",
+    "fit",
+    "keep",
+    "lose"
+  ],
+  "kind": "upper-lower",
+  "place": "gym",
+  "needs": [],
+  "days": 4,
+  "minutes": 45,
+  "weeks": 12,
+  "week": {
+    "1": "ua",
+    "2": "la",
+    "4": "ub",
+    "5": "lb"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "ua",
+      "name": "Upper body A",
+      "ex": [
+        {
+          "id": "0025",
+          "sets": 3,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The main move for chest and arms."
+        },
+        {
+          "id": "0027",
+          "sets": 3,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The middle of your back."
+        },
+        {
+          "id": "0426",
+          "sets": 2,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Shoulders and the back of the arms."
+        },
+        {
+          "id": "0198",
+          "sets": 2,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "The sides of your back."
+        },
+        {
+          "id": "0241",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of the arms."
+        },
+        {
+          "id": "0031",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The front of the arms."
+        }
+      ]
+    },
+    {
+      "id": "la",
+      "name": "Lower body A",
+      "ex": [
+        {
+          "id": "0043",
+          "sets": 3,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 150,
+          "left": 2,
+          "sg": null,
+          "why": "The main move for your legs. First while you are fresh."
+        },
+        {
+          "id": "0085",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Hips and the back of your legs."
+        },
+        {
+          "id": "0585",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The front of your legs."
+        },
+        {
+          "id": "0605",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "Calves."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "A steady middle. Count both sides together."
+        }
+      ]
+    },
+    {
+      "id": "ub",
+      "name": "Upper body B",
+      "ex": [
+        {
+          "id": "0198",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The sides of your back. Pulling comes first today."
+        },
+        {
+          "id": "0314",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "The upper chest and the front of the shoulders."
+        },
+        {
+          "id": "0861",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "The middle of your back."
+        },
+        {
+          "id": "0577",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "More for the chest, with your back supported."
+        },
+        {
+          "id": "0334",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The side of the shoulders."
+        },
+        {
+          "id": "0313",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The front of the arms and the lower arms."
+        }
+      ]
+    },
+    {
+      "id": "lb",
+      "name": "Lower body B",
+      "ex": [
+        {
+          "id": "0739",
+          "sets": 4,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Legs and hips, without tiring your back."
+        },
+        {
+          "id": "1459",
+          "sets": 2,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Hips and the back of your legs, lighter than on day two."
+        },
+        {
+          "id": "0586",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of your legs."
+        },
+        {
+          "id": "0594",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "Calves, sitting this time."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "A steady middle. Count both sides together."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Find your weights",
+      "say": "Start light, with 3 reps left. Four days are new for your body, so sleep and eat well.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        3,
+        12
+      ],
+      "name": "Build",
+      "say": "First more reps, then more weight: at the top number in every set, add a little.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The moves feel less strange and you know your weights. Early strength comes mostly from practice, not from new muscle."
+    },
+    {
+      "when": "After 12 weeks",
+      "say": "Women new to training who did 3 hard sets twice a week for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
+    },
+    {
+      "when": "Good to know",
+      "say": "In that study, 4 shorter days worked as well as 2 longer full body days. Choose 4 days because you like them."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone took off about half a kilo of fat in studies. What you eat matters more, so change that too."
+    }
+  ],
+  "next": [
+    "intermediate-gym-upper-lower-4"
+  ],
+  "notFor": [
+    "weeks with fewer than 4 free days",
+    "pain in the shoulder when you press"
+  ],
+  "warmUp": "Walk or cycle easily for 5 minutes. Then do 2 or 3 light sets of the first lift with rising weight.",
+  "tips": [
+    "Set the safety bars in the rack for squat and bench press.",
+    "No time for 4 days this week? Do one upper and one lower day."
+  ],
+  "basedOn": [
+    {
+      "title": "Split-body versus full-body training in women who had not trained before (randomised trial, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/",
+      "what": "Two upper and two lower days, about 8 to 12 reps, for people who had not trained before; compared with full body."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "At least 2 sessions a week and about 10 sets a week for a muscle."
+    },
+    {
+      "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
+      "what": "Resting longer than 60 seconds helps muscle a little; longer than 90 seconds adds nothing clear."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
+    }
+  ]
+}

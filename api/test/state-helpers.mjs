@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 import { openCoachingDb } from '../coaching/db.js';
@@ -88,10 +88,14 @@ export async function startServer(t, { users = ['ana', 'ben'], code = API, env: 
         VALUES (?,'o','r',?,'v',?,?,?,?,'2026-09-07','UTC',?,?,?,'{}')`)
         .run(id, user, state, at, at, at, unit, JSON.stringify({ dayName: 'Day', unit, exercises: [] }), JSON.stringify({ entries: [{ id: 'squat', sets: [{ w, r: 5, done: true }] }] })));
     },
-    owner: (...args) => {
-      const run = spawnSync(process.execPath, ['state/history.js', ...args.map(String)], { cwd: API, env, encoding: 'utf8' });
-      return { code: run.status, out: run.stdout, err: run.stderr };
-    }
+    // Not spawnSync: that stops every test in this process, and the server closes a connection that waits too long.
+    owner: (...args) => new Promise((resolve, reject) => {
+      const run = spawn(process.execPath, ['state/history.js', ...args.map(String)], { cwd: API, env });
+      let out = '', err = '';
+      run.stdout.setEncoding('utf8').on('data', text => { out += text; });
+      run.stderr.setEncoding('utf8').on('data', text => { err += text; });
+      run.once('error', reject).once('close', code => resolve({ code, out, err }));
+    })
   };
   t.after(async () => { await server.stop(); fs.rmSync(dir, { recursive: true, force: true }); });
   await server.start();

@@ -17,7 +17,7 @@ function limiter({ max, windowMs }) {
   };
 }
 
-export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, details, checkIns, progress, history, fees, config, notify = () => {}, emptyLog = () => {} }) {
+export function relationshipHandlers({ store, profiles, invitations, relationships, workspaces, templates, plans, occurrences, sessions, sessionFeedback, contacts, details, meals, checkIns, progress, history, fees, config, notify = () => {}, emptyLog = () => {} }) {
   const limitPreview = limiter({ max: 30, windowMs: 60_000 });
   const relationship = (user, relationshipId, permission) => authorizeRelationship(user, store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(relationshipId), permission);
   const occurrenceRelationship = (user, occurrenceId) => {
@@ -99,7 +99,10 @@ export function relationshipHandlers({ store, profiles, invitations, relationshi
     'GET /api/coaching/client-details': ({ user, url }) => details.shared(user, url.searchParams.get('relationshipId')),
     'PUT /api/coaching/client-details': ({ user, body }) => details.saveShared(user, body),
     'POST /api/coaching/client-details/ask': ({ user, body }) => details.ask(user, body),
-    'GET /api/coaching/foods': ({ user }) => { requireTrainer(requireUser(user), config.trainerIds); return { foods: FOODS }; },
+    'GET /api/coaching/foods': ({ user }) => { requireUser(user); return { foods: FOODS }; },
+    'PUT /api/coaching/meal-marks': ({ user, body }) => meals.mark(requireUser(user), body),
+    'PUT /api/coaching/meal-reminder': ({ user, body }) => meals.setReminder(requireUser(user), body),
+    'POST /api/coaching/meal-signs/seen': ({ user, body }) => meals.seen(requireUser(user), body),
     'GET /api/coaching/workspace': ({ user, url }) => workspaces.get(requireUser(user), url.searchParams.get('relationshipId')),
     'GET /api/coaching/templates': ({ user, url }) => templates.list(requireTrainer(requireUser(user),config.trainerIds).id, url.searchParams.get('kind')),
     'GET /api/coaching/plan-sources': ({ user, url }) => plans.sources(requireTrainer(requireUser(user),config.trainerIds).id, { kind: url.searchParams.get('kind') || 'workout', limit: url.searchParams.get('limit') }),

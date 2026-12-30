@@ -1,0 +1,45 @@
+/* What the trainer sees of the meals: in the list, on the page of one client and in the sheet of one day. */
+.mw{max-width:640px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere;font-size:16px;line-height:1.4}
+.mw h2{font-size:20px;line-height:1.2;font-weight:700}
+.mw h2:focus,.mw-count:focus{outline:none}
+.mw b{font-weight:600}
+.mw-sub{color:var(--label-2);font-size:14px;line-height:1.45}
+.mw-quote{display:block;font-size:14px}
+.mw-alert{background:color-mix(in srgb,var(--orange) 18%,var(--surface));padding:14px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.mw-alert .btn{min-height:48px}
+.mw-alert-head{display:flex;gap:10px;align-items:flex-start}
+.mw-alert-head>.icn{flex:none;font-size:22px}
+.mw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:2px}
+
+.mw-signs{display:flex;flex-wrap:wrap;gap:6px}
+.mw-signs>span{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-size:14px;font-weight:600;line-height:1.4;color:var(--label);background:color-mix(in srgb,var(--orange) 18%,var(--surface))}
+.mw-signs .icn{flex:none;color:var(--orange-text)}
+
+.mw-mark{width:1.55em;height:1.55em;display:grid;place-items:center;flex:none;font-size:18px}
+.mw-mark.ate{background:var(--green);color:#000}
+.mw-mark.other{border:2px solid var(--orange);color:var(--orange-text)}
+.mw-mark.skip{background:var(--label);color:var(--bg)}
+.mw-mark.none::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--label-2)}
+
+/* Many meals scroll inside the table; the day stays where it is. */
+.mw-week{overflow-x:auto;display:grid;grid-template-columns:minmax(min-content,1fr);gap:2px}
+.mw-row,.mw-head{display:grid;grid-template-columns:5.35em repeat(var(--meals),minmax(3.4em,1fr));align-items:stretch;width:100%;text-align:center;font-size:15px;line-height:1.2}
+.mw-row{min-height:54px;background:var(--surface)}
+.mw-head{color:var(--label-2)}
+.mw-row>span,.mw-head>span{display:grid;place-items:center;min-width:0;padding:6px 1px}
+.mw-head>span{hyphens:auto;align-content:end}
+.mw-head>span>span{font-size:12px;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.mw-row>.mw-day,.mw-head>.mw-day{position:sticky;left:0;z-index:1;justify-items:start;align-content:center;text-align:left;padding-left:10px;background:var(--surface)}
+.mw-head>.mw-day{background:var(--bg)}
+.mw-day small{font-size:13px;color:var(--label-2)}
+.mw-hot{background:color-mix(in srgb,var(--orange) 18%,var(--surface))}
+.mw-head>.mw-hot{color:var(--label);font-weight:700}
+.mw-row:focus-visible{outline:3px solid var(--trainer-text);outline-offset:-3px}
+
+.mw-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:8px 12px;font-size:14px}
+.mw-legend>span{display:flex;align-items:center;gap:8px}
+.mw h2+.mw-list{margin-top:8px}
+.mw-list>*{padding:10px 0;border-top:var(--hair) solid var(--sep)}
+.mw-list .mw-sub{display:block}
+.mw-meal{display:flex;gap:10px;align-items:flex-start}
+.mw-meal>div{min-width:0}

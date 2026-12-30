@@ -163,7 +163,7 @@ async function nextPerson({ is, name, site, phone }) {
   site.app = old;
   await phone.reload(); await phone.waitForTimeout(2500);
   await signOut(phone); await shows(phone.getByRole('button', { name: 'Create new profile' }));
-  await register({ page: phone }, 'Ben ' + name); await logPast(phone, 50); await phone.waitForTimeout(2500);
+  await register({ page: phone }, 'Ben ' + name, { old: true }); await logPast(phone, 50); await phone.waitForTimeout(2500);
   await phone.context().route('**/api/**', route => route.abort());
   site.app = NEW;
   await phone.reload(); await phone.waitForTimeout(1000);

@@ -1,0 +1,200 @@
+{
+  "id": "beginner-dumbbells-short-3",
+  "name": "25 minutes with dumbbells",
+  "short": "Three short days at home. Moves in pairs, so you are done in 25 minutes.",
+  "level": "beginner",
+  "goals": [
+    "fit",
+    "keep",
+    "lose",
+    "gain"
+  ],
+  "kind": "full-body",
+  "place": "dumbbells",
+  "needs": [
+    "dumbbells",
+    "bench or a strong chair"
+  ],
+  "days": 3,
+  "minutes": 25,
+  "weeks": 8,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Quick home A",
+      "ex": [
+        {
+          "id": "1760",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": 1,
+          "why": "Legs. Hold one dumbbell at your chest."
+        },
+        {
+          "id": "0293",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": 1,
+          "why": "Back. Bend forward with a flat back."
+        },
+        {
+          "id": "0289",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": 2,
+          "why": "Chest. No bench? Lie on the floor."
+        },
+        {
+          "id": "1459",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": 2,
+          "why": "Hips and the back of your legs."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Quick home B",
+      "ex": [
+        {
+          "id": "0381",
+          "sets": 3,
+          "reps": 8,
+          "repsMin": 6,
+          "restSec": 60,
+          "left": 2,
+          "sg": 1,
+          "why": "The reps are for each leg. Step back, not forward."
+        },
+        {
+          "id": "0405",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": 1,
+          "why": "Shoulders. Sit on the bench or chair."
+        },
+        {
+          "id": "0292",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 45,
+          "left": 2,
+          "sg": 2,
+          "why": "The reps are for each side. Lean on the bench or chair."
+        },
+        {
+          "id": "0276",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 45,
+          "left": 2,
+          "sg": 2,
+          "why": "Count both sides together. Keep your lower back on the floor."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Learn the pairs",
+      "say": "Do 2 rounds of each pair and light weights.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        3,
+        8
+      ],
+      "name": "Build",
+      "say": "3 rounds. More weight at the top number. Dumbbells too light? Go down slowly for 3 seconds.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "You do the rounds without looking at the plan."
+    },
+    {
+      "when": "After 8 weeks",
+      "say": "Most beginners get clearly stronger, about 10% or more, if they train 3 times nearly every week and take more weight in time."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone takes off little. What you eat decides most of it."
+    }
+  ],
+  "next": [
+    "beginner-dumbbells-full-body-3",
+    "beginner-gym-full-body-3"
+  ],
+  "notFor": [
+    "pain in the lower back when you bend forward"
+  ],
+  "warmUp": "3 minutes: walk on the spot, then one round of the first pair with very light weights.",
+  "tips": [
+    "Lay out your dumbbells before you start. Changing weights eats your time.",
+    "One day missed? Do it the next day, if you still have a rest day after it.",
+    "A chair must stand against the wall and not slip."
+  ],
+  "basedOn": [
+    {
+      "title": "No Time to Lift? Time-efficient training, a review (Iversen and others, 2021)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/",
+      "what": "At least 4 sets a week for each muscle, big moves first, a warm-up with the exercise itself."
+    },
+    {
+      "title": "Superset versus traditional resistance training, a review (Zhang and others, 2025)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12011898/",
+      "what": "Two exercises back to back save time and work as well."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "Training at home makes people stronger too."
+    }
+  ]
+}

@@ -56,9 +56,36 @@ test('every new field can be left out, and a typed food can stand beside one of 
   assert.deepEqual(kept.meals[0].items[1], { name: 'Payasam', portion: 'a little', notes: '' });
 });
 
-test('the food list is for trainers', () => {
+const withRest = () => ({ ...made(), rest: { cut: 150, targets: { calories: 1400, protein: 110, carbs: 131, fat: 48 }, meals: [{ id: 'breakfast', items: [{ name: 'Idli', portion: '2 idli (76 g)', notes: '', foodId: 'idli', count: 2, unit: 'idli', grams: 76 }] }] } });
+
+test('rest days: smaller servings of the same meals, and the server works out what is in them', () => {
+  const diet = withRest(); Object.assign(diet.rest, { why: 'diabetes' }); Object.assign(diet.rest.meals[0], { name: 'Other', health: 'diabetes' });
+  const kept = validateDietContent(diet);
+  assert.deepEqual(Object.keys(kept.rest), ['cut', 'targets', 'meals']);
+  assert.deepEqual([kept.rest.cut, kept.rest.targets], [150, diet.rest.targets]);
+  assert.deepEqual(kept.rest.meals, [{ id: 'breakfast', items: [{ ...diet.rest.meals[0].items[0], nutrition: validateDietContent({ ...made(), meals: [{ ...made().meals[0], items: diet.rest.meals[0].items }] }).meals[0].items[0].nutrition }] }]);
+  assert.deepEqual(validateDietContent(kept), kept);
+  assert.deepEqual(validateDietContent({ ...withRest(), rest: { ...withRest().rest, meals: [] } }).rest.meals, [], 'a meal that is not in it stays as it is');
+  assert.ok(!('rest' in validateDietContent({ ...made(), rest: null })));
+});
+
+test('a rest-day meal that the trainer changed by hand says so, and only with true', () => {
+  const ownOf = own => { const diet = withRest(); diet.rest.meals[0].own = own; return validateDietContent(diet).rest.meals[0]; };
+  assert.equal(ownOf(true).own, true);
+  for (const own of [undefined, null, false, 1, 'true', {}]) assert.ok(!('own' in ownOf(own)), String(own));
+});
+
+test('rest days that do not fit the diet are refused', () => {
+  const wrong = change => { const diet = withRest(); change(diet.rest, diet); assert.throws(() => validateDietContent(diet), error => error.status === 422, String(change)); };
+  for (const cut of [undefined, null, 0, -50, '150', 20_000]) wrong(rest => { rest.cut = cut; });
+  wrong(rest => { rest.targets = null; }); wrong(rest => { rest.meals = null; }); wrong((rest, diet) => { diet.rest = 'less'; }); wrong((rest, diet) => { diet.rest = []; });
+  wrong(rest => { rest.meals[0].id = 'dinner'; }); wrong(rest => { rest.meals.push(rest.meals[0]); }); wrong(rest => { rest.meals = [null]; });
+  wrong(rest => { rest.meals[0].items = null; }); wrong(rest => { rest.meals[0].items[0].foodId = 'pizza-of-mars'; }); wrong(rest => { rest.meals[0].items[0].portion = ''; });
+});
+
+test('the food list is for everybody who is signed in', () => {
   const get = relationshipHandlers({ config: { trainerIds: new Set([testUsers.trainerA.id]) } })['GET /api/coaching/foods'];
   assert.equal(Object.keys(get({ user: testUsers.trainerA }).foods).length, 218);
-  assert.throws(() => get({ user: testUsers.clientA }), error => error.status === 403);
+  assert.equal(Object.keys(get({ user: testUsers.clientA }).foods).length, 218);
   assert.throws(() => get({ user: null }), error => error.status === 401);
 });

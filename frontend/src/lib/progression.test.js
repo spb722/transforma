@@ -391,3 +391,51 @@ describe('applyPrescription', () => {
     expect(applyPrescription(timed, { kind: 'up', sec: 50 })).toEqual([{ sec: 50, w: 0, done: false }])
   })
 })
+
+describe('an exercise of a ready-made plan', () => {
+  const REPS = { id: LIFT, mode: 'reps', sets: 3, reps: 12, repsMin: 8, left: 2, prog: 'double' }, WEIGHT = { ...REPS, autoWeight: true }
+  const HOLD = { id: LIFT, mode: 'time', sets: 3, sec: 20, most: 40, prog: 'time' }
+  // One workout after the other, with what somebody makes of each number that is asked.
+  const climb = (cfg, times, make = n => [n, n, n], w = 0) => {
+    const S = { unit: 'kg', workouts: [] }, field = cfg.mode === 'time' ? 'sec' : 'r', asked = []
+    for (let i = 0; i < times; i++) {
+      const p = nextPrescription(S, cfg), sets = applyPrescription([1, 2, 3].map(() => ({ [field]: 99, w, done: false })), p)
+      asked.push(sets[0][field])
+      S.workouts.push({ d: `2027-01-${String(i + 1).padStart(2, '0')}`, entries: [{ id: cfg.id, target: { ...cfg }, sets: make(sets[0][field]).map(n => ({ [field]: n, w, done: n > 0 })) }] })
+    }
+    return { asked, last: nextPrescription(S, cfg) }
+  }
+  it('climbs from the low to the top number, and starts again with more weight', () => {
+    expect(climb(WEIGHT, 7, undefined, 40).asked).toEqual([8, 9, 10, 11, 12, 8, 9])
+    expect(climb({ ...WEIGHT, reps: 5, repsMin: undefined }, 3, undefined, 40).asked).toEqual([5, 5, 5])
+  })
+  it('stays at the top without weight, and says what to do', () => {
+    const { asked, last } = climb(REPS, 7)
+    expect(asked).toEqual([8, 9, 10, 11, 12, 12, 12])
+    expect(last.why).toEqual(['You reached the top. Do it slower, or swap it for a harder one.'])
+  })
+  it('stops at twice the seconds', () => {
+    const { asked, last } = climb(HOLD, 7)
+    expect(asked).toEqual([20, 25, 30, 35, 40, 40, 40])
+    expect(last.why[0]).toMatch('You reached the top')
+  })
+  it('follows what was really done, and never backs off below the low number', () => {
+    expect(climb(REPS, 4, n => [n, n - 1, n - 2]).asked).toEqual([8, 8, 8, 8])
+    expect(climb(REPS, 2, () => [11, 10, 0]).last.reps).toBe(11)
+    expect(climb(HOLD, 5, () => [22, 21, 12]).last).toMatchObject({ sec: 20 })
+    expect(climb(REPS, 2, () => [3, 3, 3]).last.reps).toBe(8)
+  })
+  it('does not climb in a lighter week, and goes on after it', () => {
+    const after = (cfg, made, field) => { const { last } = climb({ ...cfg, light: true }, 2, () => [made, made, made], 40); return last[field] }
+    for (const cfg of [REPS, WEIGHT]) expect([5, 8, 9, 12, 14].map(n => after(cfg, n, 'reps'))).toEqual([8, 8, 9, 12, 12])
+    expect([15, 20, 26, 40, 50].map(n => after(HOLD, n, 'sec'))).toEqual([20, 20, 26, 40, 40])
+    const S = { unit: 'kg', workouts: [{ d: '2027-01-01', entries: [{ id: LIFT, target: { ...REPS, sets: 2, light: true }, sets: [{ r: 9, done: true }, { r: 9, done: true }] }] }] }
+    expect(nextPrescription(S, REPS).reps).toBe(10)
+  })
+  it('goes on from the newest workout by its date, also from a trainer’s', () => {
+    const at = (d, reps, target) => ({ d, entries: [{ id: LIFT, target, sets: reps.map(r => ({ w: 0, r, done: true })) }] })
+    const S = { unit: 'kg', workouts: [at('2027-01-05', [10, 10], REPS), at('2026-12-01', [5, 5], { sets: [{ reps: 5 }, { reps: 5 }] })] }
+    expect(nextPrescription(S, REPS).reps).toBe(11)
+    expect(nextPrescription({ ...S, workouts: [S.workouts[1]] }, REPS).reps).toBe(8)
+  })
+})

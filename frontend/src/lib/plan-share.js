@@ -52,7 +52,7 @@ export function buildPlanBundle(S, name) {
     .filter(c => usedIds.has(c.id))
     .map(c => ({ id: c.id, n: c.n, bp: c.bp, ...(c.desc ? { desc: c.desc } : {}) }))
   const week = {}
-  WEEK_ORDER.forEach(d => { if (S.week?.[d]) week[d] = S.week[d] })
+  WEEK_ORDER.forEach(d => { if (routines.some(r => r.id === S.week?.[d])) week[d] = S.week[d] })     // a ready-made plan keeps the day of a deleted workout
   return { transforma_plan: PLAN_FMT, exported: todayISO(), name: name || '', week, routines, customEx }
 }
 

@@ -41,7 +41,7 @@ export const subscribed = ({ id }, endpoint = `https://fcm.googleapis.com/${id}`
 /** Starts the server. `pushed` lists the paths of the pushes it sent, `sentTo` their hosts. */
 export async function boot(t, subs, { status = 201, headers, answer = res => res.writeHead(status, headers).end(), env } = {}) {
   const dir = tempCoachingData();
-  const server = { dir, pushed: [], sentTo: [], openPushes: 0, errors: '', stopped: false };
+  const server = { dir, pushed: [], sentTo: [], openPushes: 0, errors: '', log: '', stopped: false };
   const pushService = http.createServer((req, res) => {
     server.pushed.push(req.url.slice(1)); server.sentTo.push(req.headers['x-sent-to']);
     server.openPushes++; res.on('close', () => { server.openPushes--; });
@@ -56,11 +56,13 @@ export async function boot(t, subs, { status = 201, headers, answer = res => res
   const port = await listening(probe);
   await new Promise(r => probe.close(r));
   const child = spawn(process.execPath, ['--import', preload(pushPort), 'server.js'], {
-    cwd: API, stdio: ['ignore', 'ignore', 'pipe'], env: { PATH: process.env.PATH, HOME: dir, PORT: String(port), DATA_DIR: dir, ...env }
+    cwd: API, stdio: ['ignore', 'pipe', 'pipe'], env: { PATH: process.env.PATH, HOME: dir, PORT: String(port), DATA_DIR: dir, ...env }
   });
   child.stderr.setEncoding('utf8').on('data', text => { server.errors += text; });
+  child.stdout.setEncoding('utf8').on('data', text => { server.log += text; });
   const closed = once(child, 'close').then(() => { server.stopped = true; });
   t.after(async () => { child.kill(); await closed; pushService.closeAllConnections(); pushService.close(); fs.rmSync(dir, { recursive: true, force: true }); });
+  server.address = `http://127.0.0.1:${port}`;
   server.request = async (route, user, body) => {
     const res = await fetch(`http://127.0.0.1:${port}${route}`, {
       method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), signal: AbortSignal.timeout(5000),

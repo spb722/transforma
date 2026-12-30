@@ -1,0 +1,164 @@
+{
+  "id": "intermediate-gym-strength-4",
+  "name": "Strength, 4 days",
+  "short": "Squat, bench press, deadlift and overhead press: one big lift each day.",
+  "level": "intermediate",
+  "goals": [
+    "fit",
+    "gain"
+  ],
+  "kind": "strength",
+  "place": "gym",
+  "needs": [],
+  "days": 4,
+  "minutes": 70,
+  "weeks": 10,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "5": "d"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Squat day",
+      "ex": [
+        { "id": "0043", "sets": 4, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The big lift of the day. Take the long rest." },
+        { "id": "0085", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "Helps the deadlift later in the week." },
+        { "id": "0739", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0586", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0175", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 60, "left": 2, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Bench press day",
+      "ex": [
+        { "id": "0025", "sets": 4, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The big lift of the day. Take the long rest." },
+        { "id": "0027", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "A strong back keeps you steady on the bench." },
+        { "id": "0314", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0198", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0241", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Deadlift day",
+      "ex": [
+        { "id": "0032", "sets": 3, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The big lift of the day. Three sets are enough: it tires you more than the others." },
+        { "id": "0042", "sets": 3, "reps": 8, "repsMin": 5, "restSec": 180, "left": 2, "sg": null, "why": "A lighter squat, so you squat twice a week. New to you? Do the leg press." },
+        { "id": "0599", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0605", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0472", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 75, "left": 2, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Overhead press day",
+      "ex": [
+        { "id": "1457", "sets": 4, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The big lift of the day. Stand tall and squeeze your legs and belly." },
+        { "id": "0030", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "A second bench press in the week, with less weight." },
+        { "id": "0652", "sets": 4, "reps": 8, "repsMin": 5, "restSec": 150, "left": 2, "sg": null, "why": "Fewer than 5? Do the lat pulldown from the bench press day." },
+        { "id": "0861", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "The back of the shoulders." }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [1, 2],
+      "name": "Find your weights",
+      "say": "Stop every set with about 3 reps left. Every rep looks the same.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [3, 5],
+      "name": "Build",
+      "say": "Stop with about 2 reps left. When all sets reach 5 reps, add a little weight. Week 5 is lighter: do about half the sets with the same moves, and stop with 4 reps left.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [6, 10],
+      "name": "Heavier",
+      "say": "Start week 6 with the weights from week 4 and keep adding small steps. Still leave 2 reps: for strength you do not need to go to the limit. Week 10 is lighter again.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [5, 10],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The heavy sets feel steadier. The weights go up in small steps."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 4 times a week, all four lifts should have gone up. In studies, men who already trained added on average about 8 kg to the bench press and 17 kg to the squat in 8 to 12 weeks with very little training. These averages are unsure: 1 to 16 kg and 9 to 26 kg are possible. There are few such studies with women."
+    },
+    {
+      "when": "After about 3 months",
+      "say": "The bench press goes up more slowly than the squat and the deadlift. In lifters who compete it was about half as fast. Look at the month, not at the week."
+    }
+  ],
+  "next": [
+    "advanced-gym-strength-4"
+  ],
+  "notFor": [
+    "pain in the lower back when you lift from the floor",
+    "no safety bars or nobody to help you with heavy sets",
+    "people who have never learned these four lifts"
+  ],
+  "warmUp": "5 minutes of easy cycling, rowing or walking. Then 2 or 3 light sets of the first exercise, each one a little heavier. Do one light set before every other big lift.",
+  "tips": [
+    "Use the safety bars for the squat and the bench press.",
+    "Never lift with a round back to save a rep. End the set.",
+    "Rest the full 4 minutes on the big lift. Short rests cost you reps."
+  ],
+  "basedOn": [
+    {
+      "title": "GZCLP, as described by Liftosaur",
+      "url": "https://www.liftosaur.com/programs/gzclp",
+      "what": "Four kinds of day, each with one heavy lift, a second lift with more reps and then small exercises. That page trains 3 days a week, we train 4"
+    },
+    {
+      "title": "Helms, Morgan and Valdez: The Intermediate Powerlifting Program",
+      "url": "https://rippedbody.com/intermediate-powerlifting-program/",
+      "what": "Heavy sets of 3 to 5 reps and lighter sets of 7 to 9 in the same week, with 2 to 3 reps left"
+    },
+    {
+      "title": "ACSM Position Stand: Progression Models in Resistance Training (2009)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "what": "1 to 6 reps with 3 to 5 minutes of rest for strength, 3 to 4 days a week"
+    },
+    {
+      "title": "Moesgaard and others: Effects of Periodization on Strength and Muscle Hypertrophy (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35044672/",
+      "what": "Trained people get stronger when heavy and lighter days change within the week"
+    },
+    {
+      "title": "ACSM Position Stand: Resistance Training Prescription, An Overview of Reviews (2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/",
+      "what": "10 or more sets a week for a muscle to grow; for strength heavy weights and at least 2 training days a week"
+    },
+    {
+      "title": "Rogerson and others: Deloading Practices in Strength and Physique Sports (2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38499934/",
+      "what": "A lighter week about every 5 to 6 weeks: same moves, fewer sets"
+    },
+    {
+      "title": "Androulakis-Korakakis and others: The Minimum Effective Training Dose (2020)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31797219/",
+      "what": "What to expect after 8 to 12 weeks"
+    },
+    {
+      "title": "Latella and others: Long-Term Adaptations in the Squat, Bench Press, and Deadlift (2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35019902/",
+      "what": "The bench press goes up about half as fast as the squat"
+    }
+  ]
+}

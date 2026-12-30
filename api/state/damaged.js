@@ -2,6 +2,7 @@
    The text itself is never kept: after one lost quote or bracket nobody can say where the Coach part
    ends. Only known parts of the profile are, each of them readable from its start to its end. */
 import { LISTS } from './displaced.js';
+import { LEVELS, PLACES, soundProgram } from './ready-plans.js';
 import { DEF, isMap } from './state.js';
 
 const KNOWN = new Set([...Object.keys(DEF), 'showRir'].filter(key => !['active', 'coach'].includes(key)));
@@ -13,11 +14,21 @@ const SURE = new Set(['workouts', 'bodyweight', 'customEx', 'dayPlan', 'exWeight
    look like itself, and nothing else may have one of the sure parts in it. */
 const flat = value => value === null || typeof value !== 'object';
 const small = (value, keys, inside = flat) => isMap(value) && Object.entries(value).every(([key, v]) => keys.test(key) && inside(v));
+// A plan is only kept whole. So its texts end where they should, and none of them can go on in Coach's part.
+const PROGRAM = {
+  routines: value => small(value, /^[\w-]{1,20}$/), before: value => small(value, /^[0-6]$/), moved: value => small(value, /^\d{4}-\d\d-\d\d$/),
+  phases: value => value.every(phase => small(phase, /^(weeks|name|say|sets|left)$/, v => flat(v) || Array.isArray(v)))
+};
+const isProgram = value => soundProgram(value)
+  && Object.entries(value).every(([key, v]) => (Object.hasOwn(PROGRAM, key) ? PROGRAM[key](v) : /^(id|name|days|weeks|minutes|start|alternate|row|lighter|next)$/.test(key)));
+const ANSWERS = [...LEVELS, ...PLACES].map(({ id }) => id);
 const SHAPES = {
   week: value => small(value, /^[0-6]$/),
   dayPlan: value => small(value, /^\d{4}-\d\d-\d\d$/),
   exWeights: value => small(value, /^/, v => flat(v) || small(v, /^/)),
   reminder: value => small(value, /^(on|time|tz)$/, v => typeof v !== 'string' || /^(\d\d:\d\d|UTC|[A-Z]\w+(\/[\w+-]+){1,2})$/.test(v)),
+  program: value => value === null || isProgram(value),
+  planAnswers: value => value === null || small(value, /^(level|place|days)$/, v => typeof v === 'number' || ANSWERS.includes(v)),
   // Of the settings no text that somebody could have typed, but the words the website uses.
   setting: value => (typeof value === 'string' ? WORDS.has(value) || /^[a-z]{2}(-[A-Z]{2})?$/.test(value) : flat(value))
 };

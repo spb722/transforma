@@ -41,7 +41,7 @@
 .dm-note button::after{content:'';position:absolute;inset:-10px -8px}
 .dm-step{display:flex;align-items:center;flex:none;margin-left:auto}
 .dm-step button,.dm-calories button{width:48px;height:48px;flex:none;display:grid;place-items:center;font-size:20px;background:var(--surface-3)}
-.dm button:disabled{opacity:.38;cursor:default}
+.dm button:disabled,.dm button[aria-disabled=true]{opacity:.38;cursor:default}
 .dm-step output,.dm-fixed,.dm-sum span{white-space:nowrap}
 .dm-seg button:disabled{color:var(--label-3)}
 .dm-step output{min-width:62px;text-align:center;font-weight:700;font-size:18px}
@@ -68,6 +68,10 @@
 .dm-meal .k{font-size:15px;white-space:nowrap}
 .dm-meal>.icn{flex:none;font-size:16px;color:var(--label-2)}
 .dm-meal .sw.on{background:var(--trainer-data)}
+
+.dm-rest-switch{display:grid;gap:8px}
+.dm-rest output b{font-size:clamp(28px,calc(16vw - 24px),36px)}
+.dm-less{display:block;font-size:14px;font-weight:600;color:var(--trainer-text)}
 
 .dm-sum{display:grid;gap:8px;font-size:14px}
 .dm-sum>div{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}

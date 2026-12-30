@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
@@ -17,6 +17,9 @@ const awaitingCheckIn = item => item.checkInMissing
 const matches = { all: () => true, attention: needsAttention, training: trainingToday, checkin: awaitingCheckIn }
 const emptyTitle = { attention: 'Nothing needs attention', training: 'No workouts today', checkin: 'Everyone has checked in' }
 const weekNote = item => item.checkInMissing ? ' · awaiting check-in' : item.checkIn?.needsReview ? '' : ' · check-in reviewed'
+// Nothing for a client on an older server.
+const mealsLine = meals => meals === undefined ? '' : meals ? `Meals today: ${meals.marked} of ${meals.planned} marked` : 'No diet yet'
+const dayLabel = ({ today, meals }) => meals?.kind === 'rest' && (!today || today.state === 'no_workout') ? 'Rest day' : today?.label || 'No workout'
 const emptyDayLabel = today => today?.reason === 'planned_rest_day' ? 'Planned rest day' : today?.reason === 'no_plan' ? 'No assigned plan' : 'No workout scheduled'
 
 export default function TrainerHome() {
@@ -83,19 +86,22 @@ export default function TrainerHome() {
       ) : clients.length === 0 ? (
         <EmptyState icon="person" title={!allClients.length ? 'No clients yet' : search ? 'No matching clients' : emptyTitle[filter]} description={!allClients.length ? 'Create a secure invitation when you are ready.' : search ? 'Try a different name or filter.' : filter === 'training' ? 'Choose All clients to assign a workout or view a rest day.' : filter === 'checkin' ? 'This week’s check-ins are all in.' : 'You’re up to date with your clients.'} />
       ) : <div className="coaching-client-list">
-        {clients.map(item => {
-          const reasons = attentionReasons(item)
-          return <button className="trainer-today-row" key={item.relationship.id} onClick={() => nav(`/studio/clients/${item.relationship.id}`)} aria-label={`Open ${item.client.name}’s day: ${[item.today?.label || 'No workout', ...reasons].join(', ')}`}>
+        {clients.map((item, i) => {
+          const reasons = attentionReasons(item), before = i ? needsAttention(clients[i - 1]) : null
+          // Those who need something come first; without anybody like that there is nothing to tell apart.
+          const heading = filter !== 'all' ? '' : reasons.length ? before === null && 'Needs attention' : before && 'Everyone else'
+          return <Fragment key={item.relationship.id}>{heading && <h3 className="trainer-today-group">{heading}</h3>}<button className="trainer-today-row" onClick={() => nav(`/studio/clients/${item.relationship.id}`)} aria-label={`Open ${item.client.name}’s day: ${[dayLabel(item), mealsLine(item.meals), ...reasons].filter(Boolean).join(', ')}`}>
             <span className="coaching-avatar" aria-hidden="true">{item.client.name.slice(0, 1).toUpperCase()}</span>
             <span className="trainer-today-client">
-              <span className="trainer-today-heading"><strong>{item.client.name}</strong><span className={`trainer-today-status trainer-today-status-${item.today?.state || 'no_workout'}`}>{item.today?.label || 'No workout'}</span></span>
+              <span className="trainer-today-heading"><strong>{item.client.name}</strong><span className={`trainer-today-status trainer-today-status-${item.today?.state || 'no_workout'}`}>{dayLabel(item)}</span></span>
               {reasons.length > 0 && <span className="trainer-today-reasons">{reasons.map(reason => <span key={reason}>{reason}</span>)}</span>}
               <span className="trainer-today-workout">{item.today?.workoutName || emptyDayLabel(item.today)}</span>
+              {mealsLine(item.meals) && <span className="trainer-today-meals">{mealsLine(item.meals)}</span>}
               {item.today && <small>{niceDay(item.today.date)}{item.today.startedAt ? ` · Started ${timeLabel(item.today.startedAt, item.today.timeZone)}` : ''}{item.today.finishedAt ? ` · Finished ${timeLabel(item.today.finishedAt, item.today.timeZone)}` : ''}{zoneNote(item.today.timeZone)}</small>}
               <small>{item.weekly.completed} of {item.weekly.scheduled} this week{weekNote(item)}</small>
             </span>
             <Icon name="chevronRight" />
-          </button>
+          </button></Fragment>
         })}
       </div>}
     </section>

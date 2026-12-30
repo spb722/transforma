@@ -30,6 +30,7 @@ import { sessionService } from './coaching/sessions.js';
 import { sessionFeedbackService } from './coaching/session-feedback.js';
 import { contactService } from './coaching/contact.js';
 import { detailsService } from './coaching/details.js';
+import { mealService } from './coaching/meals.js';
 import { validateDietContent } from './coaching/diets.js';
 import { checkInService } from './coaching/check-ins.js';
 import { progressService } from './coaching/progress.js';
@@ -39,6 +40,7 @@ import { missedService } from './coaching/missed.js';
 import { accountService } from './account.js';
 import { HttpError } from './coaching/validation.js';
 import { legalService } from './legal.js';
+import { programRoutineId, programState } from './state/ready-plans.js';
 import { stateRoutes } from './state/routes.js';
 import { stateStore } from './state/store.js';
 
@@ -181,6 +183,8 @@ function coachingNews(userId, news, details) {
   sendPush(userId, { title, body, tag: `coaching-${tag}`, url: newsPage(news, details) }).catch(error => console.error('coaching push failed', error.message));
   phones.send(userId, news, details).catch(error => console.error('phone push failed', error.message));
 }
+const coachingMeals = mealService(coachingStore, { notify: coachingNews });
+setInterval(coachingMeals.remind, 60 * 1000).unref();
 const coachingHandlers = relationshipHandlers({
   store: coachingStore,
   profiles: coachingProfiles,
@@ -194,6 +198,7 @@ const coachingHandlers = relationshipHandlers({
   sessionFeedback: sessionFeedbackService(coachingStore),
   contacts: contactService(coachingStore),
   details: detailsService(coachingStore, { notify: coachingNews, emptyLog: () => states.emptyLog() }),
+  meals: coachingMeals,
   checkIns: coachingCheckIns,
   progress: coachingProgress,
   history: coachingHistory,
@@ -291,6 +296,8 @@ function effectiveRoutineId(S, iso) {
   const ov = S.dayPlan?.[iso];
   if (ov === 'rest') return null;
   if (ov && S.routines?.some(r => r.id === ov)) return ov;
+  const planned = programRoutineId(S, iso, iso);   // a ready-made plan, by the date of the person
+  if (planned !== undefined) return planned;
   const wd = new Date(iso + 'T12:00:00').getDay();
   return S.week?.[wd] || null;
 }
@@ -321,6 +328,8 @@ setInterval(() => {
     const assigned = coachingStore.db.prepare(`SELECT o.prescription_json FROM workout_occurrences o JOIN client_relationships r ON r.id=o.relationship_id WHERE r.client_id=? AND r.status='active' AND o.scheduled_date=? AND o.state='scheduled' LIMIT 1`).get(user.id,now.date);
     const rid = assigned ? null : effectiveRoutineId(S, now.date);
     if (!assigned && !rid) continue;
+    // A ready-made plan waits while a trainer has workouts planned.
+    if (!assigned && programState(S, now.date, now.date) && coachingStore.db.prepare(`SELECT 1 FROM workout_occurrences o JOIN client_relationships r ON r.id=o.relationship_id WHERE r.client_id=? AND r.status='active' AND o.scheduled_date>=? AND o.state='scheduled' LIMIT 1`).get(user.id,now.date)) continue;
     const routine = (S.routines || []).find(r => r.id === rid);
     const assignedPlan = assigned ? JSON.parse(assigned.prescription_json) : null;
     console.log('reminder firing', user.id, assigned ? 'assigned' : rid);
@@ -494,6 +503,10 @@ function removeAccount(uid, res) {
 }
 setInterval(() => { for (const [k, v] of presence) if (Date.now() - v.updatedAt > PRESENCE_TTL) presence.delete(k); }, 30000).unref();
 
+// The ready-made workout plans. The app has them inside and takes these when their version is higher.
+const READY_PLANS = fs.readFileSync(new URL('./state/ready-plans.json', import.meta.url));
+const READY_PLANS_TAG = `"${crypto.createHash('sha256').update(READY_PLANS).digest('base64url').slice(0, 22)}"`;
+
 /* ---------- routes ---------- */
 const routes = {
   'GET /api/health': async (req, res) => json(res, 200, { ok: true, users: db.users.length }),
@@ -527,6 +540,12 @@ const routes = {
   'GET /api/config': async (req, res) => {
     const coach = coachConfig.publicConfig();
     json(res, 200, { invite_only: INVITE_ONLY, ...(coach ? { coach } : {}), ...(phones.on ? { phoneNews: true } : {}), ...(legal.version ? { terms: legal.version } : {}) });
+  },
+
+  'GET /api/ready-plans': async (req, res) => {
+    const known = (req.headers['if-none-match'] || '').split(',').some(tag => tag.trim().replace(/^W\//, '') === READY_PLANS_TAG);
+    res.writeHead(known ? 304 : 200, { ETag: READY_PLANS_TAG, 'Cache-Control': 'no-cache', ...(!known && { 'Content-Type': 'application/json' }) });
+    res.end(known ? undefined : READY_PLANS);
   },
 
   'GET /api/me': async (req, res) => {
@@ -914,7 +933,7 @@ startCadence({ users: () => db.users, userNow });
 
 /* X-Transforma-Person: a request says whose page it comes from; the server answers 409 when somebody
    else is signed in. Checked for every route but these, which do not use the sign-in. docs/SYNC.md */
-const FOR_ANYBODY = new Set(['GET /api/health', 'GET /api/config', 'POST /api/register/options', 'POST /api/register/verify',
+const FOR_ANYBODY = new Set(['GET /api/health', 'GET /api/config', 'GET /api/ready-plans', 'POST /api/register/options', 'POST /api/register/verify',
   'POST /api/login/options', 'POST /api/login/verify', 'POST /api/admin/login']);
 function ofAnotherPerson(req) {
   const person = req.headers['x-transforma-person'];

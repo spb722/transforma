@@ -1,0 +1,172 @@
+{
+  "id": "advanced-gym-push-pull-legs-6",
+  "name": "Push, pull, legs, 6 hard days",
+  "short": "Six days, every muscle twice a week, with two planned lighter weeks.",
+  "level": "advanced",
+  "goals": [
+    "gain",
+    "fit"
+  ],
+  "kind": "push-pull-legs",
+  "place": "gym",
+  "needs": [],
+  "days": 6,
+  "minutes": 70,
+  "weeks": 10,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "3": "c",
+    "4": "d",
+    "5": "e",
+    "6": "f"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Pull 1",
+      "ex": [
+        { "id": "0027", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 180, "left": 2, "sg": null, "why": "Heavy rows come here, two days before leg day, so your lower back is fresh for squats." },
+        { "id": "0198", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0861", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "The back of the shoulders." },
+        { "id": "0447", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Push 1",
+      "ex": [
+        { "id": "0025", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 180, "left": 2, "sg": null, "why": "The main lift of the day." },
+        { "id": "0314", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0587", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0334", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0241", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Legs 1",
+      "ex": [
+        { "id": "0043", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 180, "left": 2, "sg": null, "why": "The main lift of the day." },
+        { "id": "0085", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0585", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0599", "sets": 4, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0605", "sets": 4, "reps": 12, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0175", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Pull 2",
+      "ex": [
+        { "id": "0841", "sets": 4, "reps": 8, "repsMin": 5, "restSec": 180, "left": 2, "sg": null, "why": "Too hard with extra weight? Do it without." },
+        { "id": "1350", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "Your chest rests on the pad, so your lower back gets a break after leg day." },
+        { "id": "0233", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0318", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "e",
+      "name": "Push 2",
+      "ex": [
+        { "id": "0091", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 180, "left": 2, "sg": null, "why": "The main lift of the day." },
+        { "id": "0289", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0596", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0178", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0194", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "f",
+      "name": "Legs 2",
+      "ex": [
+        { "id": "0739", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 180, "left": 2, "sg": null, "why": "The main lift of the day." },
+        { "id": "1409", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "Put a pad under the bar." },
+        { "id": "0410", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 90, "left": 2, "sg": null, "why": "The reps are for each leg." },
+        { "id": "0586", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0594", "sets": 4, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0472", "sets": 3, "reps": 15, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [1, 5],
+      "name": "Build",
+      "say": "Reach the top number of reps in every set, then add a little weight. Week 5 is lighter: about half the sets, same moves.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [6, 10],
+      "name": "One set more",
+      "say": "Do one set more of the first exercise each day. Still stop it with 2 reps left. Week 10 is lighter again.",
+      "sets": 1,
+      "left": 2
+    }
+  ],
+  "lighter": [ 5, 10 ],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "You know the right weights, and you can do a rep or two more on most exercises."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 6 times a week and eat enough protein, your muscles can grow a little. In one 9-week study of hard leg training, people with 3 to 4 years of training on average got about 7 to 14 percent thicker thigh muscles. After many years of training, expect less."
+    },
+    {
+      "when": "After a year",
+      "say": "Progress is slow now, and that is normal. In people who compete in powerlifting, squat, bench press and deadlift together went up by about 44 kg a year in women and 55 kg in men. The strongest quarter of the men gained about 37 kg. People differed very much."
+    }
+  ],
+  "next": [
+    "advanced-gym-strength-muscle-5",
+    "advanced-gym-upper-lower-4"
+  ],
+  "notFor": [
+    "weeks when you cannot come 6 times",
+    "people who sleep badly at the moment"
+  ],
+  "warmUp": "5 minutes of easy cycling, rowing or walking. Then 2 or 3 light sets of the first exercise, each one heavier than the last. Do 1 light set before every other big exercise.",
+  "tips": [
+    "The order is pull, push, legs. This way your back can rest between heavy rows and squats.",
+    "Missed a day? Do it next time and move the rest along. Do not put two days into one.",
+    "4 or 5 days can work as well, if you do the same number of sets in a week."
+  ],
+  "basedOn": [
+    {
+      "title": "Push Pull Legs, intermediate and advanced (StrengthLog)",
+      "url": "https://www.strengthlog.com/push-pull-legs/",
+      "what": "Six days: push, pull and legs, each twice, with big and small exercises"
+    },
+    {
+      "title": "ACSM Position Stand: Resistance Training Prescription, An Overview of Reviews (Currier and others, 2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/",
+      "what": "10 or more sets a week for a muscle to grow"
+    },
+    {
+      "title": "The Resistance Training Dose Response (Pelland and others, 2026)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41343037/",
+      "what": "More sets help, but each extra set helps less; the number of days hardly matters for muscle size"
+    },
+    {
+      "title": "Deloading Practices in Strength and Physique Sports (Rogerson and others, 2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38499934/",
+      "what": "A lighter week about every 5 to 6 weeks: fewer sets, same exercises"
+    },
+    {
+      "title": "Gaining more from doing less? (Coleman and others, 2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/",
+      "what": "39 people, 9 weeks: how much the front of the thigh grew"
+    },
+    {
+      "title": "Long-Term Strength Adaptation: a 15-year analysis of powerlifting athletes (Latella and others, 2020)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/32865942/",
+      "what": "How many kilos competing lifters gain in a year"
+    }
+  ]
+}

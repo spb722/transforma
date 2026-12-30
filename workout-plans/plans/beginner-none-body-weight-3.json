@@ -1,0 +1,218 @@
+{
+  "id": "beginner-none-body-weight-3",
+  "name": "At home, no weights",
+  "short": "Three full body days. You need a chair and a strong rail or post to pull on.",
+  "level": "beginner",
+  "goals": [
+    "fit",
+    "lose",
+    "gain",
+    "keep"
+  ],
+  "kind": "body-weight",
+  "place": "none",
+  "needs": [
+    "a chair that does not slip",
+    "a rail or post that cannot move"
+  ],
+  "days": 3,
+  "minutes": 35,
+  "weeks": 8,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Home A",
+      "ex": [
+        {
+          "id": "3119",
+          "sets": 3,
+          "reps": 20,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 2,
+          "sg": 1,
+          "why": "Legs. Go down slowly for 3 seconds. Easy? Wait 2 seconds at the bottom."
+        },
+        {
+          "id": "3166",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": 1,
+          "why": "Back. Lean back from the rail and pull your chest to it. More lean is harder."
+        },
+        {
+          "id": "0493",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 6,
+          "restSec": 75,
+          "left": 2,
+          "sg": 2,
+          "why": "Hands on a chair against the wall. Easy? Put your hands lower."
+        },
+        {
+          "id": "3013",
+          "sets": 3,
+          "reps": 20,
+          "repsMin": 12,
+          "restSec": 75,
+          "left": 2,
+          "sg": 2,
+          "why": "Hips. Stop for a second at the top."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 45,
+          "left": 2,
+          "sg": null,
+          "why": "Count both sides together. Keep your lower back on the floor."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Home B",
+      "ex": [
+        {
+          "id": "2368",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": null,
+          "why": "The reps are for each leg. Hold on to a chair if you shake."
+        },
+        {
+          "id": "3211",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 6,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Knees on the floor. Easy? Do full push-ups, as many as you can, then go on with your knees down."
+        },
+        {
+          "id": "3168",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Back. Stay low in the squat and pull yourself to the rail."
+        },
+        {
+          "id": "3645",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The reps are for each leg."
+        },
+        {
+          "id": "3544",
+          "mode": "time",
+          "sets": 2,
+          "sec": 20,
+          "restSec": 45,
+          "why": "The time is for each side. Lean on the seat of a chair against the wall."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        3
+      ],
+      "name": "Find your version",
+      "say": "Choose the version of each move that you can do cleanly in the rep range.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        4,
+        8
+      ],
+      "name": "Make it harder",
+      "say": "At the top number in every set, change the move: lower hands, more lean, slower. Then start again at the low number.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "You do more reps, mostly because you know the moves better."
+    },
+    {
+      "when": "After 8 weeks",
+      "say": "In a study, 9 young sport students did push-ups twice a week for 8 weeks. Their best bench press went up by about 5%. Every set went to the limit there, so expect less if you stop earlier."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone takes off little. What you eat decides most of it."
+    }
+  ],
+  "next": [
+    "beginner-dumbbells-full-body-3",
+    "intermediate-none-body-weight-4"
+  ],
+  "notFor": [
+    "pain in the wrists when you lean on your hands"
+  ],
+  "warmUp": "4 minutes: walk on the spot, 10 arm circles each way, 10 easy squats and 5 push-ups on the wall.",
+  "tips": [
+    "Pull hard on the rail or post before you hang on it. If it moves, do not use it.",
+    "No rail at home? A playground often has a low bar.",
+    "Write down which version you did. A harder version counts as progress, even with fewer reps."
+  ],
+  "basedOn": [
+    {
+      "title": "Recommended Routine (Reddit bodyweight fitness community)",
+      "url": "https://redditbwf.github.io/wiki/recommended_routine.html",
+      "what": "Three full body days, exercises in pairs, and a harder version when you reach the top number."
+    },
+    {
+      "title": "Low-load bench press and push-up (Kikuchi and Nakazato, 2017)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/",
+      "what": "Push-ups made to fit your strength by changing the position of the body."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "Training at home makes people stronger too."
+    }
+  ]
+}

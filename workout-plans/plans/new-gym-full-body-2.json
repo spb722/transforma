@@ -1,0 +1,179 @@
+{
+  "id": "new-gym-full-body-2",
+  "name": "First steps in the gym",
+  "short": "Two easy days with machines. You learn the main moves.",
+  "level": "new",
+  "goals": [
+    "fit",
+    "keep",
+    "gain",
+    "lose"
+  ],
+  "kind": "full-body",
+  "place": "gym",
+  "needs": [],
+  "days": 2,
+  "minutes": 40,
+  "weeks": 8,
+  "week": {
+    "1": "a",
+    "4": "a"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Full body",
+      "ex": [
+        {
+          "id": "0739",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Legs and hips together, with your back supported."
+        },
+        {
+          "id": "0577",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Chest, shoulders and the back of the arms."
+        },
+        {
+          "id": "1350",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "The middle of your back and the front of the arms."
+        },
+        {
+          "id": "0599",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "The back of your legs."
+        },
+        {
+          "id": "0587",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Shoulders, with your back supported."
+        },
+        {
+          "id": "0198",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "The sides of your back. The first step to a pull-up."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Teaches your middle to stay still. Count both sides together."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        3
+      ],
+      "name": "Learn",
+      "say": "Set up each machine, pick a light weight and move slowly. You should be able to do 4 more when you stop.",
+      "sets": 0,
+      "left": 4
+    },
+    {
+      "weeks": [
+        4,
+        8
+      ],
+      "name": "Build",
+      "say": "When you reach 12 in both sets, take a little more weight. Stop when you could still do 3 more.",
+      "sets": 0,
+      "left": 3
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The moves feel less strange and you know your weights. Early strength comes mostly from practice, not from new muscle."
+    },
+    {
+      "when": "After 8 weeks",
+      "say": "You can lift clearly more than on day one if you came twice nearly every week. How much differs a lot from person to person."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone took off about half a kilo of fat in studies. What you eat matters more, so change that too."
+    }
+  ],
+  "next": [
+    "new-gym-full-body-3",
+    "beginner-gym-full-body-3"
+  ],
+  "notFor": [
+    "pain when you press or pull with your arms"
+  ],
+  "warmUp": "Walk or cycle easily for 5 minutes. Before the first machine, do one set with very little weight.",
+  "tips": [
+    "Write down the seat number of each machine. Next time you start faster.",
+    "If a machine is taken, do the next one and come back.",
+    "Moving more on other days helps too. Walking is enough to start."
+  ],
+  "basedOn": [
+    {
+      "title": "Split-body versus full-body training in women who had not trained before (randomised trial, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/",
+      "what": "Full body twice a week with leg press, press, row and pulldown, for people who had not trained before. We use 2 sets instead of 3."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "At least 2 days a week, 2 to 3 sets, and no need to go until nothing is left."
+    },
+    {
+      "title": "Free weights versus machines: review and meta-analysis (Haugen and others, 2023)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/",
+      "what": "Machines and free weights build muscle and strength equally well, so machines are fine to start with."
+    },
+    {
+      "title": "WHO: physical activity recommendations",
+      "url": "https://www.who.int/initiatives/behealthy/physical-activity",
+      "what": "Strength work for all big muscles on 2 or more days a week."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
+    }
+  ]
+}

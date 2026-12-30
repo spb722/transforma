@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useStore } from '../store/useStore.js'
 import { assignedOutbox } from './coaching/outbox.js'
+import { useCoachingStore } from '../store/useCoachingStore.js'
 import { t } from './i18n.js'
 
 // The word in the header. An unknown or failed sync gets no badge rather than a comforting one.
@@ -30,6 +31,7 @@ export function useSyncBadge() {
     () => !!userId && assignedOutbox.pending(userId).length > 0,
     () => true
   )
-  const label = syncBadge({ signedIn: !!userId, synced, online, unsent })
+  const mealsWait = useCoachingStore(s => Object.keys(s.mealTaps || {}).length > 0)
+  const label = syncBadge({ signedIn: !!userId, synced, online, unsent: unsent || mealsWait })
   return label && t(label)
 }

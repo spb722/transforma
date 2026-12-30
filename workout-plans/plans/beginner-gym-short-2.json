@@ -1,0 +1,209 @@
+{
+  "id": "beginner-gym-short-2",
+  "name": "Short on time, 2 days",
+  "short": "Two workouts of 30 minutes. Six big moves in pairs, so you rest less.",
+  "level": "beginner",
+  "goals": [
+    "fit",
+    "keep",
+    "gain"
+  ],
+  "kind": "full-body",
+  "place": "gym",
+  "needs": [],
+  "days": 2,
+  "minutes": 30,
+  "weeks": 8,
+  "week": {
+    "1": "a",
+    "4": "b"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Quick A",
+      "ex": [
+        {
+          "id": "1760",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Legs. Take the dumbbell with you to the cable."
+        },
+        {
+          "id": "0861",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Back."
+        },
+        {
+          "id": "0577",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 2,
+          "why": "Chest, shoulders and arms."
+        },
+        {
+          "id": "0599",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 2,
+          "why": "The back of your legs."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 30,
+          "left": 2,
+          "sg": null,
+          "why": "Count both sides together. Keep your lower back on the floor."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Quick B",
+      "ex": [
+        {
+          "id": "0314",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Chest and shoulders. Stay at one bench for both moves."
+        },
+        {
+          "id": "1459",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 1,
+          "why": "Hips and the back of your legs."
+        },
+        {
+          "id": "0739",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 2,
+          "why": "Legs."
+        },
+        {
+          "id": "0197",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 75,
+          "left": 2,
+          "sg": 2,
+          "why": "Back."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 30,
+          "left": 2,
+          "sg": null,
+          "why": "Count both sides together. Keep your lower back on the floor."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Learn the pairs",
+      "say": "Do 2 sets of each move. Find out which machines stand close together.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        3,
+        8
+      ],
+      "name": "Build",
+      "say": "All 3 sets. More weight when you reach the top number in every set.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "You know the way round and finish in 30 minutes."
+    },
+    {
+      "when": "After 8 weeks",
+      "say": "Most beginners get clearly stronger with 2 days a week, about 10% or more, if they do not skip. More sets would give a little more."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "An hour a week takes off little. What you eat decides most of it."
+    }
+  ],
+  "next": [
+    "beginner-gym-full-body-3",
+    "new-gym-full-body-3"
+  ],
+  "notFor": [
+    "pain in the lower back when you bend forward"
+  ],
+  "warmUp": "3 minutes: one light set of the first two exercises. No extra cardio needed.",
+  "tips": [
+    "Do one set of the first move, then one of the second, then rest. That is one round.",
+    "Machine taken? Do all sets of the free one first and leave out the last exercise.",
+    "Leave 2 days or more between the workouts."
+  ],
+  "basedOn": [
+    {
+      "title": "No Time to Lift? Time-efficient training, a review (Iversen and others, 2021)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/",
+      "what": "At least 4 sets a week for each muscle, big moves first, a warm-up with the exercise itself."
+    },
+    {
+      "title": "Superset versus traditional resistance training, a review (Zhang and others, 2025)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12011898/",
+      "what": "Two exercises back to back save time and work as well."
+    },
+    {
+      "title": "Without Fail: single-set resistance training (Hermann and others, 2025)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/40249908/",
+      "what": "Two workouts a week with one set of 9 exercises still gave gains in people who already trained."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "Each muscle at least twice a week for strength."
+    }
+  ]
+}

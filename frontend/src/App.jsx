@@ -23,6 +23,7 @@ import RestTimer from './components/RestTimer.jsx'
 import Login from './views/Login.jsx'
 import Home from './views/Home.jsx'
 import Plan from './views/Plan.jsx'
+import ReadyPlans from './views/ReadyPlans.jsx'
 import RoutineEdit from './views/RoutineEdit.jsx'
 import Workout from './views/Workout.jsx'
 import Stats from './views/Stats.jsx'
@@ -42,7 +43,9 @@ import TrainerSettings from './views/coaching/TrainerSettings.jsx'
 import Invitations from './views/coaching/Invitations.jsx'
 import WorkoutPlans from './views/coaching/WorkoutPlans.jsx'
 import DietPlans from './views/coaching/DietPlans.jsx'
+import ClientMeals from './views/coaching/ClientMeals.jsx'
 import MyDiet from './views/coaching/MyDiet.jsx'
+import WhatDidYouEat from './views/coaching/WhatDidYouEat.jsx'
 import WeeklyCheckIn from './views/coaching/WeeklyCheckIn.jsx'
 import Progress from './views/coaching/Progress.jsx'
 import Fees from './views/coaching/Fees.jsx'
@@ -117,6 +120,7 @@ function Shell() {
     const goOnline = () => {
       setOnline(true)
       const userId = useStore.getState().user?.id
+      useCoachingStore.getState().sendMeals()
       useCoachingStore.getState().syncAssignedResults().then(async () => {
         if (!userId || useStore.getState().user?.id !== userId) return
         // Refresh local History from the receipt after uploading offline changes.
@@ -186,6 +190,7 @@ function Shell() {
               <Route path="/home" element={<Home />} />
               <Route path="/plan" element={<Plan />} />
               <Route path="/plan/r/:id" element={coachPlanActive ? <Navigate to="/plan" replace /> : <RoutineEdit />} />
+              <Route path="/plans/:id?" element={<ReadyPlans />} />
               <Route path="/workout" element={<Workout />} />
               <Route path="/stats" element={<Stats />} />
               <Route path="/history" element={<History />} />
@@ -206,6 +211,7 @@ function Shell() {
               <Route path="/studio/clients/:relationshipId" element={user?.capabilities?.trainer ? <ClientWorkspace mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/workout" element={user?.capabilities?.trainer ? <WorkoutPlans /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/diet" element={user?.capabilities?.trainer ? <DietPlans /> : <Navigate to="/home" replace />} />
+              <Route path="/studio/clients/:relationshipId/meals" element={user?.capabilities?.trainer ? <ClientMeals /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/check-in" element={user?.capabilities?.trainer ? <WeeklyCheckIn mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/progress" element={user?.capabilities?.trainer ? <Progress mode="trainer" /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/fees" element={user?.capabilities?.trainer ? <Fees mode="trainer" /> : <Navigate to="/home" replace />} />
@@ -215,6 +221,7 @@ function Shell() {
               <Route path="/coaching" element={user ? <ClientHome /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId" element={user ? <ClientWorkspace mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/diet" element={user ? <MyDiet /> : <Navigate to="/home" replace />} />
+              <Route path="/coaching/:relationshipId/diet/:date/:mealId" element={user ? <WhatDidYouEat /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/check-in" element={user ? <WeeklyCheckIn mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/progress" element={user ? <Progress mode="client" /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/fees" element={user ? <Fees mode="client" /> : <Navigate to="/home" replace />} />

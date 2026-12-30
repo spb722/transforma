@@ -9,6 +9,7 @@ import TodayWorkoutCard from '../../components/coaching/TodayWorkoutCard.jsx'
 import DetailsCard from '../../components/coaching/DetailsCard.jsx'
 import WorkoutDetails from '../../components/coaching/WorkoutDetails.jsx'
 import DietMisfit from '../../components/coaching/DietMisfit.jsx'
+import { MealSigns } from '../../components/coaching/MealMark.jsx'
 import OneTimeWorkout from '../../components/coaching/OneTimeWorkout.jsx'
 import { dateInZone, mondayInZone } from '../../lib/coaching/dates.js'
 import { loadProblem, niceDay, zoneNote } from '../../lib/coaching/words.js'
@@ -91,7 +92,7 @@ export default function ClientWorkspace({ mode }) {
   const today = workspace ? dateInZone(new Date(), workspace.relationship.timeZone) : ''
   const planText = () => workspace.workout ? `${workspace.workout.content.name} · ${workspace.workout.content.days.length} training ${workspace.workout.content.days.length === 1 ? 'day' : 'days'}` : 'No weekly plan yet. One-time workouts show in the schedule.'
   const planPanel = () => <section className="coaching-panel"><h2>Workout plan</h2><p>{planText()}</p><div className="coaching-actions">{active && <><Button onClick={() => open('workout')}>{workspace.workout ? 'Edit weekly plan' : 'Send a weekly plan'}</Button><Button onClick={() => setAssignDate(today)}>Add a workout for one date</Button></>}</div>{startError && <p className="coaching-error" role="alert">{startError}</p>}</section>
-  const dietPanel = () => <section className="coaching-panel"><h2>Diet</h2><p>{workspace.diet ? `${workspace.diet.content.name} · Updated ${niceDay(dateInZone(new Date(workspace.diet.publishedAt), workspace.relationship.timeZone))}` : trainer ? 'No diet sent yet.' : 'Your trainer has not sent a diet yet.'}</p>{trainer && <DietMisfit workspace={workspace} />}<div className="coaching-actions">{trainer ? <Button onClick={() => open('diet')}>{workspace.diet ? 'Edit diet' : 'Assign diet'}</Button> : workspace.diet ? <Button onClick={() => open('diet')}>View diet</Button> : null}</div></section>
+  const dietPanel = () => <section className="coaching-panel"><h2>Diet</h2><p>{workspace.diet ? `${workspace.diet.content.name} · Updated ${niceDay(dateInZone(new Date(workspace.diet.publishedAt), workspace.relationship.timeZone))}` : trainer ? 'No diet sent yet.' : 'Your trainer has not sent a diet yet.'}</p>{trainer && <><DietMisfit workspace={workspace} /><MealSigns signs={workspace.meals?.signs} /></>}<div className="coaching-actions">{trainer ? <><Button onClick={() => open('diet')}>{workspace.diet ? 'Edit diet' : 'Assign diet'}</Button>{active && workspace.meals && <Button onClick={() => open('meals')}>See meals</Button>}</> : workspace.diet ? <Button onClick={() => open('diet')}>View diet</Button> : null}</div></section>
   const checkInPanel = () => <section className="coaching-panel"><h2>Weekly check-in</h2><p>{checkInSummary(workspace.checkIn, mondayInZone(new Date(), workspace.relationship.timeZone), trainer)}</p><Button onClick={() => open('check-in')}>{trainer ? 'Review check-in' : 'Open check-in'}</Button></section>
   const feesPanel = () => {
     const unpaid = workspace.fees?.filter(x => x.status === 'unpaid').length || 0
@@ -103,8 +104,8 @@ export default function ClientWorkspace({ mode }) {
   // Matches the consent the client gave when joining.
   const counts = `${workspace?.personalSummary?.workouts || 0} workouts and ${workspace?.personalSummary?.weighIns || 0} weigh-ins`
   const sharing = !active ? (trainer ? 'Coaching has ended.' : 'Coaching has ended, so your trainer can no longer see your records. They stay with you.')
-    : trainer ? `While coaching is active, you can see ${workspace.client?.name || 'this client'}’s workout and weight history, the plans you gave them, check-ins and fees. Their history has ${counts}.`
-      : `While coaching is active, your trainer can see your workout and weight history, the plans they gave you, your check-ins and fees. Your history has ${counts}.`
+    : trainer ? `While coaching is active, you can see ${workspace.client?.name || 'this client'}’s workout and weight history, the plans you gave them, the meals they mark, check-ins and fees. Their history has ${counts}.`
+      : `While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees. Your history has ${counts}.`
   // A client's own page is not titled with their own name.
   const title = trainer ? workspace?.client?.name || 'Client workspace' : 'Your coaching'
   const eyebrow = trainer ? 'Client workspace' : workspace?.trainer?.displayName ? `With ${workspace.trainer.displayName}` : 'Coaching'

@@ -68,3 +68,18 @@ describe('start screen', () => {
     expect(button(html, 'Start without a plan')).not.toContain('primary')
   })
 })
+
+describe('an exercise of a ready-made plan', () => {
+  const target = { mode: 'reps', reps: 10, repsMin: 8, restSec: 90, left: 3, autoWeight: true, why: 'The main lift of the day.' }
+  const workout = target => { state.S.active = { id: 'a', name: 'Full body A', start: 0, cur: 0, entries: [{ id: '0025', target, sets: [{ w: 40, r: 8, done: false }] }] } }
+  it('says when to stop, and asks how many more were possible', () => {
+    workout(target)
+    const html = render()
+    expect(html).toContain('Stop when you could do 3 more'); expect(html).toContain('The main lift of the day.'); expect(html).toContain('After set 1: how many more could you do?')
+  })
+  it('asks no such thing without a number to leave', () => {
+    workout({ mode: 'reps', reps: 10 })
+    const html = render()
+    expect(html).not.toContain('Stop when'); expect(html).not.toContain('how many more could you do')
+  })
+})

@@ -11,9 +11,11 @@
 
 import { EXIDX } from './exercises.js'
 import { modeOf, cleanupSg } from './history.js'
-import { uid } from './format.js'
+import { isoOf, uid } from './format.js'
+import { deleteRoutine } from './own-week.js'
 import { mergePlan } from './plan-share.js'
 import { POLICIES } from './progression.js'
+import { programState } from './ready-plans.js'
 import { t } from './i18n.js'
 
 // Bumping this re-prompts everyone: it means what we share, or who we share it with, changed.
@@ -118,6 +120,13 @@ export function currentValue(S, change) {
   }
 }
 
+/* A ready-made plan gives its own days their workouts in order (lib/ready-plans.js). One of its workouts on another day,
+   or something else on one of its days, would move the others: that is what "Change my days" is for. */
+function ofPlan(S, c) {
+  const today = isoOf(new Date())
+  if (c.type !== 'week' || !programState(S, today, today)) return false
+  return [c.after, S.week?.[c.target?.weekday]].some(id => Object.values(S.program.routines).includes(id))
+}
 /**
  * Mark what can no longer be applied. Two independent checks, because they fail differently:
  * the whole proposal is stale when the plan has moved since it was computed, and an individual
@@ -133,7 +142,7 @@ export function markStale(proposal, S) {
     const r = c.target?.routineId ? findRoutine(S, c.target.routineId) : null
     let stale = false
     if (c.type !== 'add-routine' && c.type !== 'week' && !r) stale = true
-    else if (c.target?.exId && !findEx(r, c.target.exId)) stale = true
+    else if ((c.target?.exId && !findEx(r, c.target.exId)) || ofPlan(S, c)) stale = true
     else {
       const cur = currentValue(S, c)
       // `before` is what the Coach saw. If the live plan disagrees, someone has already
@@ -166,12 +175,12 @@ export function validateProposal(p) {
 
 const clone = o => JSON.parse(JSON.stringify(o))
 
-/** Snapshot `{routines, week}` before touching either. The unit of revert (FR-30/31). */
+/** Snapshot `{routines, week, program}` before touching either. The unit of revert (FR-30/31). */
 export function pushSnapshot(s, proposalId, label) {
   const c = coachOf(s)
   c.snapshots = [...(c.snapshots || []), {
     at: Date.now(), proposalId: proposalId || null, label: label || '',
-    routines: clone(s.routines || []), week: clone(s.week || {})
+    routines: clone(s.routines || []), week: clone(s.week || {}), program: clone(s.program || null)
   }].slice(-SNAPSHOT_MAX)
   trim(s)
 }
@@ -189,6 +198,7 @@ export function revertLast(s) {
   if (!snap) return false
   s.routines = clone(snap.routines)
   s.week = clone(snap.week)
+  if (snap.program !== undefined) s.program = clone(snap.program)      // a plan ends with its last workout
   appendLog(s, { kind: 'revert', at: Date.now(), proposalId: snap.proposalId, summary: t('Reverted the last Coach changes.') })
   return true
 }
@@ -243,6 +253,12 @@ export function applyCreatedPlan(s, proposal, { schedule } = {}) {
 
 /* ============================ applying a change-set ============================ */
 
+// What a ready-made plan says about the old exercise goes with it; one without weights has none to find.
+function leaveOld(e) {
+  delete e.why
+  if (EXIDX[e.id]?.eq === 'body weight') delete e.autoWeight
+}
+
 // One implementation per allowed type. The object is the closed list on this side of the
 // wire: a type with no entry here cannot be applied, whatever the server let through.
 const CHANGE_APPLY = {
@@ -272,6 +288,7 @@ const CHANGE_APPLY = {
     // Keep the old prescription unless the Coach deliberately changed it: a swap is about the
     // movement, and silently resetting sets and reps would be a second change nobody approved.
     r.ex[i] = { ...old, id: a.id, ...(a.sets ? { sets: a.sets } : {}), ...(a.reps ? { reps: a.reps } : {}), ...(a.weight > 0 ? { weight: a.weight } : {}) }
+    leaveOld(r.ex[i])
   },
   sets: (s, c) => { need(findExIn(s, c)).sets = c.after },
   reps: (s, c) => { need(findExIn(s, c)).reps = c.after },
@@ -319,13 +336,7 @@ const CHANGE_APPLY = {
       }))
     })
   },
-  'remove-routine': (s, c) => {
-    const id = c.target.routineId
-    s.routines = s.routines.filter(r => r.id !== id)
-    // A week pointing at a routine that no longer exists reads as a rest day anyway; clearing
-    // it keeps the plan honest rather than merely harmless.
-    Object.keys(s.week || {}).forEach(d => { if (s.week[d] === id) delete s.week[d] })
-  },
+  'remove-routine': (s, c) => deleteRoutine(s, c.target.routineId),
   'rename-routine': (s, c) => { need(findRoutine(s, c.target.routineId)).name = c.after },
   week: (s, c) => {
     const d = c.target.weekday

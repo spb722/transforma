@@ -1,0 +1,156 @@
+{
+  "id": "advanced-gym-upper-lower-4",
+  "name": "Heavy and light days, 4 days",
+  "short": "Two heavy days for strength, two lighter days with more reps for muscle.",
+  "level": "advanced",
+  "goals": [
+    "gain",
+    "fit"
+  ],
+  "kind": "upper-lower",
+  "place": "gym",
+  "needs": [],
+  "days": 4,
+  "minutes": 75,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "2": "b",
+    "4": "c",
+    "5": "d"
+  },
+  "alternate": null,
+  "routines": [
+    {
+      "id": "a",
+      "name": "Upper body, heavy",
+      "ex": [
+        { "id": "0025", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Heavy, but every rep is clean." },
+        { "id": "0841", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Add weight only if you can do 6 without it." },
+        { "id": "0091", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "1350", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0447", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0060", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Lower body, heavy",
+      "ex": [
+        { "id": "0043", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Heavy, but every rep is clean." },
+        { "id": "0032", "sets": 3, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Three sets are enough: it tires you more than the others." },
+        { "id": "0739", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "0586", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0605", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 75, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "c",
+      "name": "Upper body, light",
+      "ex": [
+        { "id": "0314", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0861", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0587", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0198", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0188", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0334", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    },
+    {
+      "id": "d",
+      "name": "Lower body, light",
+      "ex": [
+        { "id": "0743", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 150, "left": 1, "sg": null, "why": "" },
+        { "id": "0085", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 150, "left": 2, "sg": null, "why": "More reps than the deadlift, for the back of the legs." },
+        { "id": "0585", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0599", "sets": 4, "reps": 12, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "" },
+        { "id": "0594", "sets": 4, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
+        { "id": "0175", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 60, "left": 1, "sg": null, "why": "" }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [1, 6],
+      "name": "Build",
+      "say": "Reach the top number of reps in every set, then add a little weight. Week 6 is lighter: about half the sets, same moves.",
+      "sets": 0,
+      "left": 2
+    },
+    {
+      "weeks": [7, 12],
+      "name": "One heavy set more",
+      "say": "Do one set more of each main lift on the heavy days. Week 12 is lighter again.",
+      "sets": 1,
+      "left": 2
+    }
+  ],
+  "lighter": [ 6, 12 ],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "You know the right weights, and you can do a rep or two more on most exercises."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 4 times a week, eat enough protein and sleep well, your main lifts should be a little heavier. In two 8-week studies, men who had trained for some years added about 4 to 12 percent to the squat and 1 to 10 percent to the bench press. After many years of training, expect less."
+    },
+    {
+      "when": "After 8 to 12 weeks",
+      "say": "If you train 4 times a week and eat enough protein, your muscles can grow a little. In one 9-week study of hard leg training, people with 3 to 4 years of training on average got about 7 to 14 percent thicker thigh muscles. After many years of training, expect less."
+    }
+  ],
+  "next": [
+    "advanced-gym-strength-4",
+    "advanced-gym-strength-muscle-5"
+  ],
+  "notFor": [
+    "pain in the lower back when you lift from the floor",
+    "people who train alone without safety bars"
+  ],
+  "warmUp": "5 minutes of easy cycling, rowing or walking. Then 2 or 3 light sets of the first exercise, each one heavier than the last. Do 1 light set before every other big exercise.",
+  "tips": [
+    "Light does not mean easy. The weight is lighter, but you stop with only 1 rep left.",
+    "The heavy and the light day use different exercises, so each one keeps its own weight in the app.",
+    "Use the safety bars for squats and bench press."
+  ],
+  "basedOn": [
+    {
+      "title": "PHUL Workout Routine (StrengthLog)",
+      "url": "https://www.strengthlog.com/phul-workout-routine/",
+      "what": "Four days: upper and lower body, once heavy with few reps and once lighter with more reps"
+    },
+    {
+      "title": "Effects of Periodization on Strength and Muscle Hypertrophy (Moesgaard and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35044672/",
+      "what": "Trained people got stronger when heavy and light days changed within the week; muscle size did not differ"
+    },
+    {
+      "title": "Proximity to Failure, Strength Gain, and Muscle Hypertrophy (Robinson and others, 2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38970765/",
+      "what": "Muscle grows more when you stop closer to your limit; strength does not need it"
+    },
+    {
+      "title": "Deloading Practices in Strength and Physique Sports (Rogerson and others, 2024)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38499934/",
+      "what": "A lighter week about every 5 to 6 weeks: fewer sets, same exercises"
+    },
+    {
+      "title": "Effects of training frequency on muscular strength for trained men (Johnsen and van den Tillaar, 2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33643706/",
+      "what": "21 men, 8 weeks: squat up about 12 percent, bench press 8 to 10 percent"
+    },
+    {
+      "title": "Effects of exercise variation in resistance trained men (Baz-Valle and others, 2019)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6934277/",
+      "what": "21 men, 8 weeks: squat up 4 to 6 percent, bench press 1 to 5 percent"
+    },
+    {
+      "title": "Gaining more from doing less? (Coleman and others, 2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/",
+      "what": "39 people, 9 weeks: how much the front of the thigh grew"
+    }
+  ]
+}

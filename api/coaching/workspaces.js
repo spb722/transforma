@@ -6,6 +6,7 @@ import { completedOccurrenceCount } from './result-counts.js';
 import { relationshipDaySummary } from './day-summary.js';
 import { swapOf } from './occurrences.js';
 import { detailsFilled } from './details.js';
+import { mealsFor, mealsToday } from './meals.js';
 
 const rel = row => ({
   id: row.id, trainerId: row.trainer_id, clientId: row.client_id, status: row.status,
@@ -60,7 +61,7 @@ export function workspaceService(store, { config, identities, readPersonalState 
             const checkIn = currentCheckIn(store,row.id);
             const feedbackNeedsAttention = store.db.prepare('SELECT * FROM assigned_sessions WHERE relationship_id=? AND feedback_version>0 AND feedback_reviewed_at IS NULL').all(row.id).some(session => sessionFeedback(session).needsAttention);
             const feeTotals = [...feeRows.reduce((totals, fee) => { const current=totals.get(fee.currency)||{currency:fee.currency,exponent:fee.exponent,amountMinor:0};current.amountMinor+=fee.amount_minor;totals.set(fee.currency,current);return totals; },new Map()).values()];
-            return { relationship: rel(row), client: { id: row.client_id, name: clientName(row.client_id) }, detailsFilled: detailsFilled(store, row.id), today: daily.today, missedWorkouts: daily.missedWorkouts, feedbackNeedsAttention, weekly: { weekStart, weekEnd, scheduled: weekly.scheduled || 0, completed: completedOccurrenceCount(finishedResults), partial: incompleteResults.partial, zero: incompleteResults.zero }, checkIn, checkInMissing: !checkIn || checkIn.weekStart !== weekStart, fees: feeRows.map(f=>({amountMinor:f.amount_minor,currency:f.currency,exponent:f.exponent,overdue:dateInZone(now(),f.time_zone)>f.due_date})), feeTotals };
+            return { relationship: rel(row), client: { id: row.client_id, name: clientName(row.client_id) }, detailsFilled: detailsFilled(store, row.id), today: daily.today, meals: mealsToday(store, row, now()), missedWorkouts: daily.missedWorkouts, feedbackNeedsAttention, weekly: { weekStart, weekEnd, scheduled: weekly.scheduled || 0, completed: completedOccurrenceCount(finishedResults), partial: incompleteResults.partial, zero: incompleteResults.zero }, checkIn, checkInMissing: !checkIn || checkIn.weekStart !== weekStart, fees: feeRows.map(f=>({amountMinor:f.amount_minor,currency:f.currency,exponent:f.exponent,overdue:dateInZone(now(),f.time_zone)>f.due_date})), feeTotals };
           });
       const feeTotals = [...items.flatMap(item=>item.feeTotals).reduce((totals, fee) => { const current=totals.get(fee.currency)||{currency:fee.currency,exponent:fee.exponent,amountMinor:0};current.amountMinor+=fee.amountMinor;totals.set(fee.currency,current);return totals; },new Map()).values()];
       return {
@@ -100,7 +101,8 @@ export function workspaceService(store, { config, identities, readPersonalState 
         client: { id: row.client_id, name: clientName(row.client_id) }, detailsFilled: detailsFilled(store, row.id),
         trainer,
         personalSummary: { workouts: (state.workouts || []).length, weighIns: (state.bodyweight || []).length },
-        workout, workoutAssignmentVersion: assignment?.version || 0, diet, checkIn: currentCheckIn(store,row.id), fees
+        workout, workoutAssignmentVersion: assignment?.version || 0, diet,
+        meals: mealsFor(store, row, now(), { client: row.client_id === user.id }), checkIn: currentCheckIn(store,row.id), fees
       };
     }
   };

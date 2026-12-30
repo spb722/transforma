@@ -15,6 +15,10 @@ it.each([
   ['the workout in progress has no exercises', { workouts: [], routines: [], active: { id: 'now' } }],
   ['it is a list', []], ['it is empty', null], ['it is a text', 'x']
 ])('refuses a file in which %s', (_, data) => { expect(isBackup(data)).toBe(false) })
+it('keeps a ready-made plan and the answers, and makes nothing of what is neither', () => {
+  expect(tidy({ program: { id: 'a' }, planAnswers: { days: 3 } })).toMatchObject({ program: { id: 'a' }, planAnswers: { days: 3 } })
+  for (const odd of [7, 'x', [], undefined]) expect(tidy({ program: odd, planAnswers: odd })).toMatchObject({ program: null, planAnswers: null })
+})
 it('leaves out what only a backup of the app has, and its version', () => {
   const data = { workouts: [workout], routines: [], _rev: 'r', _backup: { owner: 'a', results: [{ sessionId: 's' }] } }
   expect(isBackup(data)).toBe(true); expect(Object.keys(tidy(data)).filter(key => key.startsWith('_'))).toEqual(tidy({})._ts === undefined ? [] : ['_ts'])

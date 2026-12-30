@@ -144,6 +144,28 @@ export function stallCount(sessions) {
   return n
 }
 
+/* Exercises of a ready-made plan (lib/ready-plans.js): `left` marks those with reps, `most` those held for a time.
+   The number climbs from the low one to the top, from what was really done last time. With weight it then starts again
+   at the low one, if auto-weight.js finds a heavier weight (`top` is the number to stay at if not); without, it stays.
+   Never a deload. A lighter week (`light`) asks for no more than last time. */
+const ofPlan = (cfg, mode) => (mode === 'time' ? cfg.most > 0 : mode === 'reps' && cfg.left != null)
+function climb(S, cfg, mode) {
+  const timed = mode === 'time', [low, top] = timed ? [cfg.sec, cfg.most] : [cfg.repsMin || cfg.reps, cfg.reps]
+  const ask = (kind, number, ...why) => ({ policy: cfg.prog, kind, [timed ? 'sec' : 'reps']: number, why })
+  // The server lists a trainer's workouts after the others, so the newest is found by its date.
+  const last = sessionsFor(S, cfg.id, cfg).filter(s => s.mode === mode).reduce((a, b) => (a && a.d > b.d ? a : b), null)
+  if (!last) return ask('first', low, 'First time doing this one. Next time the app builds on what you log today.')
+  const sets = timed ? last.held : last.reps, made = sets.filter(n => n > 0), least = made.length ? Math.min(...made) : 0
+  const within = n => Math.min(top, Math.max(low, n)), say = timed ? 'Try {0} seconds today.' : 'Try {0} reps today.'
+  if (cfg.light) return ask('hold', within(least), say, within(least))
+  if (sets.every(n => n >= top)) {
+    return cfg.autoWeight ? { ...ask('up', low, say, low), top }
+      : ask('hold', top, 'You reached the top. Do it slower, or swap it for a harder one.')
+  }
+  const next = within(least + (timed ? DEFAULT_SEC_INCREMENT : 1))
+  return ask(next > least ? 'up' : 'hold', next, say, next)
+}
+
 /**
  * The next prescription for one exercise.
  *
@@ -154,6 +176,7 @@ export function stallCount(sessions) {
  */
 export function nextPrescription(S, cfg, routine) {
   const mode = modeOf(cfg)
+  if (ofPlan(cfg, mode)) return climb(S, cfg, mode)
   const policy = policyFor(cfg, routine, mode)
   const unit = S.unit || 'kg'
   const inc = cfg.inc > 0 ? cfg.inc : (mode === 'time' ? DEFAULT_SEC_INCREMENT : defaultIncrement(cfg.id, unit))
@@ -231,7 +254,7 @@ export function nextPrescription(S, cfg, routine) {
  * are touched, and only on sets that have not been logged yet.
  */
 export function applyPrescription(sets, p) {
-  if (!p || p.kind === 'off' || p.kind === 'first') return sets
+  if (!p || p.kind === 'off' || (p.kind === 'first' && p.reps == null && p.sec == null)) return sets
   return sets.map(s => {
     if (s.done) return s
     const out = { ...s }

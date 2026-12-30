@@ -1,0 +1,227 @@
+{
+  "id": "beginner-gym-lose-fat-3",
+  "name": "Lose fat, 3 days",
+  "short": "Full body strength to keep your muscle, then easy cardio. Food does the rest.",
+  "level": "beginner",
+  "goals": [
+    "lose",
+    "fit",
+    "keep"
+  ],
+  "kind": "full-body",
+  "place": "gym",
+  "needs": [],
+  "days": 3,
+  "minutes": 60,
+  "weeks": 10,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Full body A + cardio",
+      "ex": [
+        {
+          "id": "0043",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 6,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "A main move for your legs and hips."
+        },
+        {
+          "id": "0025",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 6,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "A main move for chest, shoulders and arms."
+        },
+        {
+          "id": "0861",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Back. Sit tall and pull to your belly."
+        },
+        {
+          "id": "0599",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of your legs."
+        },
+        {
+          "id": "3666",
+          "mode": "cardio",
+          "min": 15,
+          "why": "Easy: you can still talk in full sentences."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Full body B + cardio",
+      "ex": [
+        {
+          "id": "0085",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 120,
+          "left": 2,
+          "sg": null,
+          "why": "Hips and the back of your legs. Push your hips back, keep your back flat."
+        },
+        {
+          "id": "0314",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Upper chest and shoulders."
+        },
+        {
+          "id": "0197",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Back. Pull the bar to your upper chest."
+        },
+        {
+          "id": "0739",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "More work for your legs without holding a bar."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 45,
+          "left": 2,
+          "sg": null,
+          "why": "Count both sides together. Keep your lower back on the floor."
+        },
+        {
+          "id": "0798",
+          "mode": "cardio",
+          "min": 15,
+          "why": "Easy: you can still talk in full sentences. The cross trainer is fine too."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Get used to it",
+      "say": "Take light weights and learn the moves. 10 minutes of cardio is enough.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        3,
+        10
+      ],
+      "name": "Hold your strength",
+      "say": "More weight when you reach the top number in every set. 15 minutes of cardio. When you eat less, keeping your weights is already good.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The moves feel easier and your weights go up."
+    },
+    {
+      "when": "After 10 weeks",
+      "say": "Most beginners lift about 10 to 25% more if they do nearly every workout. When you eat less, it can be less."
+    },
+    {
+      "when": "Fat, if you also eat a little less",
+      "say": "In studies of 12 to 48 weeks, people with overweight who lifted and ate less lost about 4 to 6 kg of fat and kept nearly all their muscle."
+    },
+    {
+      "when": "Fat, if you do not change your food",
+      "say": "Expect little: about 1 to 2 kg in studies with lifting and cardio. What you eat decides most of the fat loss."
+    }
+  ],
+  "next": [
+    "beginner-gym-full-body-3",
+    "intermediate-gym-lose-fat-4"
+  ],
+  "notFor": [
+    "pain in the knees or lower back when you squat"
+  ],
+  "warmUp": "8 minutes: 4 minutes easy on the bike, then 2 light sets of the first two exercises.",
+  "tips": [
+    "Walk on the other days too. Together with this plan, aim for 150 minutes of movement a week.",
+    "Do the weights first, then the cardio. Your legs are fresh for the squat.",
+    "The scale jumps from day to day. Look at the average of a week."
+  ],
+  "basedOn": [
+    {
+      "title": "ACSM position stand: progression models in resistance training (2009)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "what": "2 to 3 days a week and 8 to 12 reps for people who are new to it."
+    },
+    {
+      "title": "Resistance training in people with overweight and obesity, a review (Lopez and others, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9285060/",
+      "what": "Lifting plus eating less: the most fat lost, muscle nearly kept."
+    },
+    {
+      "title": "Aerobic and strength training together, a review (Schumann and others, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8891239/",
+      "what": "Cardio and strength in one plan do not stop muscle or strength."
+    },
+    {
+      "title": "WHO 2020 guidelines on physical activity and sedentary behaviour (Bull and others, 2020)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/",
+      "what": "150 minutes of movement a week and strength on 2 or more days."
+    }
+  ]
+}

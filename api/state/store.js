@@ -9,7 +9,7 @@ import Database from 'better-sqlite3';
 import { intactParts } from './damaged.js';
 import { LISTS, MAPS, canon, keyOf, missingIn, partsOf, sameOrder, tidy, unitOf } from './displaced.js';
 import { mergeStates } from './merge-states.js';
-import { isMap, same } from './state.js';
+import { WHOLE as ONE_VALUE, isMap, same } from './state.js';
 import { inUnit } from './units.js';
 
 export const KEEP_DAYS = 30;
@@ -618,7 +618,7 @@ export function stateStore({ db, dataDir, limits: own = {}, now = Date.now }) {
               put.push(name);
             }
             next[k] = [...items.values()];
-          } else if (isMap(value) && (next[k] == null || isMap(next[k]))) {
+          } else if (isMap(value) && !ONE_VALUE.includes(k) && (next[k] == null || isMap(next[k]))) {
             const part = { ...next[k] };
             for (const [key, v] of Object.entries(value)) {
               const name = `${k}:${key}`;
