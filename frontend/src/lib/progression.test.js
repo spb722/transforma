@@ -425,6 +425,13 @@ describe('an exercise of a ready-made plan', () => {
     expect(climb(HOLD, 5, () => [22, 21, 12]).last).toMatchObject({ sec: 20 })
     expect(climb(REPS, 2, () => [3, 3, 3]).last.reps).toBe(8)
   })
+  it('does not climb in a lighter week, and goes on after it', () => {
+    const after = (cfg, made, field) => { const { last } = climb({ ...cfg, light: true }, 2, () => [made, made, made], 40); return last[field] }
+    for (const cfg of [REPS, WEIGHT]) expect([5, 8, 9, 12, 14].map(n => after(cfg, n, 'reps'))).toEqual([8, 8, 9, 12, 12])
+    expect([15, 20, 26, 40, 50].map(n => after(HOLD, n, 'sec'))).toEqual([20, 20, 26, 40, 40])
+    const S = { unit: 'kg', workouts: [{ d: '2027-01-01', entries: [{ id: LIFT, target: { ...REPS, sets: 2, light: true }, sets: [{ r: 9, done: true }, { r: 9, done: true }] }] }] }
+    expect(nextPrescription(S, REPS).reps).toBe(10)
+  })
   it('goes on from the newest workout by its date, also from a trainer’s', () => {
     const at = (d, reps, target) => ({ d, entries: [{ id: LIFT, target, sets: reps.map(r => ({ w: 0, r, done: true })) }] })
     const S = { unit: 'kg', workouts: [at('2027-01-05', [10, 10], REPS), at('2026-12-01', [5, 5], { sets: [{ reps: 5 }, { reps: 5 }] })] }

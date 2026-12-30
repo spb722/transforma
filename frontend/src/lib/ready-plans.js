@@ -110,7 +110,10 @@ function active(S) {
 function workoutOn(S, p, week, iso) {
   const day = String(weekday(iso)), place = p.weekdays.indexOf(day)
   if (place < 0) return undefined
-  const row = p.alternate?.[(week - 1) % p.alternate.length], id = row ? p.routines[row[place % row.length]] : S.week[day]
+  const fits = row => p.weekdays.some((_, i) => p.there.has(p.routines[row[i % row.length]]))
+  // Without a workout left for its days a row is skipped, or its week would never be trained and the plan stand still.
+  const rows = p.alternate, turns = rows?.map((_, i) => rows[(week - 1 + i) % rows.length]), row = turns?.find(fits) || turns?.[0]
+  const id = row ? p.routines[row[place % row.length]] : S.week[day]
   return p.there.has(id) ? id : null
 }
 const theirs = (S, p) => list(S.workouts).filter(w => isMap(w) && idsOf(p).includes(w.routineId) && isDay(w.d) && w.d >= p.start
@@ -146,15 +149,16 @@ export function programState(S, iso, today = here()) {
 export function programRoutineId(S, iso, today = here()) {
   const p = active(S)
   if (!p) return undefined
-  if (iso < p.start) return list(S.routines).some(routine => routine?.id && routine.id === p.before[weekday(iso)]) ? p.before[weekday(iso)] : null
-  if (!p.weekdays.includes(String(weekday(iso)))) return undefined
+  const day = weekday(iso)
+  if (iso < p.start) return [p.before[day], S.week[day]].find(id => !idsOf(p).includes(id) && list(S.routines).some(routine => routine?.id && routine.id === id)) ?? null
+  if (!p.weekdays.includes(String(day))) return undefined
   const { week, over } = standing(S, p, iso, today)
   return over ? null : workoutOn(S, p, week, iso)
 }
 
 const EASY = 4                                                        // reps to leave in a lighter week
-/* A workout's exercises with the sets and `left` of the week. Main exercises, with 3 minutes of rest or more,
-   get the extra sets of a phase; of a pair the first one decides, so both keep the same number. */
+/* A workout's exercises with the sets and `left` of the week, and `light` in a lighter one. Main exercises, with
+   3 minutes of rest or more, get the extra sets of a phase; of a pair the first one decides, so both keep the same number. */
 export function exercisesFor(S, routine, iso, today = here()) {
   const p = active(S), all = list(routine?.ex)
   if (!p || !idsOf(p).includes(routine?.id)) return all
@@ -164,7 +168,7 @@ export function exercisesFor(S, routine, iso, today = here()) {
     if (!e.sg || all[i - 1]?.sg !== e.sg) main = e.restSec >= 180
     if (e.mode === 'cardio' || !(e.sets > 0)) return e
     const sets = light ? Math.ceil(e.sets / 2) : e.sets + (main && phase ? phase.sets : 0)
-    return { ...e, sets, ...(e.left != null && { left: light ? EASY : phase?.left >= 3 ? phase.left : e.left }) }
+    return { ...e, sets, ...(e.left != null && { left: light ? EASY : phase?.left >= 3 ? phase.left : e.left }), ...(light && { light }) }
   })
 }
 
@@ -173,25 +177,30 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 // Days are 1 (Monday) to 7 (Sunday), as in the plans; 0 is Sunday as well.
 const spread = (days, row, routines) => Object.fromEntries([...new Set(days.map(day => day % 7))].sort(fromMonday).map((day, i) => [day, routines[row[i % row.length]]]))
 
+// Own workouts that were put on a free day while the plan ran, and which the week before it had nothing for.
+function added(s) {
+  const p = active(s), mine = id => !idsOf(p).includes(id) && s.routines.some(routine => routine.id === id)
+  return !p ? {} : Object.fromEntries(Object.entries(s.week).filter(([day, id]) => mine(id) && !mine(p.before[day])))
+}
 /* Stops the plan: its workouts go, the person's own ones stay and their week comes back. `keep`: workouts of
    the plan that stay, because it starts again. Finished workouts and weights are never touched. */
 export function stopProgram(s, keep = []) {
-  const p = s.program, ran = active(s)
+  const p = s.program, ran = active(s), since = added(s)
   s.program = null
   if (!soundProgram(p)) return
   const ids = idsOf(p)
   s.routines = s.routines.filter(routine => !ids.includes(routine.id) || keep.includes(routine.id))
   const there = new Set(s.routines.map(routine => routine.id))
   for (const [day, id] of Object.entries(s.dayPlan)) if (ids.includes(id) || (ran && id === 'rest' && day >= p.start)) delete s.dayPlan[day]
-  if (!ran) return
-  s.week = Object.fromEntries(Object.entries(p.before).filter(([, id]) => !id || there.has(id)))
-  Object.assign(s.dayPlan, p.moved)
+  s.dayPlan = { ...p.moved, ...s.dayPlan }
+  if (ran) s.week = { ...Object.fromEntries(Object.entries(p.before).filter(([, id]) => !id || there.has(id))), ...since }
 }
 /* Starts a plan on `days` from the day `start`, instead of the one before it. The same plan again keeps its
    workouts, with the exercises that were swapped. */
 export function startProgram(s, plan, { days, start, ids = newId }) {
   const old = soundProgram(s.program) && s.program.id === plan.id ? s.program.routines : {}
   const kept = Object.fromEntries(Object.entries(old).filter(([, id]) => s.routines.some(routine => routine.id === id)))
+  const since = added(s)
   stopProgram(s, Object.values(kept))
   const routines = {}
   for (const { id, name, ex } of plan.routines) {
@@ -204,12 +213,14 @@ export function startProgram(s, plan, { days, start, ids = newId }) {
   // Days the person had moved belong to their own week, and come back with it.
   const moved = Object.fromEntries(Object.entries(s.dayPlan).filter(([day]) => day >= from))
   for (const day of Object.keys(moved)) delete s.dayPlan[day]
+  // An own workout stays on its day if that is free in this plan too. Otherwise it comes back with the week before.
+  const training = spread(days, row, routines), before = Object.fromEntries(Object.entries(s.week).filter(([day]) => !since[day] || training[day]))
   s.program = {
     id: plan.id, name: plan.name, days: plan.days, weeks: plan.weeks, minutes: plan.minutes, start: from,
     alternate: plan.alternate || null, lighter: plan.lighter, phases: plan.phases, next: plan.next, routines, row,
-    before: { ...s.week }, ...(Object.keys(moved).length && { moved })
+    before, ...(Object.keys(moved).length && { moved })
   }
-  s.week = spread(days, row, routines)
+  s.week = { ...since, ...training }
 }
 // Other days for the running plan. What was moved from today on belonged to the old ones.
 export function changeDays(s, days, today = here()) {

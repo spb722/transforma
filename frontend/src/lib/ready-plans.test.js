@@ -102,6 +102,31 @@ describe('starting and stopping', () => {
     stopProgram(s)
     expect(s).toEqual(was)
   })
+  it('brings them back also when Coach or an import had replaced the week', () => {
+    const s = own(); s.dayPlan = { [day(MONDAY, 2)]: 'own1', [day(MONDAY, 3)]: 'own1' }
+    started(BARBELL, [1, 3, 5], MONDAY, s)
+    s.week = { 4: 'own1' }; s.dayPlan = { [day(MONDAY, 3)]: 'own2' }
+    stopProgram(s)
+    expect([s.week, s.dayPlan]).toEqual([{ 4: 'own1' }, { [day(MONDAY, 2)]: 'own1', [day(MONDAY, 3)]: 'own2' }])
+  })
+  it('keeps an own workout that was put on a free day meanwhile', () => {
+    const s = started(); s.week[6] = 'own1'; s.week[2] = 'own2'
+    const stopped = clone(s); stopProgram(stopped)
+    expect(stopped.week).toEqual({ 0: 'own2', 2: 'own1', 6: 'own1' })    // Tuesday had one before
+    started(LIGHTER, [1, 2, 4, 5], MONDAY, s)
+    expect(s.week[6]).toBe('own1')
+    expect(effectiveRoutineId(s, day(MONDAY, -2), '2026-12-30')).toBe('own1')
+    expect(effectiveRoutineId(s, day(MONDAY, -3), '2026-12-30')).toBe(null)
+    const removed = clone(s); delete removed.week[6]; stopProgram(removed)
+    expect(removed.week).toEqual({ 0: 'own2', 2: 'own1' })
+    // The new plan needs that day: it comes back when the plan stops.
+    started(BARBELL, [2, 4, 6], MONDAY, s)
+    expect(s.week).toEqual({ 2: id(s, 'a'), 4: id(s, 'b'), 6: id(s, 'a') })
+    stopProgram(s)
+    expect(s.week).toEqual({ 0: 'own2', 2: 'own1', 6: 'own1' })
+    const gone = started(); gone.week[6] = 'own1'; gone.routines = gone.routines.filter(r => r.id !== 'own1'); stopProgram(gone)
+    expect(gone.week).toEqual({ 0: 'own2' })
+  })
   it('counts the week of now, when an old plan has already ended', () => {
     const s = started()
     s.week = { 4: 'own1' }                                             // Coach or an import replaced it
@@ -205,6 +230,34 @@ describe('the weeks', () => {
     expect(programState(s, MONDAY, MONDAY)).toMatchObject({ state: 'on', planned: 1 })
     expect(programRoutineId(s, MONDAY, MONDAY)).toBe(id(s, 'a'))
   })
+  it('leaves the other workouts on their days when the day of a deleted one stays in the week', () => {
+    const s = started()
+    s.routines = s.routines.filter(r => r.id !== id(s, 'b'))
+    expect(weekOf(s, MONDAY, MONDAY)).toBe('a---a--')
+    train(s, MONDAY)
+    expect(weekOf(s, day(MONDAY, 7), day(MONDAY, 7))).toBe('--a----')
+    changeDays(s, [2, 4, 6], day(MONDAY, 7))
+    expect(weekOf(s, day(MONDAY, 7), day(MONDAY, 7))).toBe('---a---')
+    const was = own().week; stopProgram(s)
+    expect(s.week).toEqual(was)
+  })
+  it('never stands still because the workouts of a week were deleted', () => {
+    // An older app also takes the days out of the week.
+    for (const [key, left, days] of [['a', 'b', { 3: 1 }], ['b', 'a', { 1: 1, 5: 1 }]]) for (const older of [false, true]) {
+      const s = started()
+      s.routines = s.routines.filter(r => r.id !== id(s, key))
+      if (older) s.week = Object.fromEntries(Object.entries(s.week).filter(([day]) => days[day]))
+      for (let week = 0; week < BARBELL.weeks; week++) {
+        const monday = day(MONDAY, 7 * week), shown = weekOf(s, monday, monday)
+        expect(programState(s, monday, monday)).toMatchObject({ state: 'on', week: week + 1 })
+        expect(shown).toMatch(left)
+        for (let n = 0; n < 7; n++) if (shown[n] !== '-') train(s, day(monday, n), left)
+      }
+      expect(programState(s, day(MONDAY, 7 * BARBELL.weeks), day(MONDAY, 7 * BARBELL.weeks)).state).toBe('done')
+    }
+    const one = started(); one.routines = one.routines.filter(r => r.id !== id(one, 'a')); one.week = { 3: id(one, 'b') }
+    expect(weekOf(one, MONDAY, MONDAY)).toBe('--b----')
+  })
   it('uses the date of the phone when none is given', () => {
     vi.useFakeTimers({ now: new Date(2027, 0, 4, 23, 50) })
     const s = started()
@@ -291,7 +344,7 @@ describe('the sets of a week', () => {
   }
   const EX = [{ id: '1', mode: 'reps', sets: 3, reps: 8, restSec: 180, left: 2 }, { id: '2', mode: 'reps', sets: 1, reps: 8, restSec: 60, left: 1 }, { id: '3', mode: 'time', sets: 3, sec: 20, most: 40, restSec: 60 }, { id: '4', mode: 'cardio', min: 15 }]
   it('are about half in a lighter week, with more left', () => {
-    expect(inWeek(LIGHTER, 6, EX)).toEqual([{ ...EX[0], sets: 2, left: 4 }, { ...EX[1], sets: 1, left: 4 }, { ...EX[2], sets: 2 }, EX[3]])
+    expect(inWeek(LIGHTER, 6, EX)).toEqual([{ ...EX[0], sets: 2, left: 4, light: true }, { ...EX[1], sets: 1, left: 4, light: true }, { ...EX[2], sets: 2, light: true }, EX[3]])
     expect(programState(started(LIGHTER, [1, 2, 4, 5]), MONDAY, MONDAY).light).toBe(false)
   })
   it('get the extra ones of a phase only for the main exercises', () => {
