@@ -165,15 +165,16 @@ function settleWeek(out, copies) {
 
 /* A started ready-made plan is `program`, its workouts and the days of the week together. If the two sides have
    different ones, the whole week comes from the side whose plan is kept, and the workouts of the other plan go.
-   What was finished with them stays. A side without the key has no opinion. */
+   What was finished with them stays. A side without the key has no opinion, and nobody misses an empty week. */
 function settleProgram(out, base, sides, clashes) {
   const [mine, theirs] = sides.map(side => (side.program === undefined ? base.program : side.program) ?? null)
   if (same(mine, theirs)) return
   const [kept, other] = same(out.program ?? null, mine) ? sides : [sides[1], sides[0]]
   const idsOf = side => Object.values(isMap(side.program?.routines) ? side.program.routines : {})
   const week = isMap(kept.week) ? kept.week : {}, gone = new Set(idsOf(other).filter(id => !idsOf(kept).includes(id) && !Object.values(week).includes(id)))
+  const planned = Object.values(isMap(other.week) ? other.week : {}).filter(Boolean)
   const found = clashes.filter(({ list, id }) => list !== 'week' && !(list === 'routines' && gone.has(id)))
-  if (!found.some(clash => clash.id === 'program') && !same(other.week, base.week) && !same(other.week, week) && !Object.values(other.week || {}).some(id => gone.has(id))) {
+  if (!found.some(clash => clash.id === 'program') && planned.length && !same(other.week, base.week) && !same(other.week, week) && !planned.some(id => gone.has(id))) {
     found.push({ list: 'settings', id: 'week', kept: week, other: other.week })
   }
   clashes.splice(0, clashes.length, ...found)
@@ -208,7 +209,8 @@ export function mergeStates(...copies) {
   const out = {}
   let history = []
   for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) {
-    const was = own(B, k), mine = own(L, k), theirs = own(R, k)
+    // A copy from before the ready-made plans has no such key, which is the same as no plan.
+    const was = WHOLE.includes(k) ? own(B, k) ?? null : own(B, k), mine = own(L, k), theirs = own(R, k)
     if (Object.hasOwn(LISTS, k)) {
       const a = records(mine), z = records(theirs)
       // No list at all is not an empty one: that side has no opinion.

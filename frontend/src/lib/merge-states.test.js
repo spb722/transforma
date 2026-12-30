@@ -799,6 +799,20 @@ describe('a ready-made plan and its week', () => {
     expect(state.week).toEqual(onA.week)
     expect(clashes).toEqual([{ list: 'settings', id: 'week', kept: onA.week, other: { 3: 'own1' } }])
   })
+  it('finds no clash when a new account starts a plan on its only device', () => {
+    const fresh = withDefaults({}), first = starts(fresh, A, [1, 3, 5])
+    for (const base of [null, {}, fresh]) for (const other of [{}, fresh, { ...fresh, _ts: 900 }, { ...fresh, week: { 1: null }, _ts: 900 }]) {
+      for (const sides of [[first, other], [other, first]]) {
+        const { state, clashes } = merge(base, ...sides)
+        expect(clashes).toEqual([])
+        expect(essence(state)).toEqual(essence(first))
+      }
+    }
+  })
+  it('takes a first target weight without a clash, from either side', () => {
+    const first = S({ targetW: 70 }), other = S({ _ts: 900 })
+    for (const sides of [[first, other], [other, first]]) expect(merge(S(), ...sides)).toMatchObject({ state: { targetW: 70 }, clashes: [] })
+  })
   it('leaves the plan alone when a page that does not know it saves', () => {
     const { program, planAnswers, ...old } = onA
     const { state } = merge(onA, { ...old, workouts: [workout('w')], week: { ...old.week, 6: 'own1' }, _ts: 400 }, onA)
