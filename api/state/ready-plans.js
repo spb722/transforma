@@ -55,15 +55,15 @@ export const differences = (plan, { level, place, days, goal }) => [
 ].filter(Boolean)
 
 /* Up to 4 exercises for the same muscle, logged the same way, from plans of the same place: the own level first, then
-   the lower ones, then one level higher. `here`: ids already in the workout. `known`: all exercises by id. */
+   the lower ones, then one level higher, which then come with that `level`. `here`: ids already in the workout. `known`: all exercises by id. */
 export function swapsFor(plans, planId, ex, here, known) {
   const plan = plans.find(one => one.id === planId), out = new Map()
   if (!plan || !known[ex.id]) return []
   const own = levelOf(plan.level), harder = one => levelOf(one.level) > own
   const near = plans.filter(one => one.place === plan.place && levelOf(one.level) <= own + 1).sort((a, b) => harder(a) - harder(b) || levelOf(b.level) - levelOf(a.level))
-  for (const other of near.flatMap(one => one.routines.flatMap(routine => routine.ex))) {
+  for (const one of near) for (const other of one.routines.flatMap(routine => routine.ex)) {
     if (other.id === ex.id || here.includes(other.id) || out.has(other.id) || other.mode !== ex.mode || known[other.id]?.tg !== known[ex.id].tg) continue
-    out.set(other.id, { id: other.id, ...(other.autoWeight && { autoWeight: true }), ...(other.why && { why: other.why }) })
+    out.set(other.id, { id: other.id, ...(other.autoWeight && { autoWeight: true }), ...(other.why && { why: other.why }), ...(harder(one) && { level: one.level }) })
   }
   return [...out.values()].slice(0, 4)
 }

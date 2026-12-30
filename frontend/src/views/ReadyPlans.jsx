@@ -280,7 +280,7 @@ function SwapSheet({ routine, at, options, close }) {
   return <>
     <h3>{t('Swap {0}', name)}</h3>
     <p className="muted small" style={{ marginBottom: 12 }}>{t('These train the same muscle.')}</p>
-    <div className="plans-list">{options.map(option => <button key={option.id} className="plans-ex" onClick={() => put(option)}><span>{exOr(option.id).n}</span><Icon name="chevronRight" /></button>)}</div>
+    <div className="plans-list">{options.map(option => <button key={option.id} className="plans-ex" onClick={() => put(option)}><span>{exOr(option.id).n}</span>{option.level && <span className="tag">{t(find(LEVELS, option.level).name)}</span>}<Icon name="chevronRight" /></button>)}</div>
     <div style={{ height: 12 }} /><Button onClick={close}>{t('Close')}</Button>
   </>
 }

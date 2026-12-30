@@ -73,6 +73,8 @@ describe('choosing', () => {
       expect(Math.max(own, ...lowest)).toBeLessThanOrEqual(own + 1)
       const harder = lowest.map(one => one > own)
       expect(harder).toEqual([...harder].sort())
+      // The harder ones say their level, the others do not.
+      expect(found.map(one => one.level && level(one.level))).toEqual(lowest.map(one => (one > own ? one : undefined)))
       if (!found.length) count[plan.level]++
     }
     // Before, 31 of 47 for new people and 20 of 98 for beginners had none.
@@ -302,7 +304,7 @@ describe('the end', () => {
   })
   it('starts again on the same day without counting that day twice, with the swapped exercises', () => {
     const s = upTo(12), friday = day(LAST, 4), ids = { ...s.program.routines }
-    swapExercise(s, ids.a, 0, { id: '0739', autoWeight: true })
+    swapExercise(s, ids.a, 0, { id: '0739', autoWeight: true, level: 'intermediate' })
     startProgram(s, BARBELL, { days: [1, 3, 5], start: friday })
     expect(s.program).toMatchObject({ start: day(friday, 1), routines: ids, before: own().week })
     expect(s.routines.find(r => r.id === ids.a).ex[0].id).toBe('0739')
