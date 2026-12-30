@@ -159,7 +159,7 @@ function climb(S, cfg, mode) {
   const within = n => Math.min(top, Math.max(low, n)), say = timed ? 'Try {0} seconds today.' : 'Try {0} reps today.'
   if (cfg.light) return ask('hold', within(least), say, within(least))
   if (sets.every(n => n >= top)) {
-    return cfg.autoWeight ? ask('up', low, 'You reached {0} reps in every set, so more weight and {1} reps today.', top, low)
+    return cfg.autoWeight ? ask('up', low, say, low)
       : ask('hold', top, 'You reached the top. Do it slower, or swap it for a harder one.')
   }
   const next = within(least + (timed ? DEFAULT_SEC_INCREMENT : 1))

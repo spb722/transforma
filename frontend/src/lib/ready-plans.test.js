@@ -241,6 +241,23 @@ describe('the weeks', () => {
     const was = own().week; stopProgram(s)
     expect(s.week).toEqual(was)
   })
+  it('never stands still because the workouts of a week were deleted', () => {
+    // An older app also takes the days out of the week.
+    for (const [key, left, days] of [['a', 'b', { 3: 1 }], ['b', 'a', { 1: 1, 5: 1 }]]) for (const older of [false, true]) {
+      const s = started()
+      s.routines = s.routines.filter(r => r.id !== id(s, key))
+      if (older) s.week = Object.fromEntries(Object.entries(s.week).filter(([day]) => days[day]))
+      for (let week = 0; week < BARBELL.weeks; week++) {
+        const monday = day(MONDAY, 7 * week), shown = weekOf(s, monday, monday)
+        expect(programState(s, monday, monday)).toMatchObject({ state: 'on', week: week + 1 })
+        expect(shown).toMatch(left)
+        for (let n = 0; n < 7; n++) if (shown[n] !== '-') train(s, day(monday, n), left)
+      }
+      expect(programState(s, day(MONDAY, 7 * BARBELL.weeks), day(MONDAY, 7 * BARBELL.weeks)).state).toBe('done')
+    }
+    const one = started(); one.routines = one.routines.filter(r => r.id !== id(one, 'a')); one.week = { 3: id(one, 'b') }
+    expect(weekOf(one, MONDAY, MONDAY)).toBe('--b----')
+  })
   it('uses the date of the phone when none is given', () => {
     vi.useFakeTimers({ now: new Date(2027, 0, 4, 23, 50) })
     const s = started()

@@ -163,6 +163,12 @@ describe('an exercise that says how many reps to leave', () => {
     // Not for a trainer's exercise, nor after a workout that did not say how many to leave.
     for (const [left, now] of [[2, undefined], [undefined, 2]]) expect(first(last([[100, 12], [100, 12], [100, 12]], { left }), 12, now)).toBeLessThanOrEqual(100)
   })
+  it('never starts heavier than last time in a lighter week', () => {
+    const light = (sets, changes) => fillFirst(last(sets, changes), [{ id: 'x', target: { ...target, sets: 2, left: 4, light: true }, sets: [{ w: 0, r: 8 }] }], 'kg', '2026-12-29')[0]
+    expect(light([[60, 12, 2], [60, 12, 2], [60, 12, 2]]).sets[0].w).toBe(60)
+    expect(light([[60, 12, 4], [60, 12, 4]], { sets: 2, left: 4 })).toMatchObject({ sets: [{ w: 60 }], plan: { why: ['Based on your last workout.'] } })
+    expect(light([[60, 8, 2], [60, 8, 2], [60, 8, 2]]).sets[0].w).toBeLessThan(60)
+  })
   it('waits with a small weight until the next one is not much too heavy', () => {
     const raises = (w, unit) => { const S = last([[w, 15, 2], [w, 15, 1], [w, 14, 0]], { reps: 15, repsMin: 12, left: 1 }); return firstWeight({ ...S, unit }, 'x', 15, unit, '2026-12-29', 1).weight }
     expect([8, 10, 12.5, 15, 17.5].map(w => raises(w, 'kg'))).toEqual([9, 10, 12.5, 15, 20])

@@ -110,7 +110,10 @@ function active(S) {
 function workoutOn(S, p, week, iso) {
   const day = String(weekday(iso)), place = p.weekdays.indexOf(day)
   if (place < 0) return undefined
-  const row = p.alternate?.[(week - 1) % p.alternate.length], id = row ? p.routines[row[place % row.length]] : S.week[day]
+  const fits = row => p.weekdays.some((_, i) => p.there.has(p.routines[row[i % row.length]]))
+  // Without a workout left for its days a row is skipped, or its week would never be trained and the plan stand still.
+  const rows = p.alternate, turns = rows?.map((_, i) => rows[(week - 1 + i) % rows.length]), row = turns?.find(fits) || turns?.[0]
+  const id = row ? p.routines[row[place % row.length]] : S.week[day]
   return p.there.has(id) ? id : null
 }
 const theirs = (S, p) => list(S.workouts).filter(w => isMap(w) && idsOf(p).includes(w.routineId) && isDay(w.d) && w.d >= p.start
