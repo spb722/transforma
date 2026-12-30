@@ -1,6 +1,6 @@
 # Ready-made workout plans
 
-28 plans for people who train without a trainer. Nothing here is in the app yet. `plans/` has one file for each plan, `research/` has the studies behind them. `node workout-plans/check.mjs` checks every plan and prints the sets for each muscle; run it after each change.
+28 plans for people who train without a trainer. `plans/` has one file for each plan, `research/` has the studies behind them. `node workout-plans/check.mjs` checks every plan and prints the sets for each muscle; run it after each change.
 
 **No certified coach and no doctor has checked these plans.** Machines (AI agents) did the research, the design and the check. Let a coach read them before people use them.
 
@@ -41,11 +41,11 @@
 - `phases` say what changes in which weeks. Their `sets` are added to the main exercises: those with `restSec` of 180 or more. `lighter` weeks have about half the sets.
 - `minutes` is the longest day, counted by one rule for all plans. The rule stands in `check.mjs`.
 
-## What the app cannot do yet
-- Follow phases and lighter weeks, or take turns between weeks. Until then the person has to read it in the plan.
-- Aim at the `left` of a plan. The automatic weight always leaves 2 reps, a bit too heavy for new people, who should leave 3 or more.
-- With body weight it adds a rep each time, without end, and never offers a harder move.
-- Swap an exercise for an easier one. Plans say it only in the text (`why`).
+## How the app uses them
+- `node workout-plans/build.mjs` writes all plans into one file, for the website (`frontend/src/lib/ready-plans.json`) and the server (`api/state/ready-plans.json`). Run it after each change and commit both; a test fails when they are old. It raises the version, so the phone app takes the new plans from `GET /api/ready-plans`.
+- A plan somebody has started is a copy and never changes. `frontend/src/lib/ready-plans.js` has the rules for its weeks, days and sets. The server has the same file.
+
+## What the app cannot do
 - Show balance moves, a normal walk or a plain front plank: the list has none. They are only text in the plans.
 
 ## Before you build the page

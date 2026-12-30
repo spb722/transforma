@@ -1,5 +1,5 @@
 // What a whole copy of somebody's data looks like, and how to work with one that is not.
-import { DEF, isMap, withDefaults } from '../lib/state.js'
+import { DEF, WHOLE, isMap, withDefaults } from '../lib/state.js'
 import { withoutRev } from '../lib/merge-states.js'
 
 const LISTS = ['workouts', 'routines', 'bodyweight', 'customEx'], MAPS = ['week', 'dayPlan', 'exWeights']
@@ -12,7 +12,7 @@ export function tidy(state) {
   const { _backup, ...rest } = withoutRev(isMap(state) ? state : {}), out = withDefaults(rest)
   for (const k of LISTS) out[k] = Array.isArray(out[k]) ? out[k].filter(isMap) : []
   for (const k of MAPS) if (!isMap(out[k])) out[k] = {}
-  if (!isMap(out.active)) out.active = null
+  for (const k of [...WHOLE, 'active']) if (!isMap(out[k])) out[k] = null
   out.workouts = out.workouts.map(w => ({ ...w, entries: Array.isArray(w.entries) ? w.entries.filter(isMap) : [] }))
   return out
 }
