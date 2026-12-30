@@ -948,6 +948,7 @@ export default {
   'Tap a number to log the set': 'Toca num número para registar a série',
   '{0} left': '{0} de reserva',
   'Weight comes after set {0}': 'O peso aparece depois da série {0}',
+  'More reps first, then more weight.': 'Primeiro mais repetições, depois mais peso.',
   'Next set': 'Próxima série',
   'Change “{0}”': 'Alterar «{0}»',
   'First time: pick a weight you can lift easily.': 'Primeira vez: escolhe um peso que levantes com facilidade.',

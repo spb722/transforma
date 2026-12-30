@@ -948,6 +948,7 @@ export default {
   'Tap a number to log the set': '숫자를 누르면 세트가 기록됩니다',
   '{0} left': '{0}회 여유',
   'Weight comes after set {0}': '무게는 {0}세트 후에 나옵니다',
+  'More reps first, then more weight.': '먼저 횟수를 늘리고, 그다음 무게를 늘려요.',
   'Next set': '다음 세트',
   'Change “{0}”': '‘{0}’ 변경',
   'First time: pick a weight you can lift easily.': '처음이라면 쉽게 들 수 있는 무게를 고르세요.',

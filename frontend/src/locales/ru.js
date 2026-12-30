@@ -948,6 +948,7 @@ export default {
   'Tap a number to log the set': 'Нажмите на число, чтобы записать подход',
   '{0} left': 'в запасе: {0}',
   'Weight comes after set {0}': 'Вес появится после подхода {0}',
+  'More reps first, then more weight.': 'Сначала больше повторений, потом больше вес.',
   'Next set': 'Следующий подход',
   'Change “{0}”': 'Изменить «{0}»',
   'First time: pick a weight you can lift easily.': 'Первый раз: выберите вес, который поднимаете легко.',

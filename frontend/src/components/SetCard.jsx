@@ -1,5 +1,5 @@
 import { useUI } from '../store/useUI.js'
-import { answerText, findsWeight } from '../lib/auto-weight.js'
+import { answerText, findsWeight, gotReps } from '../lib/auto-weight.js'
 import { EFFORT, modeOf, stepEffort, capEffort } from '../lib/history.js'
 import { shownWeight } from '../lib/units.js'
 import { t } from '../lib/i18n.js'
@@ -71,6 +71,7 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
       <Check label={t('Set {0} done', i + 1)} checked={s.done} onChange={() => onToggle(i)} />
       {below && <div className="setsub"><span className="w">{below.hd}</span>{cell(s, i, below, timed ? 'w' : 'r')}</div>}
       {asks && i > now && now >= 0 && !s.done && !s.w && <div className="setnote">{t('Weight comes after set {0}', i)}</div>}
+      {asks && gotReps(entry, i) && <div className="setnote">{t('More reps first, then more weight.')}</div>}
       {asks && s.done && s.rir != null && again !== i && <button type="button" className="setnote" aria-label={`${t('Set {0}', i + 1)}: ${t('{0} left', answerText(s.rir))}. ${t('Change “{0}”', answerText(s.rir))}`} onClick={() => setAgain(i)}>{t('{0} left', answerText(s.rir))}<Icon name="pencil" /></button>}
       {asks && (again === null ? i === now : i === again) && <RepsLeft no={i + 1} label={t('Set {0}', i + 1)} value={s.done ? s.rir : undefined} hint={i === 0 && !s.done} onAnswer={left => { setAgain(null); onAnswer(i, left) }} />}
     </div>)}
