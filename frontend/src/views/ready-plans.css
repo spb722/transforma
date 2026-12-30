@@ -4,7 +4,7 @@
 .plans h1:focus-visible{outline:none}
 .plans h2{font-size:15px;font-weight:600;line-height:1.3}
 .plans .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:3px var(--pad)}
-.plans .chip{max-width:none;white-space:nowrap}
+.plans .chip{min-width:44px;max-width:none;white-space:nowrap}
 .plans-part{display:grid;gap:8px}
 .plans-text{font-size:15px;line-height:1.4}
 .plans-warn{display:flex;gap:10px;padding:12px 14px;background:var(--surface);font-size:15px;line-height:1.4}

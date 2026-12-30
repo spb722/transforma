@@ -278,7 +278,7 @@ function SwapSheet({ routine, at, plans, close }) {
 }
 export function MyPlan({ plans }) {
   const nav = useNavigate(), S = useStore(s => s.S), today = todayISO(), now = programState(S, today), { program } = S
-  if (!now) return <Navigate to="/plans" replace />
+  if (!now) return <Navigate to="/home" replace />                                // also right after stopping it
   // The copy the person runs counts; only what it leaves out comes from the file.
   const { name, days, weeks, minutes, alternate, lighter, phases } = program, keys = Object.keys(program.routines)
   const routines = keys.map(key => ({ key, real: S.routines.find(one => one.id === program.routines[key]) })).filter(one => one.real)
