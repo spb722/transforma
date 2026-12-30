@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { fillNext, firstWeight, nextWeight } from './auto-weight.js'
+import { applyPrescription, nextPrescription } from './progression.js'
+import { fillFirst, fillNext, firstWeight, nextWeight } from './auto-weight.js'
+import { fingerprint } from './format.js'
 
 const next = (w, r, rir, reps, unit = 'kg') => nextWeight({ w, r, rir }, reps, unit)
 
@@ -85,8 +87,114 @@ describe('the first set', () => {
     state.workouts.push({ d: '2026-12-28', entries: [{ id: 'bench', sets: null }] }, { d: '2026-12-28' })
     expect(first(state).weight).toBe(40); expect(first(state, 0).weight).toBe(40)
   })
+  it('skips a last time of which nothing is left in the other unit', () => {
+    const pound = { d: '2026-12-28', assignedPrescription: { unit: 'lb' }, entries: [{ id: 'x', target: { sets: [{ reps: 10 }] }, sets: [{ w: 1, r: 10, done: true }] }] }
+    const before = { d: '2026-12-20', entries: [{ id: 'x', sets: [{ w: 20, r: 10, rir: 2, done: true }] }] }
+    for (const left of [undefined, 2]) {
+      expect(firstWeight({ unit: 'kg', workouts: [pound] }, 'x', 10, 'kg', '2026-12-29', left).weight).toBe(null)
+      expect(firstWeight({ unit: 'kg', workouts: [pound, before] }, 'x', 10, 'kg', '2026-12-29', left).weight).toBe(20)
+    }
+  })
   it('skips a last time without weight', () => {
     const state = S([done(40, 12, 2)]); state.workouts.push({ d: '2026-12-28', entries: [{ id: 'bench', sets: [{ w: 0, r: 12, done: true }, { w: 99, r: 9, done: false }] }] })
     expect(first(state).weight).toBe(40)
+  })
+})
+
+/* Random histories, each time the same ones: with trainers and without, half finished, with odd reps. The number at
+   the end is from the file as it was before ready-made plans, so a trainer's workouts find the very same weights. */
+function trainersWeights(count = 3000) {
+  let seed = 7
+  const pick = list => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return list[(seed >>> 8) % list.length] }
+  const some = (most, make) => Array.from({ length: 1 + pick([...Array(most).keys()]) }, make), reps = [1, 5, 8, 10, 12, 15]
+  const set = () => ({ w: pick([0, 6, 12, 20, 42.5, 80, 101.3]), r: pick([0, 4, ...reps]), ...pick([{}, { rir: pick([0, 1, 2, 3, 4]) }, { rpe: pick([6, 8, 9.5]) }]), done: pick([true, true, true, false]) })
+  const own = () => pick([null, { sets: 3, reps: pick(reps) }, { sets: pick([1, 2, 3]), reps: 12, repsMin: 8, left: pick([1, 2, 3, 4]), mode: 'reps', autoWeight: true }])
+  const out = []
+  for (let n = 0; n < count; n++) {
+    const workouts = some(4, () => {
+      const trainer = pick([true, false])
+      return { d: `2026-${pick(['11', '12'])}-${pick(['03', '15', '28'])}`, start: pick([1, 2]), ...(trainer && { assignedPrescription: { unit: pick(['kg', 'lb']) } }),
+        entries: [{ id: 'x', sets: some(4, set), target: trainer ? { autoWeight: true, sets: some(4, () => ({ reps: pick(reps) })) } : own() }] }
+    })
+    const unit = pick(['kg', 'lb']), target = { autoWeight: true, mode: 'reps', sets: some(4, () => ({ reps: pick(reps) })) }
+    const [entry] = fillFirst({ unit: pick(['kg', 'lb']), workouts }, [{ id: 'x', target, sets: target.sets.map(goal => ({ w: 0, r: goal.reps, done: false })) }], unit, '2026-12-29')
+    entry.sets.forEach((one, i) => { Object.assign(one, { done: true, w: one.w || 20 }, pick([{}, { rir: pick([0, 1, 2, 3, 4]) }])); fillNext(entry.sets, i, unit) })
+    out.push([entry.plan.why, entry.sets.map(one => one.w)])
+  }
+  return fingerprint(JSON.stringify(out))
+}
+it('finds the same weights for a trainer as before ready-made plans', () => expect(trainersWeights()).toBe('02f32b4e47635529'))
+
+describe('an exercise that says how many reps to leave', () => {
+  const target = { mode: 'reps', autoWeight: true, sets: 3, reps: 12, repsMin: 8, left: 2 }
+  const last = (sets, changes) => ({ unit: 'kg', workouts: [{ d: '2026-12-27', entries: [{ id: 'x', target: { ...target, ...changes }, sets: sets.map(([w, r, rir]) => ({ w, r, ...(rir != null && { rir }), done: r > 0 })) }] }] })
+  const first = (state, reps, left = 2) => firstWeight(state, 'x', reps, 'kg', '2026-12-29', left).weight
+  it('leaves that many in the next set', () => {
+    const sets = [{ w: 60, r: 10, rir: 3, done: true }, { w: 0, r: 10 }], after = left => { fillNext(sets, 0, 'kg', left); return sets[1].w }
+    expect([1, 3, 4].map(after)).toEqual([62.5, 60, 57.5])
+    expect(after(undefined)).toBe(after(2))
+  })
+  it('does not get lighter while the reps climb', () => {
+    expect(first(last([[100, 9, 2], [100, 9, 2], [100, 9, 1]]), 10)).toBe(100)
+    expect(first(last([[100, 9], [100, 9], [100, 9]]), 10)).toBe(100)
+    // A trainer's exercise still finds the old weight after the same workout.
+    expect(firstWeight(last([[100, 9, 2], [100, 9, 2], [100, 9, 1]]), 'x', 10, 'kg', '2026-12-29').weight).toBe(97.5)
+  })
+  it('gets heavier from the top of the range, and after an easy first set', () => {
+    expect(first(last([[100, 12, 2], [100, 12, 2], [100, 12, 2]]), 8)).toBe(110)
+    expect(first(last([[20, 10, 3], [20, 10, 2], [20, 10, 2]]), 10)).toBe(22.5)
+  })
+  it('gets lighter after missed reps, a missed set, or a first set with nearly nothing left', () => {
+    expect(first(last([[100, 9, 0], [100, 7, 0], [100, 6, 0]]), 8)).toBeLessThan(100)
+    expect(first(last([[100, 9, 1], [100, 9, 1], [100, 0]]), 10)).toBeLessThan(100)
+    expect(first(last([[100, 9, 0], [95, 9, 1], [95, 9, 1]]), 10)).toBeLessThan(100)
+  })
+  it('gets lighter in a lighter week, and back up after it', () => {
+    const light = first(last([[100, 10, 2], [100, 10, 2], [100, 10, 2]]), 11, 4)
+    expect(light).toBeLessThan(100)
+    expect(light).toBeGreaterThan(85)
+    expect(first(last([[light, 11, 4], [light, 11, 4]], { sets: 2, left: 4 }), 11)).toBeGreaterThanOrEqual(97.5)
+  })
+  it('takes a set without an answer as easy as it was meant to be, when its reps were made', () => {
+    expect(first(last([[100, 12], [100, 12], [100, 12]]), 8)).toBe(110)
+    expect(first(last([[100, 7], [100, 7], [100, 7]]), 8)).toBeLessThan(95)
+    const light = first(last([[100, 10], [100, 10], [100, 10]]), 10, 4)
+    expect(light).toBeLessThan(97.5)
+    expect(first(last([[light, 10], [light, 10]], { sets: 2, left: 4 }), 10)).toBeGreaterThanOrEqual(100)
+    // Not for a trainer's exercise, nor after a workout that did not say how many to leave.
+    for (const [left, now] of [[2, undefined], [undefined, 2]]) expect(first(last([[100, 12], [100, 12], [100, 12]], { left }), 12, now)).toBeLessThanOrEqual(100)
+  })
+  it('never starts heavier than last time in a lighter week', () => {
+    const light = (sets, changes) => fillFirst(last(sets, changes), [{ id: 'x', target: { ...target, sets: 2, left: 4, light: true }, sets: [{ w: 0, r: 8 }] }], 'kg', '2026-12-29')[0]
+    expect(light([[60, 12, 2], [60, 12, 2], [60, 12, 2]]).sets[0].w).toBe(60)
+    expect(light([[60, 12, 4], [60, 12, 4]], { sets: 2, left: 4 })).toMatchObject({ sets: [{ w: 60 }], plan: { why: ['Based on your last workout.'] } })
+    expect(light([[60, 8, 2], [60, 8, 2], [60, 8, 2]]).sets[0].w).toBeLessThan(60)
+  })
+  it('waits with a small weight until the next one is not much too heavy', () => {
+    const raises = (w, unit) => { const S = last([[w, 15, 2], [w, 15, 1], [w, 14, 0]], { reps: 15, repsMin: 12, left: 1 }); return firstWeight({ ...S, unit }, 'x', 15, unit, '2026-12-29', 1).weight }
+    expect([8, 10, 12.5, 15, 17.5].map(w => raises(w, 'kg'))).toEqual([9, 10, 12.5, 15, 20])
+    expect([15, 20, 30, 35].map(w => raises(w, 'lb'))).toEqual([15, 20, 30, 40])
+    expect(first(last([[10, 12, 4], [10, 12, 4], [10, 12, 4]]), 8)).toBe(12.5)
+  })
+  it('goes back to the low reps only with more weight, and stays at the top while the weight waits', () => {
+    const next = (sets, changes, today = '2026-12-29') => {
+      const S = last(sets, changes), cfg = { id: '0025', ...target, ...changes }
+      S.workouts[0].entries[0].id = cfg.id
+      const plan = nextPrescription(S, cfg), [entry] = fillFirst(S, [{ id: cfg.id, target: cfg, plan, sets: applyPrescription([{ w: 0, r: 0 }, { w: 0, r: 0 }], plan) }], 'kg', today)
+      expect(Object.keys(entry.plan)).toEqual(['kind', 'why'])
+      return entry.sets.map(set => [set.w, set.r])
+    }
+    const raise = { reps: 15, repsMin: 12, left: 1 }
+    expect(next([[10, 15, 1], [10, 15, 1], [10, 15, 0]], raise)).toEqual([[10, 15], [0, 15]])
+    expect(next([[10, 15], [10, 15], [10, 15]], raise)).toEqual([[10, 15], [0, 15]])
+    expect(next([[10, 15, 4], [10, 15, 3], [10, 15, 2]], raise)).toEqual([[12.5, 12], [0, 12]])
+    expect(next([[100, 12, 2], [100, 12, 2], [100, 12, 2]])).toEqual([[110, 8], [0, 8]])
+    expect(next([[10, 14, 1], [10, 14, 1], [10, 13, 0]], raise)).toEqual([[10, 14], [0, 14]])
+    // After a long break it is lighter, for the reps that are asked.
+    expect(next([[100, 12, 2], [100, 12, 2], [100, 12, 2]], {}, '2027-03-01')).toEqual([[90, 12], [0, 12]])
+  })
+  it('is asked for by the target of today', () => {
+    const [entry] = fillFirst(last([[100, 9, 2], [100, 9, 2], [100, 9, 2]]), [{ id: 'x', target, sets: [{ w: 0, r: 10 }, { w: 0, r: 10 }] }], 'kg', '2026-12-29')
+    expect(entry.sets.map(set => set.w)).toEqual([100, 0])
   })
 })

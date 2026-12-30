@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { parseWorkoutCSV, mergeImport } from './import-csv.js'
 import { addGuestWork, markEdits, mergeStates as merge, sameOnServer, unsentRecords, withoutRev } from './merge-states.js'
 import { DEF, clean, clone, withDefaults } from './state.js'
+import { changeDays, startProgram, startToday, stopProgram } from './ready-plans.js'
+import ready from './ready-plans.json'
 import { convertState } from './units.js'
 import { saveWorkout } from './workout-edit.js'
 
@@ -749,5 +751,159 @@ describe('adding guest work to an account', () => {
 })
 
 it('the defaults are the website’s', () => {
-  expect(Object.keys(DEF).sort()).toEqual(['accent', 'active', 'body', 'bodyweight', 'coach', 'customEx', 'dayPlan', 'effort', 'exWeights', 'gifSize', 'keepAwake', 'lang', 'reminder', 'restSec', 'routines', 'sound', 'targetW', 'theme', 'unit', 'week', 'workouts'])
+  expect(Object.keys(DEF).sort()).toEqual(['accent', 'active', 'body', 'bodyweight', 'coach', 'customEx', 'dayPlan', 'effort', 'exWeights', 'gifSize', 'keepAwake', 'lang', 'planAnswers', 'program', 'reminder', 'restSec', 'routines', 'sound', 'targetW', 'theme', 'unit', 'week', 'workouts'])
+})
+
+describe('a ready-made plan and its week', () => {
+  const [A, B] = ['beginner-gym-full-body-3', 'intermediate-gym-upper-lower-4'].map(id => ready.plans.find(one => one.id === id))
+  const was = S({ routines: [plan('own1'), plan('own2')], week: { 2: 'own1', 0: 'own2' } })
+  const starts = (state, chosen, days, _ts = 200) => {
+    const s = clone(state)
+    startProgram(s, chosen, { days, start: '2027-01-04', ids: Object.fromEntries(chosen.routines.map(r => [r.id, `${chosen.level}-${r.id}`])) })
+    return { ...s, _ts }
+  }
+  const stops = (state, _ts = 300) => { const s = clone(state); stopProgram(s); return { ...s, _ts } }
+  const onA = starts(was, A, [1, 3, 5]), onB = starts(was, B, [1, 2, 4, 6], 250)
+  const essence = ({ program, week, routines }) => ({ program, week, routines: ids(routines).sort() })
+
+  it('keeps one whole plan when two devices start different ones', () => {
+    for (const [mine, theirs, kept] of [[onA, onB, onB], [onB, onA, onB], [{ ...onA, _ts: 260 }, onB, onA], [onB, { ...onA, _ts: 260 }, onA]]) for (const base of [was, null]) {
+      const { state, clashes } = merge(base, mine, theirs)
+      expect(essence(state)).toEqual(essence(kept))
+      expect(clashes).toEqual([])
+    }
+  })
+  it('takes a start, a change and a stop from the other device, with what was trained here meanwhile', () => {
+    const train = (state, routineId) => ({ ...state, workouts: [workout('offline', 60, { routineId })] })
+    for (const [base, mine, theirs] of [[was, train(was, 'own1'), onA], [onA, train(onA, 'beginner-a'), starts(onA, B, [1, 2, 4, 6], 300)], [onA, train(onA, 'beginner-a'), stops(onA)]]) {
+      for (const sides of [[mine, theirs], [theirs, mine]]) {
+        const { state, clashes } = merge(base, ...sides)
+        expect(essence(state)).toEqual(essence(theirs))
+        expect(ids(state.workouts)).toEqual(['offline'])
+        expect(clashes).toEqual([])
+      }
+    }
+  })
+  it('does not bring back a plan that was stopped while the other device changed its days or an exercise', () => {
+    const changed = clone(onA)
+    changed.week = { 2: 'beginner-a', 4: 'beginner-b', 6: 'beginner-a' }
+    changed.routines.find(r => r.id === 'beginner-a').ex[0].id = '0739'
+    for (const sides of [[changed, stops(onA)], [stops(onA), changed]]) {
+      const { state } = merge(onA, ...sides)
+      expect(essence(state)).toEqual({ program: null, week: was.week, routines: ['own1', 'own2'] })
+    }
+  })
+  it('keeps a change of the own week for after the plan the other device started', () => {
+    const mine = { ...was, week: { 3: 'own1', 0: 'own2' } }
+    for (const _ts of [100, 900]) for (const sides of [[{ ...mine, _ts }, onA], [onA, { ...mine, _ts }]]) {
+      const { state, clashes } = merge(was, ...sides)
+      expect([state.week, state.program, clashes]).toEqual([onA.week, { ...onA.program, before: mine.week }, []])
+      expect(stops(state).week).toEqual(mine.week)
+    }
+  })
+  it('keeps own workouts on free days, whatever happened to the plan on the other device', () => {
+    const with6 = { ...onA, week: { ...onA.week, 6: 'own1' } }
+    const changedDays = days => { const s = clone(onA); changeDays(s, days, '2027-01-04'); return s }
+    const cases = [
+      [stops(onA), week => expect(week).toEqual({ ...was.week, 6: 'own1' })],
+      [starts(onA, B, [1, 2, 4, 5]), week => expect(week[6]).toBe('own1')],
+      [changedDays([2, 4, 0]), week => expect(week).toEqual({ 2: 'beginner-a', 4: 'beginner-b', 0: 'beginner-a', 6: 'own1' })],
+      [starts(onA, B, [1, 2, 4, 6]), (week, state) => expect([week[6], state.program.before]).toEqual([state.program.routines[state.program.row[3]], { ...was.week, 6: 'own1' }])],
+      [changedDays([2, 4, 6]), (week, state) => expect([week[6], state.program.before]).toEqual(['beginner-a', { ...was.week, 6: 'own1' }])]
+    ]
+    for (const [other, check] of cases) for (const [one, two] of [[300, 900], [900, 300]]) for (const sides of [[{ ...with6, _ts: one }, { ...other, _ts: two }], [{ ...other, _ts: two }, { ...with6, _ts: one }]]) {
+      const { state, clashes } = merge(onA, ...sides)
+      check(state.week, state)
+      expect(clashes).toEqual([])
+      expect(state.routines.filter(r => /^own/.test(r.id))).toHaveLength(2)
+    }
+    // Stopped on one device, started today on the other, which was later: an own workout stays where it was.
+    const today = clone(with6); today.program.start = '2027-01-01'
+    expect(merge(with6, stops(with6), { ...today, _ts: 900 }).state).toMatchObject({ week: with6.week, program: { start: '2027-01-01', before: was.week } })
+  })
+  it('finds no clash when a new account starts a plan on its only device', () => {
+    const fresh = withDefaults({}), first = starts(fresh, A, [1, 3, 5])
+    for (const base of [null, {}, fresh]) for (const other of [{}, fresh, { ...fresh, _ts: 900 }, { ...fresh, week: { 1: null }, _ts: 900 }]) {
+      for (const sides of [[first, other], [other, first]]) {
+        const { state, clashes } = merge(base, ...sides)
+        expect(clashes).toEqual([])
+        expect(essence(state)).toEqual(essence(first))
+      }
+    }
+  })
+  it('takes a first target weight without a clash, from either side', () => {
+    const first = S({ targetW: 70 }), other = S({ _ts: 900 })
+    for (const sides of [[first, other], [other, first]]) expect(merge(S(), ...sides)).toMatchObject({ state: { targetW: 70 }, clashes: [] })
+  })
+  it('leaves the plan alone when a page that does not know it saves', () => {
+    const { program, planAnswers, ...old } = onA
+    const { state } = merge(onA, { ...old, workouts: [workout('w')], week: { ...old.week, 6: 'own1' }, _ts: 400 }, onA)
+    expect(state.program).toEqual(program)
+    expect(state.week).toEqual({ ...onA.week, 6: 'own1' })
+  })
+  it('takes the training days of one plan from one side, the later one, without a question', () => {
+    const on = (days, _ts) => { const s = clone(onA); changeDays(s, days, '2027-01-04'); return { ...s, _ts } }
+    const mine = on([2, 4, 6], 300), theirs = on([1, 4, 7], 400)
+    for (const base of [onA, null]) for (const sides of [[mine, theirs], [theirs, mine]]) {
+      const { state, clashes } = merge(base, ...sides)
+      expect(essence(state)).toEqual(essence(theirs))
+      expect(clashes).toEqual([])
+    }
+    for (const sides of [[mine, { ...onA, _ts: 900 }], [{ ...onA, _ts: 900 }, mine]]) expect(essence(merge(onA, ...sides).state)).toEqual(essence(mine))
+    // "Start today instead", another plan or a stop on the other one: whoever was later has the plan and its days.
+    const today = clone(onA); startToday(today, '2027-01-01')
+    for (const other of [today, starts(onA, B, [1, 2, 4, 6]), stops(onA)]) for (const _ts of [200, 400]) for (const sides of [[mine, { ...other, _ts }], [{ ...other, _ts }, mine]]) {
+      const { state, clashes } = merge(onA, ...sides)
+      expect(essence(state)).toEqual(essence(_ts > mine._ts ? other : mine))
+      expect(clashes).toEqual([])
+    }
+  })
+  it('keeps an own workout that stands on a day of the running week and of the week before the plan', () => {
+    const both = { ...onA, week: { ...onA.week, 2: 'own1' } }
+    for (const [one, two] of [[300, 900], [900, 300]]) for (const flip of [false, true]) {
+      const sides = [stops(both, one), starts(both, B, [1, 3, 4, 6], two)], { state } = merge(both, ...(flip ? sides.reverse() : sides))
+      expect(state.program ? state.program.before : state.week).toMatchObject({ 2: 'own1' })
+    }
+  })
+  it('leaves no moved day to a workout that went with its plan, and asks nothing about it', () => {
+    const [monday, friday] = ['2027-01-04', '2027-01-08'], moved = { ...onA, dayPlan: { [monday]: 'beginner-b', [friday]: 'beginner-b' } }
+    const other = { ...starts(onA, B, [1, 2, 4, 6], 900) }; other.dayPlan = { [monday]: Object.values(other.program.routines)[1] }
+    for (const sides of [[moved, other], [other, moved]]) expect(merge(onA, ...sides)).toMatchObject({ state: { dayPlan: other.dayPlan }, clashes: [] })
+    for (const sides of [[moved, stops(onA, 900)], [stops(onA, 900), moved]]) expect(merge(onA, ...sides).state.dayPlan).toEqual({})
+  })
+  it('keeps a moved day of the own week when the start that had put it aside does not count', () => {
+    const base = { ...onA, dayPlan: { '2027-01-02': 'own1' } }, today = clone(base), days = clone(base)
+    startToday(today, '2027-01-01'); changeDays(days, [2, 4, 6], '2027-01-01')
+    expect(today.dayPlan['2027-01-02']).not.toBe('own1')
+    for (const sides of [[{ ...today, _ts: 300 }, { ...days, _ts: 400 }], [{ ...days, _ts: 400 }, { ...today, _ts: 300 }]]) expect(merge(base, ...sides).state.dayPlan).toMatchObject({ '2027-01-02': 'own1' })
+  })
+  it('adds nothing to data from before the plans', () => {
+    const { program, planAnswers, ...old } = was
+    expect(merge(old, old, { ...old, _ts: 300 }).state).not.toHaveProperty('program')
+  })
+  it('keeps the day of a workout that was deleted from the plan, and does not bring the workout back', () => {
+    const less = { ...onA, routines: onA.routines.filter(r => r.id !== 'beginner-b'), _ts: 300 }
+    const other = { ...onA, workouts: [workout('offline', 60, { routineId: 'beginner-a' })], _ts: 400 }
+    for (const sides of [[less, other], [other, less], [less, less]]) {
+      const { state, clashes } = merge(onA, ...sides)
+      expect(essence(state)).toEqual({ program: onA.program, week: onA.week, routines: ['beginner-a', 'own1', 'own2'] })
+      expect(clashes).toEqual([])
+    }
+  })
+  it('still has the workouts of a plan that was started again while the other device chose another one', () => {
+    const again = { ...starts(onA, A, [1, 3, 5], 900) }; again.program.start = '2027-02-01'
+    for (const sides of [[again, starts(onA, B, [1, 2, 4, 6], 300)], [starts(onA, B, [1, 2, 4, 6], 300), again]]) {
+      expect(essence(merge(onA, ...sides).state)).toEqual(essence(again))
+    }
+  })
+  it('never mixes two sets of answers', () => {
+    const answers = [{ level: 'new', place: 'gym', days: 2 }, { level: 'advanced', place: 'none', days: 4 }]
+    expect(merge(S(), S({ planAnswers: answers[0], _ts: 300 }), S({ planAnswers: answers[1] }))).toMatchObject({ state: { planAnswers: answers[0] }, clashes: [] })
+  })
+  it('comes along with the work of a guest when the account has no week', () => {
+    const empty = S(), dead = S({ program: onB.program })
+    for (const account of [empty, dead]) expect(essence(addGuestWork(account, onA).state)).toEqual(essence(onA))
+    const { state } = addGuestWork(was, starts(S(), A, [1, 3, 5]))
+    expect([state.program, state.week]).toEqual([null, was.week])
+  })
 })

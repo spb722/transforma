@@ -16,7 +16,7 @@ const PRIVACY = ({ who, mail, hosting }) => `
 <h2>What we keep</h2>
 ${list([
     '<b>Your profile:</b> the name you type, when you joined, and the public half of your passkey. Your fingerprint, face or PIN never leaves your device, and we never receive them. We do not ask for your email address or phone number to sign up.',
-    '<b>Your training:</b> plans, workouts, sets, weights, times, effort, body weight, your own exercises, notes and settings.',
+    '<b>Your training:</b> plans, workouts, sets, weights, times, effort, body weight, your own exercises, notes and settings. If you look for a ready-made plan: how long you have trained, where and how often, and the plan you chose.',
     '<b>Your details, if you answer the questions:</b> goal, sex, year of birth, height, weight, daily activity, what you eat, allergies, meals, and health: conditions, pregnancy, medicine and injuries. You can skip every question. If you have a trainer, they can fill in or correct the copy you share with them.',
     '<b>Coaching, if you join a trainer:</b> the plans they give you, workouts you do from them, your feedback on a workout (this can include pain you report), weekly check-ins with body weight and notes, diet plans with their daily targets, the meals you mark (eaten, skipped or something else), what you ate instead with its estimated calories, and your notes on them, fees and whether they are paid, and a WhatsApp number if you choose to give one.',
     '<b>If you are a trainer:</b> your trainer name, time zone and WhatsApp number, your templates, your invitations with the names you type, and your payment links.',

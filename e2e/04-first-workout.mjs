@@ -27,7 +27,7 @@ try {
   });
   await step('a refused passkey check is explained', async () => {
     await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
-    await name.fill('Nadia');
+    await name.fill('Nadia'); await dialog.getByLabel(/I am 18 or older/).check();
     await button('Create passkey', dialog).click();
     ok('a refused passkey check is explained', await shows(dialog.getByRole('alert').filter({ hasText: 'try again' }), 8000));
     ok('and keeps the name', await name.inputValue() === 'Nadia');
@@ -40,7 +40,7 @@ try {
     if (!signedIn) await button('Create passkey', dialog).click();
   });
   await button('Later').click();                 // the questions about the person, see 18-client-details.mjs
-  await page.getByText('Welcome!', { exact: true }).waitFor({ timeout: 15000 });
+  await page.getByRole('heading', { name: 'What will you train?' }).waitFor({ timeout: 15000 });
   ok('Home avoids gym shorthand', !/PPL/.test(await page.locator('body').innerText()));
 
   const startEmpty = async () => {
@@ -111,7 +111,7 @@ try {
 
   await step('Home shows the finished workout', async () => {
     await page.goto('/#/home');
-    ok('Home shows the finished workout', await shows(page.getByText('Done today', { exact: true })) && await page.getByText('Rest day', { exact: true }).count() === 0 && await page.getByText('Welcome!', { exact: true }).count() === 0);
+    ok('Home shows the finished workout', await shows(page.getByText('Done today', { exact: true })) && await page.getByText('Rest day', { exact: true }).count() === 0);
     await page.getByRole('button', { name: /Done today/ }).click();
     ok('and opens what was done', await shows(dialog.getByText('Barbell Bench Press', { exact: false }).first()));
   });

@@ -1,0 +1,51 @@
+// The days of the week and the routines on them, also while a ready-made plan runs (lib/ready-plans.js).
+import { shiftDay } from './coaching/schedule.js'
+import { isoOf } from './format.js'
+import { effectiveRoutineId, weeklyRoutineId } from './history.js'
+import { programState, stopProgram } from './ready-plans.js'
+
+const WEEK = [1, 2, 3, 4, 5, 6, 0]                                    // as in S.week, from Monday on
+const isOfPlan = (S, id) => Object.values(S.program.routines).includes(id)
+const mondayOf = iso => shiftDay(iso, -((new Date(`${iso}T12:00:00`).getDay() + 6) % 7))
+const dateIn = (day, iso) => shiftDay(mondayOf(iso), WEEK.indexOf(day))
+
+/* This week. Without a ready-made plan every week is the same; with one the workouts can take turns, nothing of it is
+   planned before it starts or after its end, and a day changed for this week counts. ofPlan: the day belongs to the plan;
+   a day before the start belongs to one's own week, also one that the plan will have. */
+export function weekRows(S, now = new Date()) {
+  const today = isoOf(now), program = programState(S, today, today)
+  return WEEK.map(day => {
+    const iso = dateIn(day, today), id = (program ? effectiveRoutineId : weeklyRoutineId)(S, iso, today)
+    return {
+      day, routine: S.routines.find(r => r.id === id) || null,
+      ofPlan: !!program && isOfPlan(S, S.week[day]) && !(program.state === 'soon' && iso < S.program.start)
+    }
+  })
+}
+/* What can be put on a day. The workouts of a ready-made plan stay on the days of the plan: on another one the rules
+   would count it as one more day, and give it and the days after it other workouts. */
+export function choicesFor(S, now = new Date()) {
+  const today = isoOf(now)
+  return programState(S, today, today) ? S.routines.filter(r => !isOfPlan(S, r.id)) : S.routines
+}
+/* Gives a day of the week a routine, or rest, so that the row of weekRows says the same afterwards. Before a ready-made
+   plan starts, its `before` is the week that counts, and what is one's own in S.week comes after that. In the week it
+   started in, the days before it are both: one's own ones and days of the weeks to come. */
+export function setDay(s, day, id, now = new Date()) {
+  if (id && !s.routines.some(r => r.id === id)) return
+  const today = isoOf(now), program = programState(s, today, today), iso = dateIn(day, today), early = !!program && iso < s.program.start
+  const later = !early || program.state !== 'soon' || (s.week[day] && !isOfPlan(s, s.week[day]))
+  for (const week of [early && s.program.before, later && s.week].filter(Boolean)) {
+    if (id) week[day] = id
+    else delete week[day]
+  }
+  if (program) delete s.dayPlan[iso]
+}
+/* The day of a workout of a ready-made plan stays in the week: the plan gives its days their workouts in order, so without
+   it the days after it would get other ones. A day whose workout is gone is a rest day. With its last workout the plan ends. */
+export function deleteRoutine(s, id, now = new Date()) {
+  const today = isoOf(now), ofPlan = !!programState(s, today, today) && isOfPlan(s, id), left = s.routines.filter(r => r.id !== id)
+  if (ofPlan && !programState({ ...s, routines: left }, today, today)) return stopProgram(s)
+  s.routines = left
+  for (const days of ofPlan ? [s.dayPlan] : [s.week, s.dayPlan]) for (const key of Object.keys(days || {})) if (days[key] === id) delete days[key]
+}

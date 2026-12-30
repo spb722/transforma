@@ -6,7 +6,7 @@
 // can be told apart: deleted there, or added here. Without it nothing counts as deleted.
 // The result may share parts with the copies handed in, which are never changed.
 import { recount } from './records.js'
-import { DEF, clean, isMap, same, withDefaults } from './state.js'
+import { DEF, WHOLE, clean, isMap, same, withDefaults } from './state.js'
 import { inUnit } from './units.js'
 
 const number = v => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
@@ -150,18 +150,62 @@ function settleRecords(out, rows, copies) {
   out.exWeights = Object.fromEntries(weights)
 }
 
+const workoutsOf = side => Object.values(isMap(side.program?.routines) ? side.program.routines : {})
 // A day of the week never points to a routine that is gone. If one side deleted it and the other
 // still plans it, the routine stays.
+// A plan is the exception: the day of a workout deleted from it stays, so that the others keep theirs.
 function settleWeek(out, copies) {
   const here = new Set((out.routines || []).map(r => r.id)), back = [], gone = new Set()
+  const has = (side, id) => (records(side.routines) || []).some(r => r.id === id)
+  const deleted = new Set(workoutsOf(out).filter(id => copies.slice(0, 2).some(side => same(side.program?.routines, out.program?.routines) && !has(side, id))))
   let known = null                                       // looked through once, not for every day
   for (const [day, id] of Object.entries(out.week || {})) {
-    if (!id || here.has(id)) continue
+    if (!id || here.has(id) || deleted.has(id)) continue
     known ||= new Map(copies.flatMap(copy => records(copy.routines) || []).reverse().map(r => [r.id, r]))
     if (known.has(id)) { back.push(known.get(id)); here.add(id) } else gone.add(day)
   }
   if (back.length) out.routines = [...(out.routines || []), ...back]
   if (gone.size) out.week = Object.fromEntries(Object.entries(out.week).filter(([day]) => !gone.has(day)))
+}
+
+/* A started ready-made plan is `program`, its workouts and its training days in the week. If the two sides differ in
+   that, all of it comes from one, the later one, and nobody is asked. The other days are the person's own and are
+   joined day by day: those of the running week, and those of the week from before the plan (`before`), which comes back
+   when it stops. The workouts of the other plan go; what was finished with them stays. */
+function settleProgram(out, base, sides, known, later, clashes) {
+  const read = (side, from) => {
+    const program = (side.program === undefined ? base.program : side.program) ?? null, ids = workoutsOf({ program })     // a side without the key has no opinion
+    const planned = week => Object.entries(isMap(week) ? week : {}).filter(([, id]) => id), some = (days, fits) => Object.fromEntries(days.filter(fits))
+    const days = planned(side.week), training = some(days, ([, id]) => ids.includes(id)), own = some(days, ([, id]) => !ids.includes(id))
+    if (Object.keys(training).length) return { program, ids, training, own, before: some(planned(program.before), () => true) }
+    // Without a plan the week is the person's own. What was put on a free day while the plan of the base ran is told apart.
+    const since = ([day, id]) => !!from && Object.keys(from.training).length > 0 && from.own[day] === id && from.before[day] !== id
+    return { program, ids, training, own: some(days, since), before: some(days, day => !since(day)) }
+  }
+  const from = read(base), both = sides.map(side => read(side, from)), [mine, theirs] = both
+  const running = side => Object.keys(side.training).length > 0, untouched = side => same(side.program, from.program) && same(side.training, from.training)
+  const kept = untouched(mine) ? theirs : untouched(theirs) ? mine : later(mine, theirs), lost = kept === mine ? 1 : 0
+  const gone = new Set(both.flatMap(side => side.ids).filter(id => !kept.ids.includes(id)))
+  if (kept.program || out.program) out.program = kept.program
+  if (both.some(running)) {
+    const join = part => mergeMap(known, from[part], mine[part], theirs[part], () => later)
+    const free = join('own'), before = join('before')
+    if (running(kept)) {
+      // A day the plan needs now: the own workout on it waits until the plan stops.
+      for (const day of Object.keys(free)) if (kept.training[day]) before[day] ??= free[day]
+      if (!same(before, kept.before)) out.program = { ...kept.program, before }
+    }
+    out.week = running(kept) ? { ...free, ...kept.training } : { ...free, ...before }
+  }
+  // Days the lost plan had put aside, and which the other side still has.
+  for (const [day, id] of Object.entries(isMap(both[lost].program?.moved) ? both[lost].program.moved : {})) if (own(sides[1 - lost].dayPlan, day) === id) out.dayPlan[day] = id
+  const settled = clashes.filter(({ list, id, kept, other }) => !(list === 'week' && both.some(running)) && !(list === 'routines' && gone.has(id))
+    && !(list === 'dayPlan' && (gone.has(kept) || gone.has(other))))
+  clashes.splice(0, clashes.length, ...settled)
+  if (!gone.size) return
+  out.routines = (out.routines || []).filter(({ id }) => !gone.has(id) || Object.values(out.week || {}).includes(id))
+  const there = new Set(out.routines.map(({ id }) => id))
+  if (isMap(out.dayPlan)) out.dayPlan = Object.fromEntries(Object.entries(out.dayPlan).filter(([, id]) => !gone.has(id) || there.has(id)))
 }
 
 /* Gives { state, clashes }. A clash is a record both sides changed: { list, id, kept, other }, where
@@ -191,7 +235,8 @@ export function mergeStates(...copies) {
   const out = {}
   let history = []
   for (const k of new Set([...Object.keys(L), ...Object.keys(R)])) {
-    const was = own(B, k), mine = own(L, k), theirs = own(R, k)
+    // A copy from before the ready-made plans has no such key, which is the same as no plan.
+    const was = WHOLE.includes(k) ? own(B, k) ?? null : own(B, k), mine = own(L, k), theirs = own(R, k)
     if (Object.hasOwn(LISTS, k)) {
       const a = records(mine), z = records(theirs)
       // No list at all is not an empty one: that side has no opinion.
@@ -199,7 +244,7 @@ export function mergeStates(...copies) {
       if (k === 'workouts') history = rows
       out[k] = rows.map(row => row.value).filter(Boolean)
       if (SORTED.includes(k)) out[k].sort(byDay)
-    } else if (MAPS.includes(k) || (isMap(mine) && isMap(theirs))) {
+    } else if (MAPS.includes(k) || (isMap(mine) && isMap(theirs) && !WHOLE.includes(k))) {
       out[k] = !isMap(theirs) ? (isMap(mine) ? mine : {}) : !isMap(mine) ? theirs
         : mergeMap(known, isMap(was) ? was : {}, mine, theirs, id => (k === 'exWeights' ? laterDay : listed(k, id)))
     } else out[k] = mine === undefined ? theirs : theirs === undefined ? mine : choose(known, was, mine, theirs, listed('settings', k))
@@ -207,6 +252,7 @@ export function mergeStates(...copies) {
   out.unit = unit
   out.exWeights ||= {}
   settleRecords(out, history, [B, L, R])
+  settleProgram(out, B, [L, R], known, later, clashes)
   settleWeek(out, [L, R, B])
 
   // The workout in progress never leaves the phone. If its session was finished somewhere else, it
@@ -263,10 +309,11 @@ export function unsentRecords(base, local) {
    'active', because only one can run. */
 export function addGuestWork(account, guest) {
   const unit = account.unit || 'kg'
-  const { workouts, routines, customEx, bodyweight, exWeights, week, dayPlan, active } = inUnit(withDefaults(guest), unit)
+  const { workouts, routines, customEx, bodyweight, exWeights, week, dayPlan, program, planAnswers, active } = inUnit(withDefaults(guest), unit)
   const empty = !Object.values(account.week || {}).some(Boolean)
-  const added = { unit, workouts, routines, customEx, bodyweight, exWeights, ...(empty ? { week, dayPlan } : {}) }
-  const { state, clashes } = mergeStates(null, added, account)
+  const added = { unit, workouts, routines, customEx, bodyweight, exWeights, ...(empty ? { week, dayPlan, program, planAnswers } : {}) }
+  // Without a week no plan of the account can be active.
+  const { state, clashes } = mergeStates(null, added, empty ? { ...account, program: null } : account)
   if (account.active && active) clashes.push({ list: 'active', id: text(active.id), kept: account.active, other: active })
   return { state: { ...state, active: account.active || active || null }, clashes }
 }

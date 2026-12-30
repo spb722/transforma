@@ -2,6 +2,7 @@
 import { todayISO, isoOf, weekKey, fmtNum } from './format.js'
 import { isCardio } from './exercises.js'
 import { loadable } from './units.js'
+import { programRoutineId } from './ready-plans.js'
 
 // How an exercise is logged (issue #16). This used to be derived from the body part alone,
 // which meant a plank or a farmer's carry could only be timed by filing it under cardio.
@@ -120,12 +121,17 @@ export function bestWeightFor(S, exId) {
   }))
   return best
 }
-export function effectiveRoutineId(S, iso) {
+// What a ready-made plan says for a day; where it has no say, the week.
+export function weeklyRoutineId(S, iso, today = todayISO()) {
+  const planned = programRoutineId(S, iso, today)
+  return planned === undefined ? S.week[new Date(iso + 'T12:00:00').getDay()] || null : planned
+}
+// What was moved to a day by hand counts first.
+export function effectiveRoutineId(S, iso, today = todayISO()) {
   const ov = S.dayPlan[iso]
   if (ov === 'rest') return null
   if (ov && S.routines.some(r => r.id === ov)) return ov
-  const wd = new Date(iso + 'T12:00:00').getDay()
-  return S.week[wd] || null
+  return weeklyRoutineId(S, iso, today)
 }
 export function effectiveRoutine(S, iso) {
   const id = effectiveRoutineId(S, iso)

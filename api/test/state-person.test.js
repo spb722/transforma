@@ -16,8 +16,8 @@ const PRINT = 'data:text/javascript,' + encodeURIComponent(`import { registerHoo
   } });`);
 // Nothing here may reach a real AI provider.
 const env = { NODE_OPTIONS: `--import=${PRINT}`, COACH_CODEX_BIN: '/nonexistent/codex' };
-// They do not use the sign-in. A new route does not belong here unless it is for signing in.
-const OPEN = ['GET /api/health', 'GET /api/config', 'POST /api/register/options', 'POST /api/register/verify',
+// They do not use the sign-in. A new route does not belong here unless it is for signing in, or the same for everybody.
+const OPEN = ['GET /api/health', 'GET /api/config', 'GET /api/ready-plans', 'POST /api/register/options', 'POST /api/register/verify',
   'POST /api/login/options', 'POST /api/login/verify', 'POST /api/admin/login'];
 // These send or store something for the Coach, and need the header.
 const COACH = ['POST /api/coach/plan', 'POST /api/coach/review', 'POST /api/coach/pending/resolve'];

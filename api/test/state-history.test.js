@@ -55,6 +55,17 @@ describe('the owner’s command', { concurrency: 6 }, () => {
     assert.equal((await s.owner('restore', 'ana', n, '--record', 'workouts:nothing')).code, 1);
   });
 
+  test('keeps and puts back a ready-made plan as one thing', async t => {
+    const s = await startServer(t), plan = id => ({ id, name: id, routines: { a: `${id}-a` }, before: {} });
+    const first = await s.save('ana', null, { program: plan('one'), week: { 1: 'one-a' }, routines: [{ id: 'one-a', ex: [] }] });
+    const second = await s.save('ana', first.rev, { ...first.state, program: plan('two'), week: { 2: 'two-a' }, routines: [{ id: 'two-a', ex: [] }] });
+    assert.deepEqual(second.state.program, plan('two'));
+    const n = newest(s);
+    assert.deepEqual(s.displaced('ana').at(-1).state.program, plan('one'));
+    assert.match((await s.owner('restore', 'ana', n, '--record', 'settings:program')).out, /put back: settings:program/);
+    assert.deepEqual((await s.get('ana')).state.program, plan('one'));
+  });
+
   test('undoes a reset, exactly, and only a whole copy can do that', async t => {
     const s = await startServer(t);
     const first = await s.save('ana', null, { restSec: 45, workouts: [workout('a')] });

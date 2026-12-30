@@ -12,6 +12,7 @@
 import { EXIDX } from './exercises.js'
 import { modeOf, cleanupSg } from './history.js'
 import { uid } from './format.js'
+import { deleteRoutine } from './own-week.js'
 import { mergePlan } from './plan-share.js'
 import { POLICIES } from './progression.js'
 import { t } from './i18n.js'
@@ -166,12 +167,12 @@ export function validateProposal(p) {
 
 const clone = o => JSON.parse(JSON.stringify(o))
 
-/** Snapshot `{routines, week}` before touching either. The unit of revert (FR-30/31). */
+/** Snapshot `{routines, week, program}` before touching either. The unit of revert (FR-30/31). */
 export function pushSnapshot(s, proposalId, label) {
   const c = coachOf(s)
   c.snapshots = [...(c.snapshots || []), {
     at: Date.now(), proposalId: proposalId || null, label: label || '',
-    routines: clone(s.routines || []), week: clone(s.week || {})
+    routines: clone(s.routines || []), week: clone(s.week || {}), program: clone(s.program || null)
   }].slice(-SNAPSHOT_MAX)
   trim(s)
 }
@@ -189,6 +190,7 @@ export function revertLast(s) {
   if (!snap) return false
   s.routines = clone(snap.routines)
   s.week = clone(snap.week)
+  if (snap.program !== undefined) s.program = clone(snap.program)      // a plan ends with its last workout
   appendLog(s, { kind: 'revert', at: Date.now(), proposalId: snap.proposalId, summary: t('Reverted the last Coach changes.') })
   return true
 }
@@ -319,13 +321,7 @@ const CHANGE_APPLY = {
       }))
     })
   },
-  'remove-routine': (s, c) => {
-    const id = c.target.routineId
-    s.routines = s.routines.filter(r => r.id !== id)
-    // A week pointing at a routine that no longer exists reads as a rest day anyway; clearing
-    // it keeps the plan honest rather than merely harmless.
-    Object.keys(s.week || {}).forEach(d => { if (s.week[d] === id) delete s.week[d] })
-  },
+  'remove-routine': (s, c) => deleteRoutine(s, c.target.routineId),
   'rename-routine': (s, c) => { need(findRoutine(s, c.target.routineId)).name = c.after },
   week: (s, c) => {
     const d = c.target.weekday

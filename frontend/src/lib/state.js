@@ -10,8 +10,12 @@ export const DEF = {
   // See effortOf.
   reminder: { on: false, time: '08:00', tz: null }, effort: null,
   // AI Coach. null until the profile opts in. Shape and bounds live in lib/coach.js.
-  coach: null
+  coach: null,
+  // A ready-made plan somebody started, and the answers that found it (lib/ready-plans.js).
+  program: null, planAnswers: null
 }
+// Objects that are one value: half of one plan and half of another is no plan.
+export const WHOLE = ['program', 'planAnswers']
 export const clone = o => JSON.parse(JSON.stringify(o))
 export const withDefaults = state => ({ ...clone(DEF), ...clone(state || {}) })
 export const hasData = st => !!((st.workouts || []).length || (st.routines || []).length || (st.bodyweight || []).length)

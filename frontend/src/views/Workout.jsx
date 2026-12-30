@@ -144,6 +144,8 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onAnswer, onField,
       <Icon name={plan.kind === 'up' ? 'arrowUp' : plan.kind === 'deload' ? 'arrowDown' : 'lightbulb'} />
       <span>{t(...plan.why)}</span>
     </div>}
+    {entry.target?.left != null && <div className="small" style={{ marginBottom: 4 }}><b>{t('Stop when you could do {0} more', entry.target.left)}</b></div>}
+    {entry.target?.why && <div className="small muted" style={{ marginBottom: 4 }}>{entry.target.why}</div>}
     {entry.target?.notes && <div className="card small" style={{ margin: '8px 0' }}><strong>{t('Coach note')}</strong><div className="muted">{entry.target.notes}</div></div>}
     {/* Where the app finds the weight, the rows below say all there is: the reps. */}
     {locked && auto && entry.target.restSec > 0 && <div className="small dim">{entry.target.restSec}s {t('rest')}</div>}
@@ -180,7 +182,7 @@ function ActiveWorkout() {
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
     // Correcting a set changes the weight that came from it.
-    if (e.sets[i].done && findsWeight(e.target)) fillNext(e.sets, i, A.unit || S.unit)
+    if (e.sets[i].done && findsWeight(e.target)) fillNext(e.sets, i, A.unit || S.unit, e.target.left)
   })
   // How many more reps were possible: it logs the set, or corrects one that is logged.
   const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) setField(idx, i, 'rir', left); else toggle(idx, i, { left }) }
@@ -222,7 +224,7 @@ function ActiveWorkout() {
       if (e.sets[i].done) {
         beep(S.sound, 1040, 0.12); vibrate(30)
         if (left != null) { e.sets[i].rir = left; delete e.sets[i].rpe }
-        if (auto) fillNext(e.sets, i, A.unit || S.unit)
+        if (auto) fillNext(e.sets, i, A.unit || S.unit, e.target.left)
         else fillWeight(ex, m, e.sets, i)
         const isLastExInUnit = idx === unit[unit.length - 1]
         const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
@@ -230,8 +232,8 @@ function ActiveWorkout() {
         else if (unitDone) stopRest()
         if (unitDone && isLastUnit) workoutDone = true      // last exercise's last set → done
         // Only reps training has a "working weight" worth confirming — a bodyweight plank
-        // has nothing to put in that slider.
-        if (e.sets.every(x => x.done)) { exJustDone = true; if (!A.assignedSessionId && m === 'reps' && !e.asked) { e.asked = true; askTop = true } }
+        // has nothing to put in that slider. In a ready-made plan the sets say it all.
+        if (e.sets.every(x => x.done)) { exJustDone = true; if (!A.assignedSessionId && m === 'reps' && e.target?.left == null && !e.asked) { e.asked = true; askTop = true } }
       } else if (auto) delete e.sets[i].rir      // the question comes back with the set
     })
     // reps: topWeight first (it chains into the finish/continue prompt on the last unit).

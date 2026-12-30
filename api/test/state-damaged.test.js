@@ -8,7 +8,9 @@ const MARK = 'MARKER', routine = id => ({ id, name: 'Push "A" {', ex: [{ id: '00
 const coach = { consent: null, profile: { goal: `${MARK} {"} \\ ],` , days: [1, 2] }, cadence: 'weekly', lastReview: null,
   log: [{ id: 'l', summary: MARK }], snapshots: [{ at: 1, label: MARK, routines: [routine(MARK)], week: { 1: MARK } }] };
 const rest = { unit: 'kg', restSec: 90, routines: [routine('r1')], week: { 1: 'r1' }, extra: { a: 1 }, workouts: [workout('a', 60, { note: 'tab\t"}]' }), workout('b')],
-  customEx: [{ id: 'c', n: 'Carry' }], bodyweight: [{ d: '2026-01-01', w: 70 }], targetW: 61.5, lang: 'en' };
+  customEx: [{ id: 'c', n: 'Carry' }], bodyweight: [{ d: '2026-01-01', w: 70 }], targetW: 61.5, lang: 'en',
+  program: { id: 'p', name: 'Plan "A"', days: 2, weeks: 8, minutes: 40, start: '2027-01-04', alternate: [['a', 'b'], ['b', 'a']], lighter: [4], phases: [{ weeks: [1, 8], name: 'All', say: 'Go, slowly.', sets: 0, left: 3 }],
+    next: ['q'], routines: { a: 'r1', b: 'r2' }, row: ['a', 'b'], before: { 1: 'r1' }, moved: { '2027-01-05': 'rest' } }, planAnswers: { level: 'new', place: 'gym', days: 2 } };
 const at = n => { const all = Object.entries(rest); all.splice(n, 0, ['coach', coach]); return JSON.stringify(Object.fromEntries(all)); };
 const PLACES = { first: 0, middle: 4, last: 99 };
 
