@@ -30,7 +30,7 @@ Read on 2026-12-30. The PubMed and PMC web pages did not open for my tools, so I
 - These studies are mostly with men and with 1 to 4 years of training. Somebody with 10 years should expect less.
 
 **Body weight**
-- 23 moderately trained men, 4 weeks: harder and harder push-ups raised the best bench press. [13, summary] I found nothing as good for legs or for people with many years of training, so the plan says that legs grow more slowly.
+- 23 moderately trained men, 4 weeks: harder and harder push-ups raised the best bench press, but muscles did not get clearly thicker. [13, summary] I found nothing as good for legs or for people with many years of training, so the plan says that legs grow more slowly.
 
 ## Plans
 
