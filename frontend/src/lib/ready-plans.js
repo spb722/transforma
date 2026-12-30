@@ -91,7 +91,7 @@ const isRow = row => Array.isArray(row) && row.length > 0 && row.every(key => ty
 
 // From a backup or another device anything can come. Broken data is the same as no plan.
 export const soundProgram = p => isMap(p) && [p.id, p.name].every(text => typeof text === 'string' && text) && isDay(p.start)
-  && whole(p.days, 1, 7) && whole(p.weeks, 1, 104) && isMap(p.routines) && Object.values(p.routines).every(id => typeof id === 'string' && id)
+  && (p.minutes == null || whole(p.minutes, 1, 600)) && whole(p.days, 1, 7) && whole(p.weeks, 1, 104) && isMap(p.routines) && Object.values(p.routines).every(id => typeof id === 'string' && id)
   && (p.alternate == null || (list(p.alternate).length > 0 && p.alternate.every(isRow))) && Array.isArray(p.lighter) && p.lighter.every(Number.isInteger)
   && Array.isArray(p.phases) && p.phases.every(isPhase) && Array.isArray(p.next) && p.next.every(id => typeof id === 'string')
   && isRow(p.row) && isMap(p.before) && (p.moved == null || isMap(p.moved))
