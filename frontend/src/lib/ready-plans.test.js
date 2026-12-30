@@ -183,7 +183,7 @@ describe('the weeks', () => {
   it('starts in the middle of a week, without the days that are gone', () => {
     const wednesday = '2026-12-30', s = started(BARBELL, [1, 3, 5], wednesday)
     expect(programState(s, wednesday, wednesday)).toMatchObject({ state: 'on', week: 1, planned: 2 })
-    expect(programRoutineId(s, wednesday, wednesday)).toBe(id(s, 'b'))
+    expect(programRoutineId(s, wednesday, wednesday)).toBe(id(s, 'a'))
     expect(programState(s, MONDAY, wednesday).week).toBe(2)
     train(s, wednesday)
     expect(programState(s, MONDAY, MONDAY).week).toBe(2)                // across the new year
@@ -314,7 +314,7 @@ describe('changing it', () => {
     const s = started()
     startToday(s, '2026-12-30')
     expect([s.program.start, s.dayPlan]).toEqual(['2026-12-30', {}])
-    expect(effectiveRoutineId(s, '2026-12-30', '2026-12-30')).toBe(id(s, 'b'))
+    expect(effectiveRoutineId(s, '2026-12-30', '2026-12-30')).toBe(id(s, 'a'))
     const other = own(); other.dayPlan = { '2026-12-31': 'own1' }
     const was = clone(other)
     started(BARBELL, [1, 3, 5], MONDAY, other)
@@ -322,6 +322,35 @@ describe('changing it', () => {
     expect(effectiveRoutineId(other, '2026-12-31', '2026-12-31')).toBe(id(other, 'a'))
     stopProgram(other)
     expect(other).toEqual(was)
+  })
+  // What is really trained in the days after the start, when nothing is missed: a letter for each day.
+  const letters = (s, from, days = 16) => Array.from({ length: days }, (_, n) => {
+    const today = day(from, n), routineId = effectiveRoutineId(s, today, today), key = Object.keys(s.program.routines).find(k => s.program.routines[k] === routineId)
+    if (key) train(s, today, key)
+    return key ? 'abcdefg'[Object.keys(s.program.routines).indexOf(key)] : '-'
+  }).join('')
+  it('never has the same workout two days running, on whatever day it starts', () => {
+    for (const plan of plans) for (let n = 0; n < 7; n++) for (const now of [true, false]) {
+      const today = day(MONDAY, n), s = started(plan, Object.keys(plan.week).map(Number), now ? day(MONDAY, 7) : today, { ...own(), week: {} })
+      if (now) startToday(s, today)
+      expect(s.week).toEqual(Object.fromEntries(Object.entries(plan.week).map(([d, key]) => [d % 7, id(s, key)])))   // for older apps
+      const seen = letters(s, today), trained = seen.replaceAll('-', '')
+      expect(seen, `${plan.id}, day ${n}`).not.toMatch(/([a-z])\1/)
+      if (now) expect(seen[0]).not.toBe('-')
+      if (plan.alternate) expect(trained).toBe('abababababab'.slice(0, trained.length))
+    }
+  })
+  it('moves the next workout to today and keeps the free day after it', () => {
+    const from = n => { const s = started(BARBELL, [1, 3, 5], day(MONDAY, 7)); startToday(s, day(MONDAY, n)); return s }
+    expect([0, 1, 2, 3, 4, 5, 6].map(n => letters(from(n), day(MONDAY, n), 9))).toEqual(['a-b-a--b-', 'a--b--a-b', 'a-b--a-b-', 'a---b-a-b', 'a--b-a-b-', 'a---b-a--', 'a--b-a--b'])
+    // Days and what was moved: a day of the plan that is a rest day already is not the next one.
+    const s = started(BARBELL, [1, 3, 5]); s.dayPlan = { [MONDAY]: 'rest', [day(MONDAY, 1)]: id(s, 'a') }
+    startToday(s, '2026-12-31')
+    expect(s.dayPlan['2027-01-01']).toBe('rest')
+    const days = started(BARBELL, [1, 3, 5], day(MONDAY, 2)); changeDays(days, [2, 4, 6], day(MONDAY, 2))
+    expect(days.week).toEqual({ 2: id(days, 'a'), 4: id(days, 'b'), 6: id(days, 'a') })
+    const was = own(), back = started(BARBELL, [1, 3, 5], MONDAY, clone(was)); startToday(back, '2027-01-02'); stopProgram(back)
+    expect(back).toEqual(was)
   })
   it('swaps an exercise and keeps its sets, reps, rest and pair', () => {
     const s = started(), routine = s.routines.find(r => r.id === id(s, 'a'))

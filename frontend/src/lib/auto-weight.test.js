@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { applyPrescription, nextPrescription } from './progression.js'
 import { fillFirst, fillNext, firstWeight, nextWeight } from './auto-weight.js'
 import { fingerprint } from './format.js'
 
@@ -174,6 +175,23 @@ describe('an exercise that says how many reps to leave', () => {
     expect([8, 10, 12.5, 15, 17.5].map(w => raises(w, 'kg'))).toEqual([9, 10, 12.5, 15, 20])
     expect([15, 20, 30, 35].map(w => raises(w, 'lb'))).toEqual([15, 20, 30, 40])
     expect(first(last([[10, 12, 4], [10, 12, 4], [10, 12, 4]]), 8)).toBe(12.5)
+  })
+  it('goes back to the low reps only with more weight, and stays at the top while the weight waits', () => {
+    const next = (sets, changes, today = '2026-12-29') => {
+      const S = last(sets, changes), cfg = { id: '0025', ...target, ...changes }
+      S.workouts[0].entries[0].id = cfg.id
+      const plan = nextPrescription(S, cfg), [entry] = fillFirst(S, [{ id: cfg.id, target: cfg, plan, sets: applyPrescription([{ w: 0, r: 0 }, { w: 0, r: 0 }], plan) }], 'kg', today)
+      expect(Object.keys(entry.plan)).toEqual(['kind', 'why'])
+      return entry.sets.map(set => [set.w, set.r])
+    }
+    const raise = { reps: 15, repsMin: 12, left: 1 }
+    expect(next([[10, 15, 1], [10, 15, 1], [10, 15, 0]], raise)).toEqual([[10, 15], [0, 15]])
+    expect(next([[10, 15], [10, 15], [10, 15]], raise)).toEqual([[10, 15], [0, 15]])
+    expect(next([[10, 15, 4], [10, 15, 3], [10, 15, 2]], raise)).toEqual([[12.5, 12], [0, 12]])
+    expect(next([[100, 12, 2], [100, 12, 2], [100, 12, 2]])).toEqual([[110, 8], [0, 8]])
+    expect(next([[10, 14, 1], [10, 14, 1], [10, 13, 0]], raise)).toEqual([[10, 14], [0, 14]])
+    // After a long break it is lighter, for the reps that are asked.
+    expect(next([[100, 12, 2], [100, 12, 2], [100, 12, 2]], {}, '2027-03-01')).toEqual([[90, 12], [0, 12]])
   })
   it('is asked for by the target of today', () => {
     const [entry] = fillFirst(last([[100, 9, 2], [100, 9, 2], [100, 9, 2]]), [{ id: 'x', target, sets: [{ w: 0, r: 10 }, { w: 0, r: 10 }] }], 'kg', '2026-12-29')
