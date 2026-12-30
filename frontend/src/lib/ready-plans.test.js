@@ -98,7 +98,7 @@ describe('starting and stopping', () => {
     started(BARBELL, [1, 3, 5], MONDAY, s)
     expect(effectiveRoutineId(s, day(MONDAY, 2), MONDAY)).toBe(id(s, 'b'))
     expect(effectiveRoutineId(s, '2026-12-30', '2026-12-30')).toBe('own2')
-    s.dayPlan[day(MONDAY, 3)] = id(s, 'b'); s.dayPlan[day(MONDAY, 2)] = 'rest'
+    s.dayPlan[day(MONDAY, 3)] = id(s, 'b'); s.dayPlan[day(MONDAY, 2)] = 'rest'; s.dayPlan[day(MONDAY, 4)] = 'rest'
     stopProgram(s)
     expect(s).toEqual(was)
   })
