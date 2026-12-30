@@ -1223,7 +1223,6 @@ export default {
   'Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.': 'Сначала спросите врача, если у вас больное сердце, высокое давление, диабет или другая долгая болезнь, если что-то болит, если вы беременны или недавно перенесли операцию.',
   'Swapped': 'Заменено',
   'These train the same muscle.': 'Они тренируют ту же мышцу.',
-  'There is no similar exercise for this place in our plans yet.': 'В наших планах пока нет похожего упражнения для этого места.',
   'Stop this plan?': 'Остановить этот план?',
   'Every workout you did is kept. The plan disappears from Home.': 'Все ваши тренировки сохранятся. План исчезнет с главной страницы.',
   'Keep the plan': 'Оставить план',

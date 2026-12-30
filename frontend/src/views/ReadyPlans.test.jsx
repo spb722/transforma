@@ -124,6 +124,13 @@ describe('my plan', () => {
     for (const words of ['My plan', 'Barbell basics, 3 days', 'Change my days', 'Choose another plan', 'Stop this plan', 'Tap an exercise to swap it']) expect(html).toContain(words)
     expect(html).not.toContain('Choose this plan')
   })
+  it('offers to swap only where there is a similar exercise, and says so only then', () => {
+    withPlan('new-dumbbells-full-body-3')
+    const rows = at('/plans/mine', <MyPlan plans={plans} />).match(/<(button|div)[^>]*class="plans-ex".*?<\/\1>/g), alone = rows.filter(row => row.startsWith('<div'))
+    expect(rows.length).toBeGreaterThan(alone.length); expect(alone.length).toBeGreaterThan(0)
+    for (const row of alone) expect(row).not.toContain('Swap')
+    expect(text(at('/plans/mine', <MyPlan plans={[]} />))).not.toContain('Tap an exercise to swap it')
+  })
   it('works without the file of plans, and without a routine the person deleted', () => {
     withPlan('beginner-gym-full-body-3')
     state.S.routines.pop()

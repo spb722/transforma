@@ -1223,7 +1223,6 @@ export default {
   'Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.': 'Kalp sorunun, yüksek tansiyonun, şeker hastalığın veya uzun süren başka bir hastalığın varsa, ağrın varsa, hamileysen ya da yakın zamanda ameliyat olduysan önce doktoruna sor.',
   'Swapped': 'Değiştirildi',
   'These train the same muscle.': 'Bunlar aynı kası çalıştırır.',
-  'There is no similar exercise for this place in our plans yet.': 'Planlarımızda bu yer için henüz benzer bir egzersiz yok.',
   'Stop this plan?': 'Bu plan bırakılsın mı?',
   'Every workout you did is kept. The plan disappears from Home.': 'Yaptığın her antrenman saklanır. Plan ana sayfadan kalkar.',
   'Keep the plan': 'Plan kalsın',

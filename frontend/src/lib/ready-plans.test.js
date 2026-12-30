@@ -65,7 +65,22 @@ describe('choosing', () => {
     }
     expect(swapsFor(plans, BARBELL.id, BARBELL.routines[0].ex[1], here, EXIDX).length).toBeGreaterThan(0)
   })
-  it('never offers an exercise that is logged another way, or one from a harder plan', () => {
+  it('takes exercises of the own level and below first, then of one level higher, never of two', () => {
+    const level = id => ['new', 'beginner', 'intermediate', 'advanced'].indexOf(id), count = { new: 0, beginner: 0, intermediate: 0 }
+    for (const plan of plans) for (const { ex: all } of plan.routines) for (const ex of all) {
+      const found = swapsFor(plans, plan.id, ex, all.map(e => e.id), EXIDX), own = level(plan.level)
+      const lowest = found.map(({ id }) => Math.min(...plans.filter(p => p.place === plan.place && p.routines.some(r => r.ex.some(e => e.id === id))).map(p => level(p.level))))
+      expect(Math.max(own, ...lowest)).toBeLessThanOrEqual(own + 1)
+      const harder = lowest.map(one => one > own)
+      expect(harder).toEqual([...harder].sort())
+      if (!found.length) count[plan.level]++
+    }
+    // Before, 31 of 47 for new people and 20 of 98 for beginners had none.
+    expect(count).toEqual({ new: 11, beginner: 2, intermediate: 2 })
+    const first = by('new-gym-full-body-3').routines[0].ex, press = first.find(e => EXIDX[e.id].n === 'lever chest press')
+    expect(swapsFor(plans, 'new-gym-full-body-3', press, first.map(e => e.id), EXIDX).length).toBeGreaterThan(0)
+  })
+  it('never offers an exercise that is logged another way', () => {
     const bodyWeight = by('beginner-none-body-weight-3'), timed = plans.flatMap(p => p.routines.flatMap(r => r.ex)).filter(e => e.mode === 'time').map(e => e.id)
     for (const r of bodyWeight.routines) for (const ex of r.ex) for (const one of swapsFor(plans, bodyWeight.id, ex, [], EXIDX)) {
       if (ex.mode === 'reps') expect(timed).not.toContain(one.id)

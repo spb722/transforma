@@ -184,11 +184,12 @@ export function AllPlans({ plans }) {
 /* ---- one plan ---- */
 const setsText = ex => ex.mode === 'time' ? `${ex.sets} × ${t('{0} s', ex.sec)}` : ex.mode === 'cardio' ? t('{0} min', ex.min) : `${ex.sets} × ${ex.repsMin ? `${ex.repsMin}–${ex.reps}` : ex.reps}`
 
-function Exercises({ list, onSwap }) {
+// `swap` gives what a tap on an exercise does, or nothing for one without a similar one.
+function Exercises({ list, swap }) {
   return <div className="plans-list">{list.map((ex, i) => {
-    const { n: name } = exOr(ex.id), pair = ex.sg != null && list[i + 1]?.sg === ex.sg, Tag = onSwap ? 'button' : 'div'
-    return <Tag key={i} className="plans-ex" {...(onSwap && { onClick: () => onSwap(i), 'aria-label': `${t('Swap {0}', name)}, ${setsText(ex)}` })}>
-      <span>{name}{!onSwap && LIFTS[ex.id] && <small>{t('3D lesson')}</small>}{pair && <small>{t('Then the next one without a rest')}</small>}</span>
+    const { n: name } = exOr(ex.id), onSwap = swap?.(i), pair = ex.sg != null && list[i + 1]?.sg === ex.sg, Tag = onSwap ? 'button' : 'div'
+    return <Tag key={i} className="plans-ex" {...(onSwap && { onClick: onSwap, 'aria-label': `${t('Swap {0}', name)}, ${setsText(ex)}` })}>
+      <span>{name}{!swap && LIFTS[ex.id] && <small>{t('3D lesson')}</small>}{pair && <small>{t('Then the next one without a rest')}</small>}</span>
       <b>{setsText(ex)}</b>{onSwap && <Icon name="swap" />}
     </Tag>
   })}</div>
@@ -199,8 +200,8 @@ function Fold({ title, sub, open, children }) {
 }
 const Days = ({ of }) => <div className="plans-days">{WEEK.map(day => <span key={day} className={of(day) ? 'on' : ''}>{dayName(day)}<span>{of(day) || '–'}</span></span>)}</div>
 
-/* `mine` is there for the plan that runs: { keys, day, swap, below }. `keys` are its workouts, also a deleted one, so that the letters stay; `day` gives the workout of a day of this week, `swap` opens the
-   exercises to swap for, `below` are the ways to change it. Some parts are missing when the plan is not in the file any more. */
+/* `mine` is there for the plan that runs: { keys, day, swap, below }. `keys` are its workouts, also a deleted one, so that the letters stay; `day` gives the workout of a day of this week, `swap` gives what opens the
+   exercises to swap for, if there are any, `below` are the ways to change it. Some parts are missing when the plan is not in the file any more. */
 export function OnePlan({ plan, mine }) {
   const nav = useNavigate(), S = useStore(s => s.S), user = answersOf(S).level
   const rank = level => LEVELS.findIndex(item => item.id === level), hard = user && rank(plan.level) > rank(user)
@@ -222,8 +223,8 @@ export function OnePlan({ plan, mine }) {
       {plan.alternate && <p className="details-sub">{t('The workouts take turns, so next week starts with the other one.')}</p>}</Part>
     <Part title={t('The workouts')}>
       <div className="plans-list">{plan.routines.map((routine, i) => <Fold key={routine.id} open={!i} title={`${keys.length > 1 ? `${letter(routine.id)}. ` : ''}${routine.name}`} sub={exCount(routine.ex.length)}>
-        <Exercises list={routine.ex} onSwap={mine?.swap && (at => mine.swap(routine, at))} /></Fold>)}</div>
-      {mine?.swap && <p className="details-sub">{t('Tap an exercise to swap it for a similar one.')}</p>}
+        <Exercises list={routine.ex} swap={mine && (at => mine.swap(routine, at))} /></Fold>)}</div>
+      {mine && plan.routines.some(routine => routine.ex.some((_, at) => mine.swap(routine, at))) && <p className="details-sub">{t('Tap an exercise to swap it for a similar one.')}</p>}
     </Part>
     {plan.expect && <Part title={t('What you can expect')}><div className="plans-list plans-when">{plan.expect.map(({ when, say }) => <div key={when}><b>{when}</b>{say}</div>)}</div></Part>}
     <Part title={t('How it goes on')}>
@@ -273,13 +274,12 @@ export function StartPlan({ plans, edit }) {
 }
 
 /* ---- my plan ---- */
-function SwapSheet({ routine, at, plans, close }) {
-  const ex = routine.ex[at], { n: name } = exOr(ex.id)
-  const options = swapsFor(plans, useStore.getState().S.program.id, ex, routine.ex.map(one => one.id), EXIDX)
+function SwapSheet({ routine, at, options, close }) {
+  const { n: name } = exOr(routine.ex[at].id)
   const put = option => { change(s => swapExercise(s, routine.real, at, option)); close(); toast(t('Swapped')) }
   return <>
     <h3>{t('Swap {0}', name)}</h3>
-    <p className="muted small" style={{ marginBottom: 12 }}>{options.length ? t('These train the same muscle.') : t('There is no similar exercise for this place in our plans yet.')}</p>
+    <p className="muted small" style={{ marginBottom: 12 }}>{t('These train the same muscle.')}</p>
     <div className="plans-list">{options.map(option => <button key={option.id} className="plans-ex" onClick={() => put(option)}><span>{exOr(option.id).n}</span><Icon name="chevronRight" /></button>)}</div>
     <div style={{ height: 12 }} /><Button onClick={close}>{t('Close')}</Button>
   </>
@@ -296,8 +296,12 @@ export function MyPlan({ plans }) {
   const day = n => { const id = now.state === 'on' ? effectiveRoutineId(S, later(mondayOf(today), n - 1), today) : S.week[n % 7]; return routines.find(one => one.real === id)?.id }
   const stop = () => confirmSheet({ title: t('Stop this plan?'), message: t('Every workout you did is kept. The plan disappears from Home.'), confirmText: t('Keep the plan'), cancelText: t('Stop the plan'),
     onCancel: () => { change(stopProgram); toast(t('The plan is stopped')); nav('/home', { replace: true }) } })
+  const swap = (routine, at) => {
+    const options = swapsFor(plans || [], program.id, routine.ex[at], routine.ex.map(one => one.id), EXIDX)
+    return options.length > 0 && (() => useUI.getState().openSheet(close => <SwapSheet routine={routine} at={at} options={options} close={close} />))
+  }
   return <OnePlan plan={plan} mine={{
-    keys, day, swap: plans && ((routine, at) => useUI.getState().openSheet(close => <SwapSheet routine={routine} at={at} plans={plans} close={close} />)),
+    keys, day, swap,
     below: <div className="plans-list">
       <PlanRow title={t('Change my days')} sub={listed(daysOf(S).map(dayName))} onClick={() => nav('/plans/days')} />
       <PlanRow title={t('Choose another plan')} sub={t('Your workouts and weights are kept')} onClick={() => nav('/plans/all')} />

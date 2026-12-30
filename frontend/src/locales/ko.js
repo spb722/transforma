@@ -1223,7 +1223,6 @@ export default {
   'Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.': '심장 문제, 고혈압, 당뇨병 또는 다른 오래된 병이 있거나, 통증이 있거나, 임신 중이거나, 얼마 전에 수술을 받았다면 먼저 의사에게 물어보세요.',
   'Swapped': '바꿨어요',
   'These train the same muscle.': '같은 근육을 쓰는 운동이에요.',
-  'There is no similar exercise for this place in our plans yet.': '이 장소에 맞는 비슷한 운동이 아직 우리 계획에 없어요.',
   'Stop this plan?': '이 계획을 그만둘까요?',
   'Every workout you did is kept. The plan disappears from Home.': '지금까지 한 운동은 모두 남아요. 계획은 홈에서 사라져요.',
   'Keep the plan': '계획 유지',

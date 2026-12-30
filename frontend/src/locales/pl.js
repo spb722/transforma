@@ -1223,7 +1223,6 @@ export default {
   'Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.': 'Najpierw zapytaj lekarza, jeśli masz chore serce, wysokie ciśnienie, cukrzycę lub inną długą chorobę, jeśli coś cię boli, jeśli jesteś w ciąży albo po niedawnej operacji.',
   'Swapped': 'Zamieniono',
   'These train the same muscle.': 'Te ćwiczą ten sam mięsień.',
-  'There is no similar exercise for this place in our plans yet.': 'W naszych planach nie ma jeszcze podobnego ćwiczenia dla tego miejsca.',
   'Stop this plan?': 'Zakończyć ten plan?',
   'Every workout you did is kept. The plan disappears from Home.': 'Wszystkie twoje treningi zostają. Plan znika ze strony głównej.',
   'Keep the plan': 'Zostaw plan',

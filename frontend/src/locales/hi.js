@@ -1223,7 +1223,6 @@ export default {
   'Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.': 'पहले अपने डॉक्टर से पूछें अगर आपको दिल की समस्या, हाई ब्लड प्रेशर, डायबिटीज़ या कोई और लंबी बीमारी है, अगर दर्द है, अगर आप गर्भवती हैं या हाल ही में ऑपरेशन हुआ है।',
   'Swapped': 'बदल दिया गया',
   'These train the same muscle.': 'ये उसी मांसपेशी के लिए हैं।',
-  'There is no similar exercise for this place in our plans yet.': 'हमारे प्लान में इस जगह के लिए अभी कोई मिलता-जुलता व्यायाम नहीं है।',
   'Stop this plan?': 'यह प्लान रोकें?',
   'Every workout you did is kept. The plan disappears from Home.': 'आपका किया हर वर्कआउट बना रहेगा। प्लान होम से हट जाएगा।',
   'Keep the plan': 'प्लान रखें',

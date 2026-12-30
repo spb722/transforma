@@ -1223,7 +1223,6 @@ export default {
   'Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.': '如果你有心脏问题、高血压、糖尿病或其他长期疾病，或者有疼痛、怀孕、不久前做过手术，请先问医生。',
   'Swapped': '已更换',
   'These train the same muscle.': '这些练的是同一块肌肉。',
-  'There is no similar exercise for this place in our plans yet.': '我们的计划里还没有适合这个场地的类似动作。',
   'Stop this plan?': '停止这个计划？',
   'Every workout you did is kept. The plan disappears from Home.': '你做过的训练都会保留。计划会从首页消失。',
   'Keep the plan': '保留计划',
