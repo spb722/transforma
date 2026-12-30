@@ -1,0 +1,230 @@
+{
+  "id": "beginner-dumbbells-full-body-3",
+  "name": "Dumbbells at home, 3 days",
+  "short": "Two workouts in turn for the whole body. You need dumbbells and a bench.",
+  "level": "beginner",
+  "goals": [
+    "gain",
+    "fit",
+    "keep",
+    "lose"
+  ],
+  "kind": "full-body",
+  "place": "dumbbells",
+  "needs": [
+    "dumbbells",
+    "bench"
+  ],
+  "days": 3,
+  "minutes": 45,
+  "weeks": 12,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Dumbbells A",
+      "ex": [
+        {
+          "id": "1760",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Legs. The weight in front keeps you upright."
+        },
+        {
+          "id": "0289",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Chest and the back of the arms."
+        },
+        {
+          "id": "0292",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "Back. Do the number with each arm."
+        },
+        {
+          "id": "1459",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Hips and the back of your legs."
+        },
+        {
+          "id": "0294",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The front of the arms."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Dumbbells B",
+      "ex": [
+        {
+          "id": "0381",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Legs and hips. Do the number with each leg."
+        },
+        {
+          "id": "0405",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Shoulders and the back of the arms."
+        },
+        {
+          "id": "0293",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 2,
+          "sg": null,
+          "why": "Back, both arms together."
+        },
+        {
+          "id": "3013",
+          "sets": 3,
+          "reps": 15,
+          "repsMin": 12,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "Hips. Lay a dumbbell on your hips."
+        },
+        {
+          "id": "0430",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "The back of the arms."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 2,
+          "sg": null,
+          "why": "A steady middle. Count both sides together."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Find your weights",
+      "say": "Start light, with 3 reps left. Learn how far you can go down with a straight back.",
+      "sets": 0,
+      "left": 3
+    },
+    {
+      "weeks": [
+        3,
+        12
+      ],
+      "name": "Build",
+      "say": "First more reps, then more weight: at the top number in every set, take the next dumbbell.",
+      "sets": 0,
+      "left": 2
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The moves feel less strange and you know your weights. Early strength comes mostly from practice, not from new muscle."
+    },
+    {
+      "when": "After 12 weeks",
+      "say": "Women new to training who trained with weights in a gym, 3 sets twice a week, for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone took off about half a kilo of fat in studies. What you eat matters more, so change that too."
+    }
+  ],
+  "next": [
+    "intermediate-dumbbells-upper-lower-4",
+    "beginner-gym-full-body-3"
+  ],
+  "notFor": [
+    "pain in the lower back when you bend forward",
+    "pain in the shoulder when you press"
+  ],
+  "warmUp": "Walk on the spot for 3 minutes. Then 10 squats without weight, 10 arm circles and one light set of the first two moves.",
+  "tips": [
+    "Next dumbbell too heavy? Do more reps or lower the weight more slowly first.",
+    "Dumbbells you can change in small steps last longest."
+  ],
+  "basedOn": [
+    {
+      "title": "Beginner dumbbell program (StrengthLog, 2025)",
+      "url": "https://www.strengthlog.com/beginner-dumbbell-program/",
+      "what": "Two workouts in turn, 3 days, 3 sets for most exercises: squat, press, row, hinge, lunge."
+    },
+    {
+      "title": "Free weights versus machines: review and meta-analysis (Haugen and others, 2023)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10426227/",
+      "what": "Free weights and machines work equally well, so home training with dumbbells is a full choice."
+    },
+    {
+      "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
+      "what": "60 to 90 seconds of rest between sets."
+    }
+  ]
+}

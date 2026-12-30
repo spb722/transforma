@@ -1,0 +1,221 @@
+{
+  "id": "new-dumbbells-full-body-3",
+  "name": "First dumbbells at home",
+  "short": "Three days with dumbbells and a chair. Few moves, easy to learn.",
+  "level": "new",
+  "goals": [
+    "fit",
+    "gain",
+    "keep",
+    "lose"
+  ],
+  "kind": "full-body",
+  "place": "dumbbells",
+  "needs": [
+    "dumbbells",
+    "a strong chair",
+    "a table or kitchen counter"
+  ],
+  "days": 3,
+  "minutes": 35,
+  "weeks": 8,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Dumbbells A",
+      "ex": [
+        {
+          "id": "1760",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Legs. The weight in front keeps you upright."
+        },
+        {
+          "id": "0493",
+          "sets": 3,
+          "reps": 12,
+          "repsMin": 6,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "A push-up with your hands on the counter. The higher your hands, the easier."
+        },
+        {
+          "id": "0292",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Back. Put your free hand on the chair. Do the number with each arm."
+        },
+        {
+          "id": "3013",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Hips. Lay a dumbbell on your hips when it gets easy."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Teaches your middle to stay still. Count both sides together."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Dumbbells B",
+      "ex": [
+        {
+          "id": "0291",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Legs. Sit down on the chair slowly and stand up again."
+        },
+        {
+          "id": "0405",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Shoulders. Sit tall and press straight up."
+        },
+        {
+          "id": "0292",
+          "sets": 3,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Back. Put your free hand on the chair. Do the number with each arm."
+        },
+        {
+          "id": "1459",
+          "sets": 2,
+          "reps": 10,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Push your hips back with a straight back. Stay light until it feels right."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Teaches your middle to stay still. Count both sides together."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        2
+      ],
+      "name": "Learn",
+      "say": "Go light. You should be able to do 4 more when you stop. One set is enough in the first week.",
+      "sets": 0,
+      "left": 4
+    },
+    {
+      "weeks": [
+        3,
+        8
+      ],
+      "name": "Build",
+      "say": "When you reach the top number in every set, take the next dumbbell. Stop when you could still do 3 more.",
+      "sets": 0,
+      "left": 3
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The moves feel less strange and you know your weights. Early strength comes mostly from practice, not from new muscle."
+    },
+    {
+      "when": "After 8 weeks",
+      "say": "If you trained 3 times nearly every week, you use heavier dumbbells than on day one. How much differs a lot from person to person."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone took off about half a kilo of fat in studies. What you eat matters more, so change that too."
+    }
+  ],
+  "next": [
+    "beginner-dumbbells-full-body-3",
+    "beginner-gym-full-body-3"
+  ],
+  "notFor": [
+    "pain in the lower back when you bend forward",
+    "pain in the shoulder when you press"
+  ],
+  "warmUp": "Walk on the spot for 3 minutes. Then 5 squats without weight, 5 easy push-ups on the wall and 10 arm circles.",
+  "tips": [
+    "Next dumbbell too heavy? Do more reps or go slower first.",
+    "Put the chair against a wall so it cannot slide."
+  ],
+  "basedOn": [
+    {
+      "title": "Beginner dumbbell program (StrengthLog, 2025)",
+      "url": "https://www.strengthlog.com/beginner-dumbbell-program/",
+      "what": "Two workouts in turn on 3 days: squat, press, row, hip hinge. We do fewer sets and need only a chair."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "At least 2 days a week, 2 to 3 sets, stop before nothing is left."
+    },
+    {
+      "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
+      "what": "At least 60 seconds of rest."
+    }
+  ]
+}

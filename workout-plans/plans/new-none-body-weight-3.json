@@ -1,0 +1,222 @@
+{
+  "id": "new-none-body-weight-3",
+  "name": "Start at home",
+  "short": "Three short days with your own body weight, a chair and a rail.",
+  "level": "new",
+  "goals": [
+    "fit",
+    "keep",
+    "lose",
+    "gain"
+  ],
+  "kind": "body-weight",
+  "place": "none",
+  "needs": [
+    "a chair that does not slip",
+    "a strong table or kitchen counter",
+    "a rail or post that cannot move"
+  ],
+  "days": 3,
+  "minutes": 30,
+  "weeks": 8,
+  "week": {
+    "1": "a",
+    "3": "b",
+    "5": "a"
+  },
+  "alternate": [
+    [
+      "a",
+      "b",
+      "a"
+    ],
+    [
+      "b",
+      "a",
+      "b"
+    ]
+  ],
+  "routines": [
+    {
+      "id": "a",
+      "name": "Home A",
+      "ex": [
+        {
+          "id": "3132",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "A squat with your hands on a chair, so you can go down safely."
+        },
+        {
+          "id": "0493",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 6,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "A push-up with your hands on the counter. The higher your hands, the easier."
+        },
+        {
+          "id": "3168",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Back and arms. Hold a rail or post that cannot move and pull yourself to it."
+        },
+        {
+          "id": "3013",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Hips and the back of your legs."
+        },
+        {
+          "id": "0276",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Teaches your middle to stay still. Count both sides together."
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "name": "Home B",
+      "ex": [
+        {
+          "id": "2368",
+          "sets": 2,
+          "reps": 8,
+          "repsMin": 5,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "One leg works more. Hold on to a chair. Do the number with each leg."
+        },
+        {
+          "id": "0493",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 6,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "A push-up with your hands on the counter. The higher your hands, the easier."
+        },
+        {
+          "id": "3166",
+          "sets": 2,
+          "reps": 12,
+          "repsMin": 8,
+          "restSec": 90,
+          "left": 3,
+          "sg": null,
+          "why": "Lean back from a rail or post and pull your chest to it. More lean makes it harder."
+        },
+        {
+          "id": "3013",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Hips and the back of your legs."
+        },
+        {
+          "id": "1373",
+          "sets": 2,
+          "reps": 15,
+          "repsMin": 10,
+          "restSec": 60,
+          "left": 3,
+          "sg": null,
+          "why": "Calves. Keep one hand on the wall."
+        }
+      ]
+    }
+  ],
+  "progress": "double",
+  "phases": [
+    {
+      "weeks": [
+        1,
+        3
+      ],
+      "name": "Learn",
+      "say": "Pick the easy version of each move. One set is enough in the first week.",
+      "sets": 0,
+      "left": 4
+    },
+    {
+      "weeks": [
+        4,
+        8
+      ],
+      "name": "Build",
+      "say": "Add a rep when you can. At the top number in every set, make the move harder: lower hands, more lean, slower.",
+      "sets": 0,
+      "left": 3
+    }
+  ],
+  "lighter": [],
+  "expect": [
+    {
+      "when": "After 2 to 3 weeks",
+      "say": "The moves feel safer and you do more reps. This is mostly practice."
+    },
+    {
+      "when": "After 8 weeks",
+      "say": "You can do harder versions than on day one if you trained 3 times nearly every week. In a small study of young men who already trained, push-ups worked the chest as well as a light bench press."
+    },
+    {
+      "when": "If you want to lose fat",
+      "say": "Training alone took off about half a kilo of fat in studies. What you eat matters more, so change that too."
+    }
+  ],
+  "next": [
+    "new-dumbbells-full-body-3",
+    "new-gym-full-body-3"
+  ],
+  "notFor": [
+    "pain in the wrists when you lean on your hands",
+    "trouble getting down to the floor and up again"
+  ],
+  "warmUp": "Walk on the spot for 3 minutes. Then 10 arm circles, 5 slow squats to the chair and 5 easy push-ups on the wall.",
+  "tips": [
+    "Test the rail, table or post before you hang on it. If it moves, do not use it.",
+    "No rail at home? A playground or park often has one.",
+    "Your back is the hardest part to train without equipment. Dumbbells are a good next step."
+  ],
+  "basedOn": [
+    {
+      "title": "Low-load bench press and push-up (Kikuchi and Nakazato, 2017)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5812864/",
+      "what": "Push-ups made to fit your strength by changing the position of the body."
+    },
+    {
+      "title": "Four-week bodyweight workout plan (City University of New York, open textbook)",
+      "url": "https://pressbooks.cuny.edu/homefitness/chapter/four-week-bodyweight-workout-plan/",
+      "what": "Two workouts in turn: squat, raised push-up, hip bridge, split stance, calves, middle; easy versions first."
+    },
+    {
+      "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
+      "what": "Training at home makes people stronger too; stop before nothing is left."
+    }
+  ]
+}
