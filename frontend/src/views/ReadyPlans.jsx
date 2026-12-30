@@ -8,9 +8,10 @@ import { coachingApi } from '../lib/coaching/api.js'
 import { EXIDX, exOr } from '../lib/exercises.js'
 import { LIFTS } from '../lib/lifts3d.js'
 import { exCount, isoOf, todayISO } from '../lib/format.js'
+import { effectiveRoutineId } from '../lib/history.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { usePlans } from '../lib/plans-file.js'
-import { FILTERS, GOALS, LEVELS, PLACES, changeDays, differences, programRoutineId, programState, rank, startProgram, stopProgram, swapExercise, swapsFor } from '../lib/ready-plans.js'
+import { FILTERS, GOALS, LEVELS, PLACES, changeDays, differences, programState, rank, startProgram, stopProgram, swapExercise, swapsFor } from '../lib/ready-plans.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, Skeleton } from '../components/ui.jsx'
@@ -292,7 +293,7 @@ export function MyPlan({ plans }) {
     .map(({ key, real }) => ({ ...real, id: key, real: real.id }))
   const plan = { ...plans && find(plans, program.id), name, days, weeks, minutes, alternate, lighter, phases, routines }
   // This week while it runs; before the start and after the end the days as they are planned.
-  const day = n => { const id = now.state === 'on' ? programRoutineId(S, later(mondayOf(today), n - 1), today) : S.week[n % 7]; return routines.find(one => one.real === id)?.id }
+  const day = n => { const id = now.state === 'on' ? effectiveRoutineId(S, later(mondayOf(today), n - 1), today) : S.week[n % 7]; return routines.find(one => one.real === id)?.id }
   const stop = () => confirmSheet({ title: t('Stop this plan?'), message: t('Every workout you did is kept. The plan disappears from Home.'), confirmText: t('Keep the plan'), cancelText: t('Stop the plan'),
     onCancel: () => { change(stopProgram); toast(t('The plan is stopped')); nav('/home', { replace: true }) } })
   return <OnePlan plan={plan} mine={{

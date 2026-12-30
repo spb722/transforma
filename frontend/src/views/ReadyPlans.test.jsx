@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import file from '../lib/ready-plans.json'
 import { deleteRoutine } from '../lib/own-week.js'
-import { startProgram } from '../lib/ready-plans.js'
+import { startProgram, startToday } from '../lib/ready-plans.js'
 import { AllPlans, Match, MyPlan, OnePlan, Questions, StartPlan } from './ReadyPlans.jsx'
 
 const state = vi.hoisted(() => ({ S: {} }))
@@ -129,6 +129,11 @@ describe('my plan', () => {
     state.S.routines.pop()
     const html = text(at('/plans/mine', <MyPlan plans={null} />))
     expect(html).toContain('Barbell basics, 3 days'); expect(html).toContain('Stop this plan')
+  })
+  it('shows a workout on the day it was moved to, as Home does', () => {
+    withPlan('beginner-gym-full-body-3', [1, 3, 5], '2027-01-11'); vi.setSystemTime(new Date(2027, 0, 7, 12))
+    startToday(state.S, '2027-01-07')
+    expect(text(at('/plans/mine', <MyPlan plans={plans} />))).toMatch(/Mon – Tue – Wed – Thu A Fri – Sat – Sun –/)
   })
   it('keeps the letters of the workouts when one is deleted', () => {
     withPlan('beginner-gym-upper-lower-4', [1, 2, 4, 5]); vi.setSystemTime(new Date(2027, 0, 4, 12))

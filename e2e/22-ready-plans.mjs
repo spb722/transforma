@@ -64,9 +64,9 @@ await Promise.all([
     await look(page, '1-home-new');
     const focus = () => page.evaluate(() => document.activeElement === document.body ? '' : document.activeElement.textContent), press = async words => { for (let i = 0; i < 30 && !(await focus())?.includes(words); i++) await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); };
     await press('Find my plan'); await heading('How long have you trained?');
-    ok('the keyboard opens the questions, and the question has the focus', await focus() === 'How long have you trained?', await focus());
+    await page.waitForFunction(() => document.activeElement.textContent === 'How long have you trained?', null, { timeout: 2000 }).catch(() => {}); ok('the keyboard opens the questions, and the question has the focus', await focus() === 'How long have you trained?', await focus());
     await look(page, '2-question-1'); await press('6 months to 2 years'); await heading('Where do you train?');
-    ok('each question gets the focus', await focus() === 'Where do you train?', await focus());
+    await page.waitForFunction(() => document.activeElement.textContent === 'Where do you train?', null, { timeout: 2000 }).catch(() => {}); ok('each question gets the focus', await focus() === 'Where do you train?', await focus());
     await look(page, '3-question-2'); await press('In a gym'); await heading('How many days a week?'); await look(page, '4-question-3');
     await button('Back').click(); await heading('Where do you train?'); ok('Back shows the answer that was given', await row('In a gym').getAttribute('aria-current') === 'true'); await row('In a gym').click();
     await row('4 days').click(); await page.getByText('Fits you best').waitFor(); await look(page, '5-result');
@@ -84,7 +84,7 @@ await Promise.all([
     await button('Next Monday').click(); await button('Start plan').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
     let s = await saved(); ok('the plan starts next Monday, on the chosen days', s.program.start === '2027-01-11' && Object.keys(s.week).join() === '0,1,3', `${s.program.start} ${Object.keys(s.week)}`);
     await button('Start today instead').click(); await button('Look at my plan').waitFor({ state: 'detached' }).catch(() => {}); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '13-home-today');
-    await page.getByRole('button', { name: /Full body B.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
+    await page.getByRole('button', { name: /Full body A.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
     s = await saved(); ok('the workout asks for no weight', s.active.entries.every(entry => entry.sets.every(set => !set.w)));
     ok('and says when to stop', await page.getByText(/Stop when you could do \d more/).first().isVisible());
     await page.getByRole('textbox', { name: /^Set 1: Weight/ }).fill('40'); await button('Set 1: 4+ left').click();
@@ -93,7 +93,7 @@ await Promise.all([
     await button('Set 2: 1 left').click(); await page.waitForFunction(() => +document.querySelector('[aria-label^="Set 3: Weight"]').value > 0);
     const third = await page.getByRole('textbox', { name: /^Set 3: Weight/ }).inputValue(); ok('1 left where the plan asks for 3 makes the next set lighter', +third < +second, `${third} kg`);
     await button('Finish').click(); await button('Finish workout', dialog).click(); await button('Nice!').click(); await page.goto('/#/home'); await page.getByText('Done today').first().waitFor(); await look(page, '15-home-done');
-    await on('2027-01-10'); await page.getByText('Full body A').first().waitFor(); ok('on Sunday it is the other workout', true);
+    await on('2027-01-10'); await page.getByText('Full body B').first().waitFor(); ok('on Sunday it is the other workout', true);
     await page.goto('/#/plan'); await page.getByText('Week schedule').waitFor(); await look(page, '16-plan-tab');
   }),
 
@@ -203,7 +203,7 @@ await Promise.all([
   part('start today instead', async tools => {
     const { page, button, saved, on, go } = tools, days = () => page.locator('.daycell').allInnerTexts().then(all => all.map(text => text.split('\n').at(-1).trim()).join(' '));
     await on('2027-01-07'); await begin(tools, 'beginner-gym-full-body-3', 'Next Monday'); await button('Start today instead').click(); await page.getByText('Week 1 of 12').first().waitFor();
-    ok('on Thursday: A today, and not again on Friday', await days() === '— — — A — — —', await days()); ok('nothing is called rescheduled', await page.getByText('rescheduled').count() === 0); await look(page, '45-start-today');
+    ok('on Thursday: A today, and not again on Friday', await days() === '— — — A OFF — —', await days()); ok('nothing is called rescheduled', await page.getByText('rescheduled').count() === 0); await look(page, '45-start-today');
   }),
 
   part('without the internet, with own workouts', async ({ page, context, button, go, heading, row }) => {
