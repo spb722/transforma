@@ -15,7 +15,11 @@ const device = async label => {
   one.sent = []; one.page.on('response', response => { if (response.url().endsWith('/sessions/result')) one.sent.push(response.status()); });
   return one;
 };
-const asClient = async one => { await one.context.request.post('/test/session/client'); await one.page.reload(); await one.page.getByText('Hi Test').waitFor(); await one.page.waitForTimeout(1500); return one; };
+const asClient = async one => { await one.context.request.post('/test/session/client'); await one.page.reload(); await one.page.getByText('Hi Test').waitFor(); await one.page.waitForTimeout(1500);
+  const terms = one.page.getByRole('button', { name: 'Agree and continue' });
+  if (await terms.isVisible()) { await one.page.getByLabel(/I am 18 or older/).check(); await terms.click(); await terms.waitFor({ state: 'detached' }); }
+  return one;
+};
 const waiting = page => page.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('transforma_coaching_outbox')).flatMap(key => JSON.parse(localStorage[key])).length);
 const exported = async (page, name) => {
   await page.goto('/#/settings');

@@ -160,7 +160,7 @@ await Promise.all([
     ok(is('Alf is resting'), await shows(resting));
     await one.context.clearCookies(); await wake(page); await page.getByRole('button', { name: 'Create new profile' }).waitFor();
     // On the same page: loading it again would stop the timer anyway.
-    await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill('Bo');
+    await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill('Bo'); await page.getByLabel(/I am 18 or older/).check();
     await page.getByRole('button', { name: 'Create passkey' }).click(); await page.waitForFunction(() => JSON.parse(localStorage.transforma_person || 'null')?.user?.name === 'Bo'); await page.waitForTimeout(500);
     ok(is('Bo is not'), !await resting.isVisible());
   })
