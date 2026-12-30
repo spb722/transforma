@@ -47,6 +47,23 @@ try {
     await page.goto('/#/workout');
     await page.getByRole('button', { name: /^Start without a plan/ }).click();
   };
+  // Real touches, so that the browser decides between scrolling and dragging as on a phone.
+  const pull = async (from, by) => {
+    const { x, y, width } = await from.boundingBox(), touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at == null ? [] : [{ x: x + width / 2, y: at }] });
+    await touch('touchStart', y + 2); for (let i = 1; i <= 8; i++) await touch('touchMove', y + 2 + by * i / 8); await touch('touchEnd');
+  };
+  const gone = () => page.getByRole('dialog').waitFor({ state: 'detached', timeout: 2000 }).then(() => true, () => false);
+  await step('the check-in before a workout can be left', async () => {
+    const leave = { 'pulling it down': () => pull(dialog.locator('.grab'), 200), 'a tap beside it': () => page.mouse.click(195, 40), 'Escape': () => page.keyboard.press('Escape') };
+    for (const [how, run] of Object.entries(leave)) {
+      await startEmpty(); await dialog.waitFor(); await page.waitForTimeout(450); await run();
+      ok(`${how} closes the check-in and starts nothing`, await gone() && !(await saved()).active);
+    }
+    await startEmpty(); await dialog.waitFor(); await page.waitForTimeout(450); await pull(dialog.locator('.grab'), 40); await page.waitForTimeout(300);
+    ok('a small pull springs back', await dialog.isVisible() && await dialog.evaluate(el => !el.style.transform));
+    await page.keyboard.press('Escape'); await gone();
+  });
+
   await startEmpty();
   await step('no weight is offered before the person gives one', async () => {
     const save = button('Save & start workout', dialog);

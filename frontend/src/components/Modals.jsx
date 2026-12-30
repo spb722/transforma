@@ -46,8 +46,9 @@ function Sheet({ sheet, isTop }) {
   const onTouchStart = e => {
     const el = ref.current
     // a gesture that begins on a slider (or opted-out control) belongs to that control,
-    // not to the sheet's swipe-to-dismiss — so it keeps working while you drag
-    if (e.target.closest && e.target.closest('input[type=range], [data-nodrag]')) {
+    // not to the sheet's swipe-to-dismiss — so it keeps working while you drag.
+    // A locked sheet does not follow the finger either, and shows no handle.
+    if (sheet.locked || e.target.closest?.('input[type=range], [data-nodrag]')) {
       drag.current = { startY: null, delta: 0 }
       return
     }
@@ -94,7 +95,7 @@ function Sheet({ sheet, isTop }) {
     <div>
       <div className="mback" onClick={() => { if (!sheet.locked) close() }} />
       <div className="sheet" ref={ref} role="dialog" aria-modal="true" tabIndex={-1} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div className="grab" />
+        <div className="grab" style={{ visibility: sheet.locked ? 'hidden' : undefined }} />
         {isTop && <ClosingBanner />}
         {sheet.render(close)}
       </div>
