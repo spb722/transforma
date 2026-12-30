@@ -16,7 +16,7 @@ What I found for the seven `special` plans. Numbers in brackets point to the lis
 - Strength is better with 2 or more days a week; about 10 sets a week for a muscle is better for size [8]. The short plans stay below 10 and say that more would give a little more.
 
 ## Without equipment
-- Push-ups work: twice a week for 8 weeks raised the best bench press by about 5% (61.1 to 64.2 kg) in 9 young men who already trained. Every set went to the limit [9]. A bigger number would be a promise we cannot keep.
+- Push-ups work: twice a week for 8 weeks raised the best bench press by about 5% (61.1 to 64.2 kg) in 9 young sport students. Every set went to the limit [9]. A bigger number would be a promise we cannot keep.
 - Light weight builds muscle as well as heavy weight if the sets are hard; heavy is better for top strength [10]. Leg training with body weight alone is hardly studied [5].
 - Structure we follow: three full body days, exercises in pairs, a harder version at the top number [11].
 - **Pulling is the weak point.** Without a rail, a low bar or a pull-up bar no honest plan is balanced. So both plans say what is needed.
@@ -29,23 +29,11 @@ What I found for the seven `special` plans. Numbers in brackets point to the lis
 - 2 to 3 days, 10 to 15 reps to begin, one set is fine at first, lifting fast later helps [16].
 
 ## How the minutes are counted
-Warm-up + every set with the top number of reps (4 seconds each, twice for "each leg") + every rest + 30 seconds to change exercise + cardio. In a pair: 15 seconds to change, one rest after both, as the app does it. Longest workout of each plan:
-
-| Plan | Counted | Written |
-|---|---|---|
-| beginner-gym-lose-fat-3 | 57 | 60 |
-| intermediate-gym-lose-fat-4 | 63 | 65 |
-| beginner-none-body-weight-3 | 32 | 35 |
-| intermediate-none-body-weight-4 | 46 | 50 |
-| beginner-gym-short-2 | 25 | 30 (walking between machines) |
-| beginner-dumbbells-short-3 | 22 | 25 |
-| new-dumbbells-gentle-3 | 30 | 35 (older people move more slowly) |
-
-Walks on other days are not in the minutes.
+One rule for all plans; it stands in `check.mjs`. Walks on other days are not in the minutes.
 
 ## For the app
 - There is no exercise for a normal walk, a heel-to-toe walk, standing on one leg or a plain front plank. The gentle plan has them as text (warm-up, phases). Own entries would be better.
-- Some exercises show another move than their text says: 1476, 0710, 0696, 1766, 1772, 3665. I left them out. 3523 is right in name and picture but its text is wrong, so the plan explains it.
+- Some exercises show another move than their text says: 1476, 0710, 0696, 1766, 1772, 3665. I left them out. 3523 is right in name and picture but its text is wrong, so the plans explain it. 3562 is the same move with a bar and also has the wrong text: not used.
 - With body weight the app adds one rep each time and never asks for a harder version. The plans say when to change.
 - For 8 of the papers I read only the summary, not the whole paper (marked below).
 

@@ -28,7 +28,7 @@
         { "id": "0025", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Heavy, but every rep is clean." },
         { "id": "0841", "sets": 4, "reps": 6, "repsMin": 4, "restSec": 180, "left": 2, "sg": null, "why": "A main lift. Add weight only if you can do 6 without it." },
         { "id": "0091", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "" },
-        { "id": "0606", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "" },
+        { "id": "1350", "sets": 3, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "" },
         { "id": "0447", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" },
         { "id": "0060", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" }
       ]
@@ -50,9 +50,9 @@
       "ex": [
         { "id": "0314", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "" },
         { "id": "0861", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 120, "left": 1, "sg": null, "why": "" },
-        { "id": "0603", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 1, "sg": null, "why": "" },
-        { "id": "2330", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 1, "sg": null, "why": "" },
-        { "id": "0227", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "" },
+        { "id": "0587", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0198", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 120, "left": 1, "sg": null, "why": "" },
+        { "id": "0188", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 75, "left": 1, "sg": null, "why": "" },
         { "id": "0602", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
         { "id": "0334", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" }
       ]
@@ -95,11 +95,11 @@
     },
     {
       "when": "After 8 to 12 weeks",
-      "say": "If you train 4 times a week, eat enough protein and sleep well, your main lifts should be a little heavier. In one 8-week study, men with training experience added about 12 percent to the squat and 8 to 10 percent to the bench press. After many years of training, expect less."
+      "say": "If you train 4 times a week, eat enough protein and sleep well, your main lifts should be a little heavier. In two 8-week studies, men who had trained for some years added about 4 to 12 percent to the squat and 1 to 10 percent to the bench press. After many years of training, expect less."
     },
     {
       "when": "After 8 to 12 weeks",
-      "say": "If you train 4 times a week and eat enough protein, your muscles can grow a little. In one 9-week study of hard leg training, people with about 3 years of training got 6 to 14 percent thicker thigh muscles. After many years of training, expect less."
+      "say": "If you train 4 times a week and eat enough protein, your muscles can grow a little. In one 9-week study of hard leg training, people with 3 to 4 years of training on average got about 7 to 14 percent thicker thigh muscles. After many years of training, expect less."
     }
   ],
   "next": [
@@ -124,18 +124,33 @@
     },
     {
       "title": "Effects of Periodization on Strength and Muscle Hypertrophy (Moesgaard and others, 2022)",
-      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/35044672?resultType=core&format=json",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35044672/",
       "what": "Trained people got stronger when heavy and light days changed within the week; muscle size did not differ"
     },
     {
       "title": "Proximity to Failure, Strength Gain, and Muscle Hypertrophy (Robinson and others, 2024)",
-      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/38970765?resultType=core&format=json",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38970765/",
       "what": "Muscle grows more when you stop closer to your limit; strength does not need it"
     },
     {
       "title": "Deloading Practices in Strength and Physique Sports (Rogerson and others, 2024)",
-      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/38499934?resultType=core&format=json",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38499934/",
       "what": "A lighter week about every 5 to 6 weeks: fewer sets, same exercises"
+    },
+    {
+      "title": "Effects of training frequency on muscular strength for trained men (Johnsen and van den Tillaar, 2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33643706/",
+      "what": "21 men, 8 weeks: squat up about 12 percent, bench press 8 to 10 percent"
+    },
+    {
+      "title": "Effects of exercise variation in resistance trained men (Baz-Valle and others, 2019)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6934277/",
+      "what": "21 men, 8 weeks: squat up 4 to 6 percent, bench press 1 to 5 percent"
+    },
+    {
+      "title": "Gaining more from doing less? (Coleman and others, 2024)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10809978/",
+      "what": "39 people, 9 weeks: how much the front of the thigh grew"
     }
   ]
 }

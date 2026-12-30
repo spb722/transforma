@@ -181,7 +181,7 @@
     },
     {
       "when": "After 8 weeks",
-      "say": "You can do harder versions than on day one if you trained 3 times nearly every week. In a small study of young men who already trained, push-ups worked the chest as well as a light bench press."
+      "say": "You can do harder versions than on day one if you trained 3 times nearly every week. In a small study of 18 young sport students, push-ups worked the chest as well as a light bench press."
     },
     {
       "when": "If you want to lose fat",
@@ -217,6 +217,11 @@
       "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
       "what": "Training at home makes people stronger too; stop before nothing is left."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
     }
   ]
 }

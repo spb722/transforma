@@ -11,7 +11,7 @@
   "place": "gym",
   "needs": [],
   "days": 6,
-  "minutes": 65,
+  "minutes": 60,
   "weeks": 10,
   "week": {
     "1": "a",
@@ -90,11 +90,11 @@
     },
     {
       "when": "After 8 to 10 weeks",
-      "say": "If you really train 6 times a week, most of your lifts should have gone up. In one study, people with more than a year of training squatted about 14 to 17 percent more after 9 weeks of hard leg training. That is a good result, so yours can be smaller."
+      "say": "If you really train 6 times a week, most of your lifts should have gone up. In one study, people with more than a year of training squatted about 14 to 17 percent more after 9 weeks of hard leg training with a coach. That is a good result, so yours can be smaller."
     },
     {
       "when": "After about 3 months",
-      "say": "If you sleep and eat well, with enough protein, your muscles may be a little bigger. In the same study the front of the thigh was about 6 to 14 percent thicker after 9 weeks. Six days are not better than four with the same number of sets. They are shorter days."
+      "say": "If you sleep and eat well, with enough protein, your muscles may be a little bigger. In the same study the front of the thigh was about 7 to 14 percent thicker after 9 weeks. Six days are not better than four with the same number of sets. They are shorter days."
     }
   ],
   "next": [

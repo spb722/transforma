@@ -205,7 +205,7 @@
     {
       "title": "Beginner dumbbell program (StrengthLog, 2025)",
       "url": "https://www.strengthlog.com/beginner-dumbbell-program/",
-      "what": "Two workouts in turn on 3 days: squat, press, row, hip hinge. We do fewer sets and need only a chair."
+      "what": "Two workouts in turn on 3 days: squat, press, row, hip bend. We do fewer sets and need only a chair."
     },
     {
       "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
@@ -215,7 +215,12 @@
     {
       "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
-      "what": "At least 60 seconds of rest."
+      "what": "Resting longer than 60 seconds helps muscle a little; longer than 90 seconds adds nothing clear."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
     }
   ]
 }

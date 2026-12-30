@@ -51,7 +51,7 @@
         },
         {
           "id": "0659",
-          "sets": 2,
+          "sets": 3,
           "reps": 15,
           "repsMin": 8,
           "restSec": 75,
@@ -191,7 +191,7 @@
     },
     {
       "when": "If you keep going",
-      "say": "In studies with people over 60, plans with balance and strength together probably cut falls by about a third."
+      "say": "In studies with people over 60, mostly in their seventies, plans with balance and strength together probably cut falls by about a third. For younger people we do not know."
     }
   ],
   "next": [
@@ -227,6 +227,11 @@
       "title": "Resistance training for older adults: summary of the NSCA position stand (Len Kravitz)",
       "url": "https://www.unm.edu/~lkravitz/Article%20folder/NSCApositionstand.html",
       "what": "2 to 3 days a week and 10 to 15 reps for people who begin."
+    },
+    {
+      "title": "Strength training at home without a trainer for older adults: review (Mañas and others, 2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34022464/",
+      "what": "Legs, standing up and balance got a little better in people over 60. The number of falls did not change with strength alone."
     }
   ]
 }

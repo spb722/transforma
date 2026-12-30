@@ -11,7 +11,7 @@
   "place": "gym",
   "needs": [],
   "days": 3,
-  "minutes": 80,
+  "minutes": 75,
   "weeks": 12,
   "week": {
     "1": "a",

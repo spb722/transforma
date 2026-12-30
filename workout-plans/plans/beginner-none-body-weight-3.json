@@ -1,7 +1,7 @@
 {
   "id": "beginner-none-body-weight-3",
   "name": "At home, no weights",
-  "short": "Three full body days with your own weight. Moves get harder as you get stronger.",
+  "short": "Three full body days. You need a chair and a strong rail or post to pull on.",
   "level": "beginner",
   "goals": [
     "fit",
@@ -178,7 +178,7 @@
     },
     {
       "when": "After 8 weeks",
-      "say": "In a study of 9 young men who already trained, push-ups twice a week for 8 weeks raised their best bench press by about 5%. Every set went to the limit there, so expect less if you stop earlier."
+      "say": "In a study, 9 young sport students did push-ups twice a week for 8 weeks. Their best bench press went up by about 5%. Every set went to the limit there, so expect less if you stop earlier."
     },
     {
       "when": "If you want to lose fat",

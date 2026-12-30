@@ -38,7 +38,7 @@
       "ex": [
         { "id": "0025", "sets": 4, "reps": 5, "repsMin": 3, "restSec": 240, "left": 2, "sg": null, "why": "The big lift of the day. Take the long rest." },
         { "id": "0027", "sets": 4, "reps": 8, "repsMin": 6, "restSec": 150, "left": 2, "sg": null, "why": "A strong back keeps you steady on the bench." },
-        { "id": "0314", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
+        { "id": "0314", "sets": 4, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
         { "id": "0198", "sets": 3, "reps": 10, "repsMin": 8, "restSec": 120, "left": 2, "sg": null, "why": "" },
         { "id": "0241", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 75, "left": 1, "sg": null, "why": "" }
       ]
@@ -98,7 +98,7 @@
     },
     {
       "when": "After 8 to 12 weeks",
-      "say": "If you train 4 times a week, all four lifts should have gone up. In studies, men who already trained added about 8 kg to the bench press (1 to 16) and about 17 kg to the squat (9 to 26) in 8 to 12 weeks with very little training. There are few studies like this with women."
+      "say": "If you train 4 times a week, all four lifts should have gone up. In studies, men who already trained added on average about 8 kg to the bench press and 17 kg to the squat in 8 to 12 weeks with very little training. These averages are unsure: 1 to 16 kg and 9 to 26 kg are possible. There are few such studies with women."
     },
     {
       "when": "After about 3 months",

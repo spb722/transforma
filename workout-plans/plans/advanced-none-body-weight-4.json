@@ -33,7 +33,7 @@
         { "id": "0841", "sets": 4, "reps": 8, "repsMin": 5, "restSec": 180, "left": 2, "sg": null, "why": "A main move. Put weight in a backpack. No weight yet? Do normal pull-ups." },
         { "id": "1767", "sets": 4, "reps": 8, "repsMin": 5, "restSec": 180, "left": 2, "sg": null, "why": "A main move. Use the backpack here too. The bars must stand firm." },
         { "id": "3293", "sets": 3, "reps": 6, "repsMin": 4, "restSec": 120, "left": 2, "sg": null, "why": "The reps are for each side. Too hard? Pull up with a wide grip." },
-        { "id": "0279", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "Feet on the bench or chair." },
+        { "id": "0279", "sets": 4, "reps": 15, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "Feet on the bench or chair." },
         { "id": "0475", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 60, "left": 1, "sg": null, "why": "" }
       ]
     },
@@ -42,7 +42,7 @@
       "name": "Legs, one at a time",
       "ex": [
         { "id": "1759", "sets": 4, "reps": 8, "repsMin": 5, "restSec": 150, "left": 2, "sg": null, "why": "The reps are for each leg. Too hard? Sit down to a chair and stand up on one leg." },
-        { "id": "0696", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "Put your heels on a towel on a smooth floor and slide." },
+        { "id": "3523", "sets": 4, "reps": 15, "repsMin": 12, "restSec": 90, "left": 1, "sg": null, "why": "Lie on the floor, both heels on the bench, and lift your hips. Backpack on your hips." },
         { "id": "2368", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 90, "left": 1, "sg": null, "why": "The reps are for each leg. Wear the backpack." },
         { "id": "3645", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "The reps are for each leg." },
         { "id": "1387", "sets": 4, "reps": 15, "repsMin": 12, "restSec": 45, "left": 1, "sg": null, "why": "The reps are for each leg." }
@@ -67,8 +67,7 @@
         { "id": "0514", "sets": 4, "reps": 6, "repsMin": 5, "restSec": 120, "left": 3, "sg": null, "why": "Jump high and land softly. Stop before you get slow." },
         { "id": "1489", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 90, "left": 2, "sg": null, "why": "Hold on to something. Go only as deep as your knees feel good." },
         { "id": "1460", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 90, "left": 1, "sg": null, "why": "The reps are for each leg. Wear the backpack." },
-        { "id": "0696", "sets": 4, "reps": 12, "repsMin": 8, "restSec": 90, "left": 1, "sg": null, "why": "" },
-        { "id": "3523", "sets": 3, "reps": 15, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "Wear the backpack on your hips." },
+        { "id": "3523", "sets": 4, "reps": 15, "repsMin": 12, "restSec": 90, "left": 1, "sg": null, "why": "Lie on the floor, both heels on the bench, and lift your hips. Backpack on your hips." },
         { "id": "3419", "mode": "time", "sets": 3, "sec": 15, "restSec": 60, "why": "Too hard? Bend your knees." }
       ]
     }
@@ -85,9 +84,9 @@
     {
       "weeks": [7, 12],
       "name": "One set more",
-      "say": "Do one set more of pull-ups and dips on day 1. Stop with 1 or 2 reps left. Week 12 is lighter again.",
+      "say": "Do one set more of pull-ups and dips on day 1. Still stop with 2 reps left. Week 12 is lighter again.",
       "sets": 1,
-      "left": 1
+      "left": 2
     }
   ],
   "lighter": [ 6, 12 ],
@@ -98,11 +97,11 @@
     },
     {
       "when": "After 8 to 12 weeks",
-      "say": "If you train 4 times a week and eat enough protein, you can do more reps, more weight or a harder variation. In one 4-week study, men who already trained a little got stronger in the bench press with harder and harder push-ups alone."
+      "say": "If you train 4 times a week and eat enough protein, you can do more reps, more weight or a harder variation. In one 4-week study, 23 men with some training got stronger in the bench press, and harder and harder push-ups worked as well as the bench press itself."
     },
     {
       "when": "After several months",
-      "say": "One-legged squats and handstand push-ups can take many months. Your legs will grow more slowly than with heavy weights in a gym."
+      "say": "One-legged squats and handstand push-ups can take many months. For your legs, heavy weights in a gym work better, above all for the back of the thighs."
     }
   ],
   "next": [
@@ -132,17 +131,17 @@
     },
     {
       "title": "Effect of Progressive Calisthenic Push-up Training on Muscle Strength and Thickness (Kotarsky and others, 2018)",
-      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/29466268?resultType=core&format=json",
-      "what": "Harder and harder push-ups made trained men stronger"
+      "url": "https://pubmed.ncbi.nlm.nih.gov/29466268/",
+      "what": "4 weeks of harder and harder push-ups made men with some training stronger"
     },
     {
       "title": "ACSM Position Stand: Resistance Training Prescription, An Overview of Reviews (Currier and others, 2026)",
-      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/41843416?resultType=core&format=json",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41843416/",
       "what": "The kind of equipment did not matter much; 10 or more sets a week for a muscle to grow"
     },
     {
       "title": "Deloading Practices in Strength and Physique Sports (Rogerson and others, 2024)",
-      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/article/MED/38499934?resultType=core&format=json",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38499934/",
       "what": "A lighter week about every 5 to 6 weeks: fewer sets, same exercises"
     }
   ]

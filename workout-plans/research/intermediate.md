@@ -6,17 +6,17 @@ For people with about 6 months to 2 years of regular training. The numbers for a
 
 | Plan | Days | Minutes | Weeks | Lighter weeks | Sets a week: chest / back / front of legs / back of legs and hips |
 |---|---|---|---|---|---|
-| intermediate-gym-upper-lower-4 | 4 | 70 | 12 | 6, 12 | 11 / 14 / 14 / 13 |
+| intermediate-gym-upper-lower-4 | 4 | 65 | 12 | 6, 12 | 11 / 14 / 14 / 13 |
 | intermediate-gym-push-pull-4 | 4 | 70 | 12 | 6, 12 | 11 / 15 / 11 / 12 |
-| intermediate-gym-push-pull-legs-6 | 6 | 65 | 10 | 5, 10 | 12 / 18 / 12 / 12 |
-| intermediate-gym-push-pull-legs-3 | 3 | 80 | 12 | 6, 12 | 10 / 10 / 10 / 10 |
-| intermediate-gym-push-pull-legs-5 | 5 | 65 | 12 | 6, 12 | 11 / 14 / 14 / 12 |
-| intermediate-gym-strength-4 | 4 | 70 | 10 | 5, 10 | 11 / 14 / 10 / 12 |
-| intermediate-dumbbells-upper-lower-4 | 4 | 70 | 12 | 6, 12 | 11 / 12 / 14 / 10 |
+| intermediate-gym-push-pull-legs-6 | 6 | 60 | 10 | 5, 10 | 12 / 18 / 12 / 12 |
+| intermediate-gym-push-pull-legs-3 | 3 | 75 | 12 | 6, 12 | 10 / 10 / 10 / 10 |
+| intermediate-gym-push-pull-legs-5 | 5 | 60 | 12 | 6, 12 | 11 / 14 / 14 / 12 |
+| intermediate-gym-strength-4 | 4 | 70 | 10 | 5, 10 | 12 / 14 / 10 / 12 |
+| intermediate-dumbbells-upper-lower-4 | 4 | 60 | 12 | 6, 12 | 11 / 12 / 14 / 10 |
 
 Only the muscle an exercise is made for is counted here; the shoulders and arms also work in every press and pull.
 
-**How the minutes are counted.** 4 seconds for each rep (twice that when each arm or leg works alone), plus the rest after every set, plus 1 minute to change to the next exercise, plus 8 minutes of warm-up. In a pair: both sets, 15 seconds between them, one rest. The number is the longest day, rounded up to 5 minutes.
+**How the minutes are counted.** One rule for all plans; it stands in `check.mjs`.
 
 ## What the studies say, and what we did with it
 
@@ -33,8 +33,8 @@ Only the muscle an exercise is made for is counted here; the shoulders and arms 
 
 ## What results are honest
 
-- 39 people with at least 1 year of training (29 men, 10 women) trained their legs hard for 9 weeks. The average squat went from 93 to 106 kg and from 96 to 112 kg in the two groups (+14 and +17%). The front and side of the thigh became 6 to 14% thicker, depending on the place measured [10]. They trained to the limit and the leg days were supervised, so we call this a good result, not the normal one.
-- Men who already trained gained about 8 kg in the bench press (range 1 to 16) and 17 kg in the squat (9 to 26) with as little as one hard set, 1 to 3 times a week, in 8 to 12 weeks [13 A]. There were too few studies with trained women.
+- 39 people with at least 1 year of training (29 men, 10 women) trained their legs hard for 9 weeks. The average squat, on a machine that guides the bar, went from 93 to 106 kg and from 96 to 112 kg in the two groups (+14 and +17%). The front and side of the thigh became 7 to 14% thicker, depending on the place measured [10]. They trained to the limit and the leg days were supervised, so we call this a good result, not the normal one.
+- Men who already trained gained about 8 kg in the bench press (the average may lie between 1 and 16) and 17 kg in the squat (9 to 26) with as little as one hard set, 1 to 3 times a week, in 8 to 12 weeks [13 A]. There were too few studies with trained women.
 - Women and men gained about the same muscle and leg strength in percent; women gained more in the upper body [14 A].
 - In lifters who compete, the best gains were 20 to 25 kg a year in the squat and 11 to 13 kg in the bench press [15 A].
 - The lines "after 2 to 3 weeks" come from coaching experience. We found no study for them.

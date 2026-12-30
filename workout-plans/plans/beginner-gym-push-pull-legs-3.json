@@ -1,6 +1,6 @@
 {
   "id": "beginner-gym-push-pull-legs-3",
-  "name": "Push, pull, legs, 3 days",
+  "name": "Push, pull, legs for beginners",
   "short": "One day to push, one to pull, one for legs. Clear and easy to plan.",
   "level": "beginner",
   "goals": [
@@ -270,7 +270,17 @@
     {
       "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
-      "what": "60 to 120 seconds of rest between sets."
+      "what": "Resting longer than 60 seconds helps muscle a little; longer than 90 seconds adds nothing clear."
+    },
+    {
+      "title": "Split-body versus full-body training in women who had not trained before (randomised trial, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/",
+      "what": "What to expect after 12 weeks."
+    },
+    {
+      "title": "Training often or seldom in untrained men (Franco and others, 2021)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/31009427/",
+      "what": "18 men gained 1 to 1.5 kg of lean weight in 8 weeks."
     }
   ]
 }

@@ -10,7 +10,7 @@
 - **Reps:** 8 to 12 for new people, then 2 to 10% more weight when 1 to 2 extra reps are possible [2]. Heavier sets are better for strength, not for size [6].
 - **Machines or free weights:** no difference in muscle or overall strength; you get best at what you practise (13 studies) [7].
 - **Rest:** more than 60 seconds helps size a little, more than 90 adds nothing clear [8]. Barbell programs give 2 to 3 minutes for heavy sets of 5 [9, 10].
-- **Push-ups** fitted to a person's strength worked the chest like a light bench press over 8 weeks [11]. Weak proof: 18 men. The paper calls them "untrained" in one place and says "at least 1 year" of training in another.
+- **Push-ups** fitted to a person's strength worked the chest like a light bench press over 8 weeks [11]. Weak proof: 18 sport students. The paper calls them "untrained" in one place and says "at least 1 year" of training in another.
 
 ## Honest results
 
@@ -29,14 +29,14 @@
 | new-gym-full-body-3 | 3 | 35 | 8 | 9 / 9 / 6 / 6 |
 | new-none-body-weight-3 | 3 | 30 | 8 | 6 / 6 / 6 / 6 |
 | new-dumbbells-full-body-3 | 3 | 35 | 8 | 9 / 9 / 6 / 6 |
-| beginner-gym-full-body-3 | 3 | 45 | 12 | 9 / 9 / 9 / 7.5 |
+| beginner-gym-full-body-3 | 3 | 45 | 12 | 10.5 / 9 / 9 / 7.5 |
 | beginner-gym-push-pull-legs-3 | 3 | 50 | 12 | 10 / 10 / 7 / 6 |
 | beginner-gym-upper-lower-4 | 4 | 45 | 12 | 10 / 10 / 9 / 8 |
-| beginner-dumbbells-full-body-3 | 3 | 45 | 12 | 9 / 9 / 9 / 9 |
+| beginner-dumbbells-full-body-3 | 3 | 45 | 12 | 10.5 / 9 / 9 / 9 |
 
 Arm, side and rear shoulder, calf and middle exercises come on top. For A/B plans it is the average of two weeks.
 
-**Minutes:** 4 seconds for a rep (our guess), twice that when each side works alone, plus the rest after every set, plus 5 minutes of warm-up (8 with a barbell in a beginner plan). The longest day, rounded up to 5.
+**Minutes:** one rule for all plans; it stands in `check.mjs`.
 
 **Our own choices, not from a study:** 8 and 12 weeks; no planned lighter week, because the plans start easy and the app lowers the weight after 3 bad workouts; sets of 5 for squat, bench press and deadlift, as in the known programs [9, 10], although [2] says 8 to 12.
 

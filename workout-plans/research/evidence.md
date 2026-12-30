@@ -17,7 +17,7 @@
 
 - Count 1 set for the muscle an exercise is for, ½ for a muscle that helps (bench press: 1 chest, ½ triceps) [4].
 - Size: the number of days does not matter if the weekly sets are the same [5]; light and heavy weights work alike [6]. Strength: each lift 2 or more times a week, heavier weights (best 80% or more), and no more than 2 to 3 sets for each exercise are needed [1].
-- 2 to 3 reps left is enough effort [1]. Closer to the limit helps size a little, strength not [7].
+- 2 to 3 reps left is enough effort; the authors add that the exact number is not proven [1]. Closer to the limit helps size a little, strength not [7].
 - Rest over 60 s is slightly better for size; over 90 s adds nothing clear [8].
 - Add 2 to 10% weight after 1 to 2 reps above the goal in two workouts in a row [2].
 - The newest ACSM paper says few details matter; training regularly matters most [1]. The split by level is from the older one [2].
@@ -28,7 +28,7 @@
 |---|---|---|
 | New, beginner | 10 weeks: arm strength +12%, women and men alike [9]. 20 to 24 weeks: legs +24% women, +19% men [10]. Muscle: men +1.5 kg [12]; women +1.45 kg in about 15 weeks (0.4 to 3.3) [11] | "Most people lift about 10 to 25% more." Muscle: women about 0.5 to 1.5 kg, men 1 to 2 kg |
 | Intermediate | 1 year or more: squat +14 to 17% in 9 hard, coached weeks [13]; +22 to 28% in 8 weeks [14], perhaps partly practice with the test. Muscle: men about +1 kg [12] | "About 5 to 15% more on the main lifts." Muscle: up to about 1 kg |
-| Advanced | Men, 2 years or more, 8 weeks: squat +4 to 6%, bench +1 to 5% [15]. Competing lifters: +7.5 to 12.5% in their whole first year [16] | "About 1 to 5% more." Muscle: too slow to see in one plan |
+| Advanced | Men, 2 years or more, 8 weeks: squat +4 to 6%, bench +1 to 5% [15]; a second study: squat +12%, bench +8 to 10% (advanced.md, 11). Competing lifters: +7.5 to 12.5% in their whole first year [16] | "About 1 to 10% more, less after many years." Muscle: too slow to see in one plan |
 
 - Women and men gain the same share of muscle; women gain a larger share of upper-body strength [17, 18]. One plan fits both.
 - People differ a lot: the same 12 weeks of arm training changed size by -2% to +59% [19]. Write "most people", never "you will".

@@ -122,7 +122,7 @@
           "id": "0739",
           "sets": 3,
           "reps": 12,
-          "repsMin": 10,
+          "repsMin": 8,
           "restSec": 90,
           "left": 2,
           "sg": null,
@@ -173,12 +173,12 @@
         {
           "id": "0197",
           "sets": 4,
-          "reps": 10,
-          "repsMin": 6,
+          "reps": 12,
+          "repsMin": 8,
           "restSec": 120,
           "left": 2,
           "sg": null,
-          "why": "Heavier than on day 1."
+          "why": "Back. Alone and with a longer rest than on day 1."
         },
         {
           "id": "0577",
@@ -235,12 +235,12 @@
         {
           "id": "0739",
           "sets": 4,
-          "reps": 10,
+          "reps": 12,
           "repsMin": 8,
           "restSec": 120,
           "left": 2,
           "sg": null,
-          "why": "Heavier than on day 2."
+          "why": "The main move today. You are fresher than on day 2, so you may do more reps."
         },
         {
           "id": "0599",

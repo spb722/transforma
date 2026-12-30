@@ -1,6 +1,6 @@
 {
   "id": "beginner-gym-upper-lower-4",
-  "name": "Upper and lower, 4 days",
+  "name": "Upper and lower for beginners",
   "short": "Two days for the upper body, two for the legs. Every muscle twice a week.",
   "level": "beginner",
   "goals": [
@@ -299,7 +299,7 @@
     },
     {
       "when": "After 12 weeks",
-      "say": "Women new to training who did 3 sets twice a week for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
+      "say": "Women new to training who did 3 hard sets twice a week for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
     },
     {
       "when": "Good to know",
@@ -336,7 +336,12 @@
     {
       "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
-      "what": "60 to 150 seconds of rest between sets."
+      "what": "Resting longer than 60 seconds helps muscle a little; longer than 90 seconds adds nothing clear."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
     }
   ]
 }

@@ -48,12 +48,12 @@
         },
         {
           "id": "0025",
-          "sets": 3,
+          "sets": 4,
           "reps": 5,
           "restSec": 150,
           "left": 2,
           "sg": null,
-          "why": "The main move for chest and arms."
+          "why": "The main move for chest and arms. 4 sets, because the other workout has none for the chest."
         },
         {
           "id": "0027",
@@ -167,7 +167,7 @@
     },
     {
       "when": "After 12 weeks",
-      "say": "Women new to training who did 3 sets twice a week for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
+      "say": "Women new to training who did 3 hard sets twice a week for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
     },
     {
       "when": "Later",
@@ -207,6 +207,16 @@
       "title": "ACSM position stand: resistance training prescription, an overview of reviews (Currier and others, 2026)",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/",
       "what": "2 to 3 heavier sets, at the start of the workout, on at least 2 days a week for strength."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
+    },
+    {
+      "title": "Split-body versus full-body training in women who had not trained before (randomised trial, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/",
+      "what": "What to expect after 12 weeks."
     }
   ]
 }

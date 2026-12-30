@@ -52,13 +52,13 @@
         },
         {
           "id": "0289",
-          "sets": 3,
+          "sets": 4,
           "reps": 12,
           "repsMin": 8,
           "restSec": 90,
           "left": 2,
           "sg": null,
-          "why": "Chest and the back of the arms."
+          "why": "Chest and arms. 4 sets, because the other workout has none for the chest."
         },
         {
           "id": "0292",
@@ -190,7 +190,7 @@
     },
     {
       "when": "After 12 weeks",
-      "say": "Women new to training who trained with weights in a gym, 3 sets twice a week, for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
+      "say": "Women new to training who trained with weights in a gym, 3 hard sets twice a week, for 12 weeks lifted about 25 to 30% more on average and had about 2% more muscle. Some people gain less, some more."
     },
     {
       "when": "If you want to lose fat",
@@ -214,7 +214,7 @@
     {
       "title": "Beginner dumbbell program (StrengthLog, 2025)",
       "url": "https://www.strengthlog.com/beginner-dumbbell-program/",
-      "what": "Two workouts in turn, 3 days, 3 sets for most exercises: squat, press, row, hinge, lunge."
+      "what": "Two workouts in turn, 3 days, 3 sets for most exercises: squat, press, row, hip bend, lunge."
     },
     {
       "title": "Free weights versus machines: review and meta-analysis (Haugen and others, 2023)",
@@ -224,7 +224,17 @@
     {
       "title": "Rest between sets and muscle growth: review and meta-analysis (Singer and others, 2024)",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/",
-      "what": "60 to 90 seconds of rest between sets."
+      "what": "Resting longer than 60 seconds helps muscle a little; longer than 90 seconds adds nothing clear."
+    },
+    {
+      "title": "Effect of resistance training on body fat in healthy adults: review and meta-analysis (Wewege and others, 2022)",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/34536199/",
+      "what": "Strength training alone took off about half a kilo of fat."
+    },
+    {
+      "title": "Split-body versus full-body training in women who had not trained before (randomised trial, 2022)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/",
+      "what": "What to expect after 12 weeks."
     }
   ]
 }

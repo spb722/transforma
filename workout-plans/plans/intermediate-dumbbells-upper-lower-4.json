@@ -15,7 +15,7 @@
     "a step or stair for the calf raise"
   ],
   "days": 4,
-  "minutes": 70,
+  "minutes": 60,
   "weeks": 12,
   "week": {
     "1": "a",
@@ -69,7 +69,7 @@
         { "id": "0413", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 120, "left": 2, "sg": null, "why": "" },
         { "id": "3645", "sets": 3, "reps": 15, "repsMin": 10, "restSec": 45, "left": 1, "sg": null, "why": "Reps for each leg." },
         { "id": "0417", "sets": 3, "reps": 20, "repsMin": 12, "restSec": 60, "left": 1, "sg": null, "why": "" },
-        { "id": "0276", "sets": 3, "reps": 12, "repsMin": 10, "restSec": 45, "left": 2, "sg": null, "why": "Reps for each side. Slow and controlled." }
+        { "id": "0276", "sets": 3, "reps": 12, "repsMin": 8, "restSec": 45, "left": 2, "sg": null, "why": "Count both sides together. Slow and steady." }
       ]
     }
   ],
