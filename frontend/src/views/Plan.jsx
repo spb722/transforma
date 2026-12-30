@@ -1,9 +1,9 @@
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { DAYN, uid, exCount } from '../lib/format.js'
+import { DAYN, isoOf, todayISO, uid, exCount } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { useSyncBadge } from '../lib/sync-badge.js'
-import { dayAssignSheet, loadStarterPlan, planToolsSheet } from '../sheets.jsx'
+import { dayAssignSheet, planToolsSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, StatusBadge, EmptyState, ScreenHeader } from '../components/ui.jsx'
 import { glyphOf, DEFAULT_GLYPH } from '../lib/glyphs.js'
@@ -15,6 +15,9 @@ import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/sched
 import { movedByTrainer } from '../lib/coaching/swap.js'
 import { useSeen } from '../lib/coaching/use-seen.js'
 import { zoneNote } from '../lib/coaching/words.js'
+import { programRoutineId, programState } from '../lib/ready-plans.js'
+import { weekLine } from '../components/HomeProgram.jsx'
+import { PlanRow } from './ReadyPlans.jsx'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
 
 export default function Plan() {
@@ -28,6 +31,10 @@ export default function Plan() {
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
   const assigned = ownAssignmentSchedule(ownWorkspace)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
+
+  const program = coachPlanActive ? null : programState(S, todayISO())
+  // This week's date of a day (0 is Sunday). With a ready-made plan the days take turns, so the week in the data is not always this one.
+  const dateOf = d => { const date = new Date(); date.setDate(date.getDate() - (date.getDay() + 6) % 7 + (d + 6) % 7); return isoOf(date) }
 
   const addRoutine = () => {
     const r = { id: uid(), name: t('New routine'), emoji: DEFAULT_GLYPH, ex: [] }
@@ -46,11 +53,15 @@ export default function Plan() {
       </div>}
     />
     {coachPlanActive ? <CoachAssignedPlan workspace={ownWorkspace} assigned={assigned} /> : <>
+      <div style={{ marginTop: 18 }}>{program
+        ? <PlanRow title={S.program.name} sub={program.state === 'soon' ? t('{0} weeks, {1} days a week', S.program.weeks, S.program.days) : program.state === 'done' ? t('Finished') : weekLine(program)} onClick={() => nav('/plans/mine')} />
+        : <PlanRow title={t('Ready-made plans')} sub={t('Answer three short questions and get a plan that fits you.')} onClick={() => nav('/plans')} />}</div>
       <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Week schedule')}</h4>
       <div className="blocklist">
         {[1, 2, 3, 4, 5, 6, 0].map(d => {
-          const r = S.routines.find(x => x.id === S.week[d])
-          return <button key={d} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => dayAssignSheet(d)}>
+          const planned = program ? programRoutineId(S, dateOf(d)) : undefined, ofPlan = program && Object.values(S.program.routines).includes(S.week[d])
+          const r = S.routines.find(x => x.id === (planned === undefined ? S.week[d] : planned))
+          return <button key={d} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => ofPlan ? nav('/plans/days') : dayAssignSheet(d)}>
             <div className="grow" style={{ fontSize: 15, fontWeight: 600 }}>{t(DAYN[d])}</div>
             {r ? <span className="tag acc"><Icon name={glyphOf(r.emoji)} />{r.name}</span> : <span className="tag">{t('Rest')}</span>}
             <Icon name="chevronRight" className="chev" /></button>
@@ -69,8 +80,7 @@ export default function Plan() {
           className="bcell"
           icon="clipboard"
           title={t('No routines yet.')}
-          description={t('Create one or load the starter plan.')}
-          action={<Button icon="sparkles" onClick={loadStarterPlan}>{t('Load starter plan (Push / Pull / Legs)')}</Button>}
+          description={t('Create one, or take a ready-made plan.')}
         />
       )}
     </>}

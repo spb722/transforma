@@ -1,0 +1,105 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
+import file from '../lib/ready-plans.json'
+import { startProgram } from '../lib/ready-plans.js'
+import Home from './Home.jsx'
+import Plan from './Plan.jsx'
+
+const state = vi.hoisted(() => ({ S: {}, workspace: null }))
+vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: state.S, user: { id: 'a', name: 'Asha' }, config: null, update: () => {} }), { getState: () => ({ S: state.S }) }) }))
+vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace, bootstrap: null }) }))
+vi.mock('../lib/sync-badge.js', () => ({ useSyncBadge: () => '' }))
+vi.mock('../lib/plans-file.js', async () => { const { default: { plans } } = await import('../lib/ready-plans.json'); return { usePlans: () => ({ plans }), loadPlans: () => {} } })
+vi.mock('../sheets.jsx', () => new Proxy({ __esModule: true }, { get: (_, name) => name === 'then' ? undefined : () => {}, has: () => true }))
+vi.mock('../components/LineChart.jsx', () => ({ default: () => null }))
+
+const planOf = id => file.plans.find(plan => plan.id === id)
+const FULL_BODY = 'beginner-gym-full-body-3'
+const text = page => renderToStaticMarkup(<MemoryRouter>{page}</MemoryRouter>).replaceAll('&#x27;', "'").replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
+const on = (y, m, d) => vi.setSystemTime(new Date(y, m - 1, d, 12))
+const start = (id, days = [1, 3, 5], from = '2027-01-04') => startProgram(state.S, planOf(id), { days, start: from })
+const did = (key, d) => state.S.workouts.push({ id: d, d, routineId: state.S.program.routines[key], name: 'x', start: 0, end: 1, entries: [{ id: '0025', sets: [{ done: true, w: 40, r: 8 }] }] })
+const own = { id: 'mine', name: 'Swimming', ex: [] }
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  on(2026, 12, 30)
+  state.workspace = null
+  state.S = { unit: 'kg', routines: [], week: {}, dayPlan: {}, workouts: [], exWeights: {}, bodyweight: [], customEx: [], active: null, program: null, planAnswers: null }
+})
+
+describe('Home without a plan', () => {
+  it('offers the questions, the list, the trainer and training without a plan', () => {
+    const html = text(<Home />)
+    for (const words of ['What will you train?', 'Find my plan', 'See all plans', 'I have a trainer', 'Train without a plan']) expect(html).toContain(words)
+    expect(html).not.toContain('Rest day')
+  })
+  it('changes nothing for people with own workouts', () => {
+    state.S.routines = [own]; state.S.week = { 3: 'mine' }
+    const html = text(<Home />)
+    expect(html).toContain('Swimming'); expect(html).not.toContain('What will you train?')
+  })
+})
+
+describe('Home with a plan', () => {
+  it('says when it starts, and what comes first', () => {
+    start(FULL_BODY)
+    const html = text(<Home />)
+    for (const words of ['Starts on Monday 4 January', 'First workout: Full body A', 'Start today instead', 'Look at my plan', '12 weeks, 3 days a week', 'Start light']) expect(html).toContain(words)
+    expect(html).not.toContain('Rest day')
+  })
+  it('keeps showing the own workout of a day before the start', () => {
+    state.S.routines = [own]; state.S.week = { 3: 'mine' }
+    start(FULL_BODY)
+    expect(text(<Home />)).toMatch(/Starts on Monday.*Swimming/)
+  })
+  it('shows the workout of the right week, and which week it is', () => {
+    start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)          // week 2 begins with the other workout
+    const html = text(<Home />)
+    expect(html).toContain('Full body B'); expect(html).toContain('Week 2 of 12'); expect(html).toMatch(/\d exercises, about 45 minutes/); expect(html).toContain('0 / 3 this week')
+  })
+  it('says that a week is a lighter one', () => {
+    start('intermediate-gym-upper-lower-4', [1, 2, 4, 5])
+    for (const d of ['04', '11', '18', '25']) did('a', `2027-01-${d}`)
+    did('a', '2027-02-01'); on(2027, 2, 8)
+    const html = text(<Home />)
+    expect(html).toContain('Week 6 of 12'); expect(html).toContain('This is a lighter week'); expect(html).toContain('about 40 minutes')
+  })
+  it('ends with what comes next, and plans nothing more', () => {
+    start('new-gym-full-body-2', [1, 4])
+    for (let week = 0; week < 8; week++) for (const day of [4, 7]) did('a', new Date(Date.UTC(2027, 0, day + week * 7)).toISOString().slice(0, 10))
+    on(2027, 3, 1)
+    const html = text(<Home />)
+    for (const words of ['You finished your plan', '16 of 16 workouts', 'What fits next', 'Learn the gym, 3 days', 'Do this plan again', 'Answer the questions again']) expect(html).toContain(words)
+    expect(html).not.toContain('Rest day')
+  })
+  it('steps back while a trainer’s plan is active', () => {
+    start(FULL_BODY); on(2027, 1, 4)
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { name: 'Trainer', days: [] }, occurrences: [] } }
+    const html = text(<Home />)
+    expect(html).not.toContain('Week 1 of 12'); expect(html).not.toContain('Barbell basics')
+  })
+  it('opens whatever the data says about the plan', () => {
+    start(FULL_BODY)
+    const { program } = state.S
+    for (const broken of ['x', 7, [], {}, { ...program, phases: 'x' }, { ...program, routines: null }, { ...program, before: null }, { ...program, start: 'soon' }, { ...program, minutes: null }, { ...program, next: ['gone'] }]) {
+      state.S.program = broken
+      for (const page of [<Home />, <Plan />]) expect(() => text(page)).not.toThrow()
+    }
+  })
+})
+
+describe('the Plan tab', () => {
+  it('leads to the ready-made plans', () => {
+    expect(text(<Plan />)).toContain('Ready-made plans')
+    state.S.routines = [own]
+    expect(text(<Plan />)).toContain('Ready-made plans')
+  })
+  it('leads to my plan, and shows this week instead of the first one', () => {
+    start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)
+    const html = text(<Plan />)
+    expect(html).toContain('Barbell basics, 3 days'); expect(html).toContain('Week 2 of 12')
+    expect(html).toMatch(/Monday Full body B Tuesday Rest Wednesday Full body A Thursday Rest Friday Full body B/)
+  })
+})

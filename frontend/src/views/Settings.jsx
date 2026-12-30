@@ -11,7 +11,7 @@ import { wakeLockSupported } from '../lib/wakelock.js'
 import { t, LANGS, INSTR_LANGS } from '../lib/i18n.js'
 import { DEMO, REPO } from '../lib/demo.js'
 import { MOBILE, syncReminder } from '../lib/mobile.js'
-import { loadStarterPlan, confirmSheet, importFromApp, guestSheet, unsentSheet } from '../sheets.jsx'
+import { confirmSheet, importFromApp, guestSheet, unsentSheet } from '../sheets.jsx'
 import { coachAvailable, hasConsent } from '../lib/coach.js'
 import { forgetCoach } from '../lib/coach-api.js'
 import { RegisterSheet, signInAgain } from './Login.jsx'
@@ -235,7 +235,7 @@ export default function Settings() {
 
     {/* ---------- data: fill it, bring things over, back it up, wipe it ---------- */}
     <Section title={t('Data')}>
-      {!coachPlanActive && <Row icon="sparkles" iconTint="var(--acc)" title={t('Load ready-made plan')} accessory="chevron" onClick={loadStarterPlan} />}
+      {!coachPlanActive && <Row icon="sparkles" iconTint="var(--acc)" title={t('Ready-made plans')} accessory="chevron" onClick={() => nav('/plans')} />}
       <Row icon="shuffle" iconTint="var(--teal)" title={t('Import from another app')}
         subtitle={t('FitNotes, Strong, Hevy — or body weight from Apple Health')}
         accessory="chevron" onClick={() => importRef.current.click()} />

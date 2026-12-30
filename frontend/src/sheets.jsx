@@ -8,7 +8,6 @@ import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, workoutVolu
 import { beep, vibrate } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
-import { starterRoutines } from './lib/starter.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
@@ -27,6 +26,7 @@ import { exportFile } from './lib/export-file.js'
 import { coachingApi, mutationId, sendResults } from './lib/coaching/api.js'
 import { assignedOutbox } from './lib/coaching/outbox.js'
 import { fillFirst } from './lib/auto-weight.js'
+import { exercisesFor, programRoutineId } from './lib/ready-plans.js'
 import { assignedWorkoutFromSnapshot, resultPayload, assignedTargetLabel, assignedWorkoutResume } from './lib/coaching/logger.js'
 import ExerciseCatalogPicker from './components/ExerciseCatalogPicker.jsx'
 import { useCoachingStore } from './store/useCoachingStore.js'
@@ -97,16 +97,6 @@ export function unsentSheet(left, onConfirm) {
 export async function signOutAsking(anyway) {
   const left = await useStore.getState().signOut(anyway)
   if (left) unsentSheet(left, () => signOutAsking(true))
-}
-
-/* ============================ starter plan ============================ */
-export function loadStarterPlan() {
-  const [push, pull, legs] = starterRoutines()
-  update(st => {
-    st.routines.push(push, pull, legs)
-    st.week[1] = push.id; st.week[3] = pull.id; st.week[5] = legs.id
-  })
-  toast(t('Starter plan loaded — Mon Push · Wed Pull · Fri Legs'))
 }
 
 /* ============================ weight picker (shared: body weight + goal) ============================ */
@@ -672,7 +662,7 @@ function PlanImport({ bundle, close }) {
 function DayOverride({ iso, close }) {
   const st = useStore(s => s.S)
   const wd = new Date(iso + 'T12:00:00').getDay()
-  const weeklyR = st.routines.find(r => r.id === st.week[wd])
+  const planned = programRoutineId(st, iso), weeklyR = st.routines.find(r => r.id === (planned === undefined ? st.week[wd] : planned))
   const hasOvr = st.dayPlan[iso] !== undefined
   const effId = effectiveRoutineId(st, iso)
   const logged = st.workouts.filter(w => w.d === iso)
@@ -835,10 +825,11 @@ export function beginWorkout(routineId, bw) {
   // The prescription is applied as the session is built, so you walk up to the bar with the
   // right weight already on the screen instead of being told about it afterwards. `plan` is
   // kept on the entry purely so the workout can explain the number it chose.
-  const entries = (r ? r.ex : []).map(cfg => {
+  // In a ready-made plan the week decides the sets, and the app finds the weight.
+  const entries = fillFirst(st, (r ? exercisesFor(st, r, todayISO()) : []).map(cfg => {
     const plan = nextPrescription(st, cfg, r)
     return { id: cfg.id, sg: cfg.sg, target: { ...cfg }, plan, sets: applyPrescription(buildSets(st, cfg), plan) }
-  })
+  }), st.unit, todayISO())
   update(s => {
     s.active = { id: uid(), d: todayISO(), start: Date.now(), routineId, name: r ? r.name : t('My workout'), bw: bw || null, cur: 0, entries }
   })
