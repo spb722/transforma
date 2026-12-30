@@ -81,7 +81,7 @@ export function firstWeight(S, id, asked, unit, today, leave, light) {
     const least = !managed || easier ? 0 : more ? first.w + step : first.w
     const wanted = light ? Math.min(found, first.w) : Math.max(found, least), most = wanted <= first.w ? first.w : fastest(Math.max(...sets.map(set => set.w)), unit)
     const weight = loadable(wanted, most, unit, first.w)
-    return { weight, why: [weight > first.w && managed ? 'Last time was easy, so a little more today.' : 'Based on your last workout.'] }
+    return { weight, heavier: leave == null ? undefined : weight > first.w, why: [weight > first.w && managed ? 'Last time was easy, so a little more today.' : 'Based on your last workout.'] }
   }
   return { weight: null, why: ['First time: pick a weight you can lift easily.'] }
 }
@@ -90,8 +90,10 @@ export function firstWeight(S, id, asked, unit, today, leave, light) {
 export function fillFirst(S, entries, unit, today) {
   return entries.map(entry => {
     if (!findsWeight(entry.target) || !entry.sets.length) return entry
-    const { weight, why } = firstWeight(S, entry.id, entry.sets[0].r, unit, today, entry.target.left, entry.target.light)
-    return { ...entry, plan: { kind: 'auto', why }, sets: entry.sets.map((set, i) => ({ ...set, w: i ? 0 : weight || 0 })) }
+    const find = reps => firstWeight(S, entry.id, reps, unit, today, entry.target.left, entry.target.light), low = find(entry.sets[0].r)
+    // In a ready-made plan the reps start again at the low number only with more weight (see climb in progression.js).
+    const top = !low.heavier && low.weight ? entry.plan?.top : null, { weight, why } = top ? find(top) : low
+    return { ...entry, plan: { kind: 'auto', why }, sets: entry.sets.map((set, i) => ({ ...set, ...(top && { r: top }), w: i ? 0 : weight || 0 })) }
   })
 }
 

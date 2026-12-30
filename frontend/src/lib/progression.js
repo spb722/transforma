@@ -146,8 +146,8 @@ export function stallCount(sessions) {
 
 /* Exercises of a ready-made plan (lib/ready-plans.js): `left` marks those with reps, `most` those held for a time.
    The number climbs from the low one to the top, from what was really done last time. With weight it then starts again
-   at the low one, and auto-weight.js finds the heavier weight; without, it stays. Never a deload. A lighter week
-   (`light`) asks for no more than last time. */
+   at the low one, if auto-weight.js finds a heavier weight (`top` is the number to stay at if not); without, it stays.
+   Never a deload. A lighter week (`light`) asks for no more than last time. */
 const ofPlan = (cfg, mode) => (mode === 'time' ? cfg.most > 0 : mode === 'reps' && cfg.left != null)
 function climb(S, cfg, mode) {
   const timed = mode === 'time', [low, top] = timed ? [cfg.sec, cfg.most] : [cfg.repsMin || cfg.reps, cfg.reps]
@@ -159,7 +159,7 @@ function climb(S, cfg, mode) {
   const within = n => Math.min(top, Math.max(low, n)), say = timed ? 'Try {0} seconds today.' : 'Try {0} reps today.'
   if (cfg.light) return ask('hold', within(least), say, within(least))
   if (sets.every(n => n >= top)) {
-    return cfg.autoWeight ? ask('up', low, say, low)
+    return cfg.autoWeight ? { ...ask('up', low, say, low), top }
       : ask('hold', top, 'You reached the top. Do it slower, or swap it for a harder one.')
   }
   const next = within(least + (timed ? DEFAULT_SEC_INCREMENT : 1))
