@@ -34,6 +34,18 @@ describe('the next set', () => {
     expect([next(12, 10, 0, 10), next(24, 10, 0, 10, 'lb'), next(12, 12, 4, 10)]).toEqual([12, 24, 12.5])
     expect(next(100, 20, 4, 1)).toBe(115)
   })
+  it('goes up a step after "4 or more", also where rounding would keep the weight', () => {
+    const climb = (w, leave, unit) => { const sets = Array.from({ length: 4 }, () => ({ w: 0, r: 8 })); sets[0].w = w; sets.forEach((set, i) => { Object.assign(set, { rir: 4, done: true }); fillNext(sets, i, unit, leave) }); return sets.map(set => set.w) }
+    expect(climb(10, 1, 'kg')).toEqual([10, 12.5, 15, 17.5])
+    expect(climb(10, 2, 'kg')).toEqual([10, 12.5, 15, 17.5])
+    expect(climb(3, 1, 'kg')).toEqual([3, 4, 5, 6])
+    expect(climb(20, 2, 'lb')).toEqual([20, 25, 30, 35])
+    for (let w = 1; w < 200; w += 0.5) for (const unit of ['kg', 'lb']) for (const leave of [1, 2]) expect(nextWeight({ w, r: 8, rir: 4 }, 8, unit, leave)).toBeGreaterThan(w)
+  })
+  it('stays when more should be left, reps are missing or fewer than 4 were left', () => {
+    const kept = (r, rir, leave) => nextWeight({ w: 10, r, rir }, 8, 'kg', leave)
+    expect([kept(8, 4, 3), kept(8, 4, 4), kept(7, 4, 1), kept(8, 3, 1)]).toEqual([10, 10, 10, 10])
+  })
   it('is something a gym has', () => {
     expect(next(6, 12, 4, 10)).toBe(7)
     expect(next(90, 12, 3, 10, 'lb') % 5).toBe(0)
@@ -102,7 +114,8 @@ describe('the first set', () => {
 })
 
 /* Random histories, each time the same ones: with trainers and without, half finished, with odd reps. The number at
-   the end is from the file as it was before ready-made plans, so a trainer's workouts find the very same weights. */
+   the end is from the file as it was before ready-made plans, apart from the step after "4 or more" (30 December),
+   so nothing else changes a trainer's workouts by accident. */
 function trainersWeights(count = 3000) {
   let seed = 7
   const pick = list => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return list[(seed >>> 8) % list.length] }
@@ -123,7 +136,7 @@ function trainersWeights(count = 3000) {
   }
   return fingerprint(JSON.stringify(out))
 }
-it('finds the same weights for a trainer as before ready-made plans', () => expect(trainersWeights()).toBe('02f32b4e47635529'))
+it('finds the same weights for a trainer as before', () => expect(trainersWeights()).toBe('266cebaba58b63ce'))
 
 describe('an exercise that says how many reps to leave', () => {
   const target = { mode: 'reps', autoWeight: true, sets: 3, reps: 12, repsMin: 8, left: 2 }

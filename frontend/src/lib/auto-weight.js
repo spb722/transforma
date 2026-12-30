@@ -16,6 +16,7 @@ const BREAK_DAYS = 28, AFTER_BREAK = 0.9
 // What a gym has: small dumbbells come in small steps.
 export const stepFor = (weight, unit) => (unit === 'lb' ? (weight < 20 ? 2.5 : 5) : weight < 10 ? 1 : 2.5)
 const nearest = (weight, unit) => Math.round(weight / stepFor(weight, unit)) * stepFor(weight, unit)
+const above = (weight, unit) => (Math.floor(weight / stepFor(weight, unit) + 1e-9) + 1) * stepFor(weight, unit)
 const fastest = (from, unit) => Math.max(from * FASTEST, from + stepFor(from, unit))
 /* The weight nearest to `wanted` that a gym has, never above `most`. `had` was lifted before, so the gym has it as well,
    also when it is not one of our steps, such as 12 kg. */
@@ -32,7 +33,9 @@ const spare = left => (left >= MOST_ASKED ? OPEN_END : left)
 // The weight for the next set, or null while nobody has said how the last one felt. `leave`: reps it should leave.
 export function nextWeight({ w, r, rir }, reps, unit, leave = SPARE) {
   if (!(w > 0) || !(r > 0) || !(reps > 0) || rir == null) return null
-  const wanted = weightOf(strength(w, r + spare(rir)), reps + leave)
+  // "4 or more" is an open end: a light weight goes up a step, or rounding would keep it where it is for good.
+  const least = rir >= MOST_ASKED && r >= reps && leave <= SPARE ? above(w, unit) : 0
+  const wanted = Math.max(weightOf(strength(w, r + spare(rir)), reps + leave), least)
   // Rounding never turns "not heavier" into heavier.
   return loadable(wanted, wanted <= w ? w : fastest(w, unit), unit, w)
 }
