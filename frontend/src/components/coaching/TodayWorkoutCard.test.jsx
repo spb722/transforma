@@ -20,7 +20,12 @@ describe('today workout card', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
     const html = render()
     for (const text of ['Fri, 2 Oct', 'Pacific/Kiritimati time', 'Full Body', '3 exercises', 'Scheduled', 'Start workout', 'View workout details']) expect(html).toContain(text)
-    expect(html).not.toContain('Manage this workout')
+    expect(html).not.toContain('Move or change')
+  })
+  it('gives a trainer the exercises and the way to move it', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
+    const buttons = [...render(workspace, 'trainer').matchAll(/<button.*?<\/button>/g)].map(([html]) => html.replace(/<[^>]*>/g, ''))
+    expect(buttons).toEqual(['See the exercises', 'Move or change'])
   })
   it('shows a trainer the started time and received-result boundary without an edit action', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
@@ -28,7 +33,7 @@ describe('today workout card', () => {
     expect(html).toContain('Started')
     expect(html).toContain('A finished result has not reached the server yet')
     expect(html).not.toContain('Start workout')
-    expect(html).not.toContain('Manage this workout')
+    expect(html).not.toContain('Move or change')
   })
   it('keeps an offline finished result distinct from in progress and hides resume', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))

@@ -22,7 +22,7 @@ export default function WhatDidYouEat() {
   const unsaved = useRef(null), gone = loaded && !!workspace && !meal
   useEffect(() => { if (gone) unsaved.current?.() }, [gone])
   if (gone) return <Navigate to={diet} replace />
-  return <CoachingShell mode="client" title={t('What did you eat?')} eyebrow={meal && `${nameOf(meal)} · ${t(date === my.today ? 'Today' : 'Yesterday')}`} action={<Button icon="chevronLeft" onClick={back}>{t('Back')}</Button>}>
+  return <CoachingShell mode="client" title={t('What did you eat?')} eyebrow={meal && `${nameOf(meal)} · ${t(date === my.today ? 'Today' : 'Yesterday')}`} back={back}>
     {meal ? <Plate {...{ my, date, meal, back, unsaved }} mark={markOf(day.marks, date, mealId)} />
       : <section className="coaching-panel">{error ? <div className="coaching-error" role="alert"><p>{t(loadProblem(error))}</p><Button onClick={load}>{t('Try again')}</Button></div> : <p role="status">{t('Loading…')}</p>}</section>}
   </CoachingShell>

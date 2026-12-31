@@ -44,9 +44,12 @@ describe('why a client needs the trainer', () => {
 })
 
 describe('client order', () => {
-  it('puts clients with more reasons first, keeps the rest in order, and changes nothing', () => {
-    const list = [item({ id: 'a' }), item({ id: 'b', missedWorkouts: [{}] }), item({ id: 'c', checkInMissing: true }), item({ id: 'd', missedWorkouts: [{}], fees: [{ overdue: true }] }), item({ id: 'e', feedbackNeedsAttention: true })]
-    expect(sortClients(list).map(x => x.id)).toEqual(['d', 'b', 'e', 'a', 'c'])
-    expect(list.map(x => x.id)).toEqual(['a', 'b', 'c', 'd', 'e'])
+  it('puts the most important reason first, then more reasons, keeps the rest in order, and changes nothing', () => {
+    const signs = [{ id: 'dinner', type: 'missed', name: 'Dinner', count: 3 }, { id: 'quiet', type: 'quiet', days: 3 }]
+    const list = [item({ id: 'nothing' }), item({ id: 'meals', meals: { signs }, fees: [{ overdue: true }] }), item({ id: 'no check-in', checkInMissing: true }), item({ id: 'feedback', feedbackNeedsAttention: true, fees: [{ overdue: true }] }),
+      item({ id: 'missed', missedWorkouts: [{}, {}] }), item({ id: 'missed too', missedWorkouts: [{}] }), item({ id: 'missed and a fee', missedWorkouts: [{}], fees: [{ overdue: true }] }), item({ id: 'unfinished', weekly: { zero: 1 } }), item({ id: 'check-in', checkIn: { needsReview: true } }), item({ id: 'fee', fees: [{ overdue: true }] })]
+    const before = list.map(x => x.id)
+    expect(sortClients(list).map(x => x.id)).toEqual(['missed and a fee', 'missed', 'missed too', 'feedback', 'check-in', 'unfinished', 'meals', 'fee', 'nothing', 'no check-in'])
+    expect(list.map(x => x.id)).toEqual(before)
   })
 })

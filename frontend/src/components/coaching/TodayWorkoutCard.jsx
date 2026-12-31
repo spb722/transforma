@@ -45,7 +45,7 @@ export default function TodayWorkoutCard({ workspace, mode = 'client', onAssign,
   return <>
     <section className="coaching-panel today-workout" aria-label="Today's workout">
       <div className="today-workout-heading"><div><p className="today-workout-eyebrow">Today's workout</p><p className="today-workout-date"><time dateTime={day.date}>{niceDay(day.date)}</time>{zoneNote(day.timeZone)}</p></div><span className={`today-workout-status today-workout-status-${state}`}>{label}</span></div>
-      <h2>{occurrence ? <button className="today-workout-name" onClick={() => setDetails(value => !value)} aria-expanded={details}>{day.workoutName || occurrence.prescription?.dayName || 'Workout'}</button> : 'No workout today'}</h2>
+      <h2>{occurrence && mode === 'trainer' ? day.workoutName || occurrence.prescription?.dayName || 'Workout' : occurrence ? <button className="today-workout-name" onClick={() => setDetails(value => !value)} aria-expanded={details}>{day.workoutName || occurrence.prescription?.dayName || 'Workout'}</button> : 'No workout today'}</h2>
       {occurrence && <p>{day.exerciseCount} {day.exerciseCount === 1 ? 'exercise' : 'exercises'}{occurrence.oneTime ? ' · One-time workout' : ''}{occurrence.customized ? ' · Customized for this date' : ''}</p>}
       {swaps.line && <p>{swaps.line}</p>}
       {(!occurrence || state === 'day_off') && <p>{emptyWorkoutReason(day.reason, mode)}</p>}
@@ -53,10 +53,10 @@ export default function TodayWorkoutCard({ workspace, mode = 'client', onAssign,
       {queued?.attention ? <p role="status">{t('The server did not accept this workout, so your trainer does not have it. It is safe on this device.')}</p> : waiting ? <p role="status">Your result is saved on this device and waiting to reach your trainer. Reconnect to sync.</p> : day.syncStatus === 'awaiting_result' ? <p>{mode === 'trainer' ? 'The session has started. A finished result has not reached the server yet.' : 'Your session is in progress. Finish it to send the result to your trainer.'}</p> : day.receivedAt ? <p>Result received{mode === 'client' ? ' by your trainer' : ''}.</p> : null}
       <div className="coaching-actions today-workout-actions">
         {mode === 'client' && canStart && <Button variant="primary" disabled={busy} onClick={start}>{busy ? 'Opening workout…' : personal.active ? 'Continue current workout' : occurrence.state === 'started' ? 'Resume workout' : 'Start workout'}</Button>}
-        {occurrence && <Button onClick={() => setDetails(value => !value)} aria-expanded={details}>{details ? 'Hide workout details' : 'View workout details'}</Button>}
+        {occurrence && <Button onClick={() => setDetails(value => !value)} aria-expanded={details}>{mode === 'trainer' ? details ? 'Hide the exercises' : 'See the exercises' : details ? 'Hide workout details' : 'View workout details'}</Button>}
         <SwapButton swaps={swaps} className="btn plain" />
-        {mode === 'trainer' && active && occurrence && ['scheduled', 'canceled'].includes(occurrence.state) && onManage && <Button onClick={() => onManage(occurrence)}>Manage this workout</Button>}
-        {mode === 'trainer' && active && onAssign && (!occurrence || occurrence.state === 'canceled') && <Button variant="primary" onClick={() => onAssign(day.date)}>Assign workout for a date</Button>}
+        {mode === 'trainer' && active && occurrence && ['scheduled', 'canceled'].includes(occurrence.state) && onManage && <Button onClick={() => onManage(occurrence)}>Move or change</Button>}
+        {mode === 'trainer' && active && onAssign && (!occurrence || occurrence.state === 'canceled') && <Button variant="primary" onClick={() => onAssign(day.date)}>Add a workout for today</Button>}
         {(day.sessionId || localFinished) && onProgress && <Button onClick={onProgress}>View results</Button>}
       </div>
       {error && <p className="coaching-error" role="alert">{error}</p>}

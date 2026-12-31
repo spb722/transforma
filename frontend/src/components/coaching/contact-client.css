@@ -4,3 +4,5 @@
 .contact-client-consent { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0; line-height: 1.5; }
 .contact-client-consent input { flex: 0 0 auto; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--acc); }
 .contact-client input:focus-visible, .contact-client select:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.sheet .contact-client { background: none; padding: 0 0 8px; margin: 0; }
+.contact-client-close { margin-top: 10px; }

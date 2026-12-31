@@ -125,7 +125,7 @@ try {
   ok('nothing was sent', (await call(trainer, 'GET', shared)).details === null);
 
   console.log('\n== the trainer sees nothing, asks, and sees the answers ==');
-  await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText('Not filled in yet.').waitFor(); await button('Ask again or fill them in', desk).tap();
+  await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByRole('button', { name: /^Details Not filled in yet/ }).tap();
   await title('Not filled in yet', desk); await look(desk, '12-trainer-empty');
   ok('nothing says that there are answers already', !/before|already|own/.test(await desk.locator('.coaching-main').textContent()));
   await button('Ask Asha again', desk).tap(); await desk.getByText('Asha gets a message on the phone.').waitFor(); await desk.getByText(/You asked Asha on/).waitFor(); ok('asked once a day', await button('Ask Asha again', desk).isDisabled());

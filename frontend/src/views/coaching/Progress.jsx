@@ -68,12 +68,11 @@ export default function Progress({ mode }) {
     return () => { current = false; controller.abort() }
   }, [accountId, relationshipId, weeks, requestKey, retry])
 
-  return <CoachingShell mode={mode} title="Progress" eyebrow={`Last ${weeks} weeks`} action={<div className="coaching-actions">
+  return <CoachingShell mode={mode} title="Progress" eyebrow={`Last ${weeks} weeks`} back={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)} action={<div className="coaching-actions">
     <select aria-label="Progress range" value={weeks} onChange={event => setWeeks(Number(event.target.value))}>
       <option value="4">4 weeks</option><option value="12">12 weeks</option><option value="24">24 weeks</option>
     </select>
     <Button onClick={() => setRetry(value => value + 1)}>Refresh</Button>
-    <Button icon="chevronLeft" onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>
   </div>}>
     {error && <div className="coaching-error" role="alert"><p>{error}</p><div className="coaching-actions"><Button onClick={() => setRetry(value => value + 1)}>Try again</Button></div></div>}
     {!data ? !error && <section className="coaching-panel" role="status" aria-label="Loading progress" style={{ display: 'grid', gap: 10 }}>
