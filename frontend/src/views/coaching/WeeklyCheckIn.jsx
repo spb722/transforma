@@ -117,10 +117,10 @@ function CheckInView({ mode }) {
       if (error.status === 409) await loadWorkspace().catch(() => {})
     } finally { if (active.current) setSaving(false) }
   }
+  const showSent = () => { form.takeSaved(); setChanging(false); setFields({}); setStatus(''); keepFocus('.checkin-sent h2') }
   const leaveAsItIs = () => {
-    const leave = () => { form.takeSaved(); setChanging(false); setFields({}); setStatus(''); keepFocus('.checkin-sent h2') }
-    if (!form.dirty) return leave()
-    confirmSheet({ title: 'Throw away your changes?', message: 'The check-in stays as you sent it.', confirmText: 'Throw away', cancelText: 'Go on writing', danger: true, onConfirm: leave })
+    if (!form.dirty) return showSent()
+    confirmSheet({ title: 'Throw away your changes?', message: 'The check-in stays as you sent it.', confirmText: 'Throw away', cancelText: 'Go on writing', danger: true, onConfirm: showSent })
   }
   const history = archived ? reports : reports.filter(item => item.weekStart !== weekStart)
   return <CoachingShell mode={mode} title="Weekly check-in" eyebrow={workspace?.client?.name || 'Coaching'} action={<Button icon="chevronLeft" onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>}>
@@ -132,7 +132,7 @@ function CheckInView({ mode }) {
       </> : archived ? <p className="coaching-muted">Archived check-in, read-only.</p> : !writing ? <div className="checkin-sent">
         <h2 tabIndex={-1}>Sent to your trainer</h2>
         <Report report={current} />
-        <small>{niceTime(current.updatedAt, workspace.relationship.timeZone)}</small>
+        <small>{niceTime(current.updatedAt)}</small>
         <Button icon="pencil" onClick={() => { setStatus(''); setChanging(true); keepFocus('.coaching-adherence .on') }}>Change it</Button>
       </div> : <div className="coaching-form">
         <h2>How did the week go?</h2><p>{niceDay(weekStart)} to {niceDay(endOfWeek(weekStart))}{zoneNote(workspace.relationship.timeZone)}</p>
@@ -143,7 +143,7 @@ function CheckInView({ mode }) {
         </div>
         <label><span>Weight, optional</span><div className="coaching-inline"><input type="number" min="1" step="0.1" value={form.value.weightValue} aria-invalid={!!fields.weightValue} onChange={event => edit({ weightValue: event.target.value })} /><select aria-label="Weight unit" value={form.value.weightUnit} onChange={event => edit({ weightUnit: event.target.value })}><option>kg</option><option>lb</option></select></div></label>
         <label><span>Notes, optional</span><textarea rows="5" value={form.value.notes} aria-invalid={!!fields.notes} aria-describedby={fields.notes ? 'checkin-notes-error' : undefined} onChange={event => edit({ notes: event.target.value })} />{fields.notes && <small id="checkin-notes-error" className="coaching-error">Notes {fields.notes}</small>}</label>
-        {form.outdated && <ConflictBanner className="coaching-draft-notice" message="This check-in was changed somewhere else while you were typing. Sending replaces it with what you typed." reloadLabel="Use the newer one" onReload={form.takeSaved} />}
+        {form.outdated && <ConflictBanner className="coaching-draft-notice" message="This check-in was changed somewhere else while you were typing. Sending replaces it with what you typed." reloadLabel="Use the newer one" onReload={showSent} />}
         <p role="status" className="checkin-status">{status}</p>
         <Button variant="primary" disabled={saving || (!!current && !form.dirty)} onClick={save}>{current ? 'Send the change' : 'Send to your trainer'}</Button>
         {current && <Button variant="plain" disabled={saving} onClick={leaveAsItIs}>{form.dirty ? 'Throw away my changes' : 'Leave it as it is'}</Button>}
