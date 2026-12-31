@@ -7,7 +7,7 @@ import { t, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, bwDeltaColor, workoutDetailSheet } from '../sheets.jsx'
 import LineChart from '../components/LineChart.jsx'
 import Icon from '../components/Icon.jsx'
-import { ScreenHeader } from '../components/ui.jsx'
+import { Button, ScreenHeader } from '../components/ui.jsx'
 import { glyphOf } from '../lib/glyphs.js'
 import { coachAvailable, hasConsent } from '../lib/coach.js'
 import { useCoachStatus } from '../lib/coach-api.js'
@@ -88,6 +88,7 @@ export default function Home() {
   const selectedIsLate = canCatchUp(selectedOccurrence, assigned.relationshipDate)
   const swaps = useSwaps(coachPlanActive ? ownWorkspace : null), toToday = !selectedIsToday && swaps.toToday(selectedOccurrence)
   const news = clientNews(ownWorkspace, S.coachSeen)
+  const starting = useUI(s => s.starting)
   const hasNews = news.plan || news.diet || news.reply
   // Asked only where it is useful, and only until the phone has an answer.
   const [canAlert, setCanAlert] = useState(() => pushPermission() === 'default')
@@ -189,7 +190,10 @@ export default function Home() {
         : coachPlanActive && doneWorkout ? t('See what you did')
           : coachPlanActive && selectedOccurrence ? t('See the full plan')
           : coachPlanActive ? null
-            : doneToday ? t('See what you did') : routine ? t('Start') : null
+            : doneToday ? t('See what you did') : routine ? t('Start workout') : null
+  const working = toToday ? swaps.busy : !!starting && starting === selectedOccurrence?.id
+  // Only the button starts or continues a workout, so that a tap beside it does nothing. A finished day and a rest day open as a whole.
+  const canTrain = S.active || (routine && !doneToday), Card = canTrain ? 'div' : 'button'
   const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done today') : routine ? routine.name : t('Rest day')
   const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine && !planIds.includes(routine.id) ? ' · ' + t('rescheduled') : ''
   const coachMeta = S.active ? t('In progress. Tap below to carry on.')
@@ -227,8 +231,8 @@ export default function Home() {
         {selectedIsToday && swaps.line && <div className="meta">{swaps.line}</div>}
         {toToday?.other && <div className="meta">{t('{0} moves to {1}', toToday.other.prescription?.dayName, fmtDate(coachDate, true))}</div>}
         {primaryLabel && (
-          <button className="trainer-cta" onClick={onPrimary}>
-            <span>{primaryLabel}</span><Icon name={toToday ? 'swap' : 'arrowRight'} />
+          <button className="trainer-cta" aria-busy={working || undefined} aria-disabled={working || undefined} onClick={onPrimary}>
+            <span>{primaryLabel}</span><Icon name={working ? 'loading' : toToday ? 'swap' : 'arrowRight'} />
           </button>
         )}
         {(toToday || (selectedIsToday && (swaps.row || swaps.back))) && <div className="trainer-quiet">
@@ -237,10 +241,7 @@ export default function Home() {
         </div>}
       </div>
     ) : (S.active || routine || doneToday || (program ? program.state === 'on' : !nothingPlanned)) && (
-      // The whole block stays tappable (not just the accessory) — a rest day with
-      // nothing to start still opens the day-override sheet via onPrimary, same as
-      // before this restyle.
-      <button className="bcell" style={{ marginTop: 18, width: '100%', textAlign: 'left' }} onClick={onPrimary}>
+      <Card className="bcell" style={{ marginTop: 18, width: '100%', textAlign: 'left' }} onClick={canTrain ? undefined : onPrimary}>
         <div className="row between" style={{ alignItems: 'flex-start' }}>
           <div style={{ minWidth: 0 }}>
             <div className="eyebrow"><Icon name={S.active ? 'timer' : doneToday ? 'checkCircle' : routine ? glyphOf(routine.emoji) : 'moon'} />{t('Today')}</div>
@@ -248,9 +249,10 @@ export default function Home() {
             {aboutToday && <div className="muted small" style={{ marginTop: 2 }}>{aboutToday}</div>}
             {doneToday && <div className="muted small" style={{ marginTop: 2 }}>{doneToday.name}</div>}
           </div>
-          {primaryLabel ? <span className="tag acc" style={{ flex: 'none' }}>{primaryLabel}</span> : <Icon name="plus" className="chev" />}
+          {!canTrain && (primaryLabel ? <span className="tag acc" style={{ flex: 'none' }}>{primaryLabel}</span> : <Icon name="plus" className="chev" />)}
         </div>
-      </button>
+        {canTrain && <Button variant="primary" className="spread" trailingIcon="arrowRight" style={{ marginTop: 16 }} onClick={onPrimary}>{primaryLabel}</Button>}
+      </Card>
     )}
 
     {coaching.active && (
@@ -291,11 +293,11 @@ export default function Home() {
     </div>
 
     <div className="bcell" style={{ marginTop: 2 }}>
-      <div className="row between" style={{ marginBottom: 6 }}>
+      <div className="row between" style={{ marginBottom: 6, flexWrap: 'wrap' }}>
         <h2 className="eyebrow"><Icon name="scale" />{t('Body weight')}</h2>
-        <div className="row" style={{ gap: 16 }}>
-          <button className="tag acc" style={S.targetW ? { color: 'var(--yellow-text)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</button>
-          <button className="tag acc" onClick={() => bwSheet()}><Icon name="plus" />{t('Log')}</button>
+        <div className="row home-weight" style={{ gap: 8 }}>
+          <Button variant="secondary" size="sm" icon={S.targetW ? 'target' : null} aria-label={S.targetW ? `${t('Goal')} ${fmtNum(S.targetW)} ${S.unit}` : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
+          <Button variant="secondary" size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
         </div>
       </div>
       {bw ? <>

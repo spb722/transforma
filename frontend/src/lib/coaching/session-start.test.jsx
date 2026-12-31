@@ -3,9 +3,10 @@ const state = vi.hoisted(() => ({ user: { id: 'client' }, S: { active: null, wor
 const api = vi.hoisted(() => vi.fn())
 const navigate = vi.hoisted(() => vi.fn())
 const stopRest = vi.hoisted(() => vi.fn())
+const ui = vi.hoisted(() => ({ starting: null }))
 vi.mock('../../store/useStore.js', () => ({ useStore: { getState: () => ({ ...state, update: fn => fn(state.S) }) } }))
-vi.mock('../../store/useCoachingStore.js', () => ({ useCoachingStore: { getState: () => ({ ownWorkspace: state.workspace }) } }))
-vi.mock('../../store/useUI.js', () => ({ useUI: { getState: () => ({ stopRest }) } }))
+vi.mock('../../store/useCoachingStore.js', () => ({ useCoachingStore: { getState: () => ({ ownWorkspace: state.workspace, refreshOwnCoaching: async () => {} }) } }))
+vi.mock('../../store/useUI.js', () => ({ useUI: { getState: () => ({ ...ui, stopRest }), setState: patch => Object.assign(ui, patch) } }))
 vi.mock('./api.js', () => ({ coachingApi: api, mutationId: () => 'session' }))
 vi.mock('../nav.js', () => ({ nav: navigate }))
 vi.mock('./outbox.js', () => ({ assignedOutbox: { pending: () => state.pending } }))
@@ -42,6 +43,20 @@ describe('assigned session start and resume', () => {
     api.mockImplementationOnce(async () => { state.user = { id: 'other' }; return started })
     await expect(beginAssignedWorkout({ ...occurrence, state: 'scheduled' })).rejects.toThrow('profile changed')
     expect(state.S.active).toBeNull()
+  })
+  it('ignores a second tap until the first is answered', async () => {
+    const workout = { ...occurrence, state: 'scheduled' }
+    let fail; api.mockImplementationOnce(() => new Promise((_, reject) => { fail = reject }))
+    const first = beginAssignedWorkout(workout)
+    expect(ui.starting).toBe('occurrence')
+    await beginAssignedWorkout(workout)
+    expect(api).toHaveBeenCalledTimes(1)
+    fail(new TypeError('Failed to fetch'))
+    await expect(first).rejects.toThrow('Could not connect. Check your internet, then try again.')
+    expect(ui.starting).toBeNull()
+    api.mockResolvedValueOnce(started)
+    await beginAssignedWorkout(workout)
+    expect(state.S.active.occurrenceId).toBe('occurrence'); expect(ui.starting).toBeNull()
   })
   it('does not overwrite a workout opened while start is pending', async () => {
     const active = { id: 'personal' }

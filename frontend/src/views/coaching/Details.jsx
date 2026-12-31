@@ -247,7 +247,7 @@ export default function Details({ mode }) {
         {rows(one => go(`?edit=${one}`))}
         <div className="details-foot">
           {problem}
-          <Button variant="primary" disabled={busy || (!details && !STEPS.some(one => answered(one, answers)))} onClick={send}>{own || trainer ? say('Save') : t('Send to {0}', name)}</Button>
+          <Button variant="primary" loading={busy} disabled={!details && !STEPS.some(one => answered(one, answers))} onClick={send}>{own || trainer ? say('Save') : t('Send to {0}', name)}</Button>
           {asking && <Button onClick={later}>{t('Not now')}</Button>}
         </div>
       </>
@@ -256,7 +256,7 @@ export default function Details({ mode }) {
         <Question {...{ step, answers, change, known, turn, name, own, trainer, say, heading, problem }} />
         <div className="details-foot">
           {step !== 'about' && problem}
-          <Button variant={edit || ready ? 'primary' : 'secondary'} disabled={busy} onClick={next}>{edit ? say('Done') : ready ? say('Next') : say('Skip')}</Button>
+          <Button variant={edit || ready ? 'primary' : 'secondary'} loading={busy} onClick={next}>{edit ? say('Done') : ready ? say('Next') : say('Skip')}</Button>
           {edit ? has && <Button disabled={busy} onClick={drop}>{say('Remove this answer')}</Button> : step === 'body' && ready && <Button onClick={drop}>{say('Skip')}</Button>}
         </div>
       </>}

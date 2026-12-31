@@ -194,6 +194,9 @@ a{color:var(--acc-text);text-decoration:none}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 {-webkit-user-select:none;user-select:none}
 
+@keyframes turning{to{transform:rotate(360deg)}}
+.turning{transform-box:view-box;transform-origin:center;animation:turning .8s linear infinite}
+
 /* icons inherit colour and optical size from their context */
 .icn{
   width:1em;height:1em;flex:none;display:block;
@@ -443,6 +446,7 @@ h4.sec{
   letter-spacing:-.012em;background:var(--surface-2);color:var(--label);
   transition:transform var(--fast) var(--ease),background var(--fast),opacity var(--fast);
 }
+.btn.spread{justify-content:space-between;text-align:left}
 .btn .icn{font-size:19px}
 .btn:active{transform:scale(.975)}
 .btn.primary{background:var(--acc);color:var(--on-acc)}
@@ -454,6 +458,7 @@ h4.sec{
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
 .btn.xs{padding:5px 10px;width:auto;font-size:13px;border-radius:var(--r-sm);gap:4px}
+.home-weight .btn{min-width:44px;min-height:44px}
 .btn:disabled{opacity:.32;pointer-events:none}
 
 /* rows and cells that open something: lighter at once, a small give, back in --fast. Not for a button inside one. */
