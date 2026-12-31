@@ -34,7 +34,7 @@ async function check(name, page, relationshipId) {
   const lit = () => row.evaluate(one => one.getAnimations().some(animation => !(animation instanceof CSSTransition)));
   const tapRow = async () => {
     await row.evaluate(one => window.scrollBy(0, one.getBoundingClientRect().top - 300)); await page.waitForTimeout(400);
-    const before = await top(); y = await page.evaluate(() => scrollY); await row.click(); await page.getByRole('heading', { name: 'Workout plan' }).waitFor(); return before;
+    const before = await top(); y = await page.evaluate(() => scrollY); await row.click(); await page.getByRole('heading', { name: 'Plans and records' }).waitFor(); return before;
   };
   const same = async (label, before, words = '') => {
     await row.waitFor(); await page.waitForTimeout(120);
@@ -52,23 +52,23 @@ async function check(name, page, relationshipId) {
   ok(`${name}: the search is not in the address`, !/client|checkin/i.test(page.url()), page.url());
   let before = await tapRow(); await back(); await same('arrow', before, 'client');
   before = await tapRow(); await page.goBack(); await same('Back', before, 'client');
-  for (const below of ['Manage fees', 'View progress', 'Assign diet', 'Send a weekly plan', 'Ask again or fill them in']) {
-    before = await tapRow(); await page.getByRole('button', { name: below }).click(); await page.waitForURL(url => new URL(url).hash.split('/').length === 5);
-    await page.waitForTimeout(300); await back(); await page.getByRole('heading', { name: 'Workout plan' }).waitFor(); await back(); await same(below, before, 'client');
+  for (const below of ['Fees', 'Progress', 'Diet', 'Workout plan', 'Details']) {
+    before = await tapRow(); await page.getByRole('button', { name: new RegExp(`^${below}`) }).click(); await page.waitForURL(url => new URL(url).hash.split('/').length === 5);
+    await page.waitForTimeout(300); await back(); await page.getByRole('heading', { name: 'Plans and records' }).waitFor(); await back(); await same(below, before, 'client');
   }
   before = await tapRow(); order = all => [...all.slice(0, 9), all[19], ...all.slice(9, 19), ...all.slice(20)]; await back(); await same('another order', before, 'client');
   before = await tapRow(); order = all => all.filter((_, i) => i !== 19); await back(); await rows.nth(23).waitFor(); await page.waitForTimeout(800);
   ok(`${name}: without that client it is the old place`, await rows.count() === 24 && await search.inputValue() === 'client' && Math.abs(await page.evaluate(() => scrollY) - y) <= 2, `${y} px`); order = all => all;
 
-  // A second tap right after the way back falls on whatever is under the finger by now: a client, or at the top "Invite client".
+  // A second tap right after the way back falls on whatever is under the finger by now: a client, or at the top nothing.
   const start = async () => { await page.goto('/#/home'); await page.getByText('Your clients').first().click(); await rows.nth(24).waitFor(); await search.fill('client'); await page.getByRole('button', { name: /^Awaiting check-in/ }).click(); await page.waitForTimeout(500); };
   await start();
-  for (const from of ['a place further down', 'the top']) for (const [label, gap, wanted] of [['two quick taps on the arrow', 60, '#/studio'], ['two taps on the arrow', 200, '#/studio'], ['two taps while the page is busy', 150, '#/studio'], ['Back and a tap', 100, '#/studio'], ['a tap on what is there by now', 700, from === 'the top' ? '#/studio/invitations' : /^#\/studio\/clients\/./]]) {
+  for (const from of ['a place further down', 'the top']) for (const [label, gap, wanted] of [['two quick taps on the arrow', 60, '#/studio'], ['two taps on the arrow', 200, '#/studio'], ['two taps while the page is busy', 150, '#/studio'], ['Back and a tap', 100, '#/studio'], ['a tap on what is there by now', 700, from === 'the top' ? '#/studio' : /^#\/studio\/clients\/./]]) {
     await row.waitFor(); if (from === 'the top') await row.evaluate(one => { window.scrollTo(0, 0); one.click(); }); else await tapRow();
-    await page.getByRole('heading', { name: 'Workout plan' }).waitFor();
+    await page.getByRole('heading', { name: 'Plans and records' }).waitFor();
     // Timed in the page, so that a busy computer does not make a slow tap of a quick one.
     await page.getByRole('button', { name: 'Back', exact: true }).evaluate((arrow, [gap, own, busy]) => {
-      const { x, y, width, height } = arrow.getBoundingClientRect(), tap = () => document.elementFromPoint(x + width / 2, y + height / 2).closest('button').click();
+      const { x, y, width, height } = arrow.getBoundingClientRect(), tap = () => document.elementFromPoint(x + width / 2, y + height / 2).closest('button')?.click();
       if (own) window.history.back(); else tap();
       if (busy) { const from = performance.now(); while (performance.now() - from < gap); tap(); } else setTimeout(tap, gap);
     }, [gap, label.startsWith('Back'), label.endsWith('busy')]);
@@ -87,7 +87,7 @@ async function check(name, page, relationshipId) {
   ok(`${name}: a new visit starts empty again`, await search.inputValue() === '' && await page.evaluate(() => scrollY) === 0);
 
   // A tapped message: the list was never behind this page.
-  await page.goto('about:blank'); await page.goto(`/#/studio/clients/${relationshipId}`); await page.getByRole('heading', { name: 'Workout plan' }).waitFor(); await back(); await rows.nth(24).waitFor();
+  await page.goto('about:blank'); await page.goto(`/#/studio/clients/${relationshipId}`); await page.getByRole('heading', { name: 'Plans and records' }).waitFor(); await back(); await rows.nth(24).waitFor();
   ok(`${name}: from a link the arrow opens the list`, page.url().endsWith('#/studio') && await search.inputValue() === '');
 
   // The mouse button stays down: what the finger does, in every browser.

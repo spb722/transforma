@@ -36,7 +36,7 @@ function ClientDiet({ relationshipId }) {
   useEffect(() => { load() }, [load])
 
   if (workspace) return <DietPages workspace={workspace} load={load} />
-  return <CoachingShell mode="trainer" title="Diet plan" eyebrow="Client" action={<Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
+  return <CoachingShell mode="trainer" title="Diet plan" eyebrow="Client" back={() => nav(`/studio/clients/${relationshipId}`)}>
     <section className="coaching-panel">
       {loadError ? <div className="coaching-error" role="alert"><p>{loadError}</p><div className="coaching-actions"><Button onClick={load}>Try again</Button></div></div>
         : <p role="status">Loading client diet…</p>}
@@ -90,7 +90,7 @@ function TypedDiet({ workspace, load, onMake }) {
   }) : onMake()
   const unsent = draft.dirty && (!status || status === sentStatus)
 
-  return <CoachingShell mode="trainer" title="Diet plan" eyebrow={workspace.client?.name || 'Client'} action={<Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
+  return <CoachingShell mode="trainer" title="Diet plan" eyebrow={workspace.client?.name || 'Client'} back={() => nav(`/studio/clients/${relationshipId}`)}>
     <section className="coaching-panel">
       <div className="coaching-actions dm-switch"><Button onClick={make}>Make a diet page by page</Button></div>
       <DietPlanEditor value={draft.value} onChange={draft.edit} />

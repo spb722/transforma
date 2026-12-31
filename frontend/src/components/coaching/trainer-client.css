@@ -1,0 +1,15 @@
+/* The trainer's page of one client: one column, two on a computer. */
+.client-page{display:grid;grid-template-columns:minmax(0,1fr);gap:0 22px;align-items:start;overflow-wrap:anywhere}
+@container coaching-main (min-width:880px){.client-page{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.client-page .lrow-m{min-width:0}
+.client-page .lrow.tap{min-height:58px}
+.client-page .lrow:focus-visible{outline:2px solid var(--trainer-text);outline-offset:-2px}
+.client-page .today-workout{border-left:0;padding:18px;margin-bottom:22px}
+.client-page .today-workout .today-workout-eyebrow{color:var(--label-2)}
+.client-page .today-workout-heading{margin-bottom:10px}
+.client-page .today-workout h2{font-size:22px}
+.client-page .today-workout-status-scheduled{background:var(--surface-2);color:var(--label)}
+.client-page .today-workout-actions{gap:8px}
+.client-page .today-workout-actions>.btn{flex:1 1 9em;border:0;font-weight:600}
+.client-page .today-workout-actions>.btn:not(.primary){background:var(--surface-2);color:var(--label)}
+.client-seen{padding:12px 14px;font-size:14px;line-height:1.5;color:var(--label-2)}
