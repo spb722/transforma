@@ -77,7 +77,8 @@ export default function ClientWorkspace({ mode }) {
       try {
         await coachingMutation('/relationships/end', { relationshipId, expectedVersion: workspace.relationship.version })
         store.clearTrainerData()
-        nav(mode === 'trainer' ? '/studio' : '/coaching', { replace: true })
+        const instead = { replace: true }
+        if (mode === 'trainer') backTo('/studio', instead); else nav('/coaching', instead)
       } catch (error) { setStartError(error.message) } finally { setEnding(false) }
     }
   })

@@ -4,6 +4,7 @@ import { useCoachingStore } from '../../store/useCoachingStore.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import JoinAlerts from '../../components/coaching/JoinAlerts.jsx'
 import Icon from '../../components/Icon.jsx'
+import { lastPage } from '../../lib/nav.js'
 import { Button, EmptyState, SkeletonRow } from '../../components/ui.jsx'
 import { attentionReasons, sortClients } from '../../lib/coaching/attention.js'
 import { niceDay, zoneNote } from '../../lib/coaching/words.js'
@@ -74,7 +75,7 @@ export default function TrainerHome() {
   useEffect(() => {
     if (!opened || !overview || placed.current !== null) return
     // After the shell has put the new page at its top.
-    const frame = requestAnimationFrame(() => place()?.animate([{ backgroundColor: 'color-mix(in srgb, var(--trainer-text) 32%, var(--surface))' }, {}], { duration: 1100, easing: 'ease-in' }))
+    const frame = requestAnimationFrame(() => place()?.animate([{ backgroundColor: 'color-mix(in srgb, var(--trainer-text) 24%, var(--surface))' }, {}], { duration: 1100, easing: 'ease-in' }))
     return () => cancelAnimationFrame(frame)
   }, [overview])
   useLayoutEffect(() => {
@@ -82,6 +83,14 @@ export default function TrainerHome() {
     if (window.scrollY === placed.current) place()           // not when they have scrolled on meanwhile
     keep()
   }, [state?.loading])
+  // What is tapped before anybody can have seen the list was meant for the client's page before it, like a second tap on its arrow.
+  const [before] = useState(lastPage)
+  useEffect(() => {
+    if (!before?.startsWith('/studio/clients/')) return
+    const shown = performance.now(), early = event => { if (event.timeStamp - shown < 400) { event.stopPropagation(); event.preventDefault() } }
+    window.addEventListener('click', early, true)
+    return () => window.removeEventListener('click', early, true)
+  }, [])
   const count = id => allClients.filter(matches[id]).length
   const filters = [
     { id: 'all', label: 'All clients', count: count('all') },

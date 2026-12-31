@@ -1,7 +1,7 @@
-/* The way back from a client to the trainer's list: the same search, filter and place, and the row lights up. And rows answer the finger.
+/* The way back from a client to the trainer's list: the same search, filter and place, and the row lights up; a quick second tap opens nothing. And rows answer the finger.
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts. One client is shown 25 times; the answer takes 300 ms, as on a phone.
  *
- *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 23-client-list.mjs */
+ *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 24-client-list.mjs */
 import { webkit } from 'playwright';
 import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
 
@@ -59,6 +59,29 @@ async function check(name, page, relationshipId) {
   before = await tapRow(); order = all => [...all.slice(0, 9), all[19], ...all.slice(9, 19), ...all.slice(20)]; await back(); await same('another order', before, 'client');
   before = await tapRow(); order = all => all.filter((_, i) => i !== 19); await back(); await rows.nth(23).waitFor(); await page.waitForTimeout(800);
   ok(`${name}: without that client it is the old place`, await rows.count() === 24 && await search.inputValue() === 'client' && Math.abs(await page.evaluate(() => scrollY) - y) <= 2, `${y} px`); order = all => all;
+
+  // A second tap right after the way back falls on whatever is under the finger by now: a client, or at the top "Invite client".
+  const start = async () => { await page.goto('/#/home'); await page.getByText('Your clients').first().click(); await rows.nth(24).waitFor(); await search.fill('client'); await page.getByRole('button', { name: /^Awaiting check-in/ }).click(); await page.waitForTimeout(500); };
+  await start();
+  for (const from of ['a place further down', 'the top']) for (const [label, gap, wanted] of [['two quick taps on the arrow', 60, '#/studio'], ['two taps on the arrow', 200, '#/studio'], ['Back and a tap', 100, '#/studio'], ['a tap on what is there by now', 700, from === 'the top' ? '#/studio/invitations' : /^#\/studio\/clients\/./]]) {
+    await row.waitFor(); if (from === 'the top') await row.evaluate(one => { window.scrollTo(0, 0); one.click(); }); else await tapRow();
+    await page.getByRole('heading', { name: 'Workout plan' }).waitFor();
+    // Timed in the page, so that a busy computer does not make a slow tap of a quick one.
+    await page.getByRole('button', { name: 'Back', exact: true }).evaluate((arrow, [gap, own]) => {
+      const { x, y, width, height } = arrow.getBoundingClientRect(), tap = () => document.elementFromPoint(x + width / 2, y + height / 2).closest('button').click();
+      if (own) window.history.back(); else tap(); setTimeout(tap, gap);
+    }, [gap, label.startsWith('Back')]);
+    await page.waitForTimeout(gap + 500); const { hash } = new URL(page.url());
+    ok(`${name}, from ${from}: ${label}`, wanted.test ? wanted.test(hash) : hash === wanted, hash.slice(0, 20)); if (hash !== '#/studio') await start();
+  }
+
+  // Coaching ends: that client is gone, the rest is as it was. The answer is made up, the other browser needs the client.
+  await page.route('**/api/coaching/relationships/end', route => route.fulfill({ json: { data: {} } }));
+  await row.waitFor(); await tapRow(); order = all => all.filter((_, i) => i !== 19); await page.getByRole('button', { name: 'End coaching' }).click(); await page.getByRole('button', { name: 'End coaching' }).last().click();
+  await rows.nth(23).waitFor(); await page.waitForTimeout(800);
+  ok(`${name}: after End coaching the same search and place`, await search.inputValue() === 'client' && Math.abs(await page.evaluate(() => scrollY) - y) <= 2, `${y} px, then ${await page.evaluate(() => scrollY)} px`);
+  await page.goBack(); await page.waitForTimeout(300); ok(`${name}: and the list is there once`, page.url().endsWith('#/home'), page.url()); order = all => all;
+
   await page.goto('/#/home'); await page.getByText('Your clients').first().click(); await rows.nth(24).waitFor();
   ok(`${name}: a new visit starts empty again`, await search.inputValue() === '' && await page.evaluate(() => scrollY) === 0);
 
@@ -69,11 +92,12 @@ async function check(name, page, relationshipId) {
   // The mouse button stays down: what the finger does, in every browser.
   const press = async (target, label) => {
     await target.scrollIntoViewIfNeeded(); await target.evaluate(one => window.scrollBy(0, one.getBoundingClientRect().top - 300)); await page.waitForTimeout(300);
-    const look = () => target.evaluate(one => { const { transform, backgroundColor } = getComputedStyle(one); return { transform, backgroundColor }; }), { x, y, width, height } = await target.boundingBox(), rest = await look();
-    await page.mouse.move(x + width / 3, y + height / 2); await page.waitForTimeout(250); await page.mouse.down(); await page.waitForTimeout(150); const down = await look();
-    await page.mouse.move(2, 2); await page.mouse.up(); await page.waitForTimeout(250); const after = await look();
+    const look = () => target.evaluate(one => { const { transform, backgroundColor } = getComputedStyle(one); return { transform, backgroundColor }; }), { x, y, width, height } = await target.boundingBox(), rest = await look(),
+      until = async right => { let now = await look(); for (let i = 0; i < 60 && !right(now); i++) { await page.waitForTimeout(50); now = await look(); } return now; };
+    await page.mouse.move(x + width / 3, y + height / 2); await page.waitForTimeout(250); await page.mouse.down(); const down = await until(now => now.transform.startsWith('matrix(0.975,'));
+    await page.mouse.move(2, 2); await page.mouse.up(); const after = await until(now => now.backgroundColor === rest.backgroundColor && now.transform !== down.transform);
     ok(`${name}: ${label} answers the finger`, down.transform.startsWith('matrix(0.975') && down.backgroundColor !== rest.backgroundColor && after.transform !== down.transform && after.backgroundColor === rest.backgroundColor, JSON.stringify([rest, down, after]));
-    await page.emulateMedia({ reducedMotion: 'reduce' }); await page.mouse.move(x + width / 3, y + height / 2); await page.mouse.down(); await page.waitForTimeout(50); const calm = await look();
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await page.mouse.move(x + width / 3, y + height / 2); await page.mouse.down(); const calm = await until(now => now.backgroundColor === down.backgroundColor);
     ok(`${name}: ${label} only changes its colour with less motion`, /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(calm.transform) && calm.backgroundColor === down.backgroundColor, JSON.stringify(calm));
     await page.mouse.move(2, 2); await page.mouse.up(); await page.emulateMedia({ reducedMotion: 'no-preference' });
   };

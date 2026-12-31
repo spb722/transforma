@@ -17,3 +17,13 @@ it('opens the page when it is not behind this one', () => {
   backTo('/studio')
   expect(nav.mock.calls.map(([to]) => to)).toEqual(['/studio', '/studio'])
 })
+it('does not go back twice for two quick taps', () => {
+  go(0, '/home'); go(1, '/studio'); go(2, '/studio/clients/a')
+  vi.stubGlobal('window', { history: { state: { idx: 1 } } })                      // the browser is there, the page not yet
+  backTo('/studio')
+  expect(nav).not.toHaveBeenCalled()
+})
+it('can take the place of the page it leaves', () => {
+  go(0, '/studio/clients/a'); backTo('/studio', { replace: true })
+  expect(nav.mock.calls).toEqual([['/studio', { replace: true }]])
+})
