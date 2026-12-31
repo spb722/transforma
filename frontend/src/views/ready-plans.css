@@ -34,7 +34,7 @@ button.plans-row:active{background:var(--surface-2)}
 .trainer-block .plans-facts>div{background:rgba(0,0,0,.22)}
 .plans-best{display:grid;gap:12px}
 .trainer-block.plans-best h2{margin:4px 0 0;font-size:25px;line-height:1.1;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
-.plans-best .trainer-cta{margin-top:0}
+.plans-best :is(.trainer-cta,.trainer-quiet){margin-top:0}
 
 /* the seven days */
 .plans-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(38px,2.9em),1fr));gap:2px;font-size:13px}

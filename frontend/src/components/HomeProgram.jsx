@@ -46,8 +46,8 @@ export function BeforeTrainersPlan({ onEmpty }) {
   </section>
 }
 
-// Above today's card: a plan whose `first` workout is still to come, or one that is over.
-export function ProgramAhead({ now, first }) {
+// Above today's card: a plan whose `first` workout is still to come, or one that is over. `quiet`: today has a workout with the main button.
+export function ProgramAhead({ now, first, quiet }) {
   const nav = useNavigate(), S = useStore(s => s.S), update = useStore(s => s.update), { program } = S, today = todayISO(), over = now.state === 'done', { plans } = usePlans(over)
   if (over) {
     const again = () => loadPlans().then(all => {
@@ -74,7 +74,7 @@ export function ProgramAhead({ now, first }) {
       <div><p className="plans-text row" style={{ gap: 6, fontWeight: 600 }}><Icon name="checkCircle" />{t('Your plan is ready')}</p>
         <h2>{program.name}</h2>
         <p className="plans-text">{t('Starts on {0}', new Date(`${first.iso}T12:00:00`).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' }))}</p></div>
-      {now.state === 'soon' && !trainedToday && <button className="trainer-cta" onClick={() => { update(s => startToday(s, today)); toast(t('Your plan starts now')) }}><span>{t('Start today instead')}</span><Icon name="arrowRight" /></button>}
+      {now.state === 'soon' && !trainedToday && <div className={quiet ? 'trainer-quiet' : undefined}><button className={quiet ? undefined : 'trainer-cta'} onClick={() => { update(s => startToday(s, today)); toast(t('Your plan starts now')) }}><span>{t('Start today instead')}</span>{!quiet && <Icon name="arrowRight" />}</button></div>}
     </div>
   </section>
 }

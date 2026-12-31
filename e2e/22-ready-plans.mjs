@@ -87,7 +87,10 @@ await Promise.all([
     await button('Previous week').click(); ok('back is this week', await page.getByText('This week', { exact: true }).isVisible()); await page.goto('/#/plan'); await page.getByText('11 – 17 January').waitFor(); await page.goto('/#/home');
     let s = await saved(); ok('the plan starts next Monday, on the chosen days', s.program.start === '2027-01-11' && Object.keys(s.week).join() === '0,1,3', `${s.program.start} ${Object.keys(s.week)}`);
     await button('Start today instead').click(); await button('Look at my plan').waitFor({ state: 'detached' }).catch(() => {}); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '13-home-today');
-    await page.getByRole('button', { name: /Full body A.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
+    // On a screen this high the second of two quick taps lands beside the window that the first one opened.
+    const size = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 }); const { x, y, width, height } = await button('Start workout').boundingBox(), arrow = [x + width - 28, y + height / 2];
+    await page.touchscreen.tap(...arrow); await page.waitForTimeout(150); await page.touchscreen.tap(...arrow); await page.waitForTimeout(500); ok('two quick taps open one window, and leave it open', await page.getByRole('dialog').count() === 1); await page.setViewportSize(size);
+    await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
     s = await saved(); ok('the workout asks for no weight', s.active.entries.every(entry => entry.sets.every(set => !set.w)));
     ok('and says when to stop', await page.getByText(/Stop when you could do \d more/).first().isVisible());
     await page.getByRole('textbox', { name: /^Set 1: Weight/ }).fill('40'); await button('Set 1: 4+ left').click();
@@ -170,7 +173,7 @@ await Promise.all([
     const squat = async () => (await saved()).routines.find(one => one.name === 'Full body A').ex[0], was = await squat(); await edit(); let is = await squat();
     ok('saving an exercise without a change adds no lower number of reps', is.reps === was.reps && !('repsMin' in is), JSON.stringify(is));
     await edit(async () => { const box = dialog.locator('.stp-w', { hasText: 'Weight' }).locator('input'); await box.fill('60'); await box.press('Tab'); }); is = await squat(); ok('a weight can be typed', is.weight === 60, JSON.stringify(is));
-    await go('/home'); await page.getByRole('button', { name: /Full body A.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByRole('textbox', { name: /^Set 1: Weight/ }).waitFor();
+    await go('/home'); await button('Start workout').click(); await button('Start without weighing in', dialog).click(); await page.getByRole('textbox', { name: /^Set 1: Weight/ }).waitFor();
     ok('and the workout starts with it', await page.getByRole('textbox', { name: /^Set 1: Weight/ }).inputValue() === '60' && await page.getByRole('textbox', { name: /^Set 1: Reps/ }).inputValue() === String(was.reps));
     await button('Discard').click(); await button('Discard', dialog).click(); await go('/plan');
     // Deleting B: A stays on Monday and Friday, and the next week goes on.

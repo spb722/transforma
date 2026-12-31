@@ -6,9 +6,10 @@ import { startProgram, startToday } from '../lib/ready-plans.js'
 import Home from './Home.jsx'
 import Plan from './Plan.jsx'
 
-const state = vi.hoisted(() => ({ S: {}, workspace: null, bootstrap: null }))
+const state = vi.hoisted(() => ({ S: {}, workspace: null, bootstrap: null, starting: null }))
 vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: state.S, user: { id: 'a', name: 'Asha' }, config: null, update: () => {} }), { getState: () => ({ S: state.S }) }) }))
 vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace, bootstrap: state.bootstrap }) }))
+vi.mock('../store/useUI.js', () => ({ useUI: Object.assign(selector => selector({ starting: state.starting }), { getState: () => ({ toast() {} }) }) }))
 vi.mock('../lib/sync-badge.js', () => ({ useSyncBadge: () => '' }))
 vi.mock('../lib/plans-file.js', async () => { const { default: { plans } } = await import('../lib/ready-plans.json'); return { usePlans: () => ({ plans }), loadPlans: () => {} } })
 vi.mock('../sheets.jsx', () => new Proxy({ __esModule: true }, { get: (_, name) => name === 'then' ? undefined : () => {}, has: () => true }))
@@ -26,7 +27,7 @@ const own = { id: 'mine', name: 'Swimming', ex: [] }
 beforeEach(() => {
   vi.useFakeTimers()
   on(2026, 12, 30)
-  state.workspace = state.bootstrap = null
+  state.workspace = state.bootstrap = state.starting = null
   state.S = { unit: 'kg', routines: [], week: {}, dayPlan: {}, workouts: [], exWeights: {}, bodyweight: [], customEx: [], active: null, program: null, planAnswers: null }
 })
 
@@ -71,6 +72,32 @@ describe('Home without a plan', () => {
     state.S.routines = [own]; state.S.week = { 3: 'mine' }
     const html = text(<Home />)
     expect(html).toContain('Swimming'); expect(html).not.toContain('What will you train?')
+  })
+})
+
+describe('the card of today', () => {
+  const html = () => renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>)
+  const button = words => html().match(/<button(?:(?!<\/button>).)*<\/button>/gs).find(one => one.includes(words)) || ''
+  beforeEach(() => { state.S.routines = [own]; state.S.week = { 3: 'mine' } })
+  it('starts and continues with a green button, and only with it', () => {
+    expect(button('Start workout')).toContain('btn primary'); expect(button('<h2')).toBe('')
+    state.S.active = { id: 'a', name: 'Swimming', entries: [] }
+    expect(button('Continue workout')).toContain('btn primary'); expect(button('<h2')).toBe('')
+  })
+  it('stays one quiet button on a finished day and on a rest day', () => {
+    state.S.workouts.push({ id: 'w', d: '2026-12-30', routineId: 'mine', name: 'Swimming', start: 0, end: 1, entries: [] })
+    expect(button('See what you did')).toContain('Done today'); expect(html()).not.toContain('btn primary')
+    state.S.workouts = []; state.S.week = {}
+    expect(button('Rest day')).toContain('bcell'); expect(html()).not.toContain('btn primary')
+  })
+  it('shows that a trainer’s workout is being opened', () => {
+    const occurrence = { id: 'o', state: 'scheduled', scheduledDate: '2026-12-30', prescription: { dayName: 'Legs', exercises: [] } }
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences: [occurrence] }, occurrences: [occurrence] }
+    expect(button('Start workout')).not.toContain('aria-busy')
+    state.starting = 'o'
+    expect(button('Start workout')).toContain('aria-busy="true"'); expect(button('Start workout')).not.toContain('disabled=""')
+    state.starting = 'another'
+    expect(button('Start workout')).toContain('disabled=""'); expect(button('Start workout')).not.toContain('aria-busy')
   })
 })
 
@@ -132,6 +159,9 @@ describe('Home with a plan', () => {
     state.S.routines = [own]; state.S.week = { 3: 'mine' }
     start(FULL_BODY)
     expect(text(<Home />)).toMatch(/Starts on Monday.*Swimming/)
+    // One main button: that of today's workout.
+    const main = () => renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>).match(/class="(trainer-cta|btn primary)/g)
+    expect(main()).toEqual(['class="btn primary']); state.S.program.before = {}; expect(main()).toEqual(['class="trainer-cta'])
   })
   it('shows the workout of the right week, and which week it is', () => {
     start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)          // week 2 begins with the other workout
