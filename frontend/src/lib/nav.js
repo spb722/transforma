@@ -8,8 +8,12 @@ const trail = []
 export const visited = path => { trail.length = window.history.state?.idx ?? 0; trail.push(path) }
 // The page shown last; for one that is about to appear, the page before it.
 export const lastPage = () => trail.at(-1)
+let went = -Infinity
 // Goes back to a page that is behind this one, over any pages in between. Without one it opens the page.
 export const backTo = (path, options) => {
-  const at = trail.lastIndexOf(path), here = window.history.state?.idx
-  if (at !== here) nav(at < 0 ? path : at - here, options)      // the same after a second tap: already on the way
+  const at = trail.lastIndexOf(path), here = window.history.state?.idx, now = performance.now()
+  // A second tap: the browser is there already, or has not moved yet. Only for a moment, they may be asked and stay.
+  if (at === here || now - went < 400) return
+  went = now
+  nav(at < 0 ? path : at - here, options)
 }

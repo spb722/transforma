@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { backTo, setNav, visited } from './nav.js'
 
-const nav = vi.fn(), go = (idx, path) => { vi.stubGlobal('window', { history: { state: { idx } } }); visited(path) }
+vi.useFakeTimers()
+const nav = vi.fn(), go = (idx, path) => { vi.advanceTimersByTime(500); vi.stubGlobal('window', { history: { state: { idx } } }); visited(path) }
 setNav(nav)
 afterEach(() => { vi.unstubAllGlobals(); nav.mockClear() })
 
@@ -22,6 +23,13 @@ it('does not go back twice for two quick taps', () => {
   vi.stubGlobal('window', { history: { state: { idx: 1 } } })                      // the browser is there, the page not yet
   backTo('/studio')
   expect(nav).not.toHaveBeenCalled()
+})
+it('goes back once for two taps before the browser has moved, and again for a later one', () => {
+  go(0, '/home'); go(1, '/studio'); go(2, '/studio/clients/a')
+  backTo('/studio'); vi.advanceTimersByTime(200); backTo('/studio')
+  expect(nav).toHaveBeenCalledTimes(1)
+  vi.advanceTimersByTime(300); backTo('/studio')                                   // they were asked, and stayed
+  expect(nav).toHaveBeenCalledTimes(2)
 })
 it('can take the place of the page it leaves', () => {
   go(0, '/studio/clients/a'); backTo('/studio', { replace: true })

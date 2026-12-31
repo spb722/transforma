@@ -88,8 +88,10 @@ export default function TrainerHome() {
   useEffect(() => {
     if (!before?.startsWith('/studio/clients/')) return
     const shown = performance.now(), early = event => { if (event.timeStamp - shown < 400) { event.stopPropagation(); event.preventDefault() } }
+    const stop = () => window.removeEventListener('click', early, true)
     window.addEventListener('click', early, true)
-    return () => window.removeEventListener('click', early, true)
+    setTimeout(stop, 1000)                                    // whatever time a click says it has
+    return stop
   }, [])
   const count = id => allClients.filter(matches[id]).length
   const filters = [
