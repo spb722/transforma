@@ -102,7 +102,7 @@ export default function Home() {
   const program = coachPlanActive ? null : programState(S, todayISO()), planIds = program ? Object.values(S.program.routines) : []
   const first = program && firstWorkout(S, todayISO())
   usePlans(!coachPlanActive)                                     // so that a plan can be found, and its exercises swapped, without the internet as well
-  const nothingPlanned = !coachPlanActive && !program && !S.routines.length && !S.active
+  const bare = !coachPlanActive && !program && !S.routines.length, nothingPlanned = bare && !S.active
   const aboutToday = !S.active && todayOfPlan(S, program)
   const bw = lastBW(S)
   const prevBW = S.bodyweight.length > 1 ? S.bodyweight[S.bodyweight.length - 2] : null
@@ -113,8 +113,9 @@ export default function Home() {
   // While a plan waits, the week opens on its first one. Prev and Next go on from there, until the first workout is due or on another day.
   const thisMonday = shiftDay(todayISO(), -((today.getDay() + 6) % 7))
   const opensOn = first && !trained.some(w => w.d >= thisMonday) ? (Date.parse(shownWeek(S, todayISO())) - Date.parse(thisMonday)) / 6048e5 : 0
-  const [moved, setMoved] = useState(null), offsetIn = value => value && value.first === first?.iso ? value.offset : opensOn
-  const weekOffset = offsetIn(moved), setWeekOffset = change => setMoved(value => ({ first: first?.iso, offset: change(offsetIn(value)) }))
+  const [moved, setMoved] = useState({ first: first?.iso }), weekOffset = moved.offset ?? opensOn
+  if (moved.first !== first?.iso) setMoved({ first: first?.iso })
+  const setWeekOffset = change => setMoved(value => ({ first: first?.iso, offset: change(value.offset ?? opensOn) }))
   const monday = new Date(today); monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + weekOffset * 7)
   const strip = [], planned = []
   for (let i = 0; i < 7; i++) {
@@ -142,7 +143,7 @@ export default function Home() {
         : routineHere ? planIds.includes(eff) && planIds.length > 1 ? letterOf(planIds, eff) : routineHere.name.split(' ')[0]
           : '—'
     strip.push(<button key={i} className={'daycell' + (iso === todayISO() ? ' today' : '') + (coachPlanActive && iso === coachDate ? ' selected' : '') + (dot ? ' has-' + dot.trim() : '')}
-      aria-label={[fmtDate(iso, true), (done || !routineHere) && (label === '—' ? t('Rest') : label), routineHere?.name].filter(Boolean).join(', ')} onClick={coachPlanActive ? () => setSelectedCoachDate(iso) : () => dayOverrideSheet(iso)}>
+      aria-label={`${fmtDate(iso, true)}, ${!done && routineHere?.name || (label === '—' ? t('Rest') : label)}`} onClick={coachPlanActive ? () => setSelectedCoachDate(iso) : () => dayOverrideSheet(iso)}>
       <div className="lbl">{t(DAYS[d.getDay()])}</div><div className="num">{d.getDate()}</div><div className="daylabel">{done ? <Icon name="check" /> : label}</div></button>)
   }
   const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6)
@@ -277,7 +278,7 @@ export default function Home() {
       </section>
     )}
 
-    {(!nothingPlanned || trained.length > 0) && <>
+    {(!bare || trained.length > 0) && <>
     <div className="row between" style={{ margin: '16px 0 4px' }}>
       <button className="eyebrow" style={{ minHeight: 44 }} onClick={() => moveWeek(-1)} aria-label="Previous week"><Icon name="chevronLeft" />{t('Prev')}</button>
       <div className="eyebrow" style={{ color: 'var(--label)' }}>{wkLabel}</div>

@@ -23,8 +23,8 @@ export function firstWorkout(S, today) {
 export function shownWeek(S, today) {
   const first = firstWorkout(S, today)?.iso
   const own = first && WEEK.some(day => {
-    const iso = dateIn(day, today), id = S.dayPlan[iso] ?? (iso < S.program.start ? S.program.before : S.week)[day]
-    return !isOfPlan(S, id) && S.routines.some(r => r.id === id)
+    const id = effectiveRoutineId(S, dateIn(day, today), today)
+    return id && !isOfPlan(S, id)
   })
   return mondayOf(first && !own ? first : today)
 }
@@ -58,6 +58,12 @@ export function setDay(s, day, id, now = new Date()) {
   for (const week of [early && s.program.before, later && s.week].filter(Boolean)) {
     if (id) week[day] = id
     else delete week[day]
+  }
+  // Put on a day of the weeks of a plan that waits: the same day before it stays free.
+  const { before } = program ? s.program : {}
+  if (program?.state === 'soon' && !early && !s.routines.some(r => r.id === before[day])) {
+    if (id) before[day] = null
+    else delete before[day]
   }
   if (program) delete s.dayPlan[iso]
 }

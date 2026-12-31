@@ -42,6 +42,10 @@ describe('Home without a plan', () => {
     log('2026-12-29', false); expect(text(<Home />)).not.toContain('Week streak')
     log('2026-12-30', true); for (const words of ['Week streak', 'This week']) expect(text(<Home />)).toContain(words)
   })
+  it('shows no empty week during the very first workout', () => {
+    state.S.active = { id: 'x', name: 'Workout', d: '2026-12-30', entries: [] }
+    expect(text(<Home />)).toContain('in progress'); expect(text(<Home />)).not.toContain('This week')
+  })
   it('does not ask a client who has no plan yet for an invitation', () => {
     state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' } }
     const html = text(<Home />)
@@ -136,7 +140,7 @@ describe('the days of the week', () => {
   const days = () => [...renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>).matchAll(/class="daycell([^"]*)" aria-label="([^"]*)"/g)].map(([, look, name]) => (look.match(/has-\w+/)?.[0] ?? '-') + ' ' + name.split(', ').slice(1).join(' '))
   it('are green when done, white when planned, and quiet when nothing was done', () => {
     state.S.routines = [own]; state.S.week = { 1: 'mine', 2: 'mine', 5: 'mine' }; log('2026-12-29', true)
-    expect(days()).toEqual(['- Swimming', 'has-done Done Swimming', '- Rest', '- Rest', 'has-plan Swimming', '- Rest', '- Rest'])
+    expect(days()).toEqual(['- Swimming', 'has-done Done', '- Rest', '- Rest', 'has-plan Swimming', '- Rest', '- Rest'])
   })
   it('of a client say what was missed, and a workout without a set is not a done one', () => {
     const row = (d, more) => ({ id: d, scheduledDate: d, state: 'scheduled', prescription: { dayName: 'Legs', exercises: [] }, ...more })

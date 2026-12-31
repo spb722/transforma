@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shiftDay } from './coaching/schedule.js'
+import { effectiveRoutineId } from './history.js'
 import { programRoutineId, startProgram, stopProgram } from './ready-plans.js'
 import inside from './ready-plans.json'
 import { choicesFor, deleteRoutine, setDay, shownWeek, weekRows } from './own-week.js'
@@ -59,7 +60,7 @@ describe('the week with a ready-made plan', () => {
   it('with nothing of one’s own this week it is the first week of the plan, and a free day changes there', () => {
     const s = begin('2027-01-04', { week: {}, days: [2, 4], id: 'beginner-gym-short-2' })
     expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2027-01-04', '- A - B - - -'])
-    for (const id of ['p', null]) { setDay(s, 6, id, WED); expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2027-01-04', `- A - B - ${id ?? '-'} -`]) }
+    for (const id of ['p', null]) { setDay(s, 3, id, WED); expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2027-01-04', `- A ${id ?? '-'} B - - -`]); expect(effectiveRoutineId(s, '2026-12-30', '2026-12-30')).toBe(null) }
     expect(s.program.before).toEqual({})
     s.dayPlan['2026-12-31'] = 'r'
     expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2026-12-28', '- - - r - - -'])
