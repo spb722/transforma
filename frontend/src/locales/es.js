@@ -61,7 +61,7 @@ export default {
   'reached!': '¡conseguido!',
   '{0} to gain': '{0} por ganar',
   '{0} to lose': '{0} por perder',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'Sin registros aún — apunta tu peso para empezar la curva. También se pide antes de cada entrenamiento.',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": 'Sin registros aún — apunta tu peso para empezar la curva. También se pide antes de entrenar, como mucho una vez por semana.',
   'Best:': 'Mejor:',
   'Add to my plan': 'Añadir a mi plan',
   'How to': 'Cómo hacerlo',

@@ -61,7 +61,7 @@ export default {
   'reached!': 'पूरा हुआ!',
   '{0} to gain': '{0} बढ़ाना बाकी',
   '{0} to lose': '{0} घटाना बाकी',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'अभी कोई एंट्री नहीं — ग्राफ़ शुरू करने के लिए वज़न दर्ज करें। हर वर्कआउट से पहले भी पूछा जाता है।',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": 'अभी कोई एंट्री नहीं — ग्राफ़ शुरू करने के लिए वज़न दर्ज करें। यह वर्कआउट से पहले भी पूछा जाता है, हफ़्ते में ज़्यादा से ज़्यादा एक बार।',
   'Best:': 'सर्वश्रेष्ठ:',
   'Add to my plan': 'मेरी योजना में जोड़ें',
   'How to': 'कैसे करें',

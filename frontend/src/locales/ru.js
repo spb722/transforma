@@ -61,7 +61,7 @@ export default {
   'reached!': 'достигнута!',
   '{0} to gain': 'набрать {0}',
   '{0} to lose': 'сбросить {0}',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'Записей пока нет — внеси вес, чтобы начать кривую. Он также запрашивается перед каждой тренировкой.',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": 'Записей пока нет — внеси вес, чтобы начать кривую. Он также запрашивается перед тренировкой, не чаще раза в неделю.',
   'Best:': 'Рекорд:',
   'Add to my plan': 'Добавить в мой план',
   'How to': 'Техника выполнения',

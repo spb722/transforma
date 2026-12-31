@@ -61,7 +61,7 @@ export default {
   'reached!': '已达成！',
   '{0} to gain': '还需增重 {0}',
   '{0} to lose': '还需减重 {0}',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": '还没有记录——记录体重以开始曲线。每次训练前也会询问。',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": '还没有记录——记录体重以开始曲线。训练前也会询问，每周最多一次。',
   'Best:': '最佳：',
   'Add to my plan': '加入我的计划',
   'How to': '动作要领',

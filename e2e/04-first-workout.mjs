@@ -86,8 +86,7 @@ try {
     ok('an empty workout is not counted', after.workouts.length === 0 && !after.active, `${after.workouts.length} saved`);
   });
 
-  await startEmpty();
-  await button('Start without weighing in', dialog).click();
+  await startEmpty();                            // skipped a moment ago, so it does not ask again
   await button('Add exercise').click();
   await dialog.getByLabel('Search exercises').fill('barbell bench press');
   await dialog.locator('.item', { hasText: 'Barbell Bench Press' }).first().click();
