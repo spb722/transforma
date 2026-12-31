@@ -286,7 +286,7 @@ function Question({ step, answers: a, change, known, turn, name, own, trainer, c
     {problem}
     <div><p className="details-label">{say('Sex')}</p>
       {choice(say('Sex'), [{ value: 'f', label: say('Female') }, { value: 'm', label: say('Male') }], a.sex, sex => change({ sex }))}
-      <p className="details-sub" style={{ marginTop: 7 }}>{say('The formula only knows these two.')} {trainer ? `Ask ${name} if you are not sure.` : t('Pick what fits your body best, or leave it open.')}</p></div>
+      <p className="details-sub" style={{ marginTop: 7 }}>{coached && say('The formula only knows these two.') + ' '}{trainer ? `Ask ${name} if you are not sure.` : t('Pick what fits your body best, or leave it open.')}</p></div>
   </>
   if (step === 'body') return <>
     <div>{heading(say('Height and weight'))}<p className="details-sub">{trainer ? `Scroll to ${name}’s. A rough number is fine.` : t('Scroll to yours. A rough number is fine.')}</p></div>

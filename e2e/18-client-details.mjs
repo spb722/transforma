@@ -62,7 +62,7 @@ try {
 
   const settings = async (on = page) => { await on.goto('/#/settings'); await on.getByRole('button', { name: /Your details/ }).tap(); };
   // Said only where a trainer makes a diet and a plan from the answers.
-  const used = async (on = page) => (await on.getByText(/Used to work out how much food|never shows up in the suggested meals|It keeps your plan safe/).count()) > 0;
+  const used = async (on = page) => (await on.getByText(/Used to work out how much food|The formula only knows|never shows up in the suggested meals|It keeps your plan safe/).count()) > 0;
 
   console.log('\n== from Settings, without a trainer ==');
   await profile(asha, 'Asha'); await page.waitForURL(/#\/home$/); ok('a new profile is not asked', !await page.locator('.details').count()); await settings(); await title('A few questions about you'); await look(page, '1-start');
