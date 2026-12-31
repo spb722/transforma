@@ -98,7 +98,7 @@ await Promise.all([
     const second = await page.getByRole('textbox', { name: /^Set 2: Weight/ }).inputValue(); ok('after "4 or more" the next set is heavier', +second > 40, `${second} kg`);
     await button('Set 2: 1 left').click(); await page.waitForFunction(() => +document.querySelector('[aria-label^="Set 3: Weight"]').value > 0);
     const third = await page.getByRole('textbox', { name: /^Set 3: Weight/ }).inputValue(); ok('1 left where the plan asks for 3 makes the next set lighter', +third < +second, `${third} kg`);
-    await button('Finish').click(); await button('Finish workout', dialog).click(); await button('Nice!').click(); await page.goto('/#/home'); await page.getByText('Done today').first().waitFor(); await look(page, '15-home-done');
+    await page.waitForTimeout(550); await button('Finish').click(); await button('Finish workout', dialog).click(); await button('Nice!').click(); await page.goto('/#/home'); await page.getByText('Done today').first().waitFor(); await look(page, '15-home-done');
     await on('2027-01-10'); await page.getByText('Full body B').first().waitFor(); ok('on Sunday it is the other workout', true);
     await page.goto('/#/plan'); await page.getByText('Week schedule').waitFor(); await look(page, '16-plan-tab');
   }),
