@@ -36,6 +36,8 @@ export const fmtNum = n => (Math.round(n * 10) / 10).toLocaleString(dateLocale()
 // "7'535 kg" — two numbers you can't compare at a glance.
 export const fmtVol = (v, unit) => fmtNum(v) + ' ' + unit
 // Plural forms are not automatic when the English string is the key.
+// The word beside a big number, in the form the number asks for: 1 day, 2 days; 2 дня, 5 дней. `unit` is 'day', 'week' or 'minute'.
+export const unitWord = (n, unit) => new Intl.NumberFormat(dateLocale(), { style: 'unit', unit, unitDisplay: 'long' }).formatToParts(n).filter(part => part.type === 'unit').map(part => part.value).join('')
 export const exCount = n => t(n === 1 ? '{0} exercise' : '{0} exercises', n)
 
 export function weekKey(d) {

@@ -211,9 +211,10 @@ export default function Home() {
   const canTrain = S.active || (routine && !doneToday), Card = canTrain ? 'div' : 'button'
   // The plate beside today's workout: one part for every set, lit as far as they are done.
   const setsToday = S.active ? S.active.entries.reduce((n, e) => n + e.sets.length, 0) : canTrain ? exercisesFor(S, routine, todayISO()).reduce((n, ex) => n + (+ex.sets || 0), 0) : 0
-  const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done.') : routine ? routine.name : t('Rest day')
+  const todayTitle = S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done.') : routine ? routine.name : t('Rest day')
   const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine && !planIds.includes(routine.id) ? ' · ' + t('rescheduled') : ''
-  const coachMeta = S.active ? t('{0} of {1} sets', setsDoneActive(S.active), setsToday)
+  const openSets = S.active && setsToday > 0 && t('{0} of {1} sets', setsDoneActive(S.active), setsToday)
+  const coachMeta = S.active ? openSets
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? exCount(exerciseCount) : null].filter(Boolean).join(' · ')
 
   // Until this trainer's own data is here, nobody knows whether there is a plan.
@@ -282,7 +283,7 @@ export default function Home() {
         {setsToday > 0 && <Plate size={212} parts={setsToday} lit={S.active ? setsDoneActive(S.active) : 0} />}
         <span className="eyebrow">{t('Today')}</span>
         <h2>{todayTitle}{todayMeta}</h2>
-        {aboutToday && <p>{aboutToday}</p>}
+        {(openSets || aboutToday) && <p>{openSets || aboutToday}</p>}
         {doneToday && <p>{doneToday.name} · {t(setsDone(doneToday) === 1 ? '{0} set' : '{0} sets', setsDone(doneToday))}</p>}
         {nextLine && <p>{nextLine}</p>}
         {canTrain ? <Button variant="primary" onClick={onPrimary}>{primaryLabel}</Button>

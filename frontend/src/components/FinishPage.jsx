@@ -3,7 +3,7 @@ import { useStore } from '../store/useStore.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { EXIDX } from '../lib/exercises.js'
 import { endOf } from '../lib/finish.js'
-import { fmtDate, fmtNum } from '../lib/format.js'
+import { fmtDate, fmtNum, unitWord } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { loadOfWorkouts } from '../lib/muscles.js'
 import { toHome } from '../lib/plate-flight.js'
@@ -62,11 +62,11 @@ export default function FinishPage({ w, total, records, close }) {
       word={big?.w ? plateWord(fmtNum(big.w), unit) : done ? plateWord(done, t(done === 1 ? 'Set' : 'sets')) : ''} /></div>
     <div className="finish-in rise">
       <h1 className={big ? 'finish-line' : 'headline'}>{complete ? t('Workout complete!') : done ? t('Workout saved') : t('Finished with no sets')}</h1>
-      {big && <div><p className="headline finish-big">{kg(big.w || big.est)}</p>
+      {big && <div><p className="headline finish-big"><span>{fmtNum(big.w || big.est)}</span> {unit}</p>
         <p><b>{big.w ? t('Your best {0}.', name(big)) : `${t('Estimated 1RM')} · ${name(big)}.`}</b> <span className="muted">{t('Before: {0}', kg(big.prev))}</span></p></div>}
       <p className="muted">{says && <>{says}<br /></>}{w.name} · {fmtDate(w.d, true)}</p>
       <div className="finish-facts">
-        <div><b className="headline">{fmtNum(minutes)}</b>{t('minutes')}</div><div><b className="headline">{t('{0} of {1}', done, total)}</b>{t('sets')}</div>
+        <div><b className="headline">{fmtNum(minutes)}</b>{unitWord(minutes, 'minute')}</div><div><b className="headline">{t('{0} of {1}', done, total)}</b>{t('sets')}</div>
         {volume > 0 && <div><b className="headline">{fmtNum(volume)}</b>{t('{0} in total', unit)}</div>}
       </div>
       {more.length > 0 && <div className="blocklist">{more.map(r => <div key={r.id} className="row between">

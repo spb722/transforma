@@ -50,8 +50,8 @@ describe('Home without a plan', () => {
     log('2026-12-30', true); for (const words of ['Week streak', 'This week']) expect(text(<Home />)).toContain(words)
   })
   it('shows no empty week during the very first workout', () => {
-    state.S.active = { id: 'x', name: 'Workout', d: '2026-12-30', entries: [] }
-    expect(text(<Home />)).toContain('in progress'); expect(text(<Home />)).not.toContain('This week')
+    state.S.active = { id: 'x', name: 'Push', d: '2026-12-30', entries: [{ id: '0025', sets: [{ done: true }, {}, {}] }] }
+    expect(text(<Home />)).toMatch(/Push 1 of 3 sets Continue workout/); expect(text(<Home />)).not.toContain('This week')
   })
   it('puts the trainer first for a client who has no plan yet, and what they can do alone last', () => {
     state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, trainer: { displayName: 'Tara' }, detailsFilled: false }

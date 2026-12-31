@@ -65,7 +65,7 @@ await Promise.all([
     await button('Next').click(); await log.click(); await button('Swap exercise').click(); await pick('barbell front squat', /^barbell front squat/i); await page.waitForTimeout(6500);
     ok('a hold that is swapped away logs nothing', await ids() === '0025,0043,0042' && await done() === '1 00 0' && !await page.locator('#timer.working').count(), `${await ids()} ${await done()}`);
     await button('Remove exercise').click(); await page.waitForTimeout(200); ok('one without a logged set goes at once', await ids() === '0025,0043' && !await dialog.count());
-    await button('Prev').click(); await button('Remove exercise').click(); await dialog.getByText('The sets you logged for it will be lost.').waitFor(); await look('3-remove'); await button('Keep going', dialog).click(); await closed(); ok('"Keep going" keeps a logged one', await ids() === '0025,0043');
+    await button('Previous').click(); await button('Remove exercise').click(); await dialog.getByText('The sets you logged for it will be lost.').waitFor(); await look('3-remove'); await button('Keep going', dialog).click(); await closed(); ok('"Keep going" keeps a logged one', await ids() === '0025,0043');
     await button('Remove exercise').click(); await button('Remove exercise', dialog).click(); await closed(); await button('Remove exercise').click(); await page.getByText('Add your first exercise to begin.').waitFor(); ok('the last one leaves an empty workout', await ids() === ''); await look('3-empty');
   }),
   part('leaving and throwing away', { active: active([entry(BENCH, sets(2, 50))]) }, async ({ page, dialog, button, log, now, done, closed }) => {

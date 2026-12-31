@@ -29,8 +29,11 @@ export async function toHome({ plate, day, close }) {
     { transform: 'none', easing: 'cubic-bezier(.4,0,.2,1)' },
     { transform: `translate(${x * .45}px,${y * .28}px) scale(.62) rotate(160deg)`, offset: .45, easing: 'cubic-bezier(.5,0,.75,.4)' },
     { transform: `translate(${x}px,${y}px) scale(${(to.width + 4) / from.width}) rotate(360deg)` }
-  ], { duration: 820, fill: 'forwards' }), land = () => flight.finish()
-  addEventListener('scroll', land, { once: true })                                  // the day has moved away from under it
+  ], { duration: 820, fill: 'forwards' })
+  // It ends at once when the day is not where it was: another page, a turned phone, a scrolled page.
+  const watch = () => { const at = target.getBoundingClientRect(); if (Math.abs(at.left - to.left) + Math.abs(at.top - to.top) > 1) flight.finish(); else if (flight.playState === 'running') requestAnimationFrame(watch) }
+  watch()
   await flight.finished.catch(() => {})
-  removeEventListener('scroll', land); copy.remove(); target.classList.remove('waits'); target.classList.add('landed'); vibrate(30)
+  copy.remove(); target.classList.remove('waits')
+  if (target.isConnected) { target.classList.add('landed'); vibrate(30) }
 }

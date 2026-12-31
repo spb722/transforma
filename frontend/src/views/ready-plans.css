@@ -34,7 +34,8 @@ button.plans-row:active{background-color:var(--surface-2)}
 /* the seven days */
 .plans-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(38px,2.9em),1fr));gap:8px 4px;font-size:14px}
 .plans-days>*{display:grid;place-content:center;gap:2px;width:100%;max-width:max(48px,3em);min-height:44px;aspect-ratio:1;margin:auto;border-radius:50%;text-align:center;font-weight:600;background:var(--surface);color:var(--label-2)}
-.plans-days .on{background:var(--label);color:var(--bg)}
+.card .plans-days>*{background:var(--surface-2)}
+.plans-days.plans-days .on{background:var(--label);color:var(--bg)}
 /* on the smallest phones seven buttons would be too narrow for a finger */
 @media(max-width:350px){.plans-days.tap{grid-template-columns:repeat(auto-fit,minmax(max(60px,3em),1fr))}}
 

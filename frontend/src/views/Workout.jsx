@@ -15,6 +15,7 @@ import { oneTap } from '../lib/one-tap.js'
 import Media, { Thumb } from '../components/Media.jsx'
 import SetCard from '../components/SetCard.jsx'
 import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, confirmSheet } from '../sheets.jsx'
+import { Parts } from '../components/Plate.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, EmptyState } from '../components/ui.jsx'
 import { fillNext, findsWeight } from '../lib/auto-weight.js'
@@ -340,11 +341,7 @@ function ActiveWorkout() {
       <div className="wname"><h1>{A.name}</h1>{assignedSession && <div className="eyebrow eyebrow-trainer"><Icon name="dot" />{t('From your trainer')}</div>}</div>
       <Button size="sm" variant="secondary" icon="flag" onClick={finishWorkout}>{t('Finish')}</Button>
     </div>
-    <div className="row between" style={{ marginBottom: 6 }}>
-      <div className="eyebrow"><Elapsed start={A.start} /></div>
-      <div className="eyebrow">{t('{0} sets', done + '/' + total)}</div>
-    </div>
-    <div className="wprog"><i style={{ width: (total ? done / total * 100 : 0) + '%' }} /></div>
+    <div className="wprog"><Elapsed start={A.start} /><Parts parts={total} lit={done} /><span>{t('{0} of {1} sets', done, total)}</span></div>
 
     {A.entries.length ? <>
       <div className="muted small" style={{ marginBottom: 6 }}>{isSuperset ? t('Superset {0} / {1}', unitIdx + 1, units.length) : t('Exercise {0} / {1}', unitIdx + 1, units.length)}</div>
@@ -364,7 +361,7 @@ function ActiveWorkout() {
 
     <div style={{ height: 12 }} />
     <div className={A.entries.some(e => findsWeight(e.target)) ? 'wfoot asks' : 'wfoot'}>
-      <Button variant="secondary" icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => goTo(units[unitIdx - 1])}>{t('Prev')}</Button>
+      <Button variant="secondary" icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => goTo(units[unitIdx - 1])}>{t('Previous')}</Button>
       {allDone
         ? <Button variant="primary" icon="flag" onClick={finishWorkout}>{t('Finish workout')}</Button>
         : <Button variant={unitDone ? 'primary' : 'secondary'} trailingIcon="chevronRight" disabled={!onward} onClick={() => goTo(onward)}>{t('Next')}</Button>}

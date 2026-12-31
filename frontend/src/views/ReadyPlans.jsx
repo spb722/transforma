@@ -7,7 +7,7 @@ import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { coachingApi } from '../lib/coaching/api.js'
 import { EXIDX, exOr } from '../lib/exercises.js'
 import { LIFTS } from '../lib/lifts3d.js'
-import { exCount, isoOf, todayISO } from '../lib/format.js'
+import { exCount, isoOf, todayISO, unitWord } from '../lib/format.js'
 import { effectiveRoutineId } from '../lib/history.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { usePlans } from '../lib/plans-file.js'
@@ -77,7 +77,7 @@ export const PlanRow = ({ title, sub, icon = 'chevronRight', tag, children, ...r
 const Part = ({ title, children }) => <section className="plans-part"><h2>{title}</h2>{children}</section>
 const Warn = ({ id, children }) => <p id={id} className="plans-warn"><Icon name="warning" /><span>{children}</span></p>
 const Facts = ({ plan }) => <div className="plans-facts">
-  <div><b>{plan.weeks}</b>{t('weeks')}</div><div><b>{plan.days}</b>{t('days a week')}</div><div><b>{plan.minutes}</b>{t('minutes')}</div>
+  <div><b>{plan.weeks}</b>{unitWord(plan.weeks, 'week')}</div><div><b>{plan.days}</b>{t('days a week')}</div><div><b>{plan.minutes}</b>{unitWord(plan.minutes, 'minute')}</div>
 </div>
 const needsOf = plan => plan.place !== 'gym' && plan.needs?.length ? t('You need: {0}.', listed(plan.needs)) : null
 const differs = (plan, answers) => differences(plan, answers).map(part => t(...part))
@@ -94,7 +94,7 @@ export function Questions() {
   const pages = [
     ['level', 'How long have you trained?', LEVELS.map(({ id, label, sub }) => [id, t(label), t(sub)])],
     ['place', 'Where do you train?', PLACES.map(({ id, label, sub }) => [id, t(label), t(sub)])],
-    ['days', 'How many days a week?', DAY_COUNTS.map(([n, sub]) => [n, t('days'), t(sub)])]
+    ['days', 'How many days a week?', DAY_COUNTS.map(([n, sub]) => [n, unitWord(n, 'day'), t(sub)])]
   ]
   const open = pages.findIndex(([key]) => answers[key] === null) + 1 || 3                    // no question before the ones ahead of it have an answer
   const step = Math.min(Math.max(1, Math.trunc(params.get('q')) || 1), open), [key, question, choices] = pages[step - 1]
@@ -151,7 +151,7 @@ export function Match({ plans, goal, own }) {
   if (!best) return <Navigate to="/plans" replace />
   const missing = differs(best, answers)
   return <Page className="match rise" heading={best.name} foot={<Button variant="primary" onClick={choose}>{t('Choose my days')}</Button>}
-    above={<><Plate size={272} parts={best.weeks} lit={1} light land word={plateWord(best.weeks, t('weeks'))} /><p className="match-over">{missing.length ? t('The closest plan we have') : t('Your plan')}</p></>}>
+    above={<><Plate size={272} parts={best.weeks} lit={1} light land word={plateWord(best.weeks, unitWord(best.weeks, 'week'))} /><p className="match-over">{missing.length ? t('The closest plan we have') : t('Your plan')}</p></>}>
     <p className="details-sub">{missing.length ? t('Different from your answers: {0}.', listed(missing))
       : t('It fits you: {0}.', listed([t(MINE[answers.place]), t('{0} days a week', answers.days), t(MINE[answers.level])]))}{needsOf(best) && ' ' + needsOf(best)}</p>
     <Facts plan={best} />

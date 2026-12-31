@@ -52,8 +52,8 @@ export default function Plan() {
         : <PlanRow title={t('Ready-made plans')} sub={t('Answer three short questions and get a plan that fits you.')} onClick={() => nav('/plans')} />}
       <h4 className="sect-t">{monday > todayISO() ? fmtWeek(monday, shiftDay(monday, 6)) : t('Week schedule')}</h4>
       <div className="blocklist">
-        {weekRows(S).map(({ day: d, routine: r, ofPlan }) => <button key={d} className="row between" style={{ width: '100%', textAlign: 'left', flexWrap: 'wrap' }} onClick={() => !ofPlan ? dayAssignSheet(d) : nav(program.state === 'done' ? '/plans/mine' : '/plans/days')}>
-            <div className="grow" style={{ fontSize: 15, fontWeight: 600, flexBasis: 'auto', minWidth: 'auto' }}>{t(DAYN[d])}</div>
+        {weekRows(S).map(({ day: d, routine: r, ofPlan }) => <button key={d} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => !ofPlan ? dayAssignSheet(d) : nav(program.state === 'done' ? '/plans/mine' : '/plans/days')}>
+            <div className="grow" style={{ fontSize: 15, fontWeight: 600, flex: '1 0 auto' }}>{t(DAYN[d])}</div>
             {r ? <span className="tag acc nocap"><Icon name={glyphOf(r.emoji)} />{r.name}</span> : <span className="tag">{t('Rest')}</span>}
             <Icon name="chevronRight" className="chev" /></button>)}
       </div>

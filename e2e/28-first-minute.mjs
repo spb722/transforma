@@ -76,7 +76,7 @@ await Promise.all([
     await page.getByText('Synced').first().waitFor(); const state = await onServer(page); ok('Settings still makes a profile, with the plan', state.program?.name === 'Barbell basics, 3 days' && !!(await saved()).program);
   }),
   part('without passkeys', async ({ page, button, heading }) => {
-    ok('the welcome has a way in and says why there is no profile', await button('Get started').isVisible() && await page.getByText("This browser doesn't support passkeys", { exact: false }).isVisible() && await signInButton(page).count() === 0);
+    await button('Get started').waitFor(); ok('the welcome has a way in and says why there is no profile', await button('Get started').isVisible() && await page.getByText("This browser doesn't support passkeys", { exact: false }).isVisible() && await signInButton(page).count() === 0);
     await button('Get started').click(); await plan({ page, button }); ok('and a plan leads straight to Home', await shows(page.getByText('Your plan is ready')) && !await heading('Keep your plan safe').isVisible());
   }, { before: ({ page }) => page.addInitScript(() => { delete window.PublicKeyCredential; Object.defineProperty(window, 'PublicKeyCredential', { value: undefined }); }) }),
   part('on a very small phone', async ({ page, button }) => {

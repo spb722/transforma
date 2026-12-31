@@ -46,7 +46,7 @@ await Promise.all([
   }),
   part('a set corrected afterwards', { ...history, unit: 'lb', active: active([entry(BENCH, sets(1, 500), { topW: 500, asked: true }), entry(SQUAT, sets(1, 60))]) }, async tools => {
     const { tick, move, page } = tools;
-    await tick(1); await move('Next'); await move('Prev'); await page.getByRole('textbox', { name: 'Set 1: Weight (lb)' }).fill('50');
+    await tick(1); await move('Next'); await move('Previous'); await page.getByRole('textbox', { name: 'Set 1: Weight (lb)' }).fill('50');
     const s = await finish(tools), [done] = s.workouts.at(-1).entries;
     ok('a wrong weight that was corrected is nowhere', !done.topW && done.sets[0].w === 50 && s.exWeights[BENCH].w === 77.5, `${done.topW} ${s.exWeights[BENCH].w}`);
   }),

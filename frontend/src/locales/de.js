@@ -30,7 +30,6 @@ export default {
   'Superset': 'Supersatz',
   'last': 'zuletzt',
   'rescheduled': 'verschoben',
-  'Prev': 'Zurück',
   'Next': 'Weiter',
   // --- days & months ---
   'Sunday': 'Sonntag', 'Monday': 'Montag', 'Tuesday': 'Dienstag', 'Wednesday': 'Mittwoch',
@@ -148,7 +147,6 @@ export default {
   // --- home ---
   'Hi {0}': 'Hi {0}',
   'This week': 'Diese Woche',
-  '{0} — in progress': '{0} — läuft',
   'this week': 'diese Woche',
   // --- stats ---
   'Progress & history': 'Fortschritt & Verlauf',
@@ -1152,9 +1150,7 @@ export default {
   // --- ready-made workout plans ---
   '{0} day': '{0} Tag',
   '{0} days': '{0} Tage',
-  'weeks': 'Wochen',
   'days a week': 'Tage pro Woche',
-  'minutes': 'Minuten',
   'You need: {0}.': 'Du brauchst: {0}.',
   '{0} weeks': '{0} Wochen',
   'Find my plan': 'Meinen Plan finden',
@@ -1359,7 +1355,6 @@ export default {
   'I am new here': 'Ich bin neu hier',
   'Skip the questions': 'Fragen überspringen',
   'Not sure? Take the lower one.': 'Nicht sicher? Nimm die niedrigere Stufe.',
-  'days': 'Tage',
   'See every exercise': 'Alle Übungen ansehen',
   'Other plans and goals': 'Andere Pläne und Ziele',
   'Choose my days': 'Meine Tage wählen',

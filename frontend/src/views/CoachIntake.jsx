@@ -146,12 +146,9 @@ export default function CoachIntake() {
         <Segmented options={[2, 3, 4, 5, 6].map(n => ({ value: n, label: String(n) }))}
           value={p.daysPerWeek} onChange={v => set({ daysPerWeek: v })} />
         <div className="muted small" style={{ margin: '14px 0 8px' }}>{t('Which days suit you? (optional)')}</div>
-        <div className="week">
-          {[1, 2, 3, 4, 5, 6, 0].map(d => <div key={d} className={'wday' + (p.preferredDays.includes(d) ? ' today' : '')}
-            onClick={() => toggleDay(d)} style={{ cursor: 'pointer' }}>
-            <div className="lbl">{t(DAYN[d]).slice(0, 2)}</div>
-            <div className={'dot' + (p.preferredDays.includes(d) ? ' plan' : '')} />
-          </div>)}
+        <div className="plans-days tap" role="group" aria-label={t('Which days suit you? (optional)')}>
+          {[1, 2, 3, 4, 5, 6, 0].map(d => { const on = p.preferredDays.includes(d)
+            return <button key={d} className={on ? 'on' : ''} aria-pressed={on} onClick={() => toggleDay(d)}>{t(DAYN[d]).slice(0, 2)}</button> })}
         </div>
       </>}
 

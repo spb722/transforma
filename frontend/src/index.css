@@ -275,6 +275,7 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 .bcell .eyebrow{margin-bottom:6px}
 .bcell .big{font-size:30px}
 .bcell .big .unit{font-size:16px;color:var(--label-2)}
+@media(max-width:350px){.bcell:has(>.big){padding:16px 14px}.bcell:has(>.big) .eyebrow .icn{display:none}.bcell .big{font-size:26px}}   /* the word and the number come before the small picture */
 .bcell .sub{font-size:13px;color:var(--label-2);margin-top:4px}
 
 /* Things that belong together: rows in one card, a hairline between them. The line is a picture in the
@@ -361,11 +362,13 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 
 /* ------------------------------------------------------ inset group list -- */
 .sect{margin-bottom:26px}
+.card+.sect{margin-top:26px}
 .sect-t{font-size:19px;font-weight:600;line-height:1.2;padding:0 0 10px;display:block}
 h4.sect-t{margin-top:26px}
 .row:has(>h4.sect-t){align-items:flex-end}
 .row>h4.sect-t+.btn{margin:0 -16px 0 0}
 .sect-b{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
+.card>.sect-b{margin:0 -18px;border-radius:0}   /* rows inside a card go to its edges */
 .sect-f{font-size:13px;color:var(--label-2);padding:8px 4px 0;line-height:1.38}
 
 .lrow{
@@ -742,7 +745,8 @@ h4.sect-t{margin-top:26px}
 .parts i{flex:1;min-width:0;border-radius:3px;background:var(--label-4)}
 .parts .on{background:var(--acc)}
 .parts .now{background:var(--label)}
-.parts:has(:nth-child(25)){gap:1px}
+.parts:has(:nth-child(25)){gap:0;overflow:hidden;border-radius:3px}
+.parts:has(:nth-child(25)) i{border-radius:0}
 .exmedia{position:relative;border-radius:var(--r-card);overflow:hidden;background:var(--surface-2);margin-bottom:12px}
 .exmedia img{width:100%;height:320px;object-fit:contain;display:block}
 .exmedia.here{background:#fff}   /* grey until the picture is there */
@@ -872,11 +876,10 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
 }
 .setrow .setgo:disabled{opacity:.3;cursor:default}
 .setrow .setgo:not(:disabled):active{background:var(--surface-3)}
-/* exercise-config sheet: three steppers side by side on narrow phones */
-.cfgrow{gap:8px}
-.cfgrow>div{flex:1;min-width:0}
-.cfgrow .stp button{width:30px}
-.cfgrow{align-items:flex-end}
+/* exercise-config sheet: three steppers side by side, on a narrow phone two and one, so the number is always whole */
+.cfgrow{gap:8px;flex-wrap:wrap;align-items:flex-end}
+.cfgrow>div{flex:1 1 105px;min-width:0}
+@media(min-width:380px){.cfgrow:has(>:nth-child(3)) .stp button{width:30px}}
 
 /* --- rest timer --- */
 #timer{
