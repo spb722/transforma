@@ -1,5 +1,5 @@
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { exOr } from '../lib/exercises.js'
 import { uid } from '../lib/format.js'
@@ -27,16 +27,22 @@ export default function RoutineEdit() {
   const { id } = useParams()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  // A new routine is only on this page until something is entered. The browser keeps `fresh` through a reload.
-  const { state } = useLocation(), stored = S.routines.find(x => x.id === id)
-  const r = stored || (state?.fresh ? { id, name: t('New routine'), emoji: DEFAULT_GLYPH, ex: [] } : null)
+  // A new routine is only on this page (`draft`) while it has no name of its own and no exercise. The browser keeps `fresh` through a reload.
+  const { state } = useLocation(), [isNew] = useState(!!state?.fresh)
+  const [draft, setDraft] = useState(isNew ? { id, name: t('New routine'), emoji: DEFAULT_GLYPH, ex: [] } : null)
+  const stored = S.routines.find(x => x.id === id), r = stored || draft
   useEffect(() => { if (!r) nav('/plan') }, [!!r])
   if (!r) return null
 
   // Another device may have deleted it while a sheet with a change for it was open.
   const change = fn => {
-    update(s => { if (!s.routines.some(x => x.id === id)) s.routines.push(structuredClone(r)); fn(s.routines.find(x => x.id === id)) })
-    if (state?.fresh) nav('/plan/r/' + id, { replace: true })
+    const there = useStore.getState().S.routines.find(x => x.id === id), next = structuredClone(there || r)
+    fn(next)
+    const empty = isNew && !next.ex.length && next.name === t('New routine')
+    setDraft(empty ? next : null)
+    if (!empty) update(s => { const at = s.routines.findIndex(x => x.id === id); s.routines.splice(at < 0 ? s.routines.length : at, 1, next) })
+    else if (there) update(s => deleteRoutine(s, id))
+    if (isNew) nav('/plan/r/' + id, { replace: true, state: empty ? { fresh: true } : null })
   }
   const edit = fn => change(x => fn(x.ex))
   const move = (i, dir) => edit(ex => { const j = i + dir; if (j < 0 || j >= ex.length) return;[ex[i], ex[j]] = [ex[j], ex[i]]; cleanupSg(ex) })
@@ -57,7 +63,7 @@ export default function RoutineEdit() {
       <button className="iconbtn" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <input className="input" defaultValue={r.name} style={{ fontWeight: 600, fontSize: 20, letterSpacing: '-.021em' }}
-          onChange={e => change(x => { x.name = e.target.value.trim() || t('Routine') })} />
+          onChange={e => change(x => { x.name = e.target.value.trim() || t(isNew ? 'New routine' : 'Routine') })} />
       </div>
       <button className="iconbtn" aria-label={t('Pick an icon')} onClick={() => glyphPicker(r.emoji, g => change(x => { x.emoji = g }))}><Icon name={glyphOf(r.emoji)} /></button>
     </div>
