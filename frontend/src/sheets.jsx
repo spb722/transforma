@@ -848,6 +848,16 @@ export function beginWorkout(routineId, bw) {
   nav('/workout')
 }
 export async function beginAssignedWorkout(occurrence) {
+  if (ui().starting) return
+  useUI.setState({ starting: occurrence.id })
+  try { await openAssigned(occurrence) } catch (error) {
+    // The server may have started it although no answer came.
+    useCoachingStore.getState().refreshOwnCoaching().catch(() => {})
+    // Without an answer the browser has only its own technical words, and a server that is down has none.
+    throw error.status >= 500 || error.name === 'TypeError' || error.name === 'TimeoutError' ? new Error(t('Could not connect. Check your internet, then try again.')) : error
+  } finally { useUI.setState({ starting: null }) }
+}
+async function openAssigned(occurrence) {
   const user = useStore.getState().user
   if (!user) throw new Error('Sign in to start an assigned workout')
   const resumeLocal = () => {
@@ -861,15 +871,16 @@ export async function beginAssignedWorkout(occurrence) {
   let started = occurrence.state === 'started' && workspace?.startedSession?.occurrenceId === occurrence.id
     ? workspace.startedSession
     : null
+  const signal = AbortSignal.timeout?.(20_000)
   if (!started && occurrence.state === 'started' && workspace?.relationship?.id) {
-    const sessions = await coachingApi(`/sessions?relationshipId=${encodeURIComponent(workspace.relationship.id)}`)
+    const sessions = await coachingApi(`/sessions?relationshipId=${encodeURIComponent(workspace.relationship.id)}`, { signal })
     started = sessions.items?.find(item => item.state === 'started' && item.occurrenceId === occurrence.id) || null
   }
   if (!started && occurrence.state === 'started') throw new Error('This workout is already in progress. Refresh and try Resume again.')
   if (!started) {
     if (resumeLocal()) return
     const sessionId = mutationId()
-    started = await coachingApi('/sessions/start', { method: 'POST', body: { sessionId, occurrenceId: occurrence.id, expectedOccurrenceVersion: occurrence.version } })
+    started = await coachingApi('/sessions/start', { method: 'POST', signal, body: { sessionId, occurrenceId: occurrence.id, expectedOccurrenceVersion: occurrence.version } })
   }
   // A different workout or account may have opened while the request was pending.
   if (resumeLocal()) return

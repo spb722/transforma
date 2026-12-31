@@ -1202,6 +1202,8 @@ export default {
   'Keep the old one': '기존 계획 유지',
   'My plan': '내 계획',
   'Workout plan': '운동 계획',
+  'Next: {0}': '다음: {0}',
+  'No plan yet': '아직 계획이 없습니다',
   'Choose this plan': '이 계획 선택',
   'This plan is made for {0}. An easier one often brings you further.': '이 계획은 {0}을 위한 것입니다. 더 쉬운 계획이 더 도움이 될 때가 많아요.',
   'Your week': '나의 한 주',

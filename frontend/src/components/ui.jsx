@@ -423,9 +423,11 @@ function require_ui() {
 
 /* ============================ buttons ============================ */
 
-export function Button({ variant = 'plain', size, icon, trailingIcon, children, className = '', ...rest }) {
+// While `loading` it keeps its colour, its words and the focus, and ignores presses (Enter in its form too).
+export function Button({ variant = 'plain', size, icon, trailingIcon, loading, onClick, children, className = '', ...rest }) {
+  if (loading) { if (trailingIcon) trailingIcon = 'loading'; else icon = 'loading' }
   return (
-    <button className={`btn ${variant}${size ? ' ' + size : ''} ${className}`} {...rest}>
+    <button className={`btn ${variant}${size ? ' ' + size : ''} ${className}`} aria-busy={loading || undefined} aria-disabled={loading || undefined} onClick={loading ? e => e.preventDefault() : onClick} {...rest}>
       {icon && <Icon name={icon} />}
       {children && <span>{children}</span>}
       {trailingIcon && <Icon name={trailingIcon} />}

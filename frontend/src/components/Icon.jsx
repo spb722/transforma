@@ -115,6 +115,7 @@ const P = {
   signOut: <><path d="M14.2 4.6H7a1.9 1.9 0 0 0-1.9 1.9v11a1.9 1.9 0 0 0 1.9 1.9h7.2" /><path d="m16.8 8.4 3.6 3.6-3.6 3.6M20.4 12H10.2" /></>,
   shuffle: <><path d="M3.6 7.2h2.9c1.6 0 2.8.9 3.8 2.4l3 4.8c1 1.5 2.2 2.4 3.8 2.4h2.9M3.6 16.8h2.9c1.6 0 2.8-.9 3.8-2.4l.7-1.1M15.6 9.9l.7-1.1c1-1.5 2.2-2.4 3.8-2.4h1.9" /><path d="m17.9 4.3 2.8 2.1-2.8 2.1M17.9 14.7l2.8 2.1-2.8 2.1" /></>,
   info: <><circle cx="12" cy="12" r="8.2" /><path d="M12 11v5.4" /><circle cx="12" cy="7.9" r=".9" fill="currentColor" stroke="none" /></>,
+  loading: <path className="turning" d="M12 3.8a8.2 8.2 0 1 0 8.2 8.2" />,          // turns by itself: index.css
   /* responsive-ui-redesign additions — conflict/error and offline states (T013) */
   warning: <><path d="M12 4.4 3.3 19.6h17.4Z" /><path d="M12 10v4.4" /><circle cx="12" cy="16.6" r=".9" fill="currentColor" stroke="none" /></>,
   wifiOff: <><path d="M4.9 9.5a10 10 0 0 1 14.2 0" /><path d="M7.8 12.6a6 6 0 0 1 8.4 0" /><path d="M10.7 15.7a2 2 0 0 1 2.6 0" /><circle cx="12" cy="18.2" r=".9" fill="currentColor" stroke="none" /><path d="M4 4.6 20 19.4" /></>,
