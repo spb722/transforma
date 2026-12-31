@@ -14,6 +14,8 @@ async function open(options = {}, init) {
   const context = await browser.newContext({ baseURL: BASE, viewport: { width: 360, height: 780 }, hasTouch: true, ...options });
   const page = await context.newPage(); page.setDefaultTimeout(15000);
   const loaded = [], errors = [];
+  // The pictures are not part of the repository.
+  await page.route(/\/(img|gif)\//, route => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"/>' }));
   page.on('request', r => chunk.test(r.url()) && loaded.push(r.url()));
   page.on('pageerror', e => errors.push(e.message));
   if (init) await page.addInitScript(init);
