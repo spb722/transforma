@@ -17,3 +17,9 @@ export const backTo = (path, options) => {
   went = now
   nav(at < 0 ? path : at - here, options)
 }
+
+// Somebody new looks at the questions and the plans before there is a guest or a profile. For this tab, so that a reload stays there.
+let looking = false
+const LOOKING = 'transforma_looking'
+export const lookAround = (on = true) => { looking = on; try { if (on) sessionStorage.setItem(LOOKING, '1'); else sessionStorage.removeItem(LOOKING) } catch { /* this page remembers it */ } }
+export const looksAround = () => { try { return looking || sessionStorage.getItem(LOOKING) !== null } catch { return looking } }

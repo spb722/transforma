@@ -1,0 +1,37 @@
+/* The first page, signing in, and the page for a new profile. */
+#app:has(>.welcome){padding-top:0;padding-bottom:0}
+.welcome{display:flex;flex-direction:column;max-width:480px;min-height:100dvh;margin:0 auto;padding-bottom:calc(14px + var(--sab))}
+/* The plate runs off the page at the top and the sides and fades out above the words. It takes the room the words leave,
+   and the room is there before the picture is. */
+.welcome-pic{
+  position:relative;flex:1 0 210px;margin:0 calc(var(--pad)*-1) -14px;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 62%,transparent 96%);mask:linear-gradient(#000 62%,transparent 96%);
+}
+.welcome-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.welcome-pic .lamp{opacity:0}
+.welcome-pic .lamp.on{opacity:1;animation:lamp 1.7s .25s ease-out both}
+@keyframes lamp{0%{opacity:0}18%{opacity:.35}26%{opacity:.12}to{opacity:1}}
+.welcome-in{position:relative;display:grid;gap:8px}
+.welcome h1{font-size:clamp(30px,calc((100vw - 40px)/8.15),43px)}
+.welcome-line{margin:6px 0 18px;font-size:18px;color:var(--label-2)}
+.welcome-in .card{margin:0 0 6px}
+.welcome .legal-links{margin-top:2px;font-size:13px}
+@media(min-width:520px){
+  .welcome-pic{-webkit-mask:linear-gradient(#000 62%,transparent 96%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
+    mask:linear-gradient(#000 62%,transparent 96%) intersect,linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+}
+
+.sign-in{display:grid;gap:10px;text-align:center;line-height:1.5}
+.sign-in .card{margin:0;text-align:left}
+
+.keep-safe{display:flex;flex-direction:column;min-height:calc(100dvh - var(--sat) - 16px);padding-bottom:calc(10px + var(--sab))}
+#app:has(>.keep-safe){padding-bottom:0}
+.keep-safe h1{font-size:34px;margin:26px 0 12px}
+.keep-safe h1:focus-visible{outline:none}
+.keep-safe .profile-form{flex:1;display:flex;flex-direction:column;margin:26px 0 8px}
+.keep-safe .profile-end{margin-top:auto}
+.profile-form label[for]{font-weight:600;margin-bottom:9px}
+.no-password{display:flex;gap:14px;margin:18px 0}
+.no-password .icn{flex:none;font-size:20px;margin-top:2px}
+.no-password b{font-weight:600}
+.no-password p{margin-top:2px;font-size:15px;line-height:1.4;color:var(--label-2)}

@@ -5,7 +5,7 @@
  *
  *   E2E_BASE=http://localhost:3197 E2E_APP=http://localhost:5197 \
  *   E2E_OLD='first=http://localhost:5198 live=http://localhost:5199' node 09-old-page.mjs */
-import { launch, newIdentity, register, signIn, ok, passkeys, stored, exportCredentials, importCredentials } from './lib.mjs';
+import { launch, newIdentity, register, signIn, ok, passkeys, stored, exportCredentials, importCredentials, asGuest, signInButton } from './lib.mjs';
 import { addBench, deletePast, editPast, logPast, onServer, saved, setWeight, shows, signOut, startEmpty, through, until, weights } from './workouts.mjs';
 
 const NEW = process.env.E2E_APP || 'http://localhost:5173';
@@ -131,7 +131,7 @@ async function someoneElse({ is, name, site, phone, server, newTab }) {
 
 // The new page has been here, and then the person signs out in the old one, without a connection.
 async function leftThere({ is, name, site, phone, server }) {
-  const nobody = page => shows(page.getByRole('button', { name: 'Sign in with passkey' }));
+  const nobody = page => shows(signInButton(page));
   const noServer = async () => { await phone.context().route('**/api/**', route => route.abort()); };
   const old = site.app;
   site.app = NEW;
@@ -162,7 +162,7 @@ async function nextPerson({ is, name, site, phone }) {
   await phone.reload(); await until(is('the new page has the data'), async () => weights(await stored(phone)), '60 70 80');
   site.app = old;
   await phone.reload(); await phone.waitForTimeout(2500);
-  await signOut(phone); await shows(phone.getByRole('button', { name: 'Create new profile' }));
+  await signOut(phone); await shows(signInButton(phone));
   await register({ page: phone }, 'Ben ' + name, { old: true }); await logPast(phone, 50); await phone.waitForTimeout(2500);
   await phone.context().route('**/api/**', route => route.abort());
   site.app = NEW;
@@ -212,7 +212,7 @@ async function guest([name, old]) {
   const is = text => `${name}, a guest types: ${text}`, site = { app: old };
   const { context, page } = await newIdentity(through(browser, () => site.app), name); page.setDefaultTimeout(25000); page.removeAllListeners('console');
   try {
-    await page.getByRole('button', { name: 'Continue without account' }).click();
+    await asGuest(page);
     await page.goto('/#/history/new'); await addBench(page, /^Add/); await setWeight(page, 87.5);
     let asked = 0; page.on('dialog', dialog => { asked++; dialog.accept(); });
     site.app = NEW;

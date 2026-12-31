@@ -2,7 +2,7 @@
  * a new routine, height and weight. Needs a TEST server like 16-auto-weight.mjs. Guests on a phone, and one account of its own.
  *
  *   E2E_BASE=http://localhost:5190 node 25-honest.mjs */
-import { launch, BASE, newIdentity, register, apiCall, ok, seedGuest, stored } from './lib.mjs';
+import { launch, BASE, newIdentity, register, apiCall, ok, seedGuest, stored, asGuest } from './lib.mjs';
 
 const browser = await launch(), [BENCH, SQUAT, PUSH_UP] = ['0025', '0043', '0662'], MANY = [BENCH, SQUAT, '0027', '0334', '0294', '0032'];
 const phone = { baseURL: BASE, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' };
@@ -24,7 +24,7 @@ const part = async (label, state, run) => {
     move: async name => { const was = await at(); await button(name).click(); await page.waitForFunction(was => JSON.parse(localStorage.getItem('transforma_data_guest')).state.active.cur !== was, was); await page.waitForTimeout(550); }      // as fast as a person
   };
   try {
-    await page.goto('/'); await button('Continue without account').click(); await page.getByText('What will you train?').waitFor();
+    await page.goto('/'); await asGuest(page); await page.getByText('What will you train?').waitFor();
     await seedGuest(page, { unit: 'kg', sound: false, ...state }); await page.reload();
     await page.goto(state.active ? '/#/workout' : '/#/plan'); await run(tools);
   } catch (error) { ok(label, false, error.message.split('\n').slice(0, 4).join(' ')); }

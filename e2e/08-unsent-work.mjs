@@ -6,7 +6,7 @@
  *
  * Works with a server that merges (docs/SYNC.md) and with an older one, and says which it found. */
 import { readFile } from 'node:fs/promises';
-import { launch, newIdentity, register, signIn, ok, exportCredentials, importCredentials, BASE } from './lib.mjs';
+import { launch, newIdentity, register, signIn, ok, exportCredentials, importCredentials, BASE, signInButton } from './lib.mjs';
 import { deletePast, editPast, logPast, merges, onServer, saved, shot, shows, signOut, startEmpty, through, until, weights } from './workouts.mjs';
 
 const APP = process.env.E2E_APP || 'http://localhost:5173';
@@ -36,16 +36,16 @@ try {
   await phone.page.waitForTimeout(2000);
   ok('the session was ended', (await laptop.context.request.post(BASE + '/test/expire')).status() === 200);
   await laptop.page.reload();
-  await laptop.page.getByRole('button', { name: 'Sign in with passkey' }).waitFor();
+  await signInButton(laptop.page).waitFor();
   await signIn(laptop);
   await logPast(laptop.page, 100);
   await until('another device uploads meanwhile', () => onServer(laptop), '100 60');
   await phone.context.setOffline(false);
-  ok('the phone asks for sign in', await shows(phone.page.getByRole('button', { name: 'Sign in with passkey' })));
+  ok('the phone asks for sign in', await shows(signInButton(phone.page)));
   ok('and says the work is kept', await shows(phone.page.getByText('Work that has not been sent yet is kept'), 2000));
   await shot(phone.page, 'login-kept');
   await phone.page.reload();
-  await phone.page.getByRole('button', { name: 'Sign in with passkey' }).waitFor();
+  await signInButton(phone.page).waitFor();
 
   console.log('\n== somebody else on the same phone ==');
   await register(phone, 'Ben');
@@ -54,7 +54,7 @@ try {
   await logPast(phone.page, 40);
   await until('Ben uploads only his own', () => onServer(phone), '40');
   await signOut(phone.page);
-  await phone.page.getByRole('button', { name: 'Sign in with passkey' }).waitFor();
+  await signInButton(phone.page).waitFor();
 
   console.log('\n== the owner is back ==');
   await phone.cdp.send('WebAuthn.clearCredentials', { authenticatorId: phone.authenticatorId });
@@ -135,10 +135,10 @@ try {
   ok('staying keeps everything', !!(await saved(phone.page))?.active);
   await signOut(phone.page);
   await phone.page.getByRole('button', { name: 'Sign out anyway' }).click();
-  await phone.page.getByRole('button', { name: 'Sign in with passkey' }).waitFor();
+  await signInButton(phone.page).waitFor();
   const left = await phone.page.evaluate(() => JSON.stringify({ ...localStorage }));
   ok('then the device is clear', !/72\.5|"sets"|Anna/.test(left), left.slice(0, 200));
-  ok('and a clean sign-out does not ask', await (async () => { await signOut(laptop.page); return shows(laptop.page.getByRole('button', { name: 'Sign in with passkey' })); })());
+  ok('and a clean sign-out does not ask', await (async () => { await signOut(laptop.page); return shows(signInButton(laptop.page)); })());
 } catch (error) {
   ok('the run finished', false, error.message.split('\n').slice(0, 3).join(' '));
 } finally {

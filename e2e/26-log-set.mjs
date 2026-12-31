@@ -2,7 +2,7 @@
  * Guests on a phone; needs a TEST server like 16-auto-weight.mjs. Pictures: E2E_SHOTS names a folder.
  *
  *   E2E_BASE=http://localhost:5190 node 26-log-set.mjs */
-import { launch, BASE, ok, seedGuest, stored } from './lib.mjs';
+import { launch, BASE, ok, seedGuest, stored, asGuest } from './lib.mjs';
 
 const browser = await launch(), [BENCH, SQUAT, FRONT, RUN] = ['0025', '0043', '0042', '0685'];
 const sets = (n, w, more) => Array.from({ length: n }, () => ({ w, r: 8, done: false, ...more }));
@@ -24,7 +24,7 @@ const part = async (label, state, run, options) => {
     pick: async (search, name) => { await dialog.getByLabel('Search exercises').fill(search); await dialog.locator('.item', { hasText: name }).first().click(); await dialog.waitFor({ state: 'detached' }); }
   };
   try {
-    await page.goto('/'); await button('Continue without account').click(); await page.getByText('What will you train?').waitFor();
+    await page.goto('/'); await asGuest(page); await page.getByText('What will you train?').waitFor();
     await seedGuest(page, { unit: 'kg', sound: false, gifSize: 'full', ...state }); loaded.length = 0; await page.reload();
     await page.goto('/#/workout'); await page.getByRole('button', { name: state.lang === 'de' ? 'Beenden' : 'Finish', exact: true }).waitFor(); await run(tools);
   } catch (error) { ok(label, false, error.message.split('\n').slice(0, 4).join(' ')); }

@@ -186,7 +186,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 
 /* ------------------------------------------------------------- headlines -- */
 /* A headline wraps between words, and inside one only when the word alone is wider than the page. */
-.wide,.hdr h1,.screen-h h1,.trainer-block h2,.wname h1,.bcell .big,.tile .v,.stat-v,.details h1,.coaching-header h1,.join-card h1,
+.wide,.hdr h1,.screen-h h1,.trainer-block h2,.wname h1,.bcell .big,.tile .v,.stat-v,.plans-facts b,.details h1,.coaching-header h1,.join-card h1,
 .now-card h2,.coaching-hero h2,.coaching-stat-grid strong:not(.coaching-small-value),.dm h2,.meal-card h3,.today-workout h2,.exshow b,.record strong,.bw-read,.workout-details-heading h2{
   font-family:var(--font-wide);font-weight:800;letter-spacing:var(--track);line-height:1.06;overflow-wrap:break-word;text-wrap:balance;
 }
@@ -212,11 +212,6 @@ body.resting #app,#app:has(.wfoot){padding-bottom:calc(250px + var(--sab))}   /*
 #app:has(.wfoot.asks){padding-bottom:calc(330px + var(--sab))}
 @keyframes viewfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #app.vfade{animation:viewfade var(--med) var(--ease)}
-
-/* the first screen: its buttons stand at the bottom, near the thumb; on a desktop in the middle */
-#app:has(>.login){display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(16px + var(--sab))}
-.login{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;text-align:center}
-@media (max-width:999px){.login-head{margin:auto 0}}
 
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 20px}
@@ -504,6 +499,7 @@ h4.sect-t{margin-top:26px}
 /* Seven circles. Done: a green ring with a tick. Today: white, black on light. Planned: the number in full
    text colour with its letter under it. Missed: orange. Rest: quiet. */
 .weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+@media(max-width:350px){.weekdays{margin:0 -14px}.weekdays .num .ring{inset:0;width:100%;height:100%}}   /* 44px for a finger on the smallest phones too */
 .daycell{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;font-size:13px;line-height:1.2;color:var(--label-2)}
 .daycell .num{position:relative;display:grid;place-items:center;width:min(44px,100%);aspect-ratio:1;border-radius:50%;background:var(--surface);font-size:17px;font-weight:600}
 .daycell .num .icn{font-size:20px;color:var(--acc-text);--icon-stroke:2.6}

@@ -32,7 +32,7 @@ button.plans-row:active{background-color:var(--surface-2)}
 .plans-facts>div{overflow-wrap:anywhere}
 .plans-facts b{display:block;margin-bottom:2px;font-size:24px;color:var(--label)}
 /* the seven days */
-.plans-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(38px,2.9em),1fr));gap:6px;font-size:14px}
+.plans-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(38px,2.9em),1fr));gap:2px;font-size:14px}
 .plans-days>*{display:grid;place-content:center;gap:2px;width:100%;max-width:48px;min-height:44px;aspect-ratio:1;margin:auto;border-radius:50%;text-align:center;font-weight:600;background:var(--surface);color:var(--label-2)}
 .plans-days .on{background:var(--label);color:var(--bg)}
 /* on the smallest phones seven buttons would be too narrow for a finger */
@@ -51,3 +51,28 @@ button.plans-row:active{background-color:var(--surface-2)}
 .plans-src a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
 
 .home-plan-h{font-size:19px;font-weight:600;line-height:1.2;margin:26px 0 12px}
+
+/* the three questions: every answer is a card of its own */
+.quiz.rise>header{animation:none}
+.quiz-steps{display:flex;align-items:center;gap:12px;margin-left:auto;font-size:15px;color:var(--label-2)}
+.answers{display:grid;gap:10px;margin-top:8px}
+.answer{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:14px 18px;border-radius:var(--r-card);text-align:left;background:var(--surface);transition:transform var(--fast) var(--ease)}
+.answer:active{transform:scale(.97)}
+.answer>span:not(.wide){flex:1;min-width:0;overflow-wrap:anywhere}
+.answer>.wide{flex:none;min-width:38px;font-size:38px}
+.answer b{display:block;font-size:19px;font-weight:600;line-height:1.25}
+.answer small{display:block;margin-top:2px;font-size:15px;line-height:1.35;color:var(--label-2)}
+.answer.on{background:color-mix(in srgb,var(--acc) 9%,var(--surface));box-shadow:inset 0 0 0 2px var(--acc)}
+.answer>.icn{flex:none;width:28px;height:28px;padding:5px;border-radius:50%;background:var(--acc);color:var(--on-acc);--icon-stroke:3;animation:tick .42s cubic-bezier(.3,1.5,.5,1)}
+@keyframes tick{from{transform:scale(.4)}}
+
+/* the plan that fits */
+.match{text-align:center}
+.match.rise>header{position:absolute;z-index:1;animation:none}
+.match>.plate{margin:14px auto 4px}
+.match.rise>.plate{animation-name:plate-land}
+.match-over{font-size:15px;font-weight:600;color:var(--label-2);margin-bottom:-8px}
+.match .plans-facts{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 26px;margin:6px 0 8px}
+.match .plans-list{text-align:left}
+.match .plans-row{min-height:54px}
+.match .plans-row b{font-weight:400}

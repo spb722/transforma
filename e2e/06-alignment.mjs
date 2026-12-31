@@ -1,6 +1,6 @@
 /* Rows of a list line up: the same part of every row shares a left edge, right edge or centre.
  * Stands alone, as a guest; nothing from the earlier phases is needed. */
-import { launch, BASE, ok, seedGuest } from './lib.mjs';
+import { launch, BASE, ok, seedGuest, asGuest } from './lib.mjs';
 
 const browser = await launch();
 const day = back => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -42,7 +42,7 @@ const look = async width => {
   const page = await context.newPage(); page.setDefaultTimeout(6000);
   const check = async name => { const found = await page.evaluate(drifting); ok(`${name} lines up at ${width}px`, !found.length, found.join('; ')); };
   try {
-    await page.goto('/'); await page.getByRole('button', { name: 'Continue without account', exact: true }).click();
+    await page.goto('/'); await asGuest(page);
     await seedGuest(page, seed);
     await page.reload(); await page.getByText('Week streak').waitFor();
     const tops = {};

@@ -2,7 +2,7 @@
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 18-client-details.mjs */
-import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, uuid, openProfile } from './lib.mjs';
 
 const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 375, height: 740 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -41,8 +41,8 @@ async function look(page, name) {
 const person = async name => { const one = await newIdentity(browser, name, phone); one.page.setDefaultTimeout(8000); return one; };
 async function profile(one, name) {
   const { page } = one;
-  await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await openProfile(page); await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
 }
 const call = async (who, method, path, body) => {

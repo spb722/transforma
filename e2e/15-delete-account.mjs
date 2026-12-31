@@ -3,7 +3,7 @@
  * the site in front of it. All accounts it makes are deleted again.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 15-delete-account.mjs */
-import { launch, newIdentity, apiCall, ok } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, openProfile, signInButton } from './lib.mjs';
 
 const browser = await launch(), BOX = /I am 18 or older/, KEY = 'transforma_person';
 const shot = async (page, name) => process.env.SHOTS && await page.waitForTimeout(500) === undefined && page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
@@ -12,10 +12,10 @@ const person = page => page.evaluate(key => JSON.parse(localStorage.getItem(key)
 const signedIn = async page => { await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || 'null')?.user, KEY); return person(page); };
 const leftOf = (page, id) => page.evaluate(id => Object.entries(localStorage).filter(([key, value]) => key.includes(id) || value.includes(id)).map(([key]) => key), id);
 const create = async (page, name, tick = true) => {
-  await page.goto('/'); await page.getByRole('button', { name: 'Create new profile' }).click();
+  await page.goto('/'); await openProfile(page);
   await page.getByPlaceholder('Your name').fill(name);
   if (tick) await page.getByLabel(BOX).check();
-  await page.getByRole('button', { name: 'Create passkey' }).click();
+  await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
 };
 const remove = page => page.getByRole('button', { name: 'Delete my account' }).click();
 const gone = page => page.getByRole('heading', { name: 'Your account is deleted' }).waitFor();
@@ -34,7 +34,7 @@ try {
   await create(page, 'Ana Test', false);
   await page.getByText('Please tick the box first.').waitFor(); await shot(page, 'sign-up');
   ok('no account without the box', await person(page) === null);
-  await page.getByLabel(BOX).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await page.getByLabel(BOX).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   const { id, agreed } = await signedIn(page);
   ok('the server knows the version', /^\d{4}-/.test(agreed), agreed);
   await page.waitForTimeout(1500); ok('and does not ask again', !await page.getByText('Before you go on').isVisible());
@@ -59,15 +59,15 @@ try {
   const second = await ana.context.newPage(); await second.goto('/#/home'); await second.getByText('Hi Ana').waitFor();
   await remove(page); await gone(page); await shot(page, 'deleted');
   ok('nothing of the person is in the browser', (await leftOf(page, id)).length === 0, (await leftOf(page, id)).join());
-  await second.getByRole('button', { name: 'Sign in with passkey' }).waitFor(); ok('the other tab is signed out', true);
-  await page.getByRole('button', { name: 'Close' }).click(); await page.getByRole('button', { name: 'Sign in with passkey' }).click();
+  await signInButton(second).waitFor(); ok('the other tab is signed out', true);
+  await page.getByRole('button', { name: 'Close' }).click(); await signInButton(page).click();
   await page.getByText(/unknown passkey/).waitFor(); ok('the passkey opens nothing any more', true);
 
   console.log('\n== without the app, signed out ==');
   await ben.context.clearCookies(); await old.evaluate(() => localStorage.clear());
   await old.goto('/delete-account'); await old.getByRole('link', { name: 'Delete my account on this website' }).click();
   await old.getByText('Sign in first').waitFor(); await shot(old, 'delete-signed-out');
-  await old.getByRole('button', { name: 'Sign in with passkey' }).click(); await old.getByText('You confirm this with your passkey.').waitFor();
+  await signInButton(old).click(); await old.getByText('You confirm this with your passkey.').waitFor();
   // The answer gets lost, but the server has done it.
   await old.route('**/api/account/delete', async route => { await route.fetch(); await route.abort(); });
   await remove(old); await gone(old); ok('deleted', (await leftOf(old, benId)).length === 0);

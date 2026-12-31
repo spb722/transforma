@@ -1,7 +1,7 @@
 /* Back closes what is open first, and a closed sheet leaves the way it came, in Chromium and in WebKit.
  * Stands alone, as a guest on a phone; nothing from the earlier phases is needed. */
 import { chromium, webkit } from 'playwright';
-import { BASE, launch, ok, seedGuest } from './lib.mjs';
+import { BASE, launch, ok, seedGuest, asGuest } from './lib.mjs';
 
 const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('sv');
 const seed = {
@@ -21,7 +21,7 @@ const run = async engine => {
     const at = () => page.evaluate(() => location.hash), top = () => page.evaluate(() => scrollY), gone = () => page.waitForFunction(() => !document.querySelector('#modal-root > *'));
     const says = (what, right, detail) => ok(`${name}: ${what}`, right, right ? '' : detail);
     try {
-      await page.goto('/'); await button('Continue without account').click();
+      await page.goto('/'); await asGuest(page);
       await seedGuest(page, seed); await page.reload(); await page.getByText('Week streak').waitFor();
       // From page to page the way a person goes: two entries in the history.
       await page.goto('/#/stats'); await page.waitForTimeout(300); await page.evaluate(() => scrollTo(0, 240)); await page.waitForTimeout(100);

@@ -3,15 +3,15 @@
  * ADMIN_PASSWORD=admin-password-for-tests, and the site in front of it. Makes its own accounts.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 16-auto-weight.mjs */
-import { launch, newIdentity, apiCall, ok, stored, uuid } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, stored, uuid, openProfile } from './lib.mjs';
 
 const browser = await launch();
 const shot = async (page, name) => process.env.SHOTS && await page.waitForTimeout(500) === undefined && page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
 async function join(name) {
   const one = await newIdentity(browser, name), { page } = one;
   await page.setViewportSize({ width: 360, height: 780 }); page.setDefaultTimeout(15000);  // 3D without a graphics card is slow
-  await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await openProfile(page); await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
   return { ...one, id: (await apiCall(one, '/api/me')).payload.user.id };
 }

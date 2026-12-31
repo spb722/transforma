@@ -2,14 +2,14 @@
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts. The reasons are filled into the server's answers, because missed days cannot be made on one day.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 27-trainer-pages.mjs */
-import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, uuid, openProfile } from './lib.mjs';
 
 const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, LONG = 'Maximiliane-Alexandra Schwarzenberger-Obermeyer';
 async function join(name) {
   const one = await newIdentity(browser, name, phone), { page } = one; page.setDefaultTimeout(8000);
-  await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await openProfile(page); await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
   return { ...one, id: (await apiCall(one, '/api/me')).payload.user.id };
 }

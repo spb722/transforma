@@ -4,7 +4,7 @@
  *
  *   E2E_BASE=http://localhost:3597 E2E_APP=http://localhost:5597 E2E_DATA=/tmp/a-test-data-folder node 12-other-person.mjs */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { launch, newIdentity, passkeys, register, signIn, apiCall, exportCredentials, importCredentials, ok } from './lib.mjs';
+import { launch, newIdentity, passkeys, register, signIn, apiCall, exportCredentials, importCredentials, ok, openProfile, signInButton } from './lib.mjs';
 import { addBench, logPast, onServer, saved, setWeight, shot, shows, signOut, startEmpty, through, until, weights } from './workouts.mjs';
 
 const browser = await launch(), throughApp = through(browser, () => process.env.E2E_APP);
@@ -48,7 +48,7 @@ const build = page => page.getByRole('button', { name: 'Build my plan' }).click(
 const inSecondTab = async (one, name) => {
   const page = await one.context.newPage(); page.setDefaultTimeout(15000);
   await page.goto('/'); await page.waitForTimeout(1000);
-  await signOut(page); await page.getByRole('button', { name: 'Create new profile' }).waitFor();
+  await signOut(page); await signInButton(page).waitFor();
   const tab = { page, context: one.context, ...await passkeys(page) };
   await register(tab, name); await page.waitForTimeout(1000);
   return tab;
@@ -71,7 +71,7 @@ await Promise.all([
     ok(is('nor this device'), !await onDevice(ben.page, secret));
     ok(is('Ben has no profile of Ana'), !await consent(ben));
     // Ana's own passkey is in the first tab.
-    await page.getByRole('button', { name: 'Sign in with passkey' }).click(); await other(page).waitFor({ state: 'hidden' });
+    await signInButton(page).click(); await other(page).waitFor({ state: 'hidden' });
     await build(page); await page.waitForURL(/#\/coach$/);
     await until(is('signed in again, Ana sends them after all'), async () => String(onDisk(secret)), 'true');
     ok(is('as Ana'), sent.filter(({ path }) => path === '/api/coach/plan').map(({ whose }) => whose).join() === ana.id && (await apiCall(one, '/api/me')).payload.user.id === ana.id);
@@ -127,7 +127,7 @@ await Promise.all([
     await page.waitForTimeout(1000); await page.goto('/#/home');
     ok(is('then the page is of Bea'), await shows(page.getByText('Hi Bea')));
     ok(is('who has none of it'), weights(await saved(page)) === '' && await onServer(ben) === '');
-    await signOut(page); await page.getByRole('button', { name: 'Create new profile' }).waitFor(); await signIn(one);
+    await signOut(page); await signInButton(page).waitFor(); await signIn(one);
     await until(is('and Amy sends it when she signs in again'), () => onServer(one), '60 87.5');
   }),
   // The session ends, and the button of the notice is used with the passkey of somebody else.
@@ -140,7 +140,7 @@ await Promise.all([
     await one.context.clearCookies(); await wake(page);
     ok(is('says that Ava is signed out'), await shows(page.getByText('You are signed out, but what you typed is still here')));
     await use(await exportCredentials(ben), 500);
-    await page.getByRole('button', { name: 'Sign in with passkey' }).click();
+    await signInButton(page).click();
     ok(is('then that somebody else is signed in'), await shows(other(page)));
     ok(is('nobody is welcomed'), !await page.getByText('Welcome back').isVisible());
     ok(is('the form is still there'), await typed() === '87.5', await typed());
@@ -150,7 +150,7 @@ await Promise.all([
     await page.waitForTimeout(1000); await page.goto('/#/home');
     ok(is('then the page is of Bix'), await shows(page.getByText('Hi Bix')));
     ok(is('who has none of it'), weights(await saved(page)) === '' && await onServer(ben) === '');
-    await signOut(page); await page.getByRole('button', { name: 'Create new profile' }).waitFor(); await use(mine, 900); await signIn(one);
+    await signOut(page); await signInButton(page).waitFor(); await use(mine, 900); await signIn(one);
     await until(is('and Ava sends it when she signs in again'), () => onServer(one), '60 87.5');
     await ben.context.close();
   }),
@@ -158,10 +158,10 @@ await Promise.all([
     await register(one, 'Alf'); await startEmpty(page); await setWeight(page, 40); await page.getByRole('checkbox', { name: 'Set 1 done' }).click();
     const resting = page.getByRole('button', { name: 'Skip' });
     ok(is('Alf is resting'), await shows(resting));
-    await one.context.clearCookies(); await wake(page); await page.getByRole('button', { name: 'Create new profile' }).waitFor();
+    await one.context.clearCookies(); await wake(page); await signInButton(page).waitFor();
     // On the same page: loading it again would stop the timer anyway.
-    await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill('Bo'); await page.getByLabel(/I am 18 or older/).check();
-    await page.getByRole('button', { name: 'Create passkey' }).click(); await page.waitForFunction(() => JSON.parse(localStorage.transforma_person || 'null')?.user?.name === 'Bo'); await page.waitForTimeout(500);
+    await openProfile(page); await page.getByPlaceholder('Your name').fill('Bo'); await page.getByLabel(/I am 18 or older/).check();
+    await page.getByRole('button', { name: 'Create passkey', exact: true }).click(); await page.waitForFunction(() => JSON.parse(localStorage.transforma_person || 'null')?.user?.name === 'Bo'); await page.waitForTimeout(500);
     ok(is('Bo is not'), !await resting.isVisible());
   })
 ]);

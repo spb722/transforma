@@ -2,7 +2,7 @@
  * Needs the same servers as 08:
  *
  *   E2E_BASE=http://localhost:3197 E2E_APP=http://localhost:5197 node 10-one-browser.mjs */
-import { launch, newIdentity, register, signIn, ok, exportCredentials, importCredentials, stored, BASE } from './lib.mjs';
+import { launch, newIdentity, register, signIn, ok, exportCredentials, importCredentials, stored, BASE, asGuest, signInButton } from './lib.mjs';
 import { addBench, logPast, onServer, saved, setWeight, shot, shows, signOut, startEmpty, through, until, weights } from './workouts.mjs';
 
 const browser = await launch(), throughApp = through(browser, () => process.env.E2E_APP || 'http://localhost:5173');
@@ -14,15 +14,15 @@ const step = async (label, run) => {
   try { await run(one, one.page); } catch (error) { ok(label, false, error.message.split('\n').slice(0, 3).join(' ')); }
   await one.context.close();
 };
-const signInScreen = page => shows(page.getByRole('button', { name: 'Sign in with passkey' }));
+const signInScreen = page => shows(signInButton(page));
 
 await Promise.all([
   step('guest', async (one, page) => {
     await register(one, 'Gina'); await logPast(page, 60); await page.waitForTimeout(2500); await signOut(page);
-    await page.getByRole('button', { name: 'Continue without account' }).click();
+    await asGuest(page);
     await logPast(page, 11); await startEmpty(page);
     await page.goto('/#/settings');
-    await page.getByRole('button', { name: 'Sign in with passkey' }).click();
+    await signInButton(page).click();
     ok('signing in asks about the workouts of a guest', await shows(page.getByText('Add the workouts on this device?')));
     ok('which are not mixed in', weights(await saved(page)) === '60' && !(await saved(page)).active);
     await shot(page, 'guest-sheet');
@@ -49,7 +49,7 @@ await Promise.all([
     ok('also when the server is back', await signInScreen(page));
     ok('which has ended the session', (await page.context().request.get(BASE + '/api/me')).status() === 401);
     await signIn(one); await page.waitForTimeout(1500); await page.reload(); await page.waitForTimeout(1500);
-    ok('signing in again works', weights(await saved(page)) === '60' && !(await page.getByRole('button', { name: 'Sign in with passkey' }).isVisible()));
+    ok('signing in again works', weights(await saved(page)) === '60' && !(await signInButton(page).isVisible()));
   }),
   step('two tabs', async (one, page) => {
     await register(one, 'Tom'); await logPast(page, 60); await page.waitForTimeout(2500);
@@ -104,7 +104,7 @@ await Promise.all([
       await page.context().request.post(BASE + '/test/expire');
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     };
-    const again = async () => { ok('then the page is locked', await shows(page.getByText('Continue without account')) && await page.waitForTimeout(300).then(() => true) && !(await page.getByRole('dialog').isVisible())); await signIn(one); await page.waitForTimeout(1500); };
+    const again = async () => { ok('then the page is locked', await shows(signInButton(page)) && await page.waitForTimeout(300).then(() => true) && !(await page.getByRole('dialog').isVisible())); await signIn(one); await page.waitForTimeout(1500); };
     const past = async weight => { await page.goto('/#/history/new'); await addBench(page, /^Add/); await setWeight(page, weight); await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); };
     // A past workout.
     await past(87.5); await expired();
@@ -114,7 +114,7 @@ await Promise.all([
     await page.getByRole('button', { name: 'Save workout' }).click();
     await again(); await until('and what was saved arrives', () => onServer(one), '60 87.5');
     await past(88); await expired(); await shows(banner);
-    await page.getByRole('button', { name: 'Sign in with passkey' }).click();
+    await signInButton(page).click();
     await banner.waitFor({ state: 'hidden' });
     ok('signing in again keeps the form', await page.getByRole('textbox', { name: /weight/i }).first().inputValue() === '88');
     await page.getByRole('button', { name: 'Save workout' }).click(); await until('and it arrives', () => onServer(one), '60 87.5 88');
@@ -180,7 +180,7 @@ await Promise.all([
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export backup', exact: true }).first().click()]);
     const { readFile } = await import('node:fs/promises');
     ok('everything can be exported', /"w": 72\.5/.test(await readFile(await download.path(), 'utf8')));
-    await page.getByRole('button', { name: 'Sign in with passkey' }).click();
+    await signInButton(page).click();
     await until('and is sent after signing in again', () => onServer(one), '60 72.5 73');
   })
 ]);
