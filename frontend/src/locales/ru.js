@@ -1197,6 +1197,8 @@ export default {
   'Keep the old one': 'Оставить старый',
   'My plan': 'Мой план',
   'Workout plan': 'План тренировок',
+  'Next: {0}': 'Следующая: {0}',
+  'No plan yet': 'Плана пока нет',
   'Choose this plan': 'Выбрать этот план',
   'This plan is made for {0}. An easier one often brings you further.': 'Этот план для тех, {0}. Более лёгкий часто даёт больше.',
   'Your week': 'Ваша неделя',

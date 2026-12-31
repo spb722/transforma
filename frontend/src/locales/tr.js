@@ -1197,6 +1197,8 @@ export default {
   'Keep the old one': 'Eskisi kalsın',
   'My plan': 'Planım',
   'Workout plan': 'Antrenman planı',
+  'Next: {0}': 'Sıradaki: {0}',
+  'No plan yet': 'Henüz plan yok',
   'Choose this plan': 'Bu planı seç',
   'This plan is made for {0}. An easier one often brings you further.': 'Bu plan şunlar için: {0}. Daha kolay bir plan çoğu zaman seni daha ileri götürür.',
   'Your week': 'Haftan',

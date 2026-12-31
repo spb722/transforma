@@ -1197,6 +1197,8 @@ export default {
   'Keep the old one': 'पुराना रखें',
   'My plan': 'मेरा प्लान',
   'Workout plan': 'वर्कआउट प्लान',
+  'Next: {0}': 'अगला: {0}',
+  'No plan yet': 'अभी कोई प्लान नहीं',
   'Choose this plan': 'यह प्लान चुनें',
   'This plan is made for {0}. An easier one often brings you further.': 'यह प्लान {0} के लिए है। आसान प्लान अक्सर आपको ज़्यादा आगे ले जाता है।',
   'Your week': 'आपका हफ़्ता',
