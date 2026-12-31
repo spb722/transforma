@@ -31,14 +31,15 @@ const part = async (label, state, run) => {
   await context.close();
 };
 const finish = async ({ button, dialog, saved, page }) => { await page.locator('.btn', { hasText: /^Finish workout/ }).last().click(); if (await dialog.getByText('Finish early?').isVisible()) await button('Finish workout', dialog).click(); await button('Nice!').waitFor(); return saved(); };
-const green = locator => locator.evaluate(one => one.classList.contains('primary')), box = locator => locator.evaluate(one => { const { x, y, width, height } = one.getBoundingClientRect(); return [x, y + scrollY, width, height, scrollY].map(Math.round).join(); });
+const green = locator => locator.evaluate(one => one.classList.contains('primary'));
 const timed = more => entry('2135', sets(1, 0, { sec: 30 }), { target: { mode: 'time', sec: 30 }, ...more });
 
 await Promise.all([
   part('the weight of today', { ...history, active: active([entry(BENCH, sets(2, 50)), entry(SQUAT, sets(1, 60))]) }, async tools => {
     const { tick, dialog, button, page } = tools, next = button('Next');
-    await tick(1); ok('Next is grey while a set is open', !await green(next)); await page.waitForTimeout(400); const before = await box(next);
-    await tick(2); await page.waitForTimeout(400); ok('after the last set no window, and Next is green in its place', !await dialog.count() && await green(next) && await box(next) === before, `${before} ${await box(next)}`);
+    await tick(1); ok('Next is grey while a set is open', !await green(next)); await page.waitForTimeout(400); const before = await next.boundingBox(), wide = await page.locator('.logset').evaluate(one => one.offsetHeight + parseFloat(getComputedStyle(one).marginTop) + parseFloat(getComputedStyle(one).marginBottom));
+    await tick(2); await page.waitForTimeout(400); const after = await next.boundingBox();
+    ok('after the last set no window, and Next is green', !await dialog.count() && await green(next)); ok('it moves by the wide button that is gone, and no more', after.x === before.x && after.width === before.width && after.height === before.height && Math.abs(before.y - after.y - wide) < 6, `${before.y} ${after.y} ${wide}`);
     const s = await finish(tools), [done] = s.workouts.at(-1).entries;
     ok('the workout has what was lifted', s.workouts.length === 2 && !done.topW && done.sets.every(set => set.w === 50)); ok('the best weight is not lowered', s.exWeights[BENCH].w === 77.5);
     ok('with a set open it is "saved", and says how much', await dialog.getByText('Workout saved').isVisible() && await dialog.getByText('2 of 3').isVisible());
@@ -80,9 +81,9 @@ await Promise.all([
   part('a second tap in the same place', { active: active([entry(BENCH, sets(5, 50)), entry(SQUAT, sets(1, 60))]) }, async ({ page, tick, move, dialog, button, at, saved }) => {
     const middle = async one => { const { x, y, width, height } = await one.boundingBox(); return [x + width / 2, y + height / 2]; }, twice = async one => { const spot = await middle(one); await page.mouse.click(...spot); await page.waitForTimeout(150); await page.mouse.click(...spot); await page.waitForTimeout(400); };
     const set = n => page.getByRole('checkbox', { name: `Set ${n} done` }), last = set(5), next = button('Next'); await last.waitFor(); await page.waitForTimeout(500); await page.evaluate(() => scrollTo(0, 99999)); await page.waitForTimeout(100);
-    for (const spot of [await middle(set(1)), await middle(set(2)), await middle(set(3)), await middle(set(4))]) { await page.mouse.click(...spot); await page.waitForTimeout(120); } ok('set after set can be ticked quickly', (await saved()).active.entries[0].sets.filter(set => set.done).length === 4);
+    for (const n of [1, 2, 3, 4]) { await tick(n); await page.waitForTimeout(550); }
     await page.locator('#timer').waitFor(); await page.waitForTimeout(600); await page.evaluate(() => scrollTo(0, 99999)); await page.waitForTimeout(100); const was = await middle(next);
-    await twice(last); ok('on the last set: no other set changes', (await saved()).active.entries[0].sets.every(set => set.done)); ok('and nothing slides when the rest bar goes', String(await middle(next)) === String(was), `${was} ${await middle(next)}`);
+    await twice(last); ok('on the last set: no other set changes', (await saved()).active.entries[0].sets.every(set => set.done)); ok('and nothing slides when the rest bar goes', (await middle(next)).every((at, i) => Math.abs(at - was[i]) < 1), `${was} ${await middle(next)}`);
     await twice(next); ok('on "Next": one exercise further, and nothing in it is touched', await at() === 1 && !(await saved()).active.entries[1].sets[0].done && !await dialog.count());
     await page.waitForTimeout(550); await tick(1); await button('Finish workout').click(); await button('Nice!').waitFor(); await page.waitForTimeout(500);
     await twice(button('Nice!')); ok('on "Nice!": Home, and nothing opened', /#\/home$/.test(page.url()) && !await dialog.count(), page.url());

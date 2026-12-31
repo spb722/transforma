@@ -13,7 +13,7 @@ import { DEF, clone, hasData, isMap, same, withDefaults } from '../lib/state.js'
 import { addGuestWork, markEdits, mergeStates, sameOnServer } from '../lib/merge-states.js'
 import { joinActive, print, versionOf } from './join.js'
 import { tidy } from './shape.js'
-import { GUEST, LEAVING, PERSON, blank, clashOf, clashesOf, clear, collect, dataOf, drop, dropOld, firstPerson, get as stored, isOld, isStored, isTrace,
+import { GUEST, KNOWN, LEAVING, PERSON, blank, clashOf, clashesOf, clear, collect, dataOf, drop, dropOld, firstPerson, get as stored, isOld, isStored, isTrace,
   keepDamaged, keys, leftInOldPage, load, noteEdit, notedIn, oldWorkOfOthers, personOf, personText, recordOf, sendingBody, sendingOf, takeOver,
   textOf, wipe, dropDietDrafts, mealTapsOf, parse } from './shelf.js'
 
@@ -494,6 +494,7 @@ export const useStore = create((set, get) => {
   }
 
   const first = personOf(person).user
+  if (first) isStored(KNOWN, '1')         // signed in since before this was noted
   if (leftThere) isStored(LEAVING, first.id)
   // Signed out, but the server has not heard of it.
   const user = stored(LEAVING) === null && !leftThere ? first : null
@@ -596,6 +597,7 @@ export const useStore = create((set, get) => {
 
     // Unsent work somebody left here when their session ended.
     workKept: () => keys(dataOf('')).some(key => ![dataOf(GUEST), dataOf(who)].includes(key)) || oldWorkOfOthers(who),
+    known: () => stored(KNOWN) !== null || get().workKept(),
     guestKept: () => !!get().user && get().guestWork,
     // The guest's work becomes this person's. It leaves the guest only when it is stored here.
     addGuest() {
@@ -626,7 +628,7 @@ export const useStore = create((set, get) => {
       const note = () => {
         person = personText(u)
         if (!isStored(PERSON, person)) { drop(PERSON); person = null }
-        if (u) drop(LEAVING)
+        if (u) { drop(LEAVING); isStored(KNOWN, '1') }
       }
       if (idOf(before) === id) {
         if (!u) return
