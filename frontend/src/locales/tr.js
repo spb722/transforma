@@ -61,7 +61,7 @@ export default {
   'reached!': 'ulaşıldı!',
   '{0} to gain': 'alınacak {0}',
   '{0} to lose': 'verilecek {0}',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'Henüz kayıt yok — eğriyi başlatmak için kilonu gir. Her antrenmandan önce de sorulur.',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": 'Henüz kayıt yok — eğriyi başlatmak için kilonu gir. Antrenmandan önce de sorulur, en fazla haftada bir kez.',
   'Best:': 'Rekor:',
   'Add to my plan': 'Planıma ekle',
   'How to': 'Nasıl yapılır',
@@ -308,6 +308,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': 'Kendi egzersizini oluştur',
+  'Lessons in 3D': '3D dersler',
   'Edit custom exercise': 'Özel egzersizi düzenle',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': 'Bir ad ver ve bölge seç — animasyon dışında diğer egzersizler gibi çalışır.',
   'Exercise name': 'Egzersiz adı',

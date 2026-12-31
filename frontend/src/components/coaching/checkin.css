@@ -11,6 +11,11 @@
 .coaching-response,.coaching-report{padding:16px;border-radius:var(--r);background:color-mix(in srgb, var(--trainer-text) 12%, var(--surface))}
 .coaching-report+.coaching-form{margin-top:20px}
 h3+.coaching-report{margin-top:10px}
+.coaching-report p{white-space:pre-line}
+.checkin-sent{display:grid;gap:14px}
+.checkin-sent h2:focus{outline:none}
+.checkin-sent small{color:var(--label-2)}
+.checkin-status:empty{margin-top:-20px}
 .coaching-response small{color:var(--label-2)}
 .coaching-checkin-history{display:grid;gap:12px}
 .coaching-report p,.coaching-response p{overflow-wrap:anywhere}

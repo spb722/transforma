@@ -91,7 +91,7 @@ await Promise.all([
   }),
   step('searching', async ({ page, go }) => {
     await go('/library');
-    const first = async query => { await page.getByPlaceholder('Search…').fill(query); await page.waitForTimeout(150); return (await page.locator('.exercise-list .tt').nth(1).innerText().catch(() => 'nothing')).toLowerCase(); };
+    const first = async query => { await page.getByPlaceholder('Search…').fill(query); await page.waitForTimeout(150); return (await page.locator('.exercise-list .tt').first().innerText().catch(() => 'nothing')).toLowerCase(); };
     for (const [query, name] of [['pushup', 'push-up'], ['lat pull down', 'cable pulldown'], ['bench press', 'barbell bench press']]) {
       const found = await first(query); ok(`"${query}" leads to ${name}`, found === name, found);
     }

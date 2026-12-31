@@ -72,7 +72,7 @@ const run = async engine => {
       await back(); says('and Back goes on from there', await at() === '#/stats', await at());
     }),
     step('locked', async ({ page, button, sheets, back, at, says }) => {
-      await page.goto('/#/workout'); await button('Start Push Day').click(); await button('Start without weighing in', sheets).click();
+      await page.goto('/#/workout'); await button('Start Push Day').click();
       await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); await button('Finish workout').click(); await button('Nice!').waitFor();
       const here = await at(); await back(); await back();
       says('a locked one stays, and the page too', await button('Nice!').isVisible() && await at() === here, await at());

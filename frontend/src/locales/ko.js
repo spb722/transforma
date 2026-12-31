@@ -61,7 +61,7 @@ export default {
   'reached!': '달성!',
   '{0} to gain': '{0} 증량 남음',
   '{0} to lose': '{0} 감량 남음',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": '아직 기록이 없어요 — 체중을 기록해 그래프를 시작하세요. 매 운동 전에도 물어봅니다.',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": '아직 기록이 없어요 — 체중을 기록해 그래프를 시작하세요. 운동 전에도 물어보며, 많아야 일주일에 한 번입니다.',
   'Best:': '최고 기록:',
   'Add to my plan': '내 계획에 추가',
   'How to': '운동 방법',
@@ -308,6 +308,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': '나만의 운동 만들기',
+  'Lessons in 3D': '3D 레슨',
   'Edit custom exercise': '커스텀 운동 편집',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': '이름을 정하고 부위를 선택하세요 — 애니메이션만 없을 뿐 다른 운동과 똑같이 사용됩니다.',
   'Exercise name': '운동 이름',

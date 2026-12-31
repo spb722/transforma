@@ -3,11 +3,14 @@ import { useNavigate } from 'react-router-dom'
 import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { niceTime } from '../../lib/coaching/words.js'
-import { describeInvitation } from '../../lib/coaching/invitations.js'
+import { describeInvitation, shareText } from '../../lib/coaching/invitations.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { Button, StatusBadge, EmptyState, SkeletonRow } from '../../components/ui.jsx'
 import JoinAlerts from '../../components/coaching/JoinAlerts.jsx'
 import { confirmSheet } from '../../sheets.jsx'
+
+// A phone has a share menu of its own. Computers have one too, but there copying is what people do.
+const canShare = () => !!navigator.share && matchMedia('(pointer:coarse)').matches
 
 export default function Invitations() {
   const nav = useNavigate()
@@ -106,10 +109,17 @@ export default function Invitations() {
       if (accountGeneration === generation.current && request === copySequence.current) setCopyState('manual')
     }
   }
+  const sendLink = async () => {
+    setCopyState('')
+    try { await navigator.share({ text: shareText(share) }) } catch (error) {
+      // Put away without sharing, or tapped twice.
+      if (!['AbortError', 'InvalidStateError'].includes(error.name)) setCopyState('unshared')
+    }
+  }
   // A used link is no use to copy or revoke, so its panel goes once the client joins.
   const linkOpen = share && !items?.some(item => item.id === share.id && item.state !== 'pending')
   const needsSetup = bootstrap && !bootstrap.trainerProfile
-  const action = needsSetup
+  const action = linkOpen ? null : needsSetup
     ? <Button variant="primary" icon="plus" onClick={() => nav('/studio/settings?next=invite')}>Set up and invite</Button>
     : <Button variant="primary" icon="plus" disabled={!bootstrap?.trainerProfile || saving} onClick={() => { setError(''); setForm({ name: '' }) }}>New invitation</Button>
   return <CoachingShell mode="trainer" title="Invitations" eyebrow="Trainer Studio" action={action}>
@@ -123,8 +133,11 @@ export default function Invitations() {
     </form>}
     {linkOpen && <section className="coaching-panel coaching-share"><div><span>One-time invitation link for {share.clientName}</span><strong>{share.shareUrl}</strong><small>Expires {niceTime(share.expiresAt)}. This link is shown only now.</small>
       {copyState === 'copied' && <p role="status">Link copied.</p>}
+      {copyState === 'unshared' && <p role="status">The phone could not open its share menu. Copy the link instead.</p>}
       {copyState === 'manual' && <div className="coaching-form"><p role="status">Copying is unavailable. Select the link below and copy it manually.</p><label><span>Invitation link</span><input readOnly value={share.shareUrl} onFocus={event => event.target.select()} /></label></div>}
-    </div><div className="coaching-actions"><Button variant="primary" onClick={copy}>Copy link</Button><Button onClick={() => revoke(share.id, share.clientName)}>Revoke</Button></div></section>}
+    </div>
+      {canShare() && <div className="coaching-share-wide"><Button variant="primary" icon="upload" onClick={sendLink}>Share link</Button><Button icon="link" onClick={copy}>Copy link</Button></div>}
+      <div className="coaching-actions">{!canShare() && <Button variant="primary" onClick={copy}>Copy link</Button>}<Button onClick={() => revoke(share.id, share.clientName)}>Revoke</Button><Button onClick={() => { copySequence.current += 1; setShare(null); setCopyState('') }}>Done</Button></div></section>}
     <section className="coaching-panel"><div className="coaching-panel-head"><div><h2>Invitation history</h2><p>Lost links cannot be recovered. Revoke the old invitation and create a replacement.</p></div></div>
       {loadError && <div className="coaching-error" role="alert"><p>{loadError}</p>{items && <p>Showing the last loaded invitations. They may be out of date.</p>}<div className="coaching-actions"><Button disabled={loading} onClick={load}>Try again</Button></div></div>}
       {items === null ? loading ? <div className="coaching-client-list" role="status" aria-label="Loading invitations"><SkeletonRow /><SkeletonRow /></div> : <p>Invitation history is unavailable.</p> : !items.length ? <EmptyState icon="link" description="No invitations yet." /> : <div className="coaching-client-list">{items.map(item => {

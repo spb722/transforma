@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, nextOpenUnit } from './history.js'
+import { asksWeight, modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, nextOpenUnit } from './history.js'
 import { EXDB } from './exercises.js'
 
 // Real ids out of the shipped catalogue, so the body-part fallback is exercised for real.
@@ -331,4 +331,14 @@ describe('nextOpenUnit', () => {
     expect(nextOpenUnit(row([0, 'a'], [1, 'a']), 0)).toEqual([0, 1])
   })
   it('says when all is done', () => expect(nextOpenUnit(row([0], [0, 'a'], [0, 'a']), 0)).toBeNull())
+})
+
+describe('the weight question before a workout', () => {
+  const now = new Date(2027, 0, 10, 0, 5), asks = (d, bwSkipped) => asksWeight({ bodyweight: d ? [{ d: '2026-06-01', w: 80 }, { d, w: 80 }] : [], bwSkipped }, now)
+  it('comes after seven days, or without any weight', () => {
+    expect([asks(), asks('2027-01-03'), asks('2027-01-04'), asks('2027-01-10'), asks('2027-03-01')]).toEqual([true, true, false, false, true])
+  })
+  it('stays away for seven days after a no', () => {
+    expect([asks(null, '2027-01-04'), asks('2026-12-01', '2027-01-04'), asks('2026-12-01', '2027-01-03')]).toEqual([false, false, true])
+  })
 })

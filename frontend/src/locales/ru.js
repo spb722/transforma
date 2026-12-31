@@ -61,7 +61,7 @@ export default {
   'reached!': 'достигнута!',
   '{0} to gain': 'набрать {0}',
   '{0} to lose': 'сбросить {0}',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'Записей пока нет — внеси вес, чтобы начать кривую. Он также запрашивается перед каждой тренировкой.',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": 'Записей пока нет — внеси вес, чтобы начать кривую. Он также запрашивается перед тренировкой, не чаще раза в неделю.',
   'Best:': 'Рекорд:',
   'Add to my plan': 'Добавить в мой план',
   'How to': 'Техника выполнения',
@@ -308,6 +308,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': 'Создать своё упражнение',
+  'Lessons in 3D': 'Уроки в 3D',
   'Edit custom exercise': 'Изменить своё упражнение',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': 'Задайте название и выберите часть тела — оно работает как любое другое упражнение, только без анимации.',
   'Exercise name': 'Название упражнения',

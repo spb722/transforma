@@ -167,9 +167,9 @@ export default function DietMaker({ workspace, load, onType }) {
                   : <DayPage {...shared} {...shown} day={day} usual={usual} other={day && (day === 'rest' ? work : rest)} openMeal={id => go(5, id)}
                     onDay={day => setParams({ page: 5, day }, { replace: true, state: window.history.state?.usr })} />}
       {problem && !sent && <p className="coaching-error" role="alert">{problem}</p>}
-      <div className="dm-foot">{sent || meal ? <Button variant="primary" onClick={back}>Done</Button>
-        : <Button variant="primary" disabled={stop} onClick={() => page === 5 ? confirmSend() : go(page + 1)}>{sending ? 'Sending…' : next}</Button>}</div>
     </div>
+    <div className="dm-foot">{sent || meal ? <Button variant="primary" onClick={back}>Done</Button>
+      : <Button variant="primary" disabled={stop} onClick={() => page === 5 ? confirmSend() : go(page + 1)}>{sending ? 'Sending…' : next}</Button>}</div>
   </CoachingShell>
 }
 

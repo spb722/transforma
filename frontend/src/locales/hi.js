@@ -61,7 +61,7 @@ export default {
   'reached!': 'पूरा हुआ!',
   '{0} to gain': '{0} बढ़ाना बाकी',
   '{0} to lose': '{0} घटाना बाकी',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'अभी कोई एंट्री नहीं — ग्राफ़ शुरू करने के लिए वज़न दर्ज करें। हर वर्कआउट से पहले भी पूछा जाता है।',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": 'अभी कोई एंट्री नहीं — ग्राफ़ शुरू करने के लिए वज़न दर्ज करें। यह वर्कआउट से पहले भी पूछा जाता है, हफ़्ते में ज़्यादा से ज़्यादा एक बार।',
   'Best:': 'सर्वश्रेष्ठ:',
   'Add to my plan': 'मेरी योजना में जोड़ें',
   'How to': 'कैसे करें',
@@ -308,6 +308,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': 'अपनी एक्सरसाइज़ बनाएं',
+  'Lessons in 3D': '3D में सीखें',
   'Edit custom exercise': 'कस्टम एक्सरसाइज़ संपादित करें',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': 'नाम दें और बॉडी पार्ट चुनें — यह बाकी एक्सरसाइज़ की तरह ही काम करती है, बस एनिमेशन नहीं होता।',
   'Exercise name': 'एक्सरसाइज़ का नाम',

@@ -61,7 +61,7 @@ export default {
   'reached!': 'raggiunto!',
   '{0} to gain': '{0} da prendere',
   '{0} to lose': '{0} da perdere',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": 'Nessun dato — registra il tuo peso per iniziare la curva. Viene chiesto anche prima di ogni allenamento.',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": 'Nessun dato — registra il tuo peso per iniziare la curva. Viene chiesto anche prima di un allenamento, al massimo una volta a settimana.',
   'Best:': 'Record:',
   'Add to my plan': 'Aggiungi al mio piano',
   'How to': 'Esecuzione',
@@ -308,6 +308,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': 'Crea il tuo esercizio',
+  'Lessons in 3D': 'Lezioni in 3D',
   'Edit custom exercise': 'Modifica esercizio personalizzato',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': 'Dagli un nome e scegli una parte del corpo — funziona come qualsiasi altro esercizio, solo senza animazione.',
   'Exercise name': 'Nome esercizio',

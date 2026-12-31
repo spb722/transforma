@@ -146,6 +146,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-share{display:flex;justify-content:space-between;gap:20px;align-items:center}
 .coaching-share strong{display:block;max-width:650px;margin:7px 0;overflow-wrap:anywhere}
 .coaching-share small{color:var(--label-2)}
+.coaching-share-wide{width:100%;display:grid;gap:8px}
 .coaching-form{max-width:720px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 .coaching-form label{display:grid;gap:7px;min-width:0}
 .coaching-form input,.coaching-form select,.coaching-form textarea{width:100%;min-width:0}

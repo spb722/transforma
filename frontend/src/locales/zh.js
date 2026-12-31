@@ -61,7 +61,7 @@ export default {
   'reached!': '已达成！',
   '{0} to gain': '还需增重 {0}',
   '{0} to lose': '还需减重 {0}',
-  "No entries yet — log your weight to start the curve. It's also asked before every workout.": '还没有记录——记录体重以开始曲线。每次训练前也会询问。',
+  "No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.": '还没有记录——记录体重以开始曲线。训练前也会询问，每周最多一次。',
   'Best:': '最佳：',
   'Add to my plan': '加入我的计划',
   'How to': '动作要领',
@@ -308,6 +308,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': '创建自己的动作',
+  'Lessons in 3D': '3D 教学',
   'Edit custom exercise': '编辑自定义动作',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': '起个名字并选择身体部位——它和其他动作一样使用，只是没有动画。',
   'Exercise name': '动作名称',

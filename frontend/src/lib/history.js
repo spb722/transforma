@@ -205,6 +205,11 @@ export function setsDoneActive(A) {
   return n
 }
 export const lastBW = S => (S.bodyweight.length ? S.bodyweight[S.bodyweight.length - 1] : null)
+// Before a workout: once a week, also after a no. `bwSkipped`: the day somebody last started without weighing in.
+export function asksWeight(S, now = new Date()) {
+  const weekAgo = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)), today = isoOf(now)
+  return ![...S.bodyweight.map(b => b.d), S.bwSkipped].some(d => d > weekAgo && d <= today)
+}
 
 // Group consecutive items sharing a superset id (sg) into "units" of indices.
 // items may be routine exercises ({sg}) or active-workout entries ({sg}).

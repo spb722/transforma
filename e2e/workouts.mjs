@@ -65,7 +65,10 @@ export const deletePast = async (page, weight) => {
 export const startEmpty = async page => {
   await page.goto('/#/workout');
   await page.getByRole('button', { name: /^Start without a plan/ }).click();
-  await page.getByRole('button', { name: 'Start without weighing in' }).click();
+  // The weight is asked once a week.
+  const skip = page.getByRole('button', { name: 'Start without weighing in' });
+  await skip.or(page.getByRole('button', { name: 'Add exercise', exact: true })).first().waitFor();
+  if (await skip.isVisible()) await skip.click();
   await addBench(page, 'Add to workout');
 };
 export const merges = async who => 'rev' in (await apiCall(who, '/api/data')).payload;
