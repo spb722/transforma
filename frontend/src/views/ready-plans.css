@@ -18,7 +18,7 @@
 /* with large letters the level goes under the words */
 :is(.plans-row,.plans-ex):has(.tag){flex-wrap:wrap}
 :is(.plans-row,.plans-ex):has(.tag)>span:first-child{flex-basis:7.5em}
-.plans-row:active{background:var(--surface-2)}
+button.plans-row:active{background:var(--surface-2)}
 .plans-row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .plans-row b{display:block;font-size:17px;font-weight:600;line-height:1.25}
 .plans-row small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--label-2)}
@@ -34,7 +34,7 @@
 .trainer-block .plans-facts>div{background:rgba(0,0,0,.22)}
 .plans-best{display:grid;gap:12px}
 .trainer-block.plans-best h2{margin:4px 0 0;font-size:25px;line-height:1.1;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
-.plans-best .trainer-cta{margin-top:0}
+.plans-best :is(.trainer-cta,.trainer-quiet){margin-top:0}
 
 /* the seven days */
 .plans-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(38px,2.9em),1fr));gap:2px;font-size:13px}
