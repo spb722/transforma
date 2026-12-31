@@ -362,7 +362,7 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 
 /* ------------------------------------------------------ inset group list -- */
 .sect{margin-bottom:26px}
-.card+.sect{margin-top:26px}
+:is(.card,.list)+.sect{margin-top:26px}
 .sect-t{font-size:19px;font-weight:600;line-height:1.2;padding:0 0 10px;display:block}
 h4.sect-t{margin-top:26px}
 .row:has(>h4.sect-t){align-items:flex-end}
@@ -726,6 +726,8 @@ h4.sect-t{margin-top:26px}
   transition:background var(--fast),box-shadow var(--fast),color var(--fast),transform var(--fast);
 }
 .chk .icn{font-size:18px;--icon-stroke:2.6}
+.chk:not(.setrow *){position:relative}
+.chk:not(.setrow *)::after{content:'';position:absolute;inset:-7px}
 .chk.on{background:var(--acc);box-shadow:none;color:var(--on-acc)}
 .chk:active{transform:scale(.9)}
 
@@ -1079,6 +1081,7 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
 /* --- stat tiles --- */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .tile{background:var(--surface);border-radius:var(--r-card);padding:16px 18px}
+.card .tile{background:var(--surface-2)}
 .tile .l{
   color:var(--label-2);font-size:15px;line-height:1.25;display:flex;align-items:center;gap:5px;
 }

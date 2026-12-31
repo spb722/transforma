@@ -103,7 +103,7 @@ function UserDetail({ id, onChanged, close }) {
     {d.workouts.length ? <div className="list" style={{ gap: 0 }}>
       {d.workouts.slice(0, 60).map(w => <div key={w.id} className="trow">
         <div><div className="small" style={{ fontWeight: 600 }}>{w.name}</div>
-          <div className="dim" style={{ fontSize: '.72rem' }}>{fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsDone(w)} sets{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}</div></div>
+          <div className="dim small">{fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsDone(w)} sets{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}</div></div>
         <span className="small muted">{fmtVol(w.vol ?? workoutVolume(w), d.unit)}</span>
       </div>)}
     </div> : <div className="empty small">No workouts logged.</div>}
@@ -128,7 +128,7 @@ function InvitesCard({ invites, reload }) {
         onClick={() => { navigator.clipboard?.writeText(i.code).catch(() => {}); toast('Copied ' + i.code) }}>{i.code}</span>
       <button className="iconbtn" style={{ color: 'var(--red-text)' }} onClick={() => revoke(i.code)} aria-label="revoke"><Icon name="trash" /></button>
     </div>)}
-    {used.map(i => <div key={i.code} className="row between dim" style={{ padding: '7px 2px', fontSize: '.8rem' }}>
+    {used.map(i => <div key={i.code} className="row between dim small" style={{ padding: '7px 2px' }}>
       <span style={{ fontFamily: 'monospace' }}>{i.code}</span><span>→ {i.usedByName || 'used'}</span>
     </div>)}
     {!open.length && !used.length && <div className="dim small">No codes yet — generate one to invite someone.</div>}
@@ -220,7 +220,7 @@ function Dashboard({ onSignedOut }) {
       <h2 className="row" style={{ margin: '0 0 8px', gap: 6 }}><Icon name="dot" style={{ fontSize: 10, color: 'var(--green-text)' }} />Training now</h2>
       {liveUsers.map(u => <div key={u.id} className="trow" onClick={() => openUser(u.id)}>
         <div><div className="small" style={{ fontWeight: 600 }}>{u.name}</div>
-          <div className="dim" style={{ fontSize: '.72rem' }}>{u.live.name} · ex {u.live.exIdx}/{u.live.exTotal} · {u.live.setsDone}/{u.live.setsTotal} sets</div></div>
+          <div className="dim small">{u.live.name} · ex {u.live.exIdx}/{u.live.exTotal} · {u.live.setsDone}/{u.live.setsTotal} sets</div></div>
         <span className="tag acc">{dur(Date.now() - u.live.startedAt)}</span>
       </div>)}
     </div>}
@@ -239,7 +239,7 @@ function Dashboard({ onSignedOut }) {
           <div className="ss nocap" style={{ overflowWrap: 'anywhere' }}>{u.created ? 'joined ' + fmtDate(u.created.slice(0, 10), true) + ' · ' : ''}ID: {u.id}</div></div>
         {u.hasPush && <Icon name="bell" title="push enabled" style={{ fontSize: 15, color: 'var(--label-3)' }} />}<div style={{ textAlign: 'center' }} onClick={e => e.stopPropagation()}>
           <Switch checked={u.trainer} label={'Trainer: ' + u.name} onChange={on => changeTrainer(u, on, loadUsers)} />
-          <div className="dim" style={{ fontSize: '.72rem' }}>Trainer</div></div>
+          <div className="dim small">Trainer</div></div>
         <Icon name="chevronRight" className="chev" />
       </div>)}
       {users && !shown.length && <div className="empty">{users.length ? 'No one matches. Try another part of the name, or the ID.' : 'No users yet.'}</div>}

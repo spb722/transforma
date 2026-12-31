@@ -103,7 +103,7 @@ export default function AdminCoach() {
           </div>
           <div className="row" style={{ gap: 8 }}>
             <Button size="sm" icon="check" disabled={busy} onClick={test}>Test the Coach</Button>
-            <Button size="sm" danger disabled={busy} onClick={disconnect}>Disconnect</Button>
+            <Button size="sm" variant="danger" disabled={busy} onClick={disconnect}>Disconnect</Button>
           </div>
         </> : <>
           {d.auth?.state === 'expired' && <div className="small" style={{ color: 'var(--red-text)', marginBottom: 8 }}>The stored credential expired — connect again.</div>}
@@ -114,9 +114,9 @@ export default function AdminCoach() {
             The stored credential can't be decrypted — this usually means ./data was restored without its <code>secret</code> file. Connect again.
           </div>}
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            {meta.setupToken && <Button size="sm" variant="primary" icon="key" disabled={busy}
+            {meta.setupToken && <Button size="sm" icon="key" disabled={busy}
               onClick={() => openSheet(close => <SetupTokenSheet close={close} onDone={load} label={meta.label} />)}>Add CLI token</Button>}
-            {meta.deviceLogin && <Button size="sm" variant="primary" icon="key" disabled={busy}
+            {meta.deviceLogin && <Button size="sm" icon="key" disabled={busy}
               onClick={() => openSheet(close => <ChatGPTLoginSheet close={close} onDone={load} label={meta.label} />)}>Sign in with ChatGPT</Button>}
             {meta.apiKey && !meta.setupToken && <Button size="sm" icon="lock" disabled={busy}
               onClick={() => openSheet(close => <ApiKeySheet close={close} onDone={load} label={meta.label} />)}>Use an API key</Button>}
@@ -127,11 +127,11 @@ export default function AdminCoach() {
       {/* limits */}
       <h4 className="sec">Limits</h4>
       <div className="row" style={{ gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
-        <label className="small muted">Per user / day
-          <input className="num" type="number" min="0" max="200" defaultValue={d.caps.perProfileDaily} style={{ width: 70, marginLeft: 8 }}
+        <label className="small muted row" style={{ gap: 8 }}>Per user / day
+          <input className="timef num" type="number" min="0" max="200" defaultValue={d.caps.perProfileDaily} style={{ width: 80 }}
             onBlur={e => patch({ caps: { ...d.caps, perProfileDaily: +e.target.value } })} /></label>
-        <label className="small muted">Whole instance / day
-          <input className="num" type="number" min="0" max="5000" defaultValue={d.caps.instanceDaily} style={{ width: 70, marginLeft: 8 }}
+        <label className="small muted row" style={{ gap: 8 }}>Whole instance / day
+          <input className="timef num" type="number" min="0" max="5000" defaultValue={d.caps.instanceDaily} style={{ width: 80 }}
             onBlur={e => patch({ caps: { ...d.caps, instanceDaily: +e.target.value } })} /></label>
       </div>
       <div className="dim small" style={{ marginBottom: 10 }}>0 = no limit. Every job is one session on your provider account.</div>
@@ -143,14 +143,14 @@ export default function AdminCoach() {
       {d.lastError && <>
         <h4 className="sec">Last failure</h4>
         <div className="small" style={{ color: 'var(--red-text)' }}>{d.lastError.errorClass}{d.lastError.detail ? ' — ' + d.lastError.detail : ''}</div>
-        <div className="dim" style={{ fontSize: '.72rem' }}>{rel(d.lastError.at)}</div>
+        <div className="dim small">{rel(d.lastError.at)}</div>
       </>}
 
       {!!d.recent?.length && <>
         <h4 className="sec">Recent jobs</h4>
         {d.recent.slice(0, 8).map((e, i) => <div key={i} className="trow">
           <span className="small">{e.kind}{e.trigger === 'scheduled' ? ' · scheduled' : ''}</span>
-          <span className="dim" style={{ fontSize: '.72rem' }}>
+          <span className="dim small">
             <span style={{ color: e.outcome === 'failed' ? 'var(--red-text)' : e.outcome === 'ready' ? 'var(--acc-text)' : undefined }}>{e.outcome}</span>
             {e.ms ? ' · ' + Math.round(e.ms / 1000) + 's' : ''} · {rel(e.at)}
           </span>

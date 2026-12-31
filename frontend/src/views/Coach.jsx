@@ -212,7 +212,7 @@ function StatusCard({ job, pending, nav }) {
   </div>
 
   if (pending) return <div className="card">
-    <button className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => nav('/coach/proposal')}>
+    <button className="row between" style={{ width: '100%', minHeight: 44, textAlign: 'left' }} onClick={() => nav('/coach/proposal')}>
       <div className="row" style={{ gap: 9, minWidth: 0 }}>
         <span className="lrow-i"><Icon name="clipboard" /></span>
         <div style={{ minWidth: 0 }}>
@@ -285,7 +285,7 @@ function LogCard({ coach }) {
     {(e.decisions || []).map(d => <div key={d.id} className="trow">
       <div style={{ minWidth: 0 }}>
         <div className="small" style={{ fontWeight: 600 }}>{changeTitle(d)}</div>
-        {d.why && <div className="dim" style={{ fontSize: '.72rem', lineHeight: 1.4 }}>{d.why}</div>}
+        {d.why && <div className="dim small">{d.why}</div>}
       </div>
       <span className="tag" style={d.status === 'accepted' ? { color: 'var(--acc-text)' } : { color: 'var(--label-3)' }}>
         {d.status === 'accepted' ? t('applied') : t('declined')}
