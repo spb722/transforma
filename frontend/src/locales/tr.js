@@ -321,6 +321,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': 'Kendi egzersizini oluştur',
+  'Lessons in 3D': '3D dersler',
   'Edit custom exercise': 'Özel egzersizi düzenle',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': 'Bir ad ver ve bölge seç — animasyon dışında diğer egzersizler gibi çalışır.',
   'Exercise name': 'Egzersiz adı',

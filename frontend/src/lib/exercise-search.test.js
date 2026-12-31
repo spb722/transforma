@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EXDB } from './exercises.js'
+import { LIFTS } from './lifts3d.js'
 import { COMMON, searchExercises } from './exercise-search.js'
 
 const names = (query, list = EXDB, used) => searchExercises(list, query, used).map(e => e.n)
@@ -33,6 +34,11 @@ describe('searchExercises', () => {
     expect(names('squat', [...EXDB, own])[0]).toBe('Garage squat')
     const band = EXDB.find(e => e.n === 'band squat')
     expect(names('squat', EXDB, { [band.id]: 2 })[0]).toBe('band squat')
+  })
+  it('finds the exercises with a lesson in 3D', () => {
+    const lessons = EXDB.filter(e => LIFTS[e.id]).map(e => e.n)
+    expect(names(' 3D ').sort()).toEqual(lessons.sort())
+    expect(names('3d curl')).toEqual(['barbell curl'])
   })
   it('returns nothing for nonsense', () => expect(names('zzqx')).toEqual([]))
   it('keeps every exercise when nothing is typed', () => expect(names('  ')).toHaveLength(EXDB.length))

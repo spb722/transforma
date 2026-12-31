@@ -1,3 +1,5 @@
+import { lift3dFor } from './lifts3d.js'
+
 // The exercises most people mean when they type a short name, out of 1300 with long ones.
 export const COMMON = new Set([
   'barbell full squat', 'barbell front squat', 'barbell bench press', 'barbell incline bench press', 'barbell deadlift', 'barbell romanian deadlift',
@@ -31,7 +33,7 @@ export function searchExercises(list, query, used = {}) {
   const joined = terms.join('')
   const found = []
   list.forEach((exercise, order) => {
-    const name = words(exercise.n), rest = [exercise.tg, exercise.bp, exercise.eq, exercise.desc].join(' ').toLowerCase()
+    const name = words(exercise.n), rest = [exercise.tg, exercise.bp, exercise.eq, exercise.desc, lift3dFor(exercise) && '3D'].join(' ').toLowerCase()
     const inName = !terms.length || terms.every(term => name.some(word => word.startsWith(term))) || name.map(singular).join('').includes(joined)
     if (!inName && !terms.every(term => name.some(word => word.includes(term)) || rest.includes(term))) return
     const known = exercise.custom || used[exercise.id] ? 0 : COMMON.has(exercise.n) ? 1 : 2

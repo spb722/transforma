@@ -321,6 +321,7 @@ export default {
 
   // --- custom exercises (#11) ---
   'Create your own exercise': 'Stwórz własne ćwiczenie',
+  'Lessons in 3D': 'Lekcje w 3D',
   'Edit custom exercise': 'Edytuj własne ćwiczenie',
   'Name it and pick a body part — it behaves like any other exercise, just without an animation.': 'Nadaj nazwę i wybierz partię ciała — działa jak każde inne ćwiczenie, tylko bez animacji.',
   'Exercise name': 'Nazwa ćwiczenia',
