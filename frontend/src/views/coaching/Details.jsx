@@ -173,7 +173,7 @@ export default function Details({ mode }) {
 
   if (page === 'card') {
     const justAsked = !!askedAt && Date.now() - new Date(askedAt) < DAY
-    return <CoachingShell mode="trainer" title={name ? `${name}’s details` : 'Details'} eyebrow="Client workspace" action={<Button icon="chevronLeft" onClick={() => nav(home)}>Back</Button>}>
+    return <CoachingShell mode="trainer" title={name ? `${name}’s details` : 'Details'} eyebrow="Client" back={() => nav(home)}>
       {failed && <section className="coaching-panel"><p className="coaching-error" role="alert">{loadProblem(failed)}</p><Button onClick={load}>Try again</Button></section>}
       {!saved ? !failed && <section className="coaching-panel" role="status" aria-label="Loading"><Skeleton style={{ height: 20, width: '55%' }} /></section>
         : <section className="coaching-panel">{details

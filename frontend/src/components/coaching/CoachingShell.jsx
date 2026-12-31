@@ -10,7 +10,8 @@ const trainerNav = [
   ['/studio/settings', 'gear', 'Settings']
 ]
 
-export default function CoachingShell({ mode, title, eyebrow, action, children }) {
+// `back`: what the arrow does, on every page below the first one.
+export default function CoachingShell({ mode, title, eyebrow, back, action, children }) {
   const nav = useNavigate()
   const user = useStore(s => s.user)
   // The studio is English only.
@@ -35,7 +36,8 @@ export default function CoachingShell({ mode, title, eyebrow, action, children }
     </aside>
     <main className="coaching-main">
       <header className="coaching-header">
-        <div>{eyebrow && <p>{eyebrow}</p>}<h1>{title}</h1></div>
+        {back && <button className="iconbtn" aria-label={say('Back')} onClick={back}><Icon name="chevronLeft" /></button>}
+        <div className="coaching-title">{eyebrow && <p>{eyebrow}</p>}<h1>{title}</h1></div>
         {action}
       </header>
       {children}
