@@ -207,10 +207,10 @@ function ActiveWorkout() {
     // Only the set that was asked about: something may have changed meanwhile.
     const remove = () => mutEntry(idx, e => { if (n > 1 && e.sets.length === n) { if (e.sets.pop().done) delete e.topW } })
     if (!last.done) return remove()
-    confirmSheet({
+    tapOnce(() => confirmSheet({
       title: t('Remove set?'), message: `${t('Set {0}', n)}: ${setLabel(e.id, last, e.target)}. ${t('It is already logged and will be lost.')}`,
-      confirmText: t('Remove set'), cancelText: t('Keep set'), danger: true, onConfirm: remove
-    })
+      confirmText: t('Remove set'), cancelText: t('Keep set'), danger: true, onConfirm: () => tapOnce(remove)
+    }))
   }
 
   // Something may have changed while a sheet was open: only the exercise that was asked about.
@@ -226,7 +226,7 @@ function ActiveWorkout() {
   const remove = idx => {
     const take = () => tapOnce(() => { changeExercise(idx, s => removeEntry(s, idx)); if (!setsDoneActive(useStore.getState().S.active)) stopRest() })
     if (!A.entries[idx].sets.some(set => set.done)) return take()
-    confirmSheet({ title: t('Remove exercise?'), message: t('The sets you logged for it will be lost.'), confirmText: t('Remove exercise'), cancelText: t('Keep going'), danger: true, onConfirm: take })
+    tapOnce(() => confirmSheet({ title: t('Remove exercise?'), message: t('The sets you logged for it will be lost.'), confirmText: t('Remove exercise'), cancelText: t('Keep going'), danger: true, onConfirm: take }))
   }
   const discard = () => confirmSheet({
     title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true,

@@ -988,7 +988,7 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
 /* a sheet that is leaving is inert: the page behind it can be used at once */
 #modal-root{position:fixed;inset:0;z-index:100;pointer-events:none}
 #modal-root:empty{display:none}
-#modal-root>:not([inert]){pointer-events:auto}
+html:not(.tapped) #modal-root>:not([inert]){pointer-events:auto}
 #modal-root>[inert] *{animation:none!important}
 .mback{
   position:absolute;inset:0;background:rgba(0,0,0,.4);

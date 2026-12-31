@@ -57,12 +57,12 @@ await Promise.all([
     if (await dialog.count()) await page.keyboard.press('Escape');
     await button('Next').click(); await look('3-cardio'); await log.click(); await page.waitForTimeout(100); ok('cardio is logged with its fields', await done() === '10 0 1 1');
   }),
-  part('another exercise', { active: active([entry(BENCH, sets(3, 50)), entry('2135', [{ sec: 1, w: 0, done: false }], { target: { mode: 'time', sec: 1 } })]) }, async ({ page, dialog, button, log, now, done, closed, pick, look }) => {
+  part('another exercise', { active: active([entry(BENCH, sets(3, 50)), entry('2135', [{ sec: 6, w: 0, done: false }], { target: { mode: 'time', sec: 6 } })]) }, async ({ page, dialog, button, log, now, done, closed, pick, look }) => {
     const ids = async () => (await now()).entries.map(e => e.id).join();
     await button('Swap exercise').click(); await dialog.getByRole('heading', { name: 'Swap exercise' }).waitFor(); await look('3-swap'); await page.keyboard.press('Escape'); await closed(); ok('closing the list changes nothing', await ids() === '0025,2135');
     await log.click(); await page.waitForTimeout(550); await button('Swap exercise').click(); await pick('barbell full squat', /^barbell full squat/i); await page.waitForTimeout(550);
     ok('what was logged stays, the rest is for the new one', await ids() === '0025,0043,2135' && await done() === '1 00 0' && (await now()).cur === 1, `${await ids()} ${await done()}`); await page.evaluate(() => scrollTo(0, 0)); await look('3-swapped');
-    await button('Next').click(); await log.click(); await button('Swap exercise').click(); await pick('barbell front squat', /^barbell front squat/i); await page.waitForTimeout(1500);
+    await button('Next').click(); await log.click(); await button('Swap exercise').click(); await pick('barbell front squat', /^barbell front squat/i); await page.waitForTimeout(6500);
     ok('a hold that is swapped away logs nothing', await ids() === '0025,0043,0042' && await done() === '1 00 0' && !await page.locator('#timer.working').count(), `${await ids()} ${await done()}`);
     await button('Remove exercise').click(); await page.waitForTimeout(200); ok('one without a logged set goes at once', await ids() === '0025,0043' && !await dialog.count());
     await button('Prev').click(); await button('Remove exercise').click(); await dialog.getByText('The sets you logged for it will be lost.').waitFor(); await look('3-remove'); await button('Keep going', dialog).click(); await closed(); ok('"Keep going" keeps a logged one', await ids() === '0025,0043');
@@ -81,6 +81,24 @@ await Promise.all([
     await page.evaluate(() => scrollBy(0, document.querySelector('.logset').getBoundingClientRect().top - 700)); await twice(log); ok('two taps on "Start set" only start the clock', await done() === '100 0 000000 000 000' && await page.locator('#timer.working').count() === 1, await done());
     await button('Cancel', page.locator('#timer')).click(); await button('Next').click(); await button('Swap exercise').scrollIntoViewIfNeeded(); await button('Swap exercise').click(); await pick('barbell full squat', /^barbell full squat/i); await page.waitForTimeout(550);
     const name = await page.locator('.exshow').boundingBox(); ok('after a swap the name is in view', name.y >= 0 && name.y < 400, String(name.y)); const count = (await now()).entries.length; await twice(button('Remove exercise')); ok('two taps on "Remove exercise" remove one', (await now()).entries.length === count - 1 && !await dialog.count());
+  }),
+  part('a quick second tap answers no question', { active: active([entry(BENCH, sets(3, 50, { done: true })), entry(SQUAT, sets(3, 0))]) }, async ({ page, button, dialog, log, done, closed }) => {
+    // Each button is moved to where the answer comes up that loses something.
+    const over = async (one, answer) => {
+      await one.click(); const at = await button(answer, dialog).evaluate(async one => { await new Promise(done => setTimeout(done, 600)); const box = one.getBoundingClientRect(); return box.top + box.height / 2; });
+      await page.keyboard.press('Escape'); await closed(); await page.waitForTimeout(550); await page.evaluate(() => { document.querySelector('#app').style.padding = '700px 16px 1500px'; });
+      await one.evaluate((one, at) => { const box = one.getBoundingClientRect(); scrollBy(0, box.top + box.height / 2 - at); }, at); const box = await one.boundingBox(), was = await done(), x = Math.min(290, box.x + box.width / 2);
+      ok(`"${answer}" comes up under the finger`, Math.abs(box.y + box.height / 2 - at) < 3 && x > 60, `${Math.round(box.y + box.height / 2)} ${Math.round(at)}`);
+      for (const wait of [130, 700]) { await page.touchscreen.tap(x, at); await page.waitForTimeout(wait); } ok('and waits for an answer', await done() === was && await button(answer, dialog).isVisible(), await done());
+    };
+    await over(button('Remove exercise'), 'Remove exercise'); await button('Remove exercise', dialog).click(); await closed(); ok('which still counts', await done() === '000'); await page.waitForTimeout(550);
+    await over(log, 'Log it as 0 kg'); await button('Log it as 0 kg', dialog).click(); await closed(); await page.waitForTimeout(550); ok('here too', await done() === '100', await done());
+  }),
+  part('the same for a set', { active: active([entry(BENCH, sets(3, 50, { done: true }))]) }, async ({ page, button, dialog, done, closed }) => {
+    const one = button('Remove set'); await one.click(); await page.waitForTimeout(600); const red = await button('Remove set', dialog).boundingBox(), at = red.y + red.height / 2; await page.keyboard.press('Escape'); await closed(); await page.waitForTimeout(550);
+    await page.evaluate(() => { document.querySelector('#app').style.padding = '700px 16px 1500px'; }); await one.evaluate((one, at) => { const box = one.getBoundingClientRect(); scrollBy(0, box.top + box.height / 2 - at); }, at); const box = await one.boundingBox();
+    for (const wait of [130, 700]) { await page.touchscreen.tap(box.x + box.width / 2, at); await page.waitForTimeout(wait); } ok('a logged set waits for an answer', await done() === '111' && await dialog.isVisible(), await done());
+    await button('Remove set', dialog).click(); await closed(); ok('and then goes', await done() === '11', await done());
   }),
   part('very large letters', { active: active([entry('0241', sets(3, 60))]) }, async ({ page, look }) => {
     await look('3-large'); const lines = await page.locator('.exshow b').evaluate(one => Math.round(one.offsetHeight / 24)); ok('the name stays readable', lines <= 5, `${lines} lines`);
