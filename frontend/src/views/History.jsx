@@ -33,7 +33,7 @@ export default function History() {
   }
   return <>
     <div className="hdr"><button className="iconbtn" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginLeft: 12 }}><h1>{t('History')}</h1><div className="sub">{t('{0} workouts', S.workouts.length)}</div></div></div>
+      <div><h1>{t('History')}</h1><div className="sub">{t('{0} workouts', S.workouts.length)}</div></div></div>
     {pending.length > 0 && <section className="card" role="status">
       {waiting > 0 && <>
         <strong>{t('Saved on this device, waiting to sync')}</strong>

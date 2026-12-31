@@ -161,11 +161,11 @@ const NOBODY = '<p>The person who runs this server has not published this page y
 const PAGES = {
   '/privacy': ['Privacy policy', PRIVACY], '/terms': ['Terms of use', TERMS], '/delete-account': ['Delete your account', DELETING]
 };
-const STYLE = `:root{color-scheme:light dark}body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#f3f2f2;color:#201e1d}
+const STYLE = `:root{color-scheme:light dark}body{margin:0;font:17px/1.6 system-ui,sans-serif;background:#f1f1ee;color:#131413}
 main{max-width:42rem;margin:0 auto;padding:2rem 1.25rem 4rem}h1{font-size:2rem;line-height:1.2;margin:.5rem 0}h2{font-size:1.25rem;line-height:1.3;margin:2rem 0 .5rem}
 li{margin:.5rem 0}ul,ol{padding-left:1.4rem}a{color:inherit}nav a{display:inline-block;padding:.75rem 1.25rem .75rem 0}.date{opacity:.75}
-.button{display:inline-block;padding:.75rem 1.25rem;border-radius:.75rem;background:#201e1d;color:#fff;font-weight:600;text-decoration:none}
-@media(prefers-color-scheme:dark){body{background:#201e1d;color:#f3f2f2}.button{background:#f3f2f2;color:#201e1d}}`;
+.button{display:inline-block;padding:.75rem 1.25rem;border-radius:.75rem;background:#131413;color:#fff;font-weight:600;text-decoration:none}
+@media(prefers-color-scheme:dark){body{background:#131413;color:#f1f1ee}.button{background:#f1f1ee;color:#131413}}`;
 
 /** env: OPERATOR_NAME and OPERATOR_EMAIL, both or none, and OPERATOR_HOSTING. `version`: what members agree to, or null. */
 export function legalService(env = {}) {

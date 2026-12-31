@@ -1,10 +1,7 @@
-/* Fee management/viewing — migrated onto the shared tokens; see coaching.css's
-   header comment for why. Fees.jsx now renders fee status via the shared
-   <StatusBadge> (Phase 5) — the old .coaching-status class it used is gone,
-   no other view referenced it. */
+/* What a client pays. */
 .coaching-fee-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
-.coaching-fees{display:grid;gap:12px;margin-top:16px}
-.coaching-fees article{padding:18px;border:var(--hair) solid var(--coach-border);border-radius:var(--r-lg);display:flex;flex-wrap:wrap;align-items:flex-start;gap:15px}
+.coaching-fees{display:grid;gap:10px;margin-top:16px}
+.coaching-fees article{padding:16px;border-radius:var(--r);background:var(--surface-2);display:flex;flex-wrap:wrap;align-items:flex-start;gap:15px}
 /* Actions move below the fee before they can squeeze its amount and dates. */
 .coaching-fees article>div:first-child{flex:1 1 220px;min-width:0}
 .coaching-fees article>.coaching-actions{flex:0 1 auto;max-width:100%}
@@ -13,7 +10,8 @@
 .coaching-fees small{color:var(--label-2)}
 .coaching-fees .coaching-fee-note{flex:1 1 180px;max-width:260px;font-size:13px;line-height:1.4;color:var(--label-2)}
 .coaching-fees details{flex-basis:100%;min-width:0}
-.coaching-fees summary{font-size:12px;color:var(--label-2)}
+.coaching-fees summary{font-size:14px;color:var(--label-2)}
+.coaching-fees article .btn{background:var(--surface-3)}
 
 @media(max-width:1024px),(any-pointer:coarse){
   .coaching-fees summary{min-height:44px;padding:12px 0;font-size:14px;line-height:20px}

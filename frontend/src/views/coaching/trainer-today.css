@@ -1,18 +1,17 @@
 .trainer-today-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:18px}
 .trainer-today-tools .coaching-search{flex:1 1 270px;margin:0;background:var(--surface)}
 .trainer-today-filters{display:flex;flex-wrap:wrap;gap:8px}
-.trainer-today-filters button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--sep);border-radius:var(--r);background:var(--surface-2);color:var(--label);font:inherit;font-size:13px;font-weight:650;text-align:left}
-.trainer-today-filters button[aria-pressed=true]{background:var(--trainer-fill);color:var(--trainer-on-fill);border-color:var(--trainer-fill)}
+.trainer-today-filters button{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border-radius:14px;background:var(--surface);font-size:15px;font-weight:600;text-align:left}
+.trainer-today-filters button[aria-pressed=true]{background:var(--label);color:var(--bg)}
 .trainer-today-filters button span{font-variant-numeric:tabular-nums;opacity:.8}
-.trainer-today-row:focus-visible,.trainer-today-filters button:focus-visible{outline:2px solid var(--trainer-text);outline-offset:2px}
-@media(hover:hover){.trainer-today-row:hover{background:var(--surface-2)}}
+@media(hover:hover){.trainer-today-row:hover{background-color:var(--surface-2)}}
 .trainer-today-client>strong{font-size:16px;line-height:1.3}
 .trainer-today-workout{display:block;margin-top:2px;font-size:14px;color:var(--label-2)}
-.trainer-today-group{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--label-2);padding:0 0 6px}
+.trainer-today-group{font-size:19px;font-weight:600;line-height:1.2;padding:0 0 10px}
 .trainer-today-row+.trainer-today-group{padding-top:18px}
 .trainer-today-reasons{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px}
-.trainer-today-reasons>span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:650;line-height:1.4;color:var(--orange-text)}
+.trainer-today-reasons>span{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;line-height:1.4;color:var(--orange-text)}
 .trainer-today-reasons .icn{flex:none;font-size:15px}
 .trainer-today-row>.icn{align-self:center}
 .trainer-today-fees{margin-top:18px}
-@media(max-width:600px){.trainer-today-tools{gap:8px;margin-bottom:16px}.trainer-today-tools .coaching-search,.trainer-today-filters{flex:1 1 100%}.trainer-today-filters{display:grid;grid-template-columns:1fr 1fr;gap:4px}.trainer-today-filters button{justify-content:space-between;font-size:12px;padding:8px}.trainer-today-row .coaching-avatar{width:32px;height:32px}}
+@media(max-width:600px){.trainer-today-tools{gap:8px;margin-bottom:16px}.trainer-today-tools .coaching-search,.trainer-today-filters{flex:1 1 100%}.trainer-today-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trainer-today-filters button{justify-content:space-between;font-size:14px;padding:8px 12px}.trainer-today-row .coaching-avatar{width:38px;height:38px}}

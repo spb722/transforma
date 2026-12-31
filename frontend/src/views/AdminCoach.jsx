@@ -66,7 +66,7 @@ export default function AdminCoach() {
   const authed = d.auth?.state === 'connected' || d.auth?.state === 'not-required'
   const live = d.enabled && d.runtime.ok && authed
 
-  return <div className="card" style={{ borderColor: live ? 'var(--acc)' : undefined }}>
+  return <div className="card">
     <div className="row between" style={{ marginBottom: 8 }}>
       <h2 style={{ margin: 0 }}>AI Coach</h2>
       <Switch checked={!!d.enabled} disabled={busy} onChange={v => patch({ enabled: v })} />
@@ -148,7 +148,7 @@ export default function AdminCoach() {
 
       {!!d.recent?.length && <>
         <h4 className="sec">Recent jobs</h4>
-        {d.recent.slice(0, 8).map((e, i) => <div key={i} className="row between" style={{ padding: '5px 2px', borderBottom: '1px solid var(--sep)' }}>
+        {d.recent.slice(0, 8).map((e, i) => <div key={i} className="trow">
           <span className="small">{e.kind}{e.trigger === 'scheduled' ? ' · scheduled' : ''}</span>
           <span className="dim" style={{ fontSize: '.72rem' }}>
             <span style={{ color: e.outcome === 'failed' ? 'var(--red-text)' : e.outcome === 'ready' ? 'var(--acc-text)' : undefined }}>{e.outcome}</span>
@@ -242,7 +242,7 @@ function ChatGPTLoginSheet({ close, onDone, label }) {
     </div>
     {!waiting && login?.state !== 'connected' && <Button variant="primary" disabled={busy} onClick={start}>Start device sign-in</Button>}
     {waiting && <div className="small muted" style={{ marginBottom: 8 }}>Waiting for ChatGPT sign-in…</div>}
-    {login?.instructions && <pre className="small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', padding: 10, margin: '10px 0', border: '1px solid var(--sep)', borderRadius: 8, background: 'var(--bg)' }}>{login.instructions}</pre>}
+    {login?.instructions && <pre className="small" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', padding: 14, margin: '10px 0', borderRadius: 'var(--r-sm)', background: 'var(--surface-2)' }}>{login.instructions}</pre>}
     {login?.state === 'failed' && <div className="small" style={{ color: 'var(--red-text)', marginTop: 10 }}>{login.error || 'ChatGPT sign-in did not complete. Start it again.'}</div>}
     <div className="dim small" style={{ marginTop: 12, lineHeight: 1.5 }}>
       Codex stores its refreshable CLI login cache in this server&apos;s private Coach volume. It is treated like a password and is never shown in this app.

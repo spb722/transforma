@@ -12,11 +12,13 @@ export const LegalLinks = ({ center }) => <div className="legal-links" style={ce
   <a href="/terms" target="_blank" rel="noopener">{t('Terms of use')}</a>
 </div>
 
+// One sentence with both links in it: the words in the first brackets lead to the terms, those in the second to the
+// privacy policy. A link opens its page and does not tick the box.
 export function AgreeBox({ checked, onChange, error }) {
+  const [a, terms, b, privacy, c] = t('I am 18 or older, I agree to the [terms of use], and I have read the [privacy policy].').split(/[[\]]/)
   return <div className="agree">
     <label><input id="agree-box" type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-invalid={error || undefined} aria-describedby={error ? 'agree-error' : undefined} />
-      <span>{t('I am 18 or older, I agree to the terms of use, and I have read the privacy policy.')}</span></label>
-    <LegalLinks />
+      <span>{a}<a href="/terms" target="_blank" rel="noopener">{terms}</a>{b}<a href="/privacy" target="_blank" rel="noopener">{privacy}</a>{c}</span></label>
     {error && <div id="agree-error" className="small" role="alert" style={{ color: 'var(--red-text)' }}>{t('Please tick the box first.')}</div>}
   </div>
 }

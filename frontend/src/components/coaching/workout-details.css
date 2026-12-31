@@ -1,6 +1,6 @@
 .workout-details { scroll-margin-top: 24px; }
 .workout-details-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.workout-details-heading h2 { margin: 6px 0; }
+.workout-details-heading h2 { font-size: 25px; margin: 6px 0; }
 .workout-details-heading h2:focus { outline: none; }
 .workout-details-heading p { margin-top: 8px; color: var(--label-2); }
 .workout-details-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px 0 20px; color: var(--label-2); }

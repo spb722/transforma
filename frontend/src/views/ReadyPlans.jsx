@@ -15,6 +15,7 @@ import { FILTERS, GOALS, LEVELS, PLACES, changeDays, differences, programState, 
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, Skeleton } from '../components/ui.jsx'
+import { FirstDays, findsWeights } from '../components/HomeProgram.jsx'
 import './ready-plans.css'
 
 const DAY_COUNTS = [[2, 'Enough to get stronger'], [3, 'Fits most people'], [4, 'If you already train every week'], [5, 'For people who love it'], [6, 'Only with a lot of experience']]
@@ -131,13 +132,13 @@ export function Match({ plans, goal, own }) {
   </>)
   return <Page title={t('Your plan')}>
     <p className="details-sub">{[t(find(LEVELS, answers.level).name), t(find(PLACES, answers.place).name), dayCount(answers.days), t(find(GOALS, goal).label)].join(' · ')}</p>
-    <div className="trainer-block plans-best">
+    <div className="now-card">
       <div><p className="plans-text">{missing.length ? t('The closest plan we have') : t('Fits you best')}</p><h2>{best.name}</h2></div>
       <p className="plans-text">{best.short}</p>
       <Facts plan={best} />
       {needsOf(best) && <p className="plans-text">{needsOf(best)}</p>}
       {missing.length > 0 && <p className="plans-text">{t('Different from your answers: {0}.', listed(missing))}</p>}
-      <button className="trainer-cta" onClick={() => nav(`/plans/${best.id}`)}><span>{t('Look at the plan')}</span><Icon name="arrowRight" /></button>
+      <button className="btn primary" onClick={() => nav(`/plans/${best.id}`)}>{t('Look at the plan')}</button>
     </div>
     <Part title={t('These could fit too')}><div className="plans-list">{others.slice(0, 2).map(plan => {
       const not = differs(plan, answers)
@@ -216,6 +217,7 @@ export function OnePlan({ plan, mine }) {
     note={plan.level && [t(find(LEVELS, plan.level).name), t(find(PLACES, plan.place).name), plan.goals.map(goal => t(find(GOALS, goal).label)).join(', ')].join(' · ')}
     foot={!mine && <Button variant="primary" onClick={choose}>{t('Choose this plan')}</Button>}>
     {plan.short && <p className="plans-text">{plan.short}</p>}
+    {mine?.above}
     <Facts plan={plan} />
     {hard && !mine && <Warn>{t('This plan is made for {0}. An easier one often brings you further.', t(MADE_FOR[plan.level]))}</Warn>}
     {needsOf(plan) && <p className="plans-warn">{needsOf(plan)}</p>}
@@ -302,6 +304,7 @@ export function MyPlan({ plans }) {
   }
   return <OnePlan plan={plan} mine={{
     keys, day, swap,
+    above: (now.state === 'soon' || now.week === 1) && findsWeights(S) && <FirstDays />,
     below: <div className="plans-list">
       <PlanRow title={t('Change my days')} sub={listed(daysOf(S).map(dayName))} onClick={() => nav('/plans/days')} />
       <PlanRow title={t('Choose another plan')} sub={t('Your workouts and weights are kept')} onClick={() => nav('/plans/all')} />

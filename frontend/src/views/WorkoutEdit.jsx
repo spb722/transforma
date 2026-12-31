@@ -73,7 +73,7 @@ function Editor({ original }) {
 
   return <div className="narrow wedit">
     <div className="hdr"><button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginLeft: 12 }}><h1>{original ? t('Edit workout') : t('Add past workout')}</h1><div className="sub">{form.name}</div></div></div>
+      <div><h1>{original ? t('Edit workout') : t('Add past workout')}</h1><div className="sub">{form.name}</div></div></div>
 
     <Section>
       <Row title={t('Date')}><input type="date" className="timef" aria-label={t('Date')} max={todayISO()} value={form.d} onChange={e => { const d = e.target.value; change(f => { f.d = d }) }} /></Row>

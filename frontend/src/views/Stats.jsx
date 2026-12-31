@@ -201,29 +201,28 @@ export default function Stats() {
   return <div className="narrow">
     <ScreenHeader
       title={t('Stats')}
-      subtitle={t('Progress & history')}
-      syncLabel={syncLabel}
+      below={[syncLabel, t('Progress & history')].filter(Boolean).join(' · ')}
       action={<button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button>}
     />
 
-    <div className="bgrid bgrid-2" style={{ marginTop: 22 }}>
+    <div className="bgrid bgrid-2">
       <div className="bcell"><div className="eyebrow"><Icon name="dumbbell" />{t('Workouts')}</div><div className="big">{S.workouts.length}</div></div>
       <div className="bcell"><div className="eyebrow"><Icon name="calendar" />{t('This month')}</div><div className="big">{monthW}</div></div>
       <div className="bcell"><div className="eyebrow"><Icon name="flame" />{t('Week streak')}</div><div className="big">{streakWeeks(S)}</div></div>
       <div className="bcell"><div className="eyebrow"><Icon name="scale" />{t('Weight 30d')}</div>
-        <div className="big" style={{ fontSize: 26, lineHeight: '44px', color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div>
+        <div className="big" style={{ color: bwDelta30 === null ? 'inherit' : bwDeltaColor(bwDelta30, (lastBW(S) || {}).w || 0) }}>{bwDelta30 === null ? '—' : (bwDelta30 > 0 ? '+' : '') + fmtNum(bwDelta30) + ' ' + S.unit}</div>
       </div>
     </div>
 
-    <div className="bcell" style={{ marginTop: 2 }}>
+    <div className="bcell" style={{ marginTop: 10 }}>
       <h2 className="eyebrow" style={{ marginBottom: 8 }}>{t('Activity — last 12 months')} · {t('by time trained')}</h2>
       <Heatmap S={S} onDay={iso => { const ws = S.workouts.filter(w => w.d === iso); if (ws.length === 1) workoutDetailSheet(ws[0]); else if (ws.length) calendarSheet(iso) }} />
     </div>
 
-    {S.workouts.length > 0 && <div style={{ marginTop: 22 }}><MuscleBalance S={S} /></div>}
-    {anyEffort && <div style={{ marginTop: 22 }}><EffortCard S={S} /></div>}
+    {S.workouts.length > 0 && <div style={{ marginTop: 10 }}><MuscleBalance S={S} /></div>}
+    {anyEffort && <div style={{ marginTop: 10 }}><EffortCard S={S} /></div>}
 
-    <div className="cols" style={{ marginTop: 22 }}>
+    <div className="cols" style={{ marginTop: 10 }}>
       <div className="bcell">
         <div className="row between" style={{ marginBottom: 8 }}>
           <h2 className="eyebrow">{t('Body weight')}</h2>
@@ -240,17 +239,15 @@ export default function Stats() {
       <div className="bcell">
         <h2 className="eyebrow" style={{ marginBottom: 8 }}>{t('Exercise progress')}</h2>
         {exHist.length ? <>
-          <div className="sect-b" style={{ marginBottom: 10 }}>
-            <SelectRow title={t('Exercise')} sheetTitle={t('Exercise progress')} value={curEx} onChange={setExId}
-              options={exHist.map(id => ({ value: id, label: EXIDX[id].n }))} />
-          </div>
+          <div className="bare-row"><SelectRow title={t('Exercise')} sheetTitle={t('Exercise progress')} value={curEx} onChange={setExId}
+            options={exHist.map(id => ({ value: id, label: EXIDX[id].n }))} /></div>
           {exOpts.length > 1 && <Segmented className="seg-range" value={onEff ? 'effort' : onE1 ? 'e1rm' : 'top'} onChange={setExMetric} options={exOpts} />}
           <div className="chart">
             {onEff
               ? <LineChart points={effPts} h={150} unit={hd} color="var(--yellow)" invert={kind === 'rir'} />
               : <LineChart points={onE1 ? e1Pts.map(p => ({ t: p.t, y: p.y, d: p.d })) : topPts} h={150} unit={exUnit} color="var(--blue)" />}
           </div>
-          <div style={{ marginTop: 8 }}>{exList.map((p, i) => <div key={i} className="row between small" style={{ padding: '6px 0', borderBottom: 'var(--hair) solid var(--sep)' }}>
+          <div style={{ marginTop: 8 }}>{exList.map((p, i) => <div key={i} className="row between small" style={{ padding: '6px 0', borderTop: i ? 'var(--hair) solid var(--sep)' : undefined }}>
             <span className="muted" style={{ whiteSpace: 'nowrap' }}>{fmtDate(p.d, true)}</span><span style={{ textAlign: 'right' }}>{p.sets.map(s => setLabel(curEx, s, p.target).replaceAll(' ', '\u00a0')).join('  ')}</span></div>)}</div>
           <div className="small dim" style={{ marginTop: 8 }}>
             {onEff ? t('Average effort per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : t('Best set weight per workout')}
@@ -266,9 +263,9 @@ export default function Stats() {
       </div>
     </div>
 
-    {S.workouts.length > 0 && <div style={{ marginTop: 22 }}>
-      <div className="row between" style={{ marginBottom: 10 }}>
-        <h4 className="eyebrow">{t('Recent workouts')}</h4>
+    {S.workouts.length > 0 && <div>
+      <div className="row between">
+        <h4 className="sect-t">{t('Recent workouts')}</h4>
         <Button size="sm" variant="ghost" trailingIcon="chevronRight" onClick={() => nav('/history')}>{t('All')} {S.workouts.length}</Button>
       </div>
       <div className="list">{[...S.workouts].reverse().slice(0, 6).map(w => <WorkoutRow key={w.id} w={w} onClick={() => workoutDetailSheet(w)} />)}</div>

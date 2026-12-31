@@ -28,10 +28,8 @@ export default function Library() {
   const f = eqOn ? base.filter(e => e.eq === eqOn) : base
 
   return <div className="narrow">
-    <ScreenHeader title={t('Exercises')} subtitle={t('{0} exercises with animations', EXDB.length)} syncLabel={syncLabel} />
-    {/* was a one-off <svg>+<input> pair; the shared SearchField also gets a clear
-        button for free, which this search bar previously had no way to trigger. */}
-    <div style={{ margin: '22px 0 10px' }}>
+    <ScreenHeader title={t('Exercises')} below={[syncLabel, t('{0} exercises with animations', EXDB.length)].filter(Boolean).join(' · ')} />
+    <div style={{ marginBottom: 10 }}>
       <SearchField placeholder={t('Search…')} value={q} onChange={e => { setQ(e.target.value); setShown(40) }} onClear={() => { setQ(''); setShown(40) }} />
     </div>
     <div className="chips" style={{ marginBottom: eqOpts.length > 1 ? 8 : 12 }}>
@@ -54,13 +52,13 @@ export default function Library() {
           <Thumb ex={e} />
           <div className="exercise-copy"><div className="tt capitalize">{e.n}</div><div className="ss capitalize">{details} {lift3dFor(e) && <span className="tag acc">3D</span>}</div></div>
           {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
-          <Button size="sm" variant="tinted" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>{t('Plan')}</Button>
+          <Button size="sm" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>{t('Plan')}</Button>
         </div>
       })}
     </div>
-    {f.length === 0 && <div className="bcell" style={{ marginTop: 2 }}><EmptyState icon="magnifier" description={t('No match')} /></div>}
+    {f.length === 0 && <div className="bcell"><EmptyState icon="magnifier" description={t('No match')} /></div>}
     {f.length > shown && <><div style={{ height: 10 }} /><Button onClick={() => setShown(s => s + 40)}>{t('Show more')}</Button></>}
-    <button className="row tap own-exercise" onClick={() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim())}>
+    <button className="bcell row tap own-exercise" onClick={() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim())}>
       <span className="thumb thumb-x"><Icon name="sparkles" /></span>
       <span className="grow"><b>{t('Create your own exercise')}</b><small>{t('name + body part, no animation')}</small></span><Icon name="plus" className="chev" />
     </button>

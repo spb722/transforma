@@ -166,7 +166,7 @@ function ChangeSet({ p, S, update, toast, nav }) {
 
     {!!marked.summary && <div className="card"><div className="muted small" style={{ lineHeight: 1.55 }}>{marked.summary}</div></div>}
 
-    {marked.planMoved && <div className="card" style={{ borderColor: 'var(--yellow)' }}>
+    {marked.planMoved && <div className="card">
       <div className="row" style={{ gap: 9 }}>
         <span className="lrow-i" style={{ '--tint': 'var(--yellow)' }}><Icon name="info" /></span>
         <div className="small" style={{ lineHeight: 1.45 }}>
@@ -217,7 +217,7 @@ function ChangeSet({ p, S, update, toast, nav }) {
 function Header({ title, sub, nav }) {
   return <div className="hdr">
     <button className="iconbtn" onClick={() => nav('/coach')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-    <div style={{ flex: 1, marginLeft: 10 }}>
+    <div>
       <h1>{title}</h1>
       {sub && <div className="sub">{sub}</div>}
     </div>

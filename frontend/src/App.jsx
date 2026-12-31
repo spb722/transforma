@@ -70,11 +70,9 @@ function applyPrefs(theme, accent) {
   const de = document.documentElement
   de.dataset.theme = theme === 'light' ? 'light' : 'dark'
   de.dataset.accent = ACCENTS[accent] ? accent : 'lime'
-  // Kept in sync with --bg's actual values in index.css (T007/T008) — this was still
-  // the pre-redesign #f2f2f7/#000000 pair, found while updating the static icon/splash
-  // assets for the same palette (T073).
+  // the page colours (--bg) of index.css
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.content = de.dataset.theme === 'light' ? '#f3f2f2' : '#201e1d'
+  if (meta) meta.content = de.dataset.theme === 'light' ? '#f1f1ee' : '#131413'
 }
 
 // Why what is here is not saved everywhere, and what the person can do about it.

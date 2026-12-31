@@ -1,67 +1,53 @@
 /* Ready-made workout plans: questions, result, list, plan, start, my plan, and their part of Home.
    The frame, the bar with the way back, the steps and the buttons at the bottom are those of "Your details". */
-.plans .details-bar h1{font-size:17px;line-height:1.2;letter-spacing:0;font-weight:600}
+.plans .details-bar h1{font-family:var(--font-ui);font-size:17px;line-height:1.2;letter-spacing:0;font-weight:600}
 .plans h1:focus-visible{outline:none}
-.plans h2,.plans .card h2{margin:0;font-size:15px;font-weight:600;line-height:1.3;color:var(--label)}
+.plans h2,.plans .card h2{margin:0;font-size:19px;font-weight:600;line-height:1.2;color:var(--label)}
 .plans.details .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 calc(var(--pad)*-1);padding:3px var(--pad)}
 .plans .chip{min-width:44px;max-width:none;white-space:nowrap}
-.plans-part{display:grid;gap:8px}
-.plans-text{font-size:15px;line-height:1.4}
-.plans-warn{display:flex;gap:10px;padding:12px 14px;background:var(--surface);font-size:15px;line-height:1.4}
-.plans-warn .icn{font-size:20px;color:var(--orange-text)}
+.plans-part{display:grid;gap:12px;margin-top:10px}
+.plans-text{font-size:16px;line-height:1.4}
+.plans-warn{display:flex;gap:14px;padding:18px;border-radius:var(--r-card);background:var(--surface);font-size:15px;line-height:1.4;color:var(--label-2)}
+.plans-warn .icn{flex:none;font-size:20px;color:var(--orange-text)}
 /* the page that starts a plan says something before its button, so the button comes after it and never covers it */
 .plans .details-foot.at-end{position:static}
 .plans-filters{display:grid;gap:14px;min-width:0}
 
 /* one tappable line: an answer, a plan, a way on */
-.plans-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 14px;text-align:left;background:var(--surface);color:var(--label)}
+.plans-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 18px;border-radius:var(--r-card);text-align:left;background:var(--surface);color:var(--label)}
+.plans-list>.plans-row{border-radius:0}
 /* with large letters the level goes under the words */
 :is(.plans-row,.plans-ex):has(.tag){flex-wrap:wrap}
 :is(.plans-row,.plans-ex):has(.tag)>span:first-child{flex-basis:7.5em}
-button.plans-row:active{background:var(--surface-2)}
+button.plans-row:active{background-color:var(--surface-2)}
 .plans-row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .plans-row b{display:block;font-size:17px;font-weight:600;line-height:1.25}
 .plans-row small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--label-2)}
 .plans-row .icn{font-size:16px;color:var(--label-2)}
 :is(.plans-row,.plans-ex) .tag{flex:none;text-transform:none;font-size:13px}
 .plans-row[aria-current]{box-shadow:inset 4px 0 var(--acc)}
-.plans-list{display:grid;gap:2px}
 
 /* weeks, days, minutes */
-.plans-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6em,100%),1fr));gap:2px;font-size:13px;line-height:1.25}
-.plans-facts>div{padding:9px 10px;background:var(--surface);overflow-wrap:anywhere}
-.plans-facts b{display:block;font-size:20px;font-weight:700}
-.trainer-block .plans-facts>div{background:rgba(0,0,0,.22)}
-.plans-best{display:grid;gap:12px}
-.trainer-block.plans-best h2{margin:4px 0 0;font-size:25px;line-height:1.1;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
-.plans-best :is(.trainer-cta,.trainer-quiet){margin-top:0}
-
+.plans-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(6em,100%),1fr));gap:10px;font-size:15px;line-height:1.25;text-align:center;color:var(--label-2)}
+.plans-facts>div{overflow-wrap:anywhere}
+.plans-facts b{display:block;margin-bottom:2px;font-size:24px;color:var(--label)}
 /* the seven days */
-.plans-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(38px,2.9em),1fr));gap:2px;font-size:13px}
-.plans-days>*{display:grid;place-content:center;gap:2px;min-height:58px;padding:6px 1px;text-align:center;font-weight:500;background:var(--surface);color:var(--label-2)}
-.plans-days .on{background:var(--trainer-fill);color:var(--trainer-on-fill);font-weight:700}
+.plans-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(38px,2.9em),1fr));gap:6px;font-size:14px}
+.plans-days>*{display:grid;place-content:center;gap:2px;width:100%;max-width:48px;min-height:44px;aspect-ratio:1;margin:auto;border-radius:50%;text-align:center;font-weight:600;background:var(--surface);color:var(--label-2)}
+.plans-days .on{background:var(--label);color:var(--bg)}
 /* on the smallest phones seven buttons would be too narrow for a finger */
 @media(max-width:350px){.plans-days.tap{grid-template-columns:repeat(4,1fr)}}
 
-.plans-ex{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:9px 14px;text-align:left;background:var(--surface);color:var(--label);font-size:16px}
+.plans-ex{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 18px;text-align:left;font-size:16px}
 .plans-ex>span:first-child{flex:1;min-width:0;line-height:1.25;overflow-wrap:anywhere}
 .plans-ex>span:first-child::first-letter{text-transform:uppercase}
-.plans-ex small{display:block;font-size:13px;color:var(--label-2)}
+.plans-ex small{display:block;font-size:14px;color:var(--label-2)}
 .plans-ex b{flex:none;font-weight:700;font-variant-numeric:tabular-nums}
 .plans-ex .icn{font-size:16px;color:var(--label-2)}
-.plans-when>div{padding:10px 14px;background:var(--surface);font-size:15px;line-height:1.4}
-.plans-when b{display:block;font-size:14px;font-weight:600;color:var(--trainer-text)}
+.plans-when>div{padding:14px 18px;font-size:15px;line-height:1.4}
+.plans-when b{display:block;font-size:15px;font-weight:600}
 .plans-dots{padding-left:18px;font-size:15px;line-height:1.4}
 .plans-dots li{margin-bottom:5px}
 .plans-src a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
 
-/* how far the plan is; a lighter week is a lower mark */
-.plans-weeks{display:flex;align-items:flex-end;gap:3px;height:8px}
-.plans-weeks i{flex:1;height:8px;background:var(--surface-3)}
-.plans-weeks .light{height:4px}
-.plans-weeks .past{background:var(--acc)}
-.plans-weeks .now{background:var(--label)}
-.trainer-block .plans-weeks i{background:var(--trainer-on-fill)}
-.home-plan{display:grid;gap:2px}
-.home-plan .plans-weeks{margin-top:8px}
-.home-plan-h{font-size:15px;font-weight:600;margin:16px 0 6px}
+.home-plan-h{font-size:19px;font-weight:600;line-height:1.2;margin:26px 0 12px}

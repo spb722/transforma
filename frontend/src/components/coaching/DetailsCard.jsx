@@ -9,9 +9,9 @@ export default function DetailsCard({ workspace, main }) {
   if (workspace?.relationship?.status !== 'active' || workspace.detailsFilled !== false) return null
   const name = workspace.trainer?.displayName || t('Your trainer')
   const open = () => nav(`/coaching/${workspace.relationship.id}/details`)
-  if (main) return <div className="trainer-block plans-best">
-    <div><h2>{t('{0} needs a few details', name)}</h2><p className="plans-text">{t('They help {0} make your plan.', name)}</p></div>
-    <button className="trainer-cta" onClick={open}><span>{t('Fill in my details')}</span><Icon name="arrowRight" /></button>
+  if (main) return <div className="trainer-block">
+    <h2>{t('{0} needs a few details', name)}</h2><p className="meta">{t('They help {0} make your plan.', name)}</p>
+    <button className="trainer-cta" onClick={open}><span>{t('Fill in my details')}</span></button>
   </div>
   return <button className="details-card" onClick={open}>
     <Icon name="clipboard" />
