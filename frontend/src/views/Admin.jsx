@@ -148,7 +148,7 @@ function AdminLogin({ passwordLogin, onDone }) {
     catch (err) { setError(err.message || 'Sign-in failed'); setBusy(false) }
   }
   return <div className="narrow" style={{ paddingTop: '12vh' }}>
-    <h1 style={{ margin: '0 0 6px' }}>Admin</h1>
+    <h1 className="headline" style={{ margin: '0 0 6px', fontSize: 28 }}>Admin</h1>
     {passwordLogin ? <form onSubmit={submit}>
       <div className="muted" style={{ marginBottom: 20 }}>Sign in to manage members and trainers.</div>
       <label className="small muted" htmlFor="admin-username">Username</label>
@@ -203,7 +203,7 @@ function Dashboard({ onSignedOut }) {
   return <div className="narrow">
     <div className="hdr">
       <button className="iconbtn" onClick={() => nav(user ? '/settings' : '/home')} aria-label="Back"><Icon name="chevronLeft" /></button>
-      <div><h1 style={{ margin: 0 }}>Admin</h1>
+      <div><h1 className="headline" style={{ margin: 0, fontSize: 28 }}>Admin</h1>
         <div className="sub">{users ? users.length + ' users · ' + activeCount + ' active this week' : 'Loading…'}</div></div>
       <button className="iconbtn" onClick={() => { loadUsers(); loadInvites() }} aria-label="refresh">↻</button>
       {!user?.admin && <Button size="sm" onClick={signOut}>Sign out</Button>}

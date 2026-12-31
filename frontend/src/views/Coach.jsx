@@ -108,7 +108,7 @@ export default function Coach() {
           <TextArea rows={2} value={note} maxLength={1000} onChange={e => setNote(e.target.value)}
             placeholder={t('Anything it should know? (optional) — e.g. “right shoulder pinches on overhead work”')} />
           <div style={{ height: 10 }} />
-          <Button variant="primary" icon="sparkles" disabled={busy} onClick={askReview}>{t('Ask for a review')}</Button>
+          <Button variant={S.routines.length ? 'primary' : 'secondary'} icon="sparkles" disabled={busy} onClick={askReview}>{t('Ask for a review')}</Button>
           {cap?.limit > 0 && <div className="dim small" style={{ marginTop: 8, textAlign: 'center' }}>
             {t('{0} of {1} Coach runs used today', cap.used, cap.limit)}
           </div>}

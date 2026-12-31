@@ -9,13 +9,14 @@
 .coaching-editor>label,.coaching-editor-heading>label{display:grid;gap:5px;min-width:0}
 .coaching-editor input,.coaching-editor select,.coaching-editor textarea{width:100%;min-width:0}
 .coaching-editor label>span,.coaching-occurrence-controls label>span{font-size:14px;font-weight:600;color:var(--label-2)}
-.coaching-editor-day{padding:18px;border-radius:var(--r-card);background:var(--surface);display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.coaching-editor-day{padding:18px 0;border-top:var(--hair) solid var(--coach-border);display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
 .coaching-editor-heading{display:flex;align-items:end;gap:10px}
 .coaching-editor-heading>label{flex:1;min-width:0}
 .coaching-editor-heading>.btn{width:auto;flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 
 .coaching-weekdays{display:flex;gap:5px}
-.coaching-weekdays button{flex:1 1 0;min-width:0;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--surface-2);font-size:13px;font-weight:600}
+.coaching-weekdays button{position:relative;flex:1 1 0;min-width:0;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--surface-2);font-size:13px;font-weight:600}
+.coaching-weekdays button::before{content:'';position:absolute;inset:-4px -2px}
 .coaching-weekdays button.on{background:var(--label);color:var(--bg)}
 .coaching-weekdays button:disabled{opacity:.35}
 
@@ -54,7 +55,7 @@
 .plan-sets-differ small{display:block;font-weight:400;color:var(--label-2)}
 .plan-sets-differ{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:6px}
 .plan-exercise-tools{display:flex;gap:6px}
-.plan-exercise-tools button:last-child{margin-left:auto;padding:0 12px;font-size:14px;white-space:nowrap;color:var(--coach-danger-text)}
+.plan-exercise-tools button:last-child{margin-left:auto;padding:0 12px;font-size:14px;text-align:right;color:var(--coach-danger-text)}
 .coaching-publish{margin-top:24px}
 .coaching-composer{scroll-margin-top:16px}
 .coaching-current-plan{display:flex;align-items:center;justify-content:space-between;gap:20px}
@@ -81,6 +82,7 @@
 .coaching-catalog-picker .chip{background:var(--surface-2)}
 /* Keep wrapped results at natural height in both the list and desktop grid. */
 .coaching-catalog-results.coaching-catalog-results{max-height:420px;overflow:auto;background:var(--surface-2);grid-auto-rows:max-content;align-content:start}
+.sheet .coaching-catalog-picker .chip:not(.on),.sheet .coaching-catalog-results.coaching-catalog-results{background:var(--surface)}
 .coaching-catalog-results .item{width:100%;flex-shrink:0;text-align:left;color:var(--label)}
 .coaching-catalog-results .tt,.coaching-catalog-results .ss{display:block}
 
@@ -89,7 +91,6 @@
   .coaching-occurrence-summary{width:100%}
 }
 @media(max-width:480px){
-  .workout-editor .coaching-editor-day{padding:12px}
   .coaching-occurrence-summary{align-items:flex-start;flex-direction:column}
   .coaching-occurrence-controls{display:grid;grid-template-columns:1fr}
   .coaching-occurrence-controls .btn,.coaching-occurrence-controls label,.coaching-occurrence-controls input{width:100%}

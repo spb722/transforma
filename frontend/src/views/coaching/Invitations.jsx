@@ -121,7 +121,7 @@ export default function Invitations() {
   const needsSetup = bootstrap && !bootstrap.trainerProfile
   const action = linkOpen ? null : needsSetup
     ? <Button variant="primary" icon="plus" onClick={() => nav('/studio/settings?next=invite')}>Set up and invite</Button>
-    : <Button variant="primary" icon="plus" disabled={!bootstrap?.trainerProfile || saving} onClick={() => { setError(''); setForm({ name: '' }) }}>New invitation</Button>
+    : <Button variant={form ? 'plain' : 'primary'} icon="plus" disabled={!bootstrap?.trainerProfile || saving} onClick={() => { setError(''); setForm({ name: '' }) }}>New invitation</Button>
   return <CoachingShell mode="trainer" title="Invitations" eyebrow="Trainer Studio" action={action}>
     {needsSetup && <div className="coaching-banner"><div><strong>Studio profile required</strong><p>Save your trainer name and time zone before creating invitations.</p></div></div>}
     {bootstrap?.trainerProfile && <JoinAlerts />}

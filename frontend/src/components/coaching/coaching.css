@@ -52,7 +52,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-main .badge-danger{color:var(--coach-danger-text)}
 .coaching-header .btn{width:auto;flex:0 1 auto;min-height:44px;padding:8px 16px;font-size:15px}
 .coaching-main .btn>span{min-width:0;overflow-wrap:anywhere}
-.coaching-main .btn.primary,.join-page .btn.primary{background:var(--trainer-fill);color:var(--trainer-on-fill)}
+:is(.coaching-main,.join-page,body:has(.coaching-app) #modal-root) .btn.primary{background:var(--trainer-fill);color:var(--trainer-on-fill)}
 .coaching-banner,.coaching-hero{
   display:flex;align-items:center;justify-content:space-between;gap:20px;
   padding:18px;margin-bottom:10px;border-radius:var(--r-card);background:var(--surface);
@@ -70,7 +70,8 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-stat-grid span{display:block;color:var(--label-2);font-size:15px;line-height:1.25}
 .coaching-stat-grid strong{display:block;font-size:26px;margin-top:auto;padding-top:6px}
 .coaching-stat-grid .coaching-small-value{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
-.coaching-panel{background:var(--surface);border-radius:var(--r-card);padding:20px;margin-bottom:10px;min-width:0;overflow-wrap:anywhere}
+.coaching-panel>.sect-b{margin-inline:calc(-1*var(--pad));border-radius:0}   /* rows inside a card go to its edges */
+.coaching-panel{--pad:20px;background:var(--surface);border-radius:var(--r-card);padding:var(--pad);margin-bottom:10px;min-width:0;overflow-wrap:anywhere}
 .coaching-panel h2{font-size:19px;font-weight:600;line-height:1.2}
 .coaching-panel>h3{font-size:16px;margin-top:4px}
 .coaching-panel>p+.btn{margin-top:14px}
@@ -134,7 +135,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 :is(.coaching-app,.join-page,.contact-client,.session-feedback) [aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--red-text)}
 .coaching-form label small{font-size:14px;font-weight:400;color:var(--label-2)}
 .join-page{
-  min-height:100vh;display:grid;place-items:center;padding:30px 16px;
+  min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:30px 16px;
   background:var(--bg);color:var(--label);
 }
 .join-card{
@@ -142,7 +143,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
   padding:clamp(22px,5vw,46px);
 }
 .join-mark{display:grid;place-items:center;width:50px;height:50px;border-radius:var(--r);background:var(--trainer-fill);color:var(--trainer-on-fill);font-size:28px;margin-bottom:22px}
-.join-card h1{font-size:34px}
+.join-card h1{font-size:34px;margin-bottom:16px}
 .join-consent{background:var(--surface-2);border-radius:var(--r-card);padding:20px;margin:24px 0}
 .join-consent h2{font-size:17px;font-weight:600;margin-bottom:8px}
 .join-consent p{font-size:14px;line-height:1.55}
@@ -162,12 +163,12 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 @media(max-width:760px){
   .coaching-app{display:block;padding-bottom:76px}
   .coaching-nav{
-    position:fixed;inset:auto 0 0 0;height:calc(64px + var(--sab));padding:6px 10px var(--sab);
+    position:fixed;inset:auto 0 0 0;height:auto;min-height:calc(64px + var(--sab));padding:6px 10px var(--sab);
     display:block;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   }
   .coaching-brand,.coaching-account{display:none}
-  .coaching-nav nav{height:58px;display:flex;justify-content:space-around;gap:4px}
-  .coaching-nav nav a{flex:1;min-width:0;min-height:54px;padding:5px 2px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:clamp(10px,3vw,12px);letter-spacing:-.02em}
+  .coaching-nav nav{min-height:58px;display:flex;justify-content:space-around;gap:4px}
+  .coaching-nav nav a{flex:1 1 auto;min-width:0;text-align:center;overflow-wrap:anywhere;min-height:54px;padding:5px 2px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:clamp(10px,3vw,12px);letter-spacing:-.02em}
   .coaching-nav nav a:is(.active,:hover){background:none}
   .coaching-nav nav a .icn{font-size:24px}
   .coaching-nav nav a.active .icn{--icon-stroke:2.3}
@@ -175,8 +176,9 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
   .coaching-header{align-items:center;gap:12px}
   .coaching-stat-grid{grid-template-columns:1fr 1fr}
   .coaching-stat-grid article:last-child{grid-column:1/-1}
-  .coaching-panel{padding:18px}
+  .coaching-panel{--pad:18px}
   .coaching-panel-head{display:block}
+  .coaching-panel-head>.btn{margin-top:14px}
   .coaching-search{width:100%;margin-top:14px}
   .coaching-section-grid{grid-template-columns:1fr}
   .coaching-banner,.coaching-hero,.coaching-share{align-items:flex-start;flex-direction:column}
@@ -187,7 +189,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
   .coaching-main{padding-left:12px;padding-right:12px}
   .coaching-stat-grid{grid-template-columns:1fr}
   .coaching-stat-grid article:last-child{grid-column:auto}
-  .coaching-panel{padding:15px}
+  .coaching-panel{--pad:15px}
   .join-card{padding:20px 16px}
 }
 

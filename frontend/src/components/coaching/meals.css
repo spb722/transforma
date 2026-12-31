@@ -5,6 +5,7 @@
 .meal-card h3{font-size:22px;hyphens:auto}
 .meal-card .dm-link{min-height:44px}
 .meals{gap:14px;margin-bottom:18px;max-width:640px}
+.meals~.coaching-panel{max-width:640px}
 .meals .n,.meal-switch .n{flex:1 1 7em;min-width:0}
 .meals b{font-weight:600}
 .meals .n>b,.meals .n>.dm-sub{display:block}

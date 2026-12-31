@@ -147,13 +147,13 @@ export default function PlanImport({ unit: initialUnit = 'kg', clientName = 'you
       <p>First, make the plan with ChatGPT or Claude like you normally do. Then tap <strong>Copy message</strong> and paste it into <strong>that same chat</strong>. The AI will send back the plan in a form this app can read.</p>
       <label className="coaching-import-inline"><span>Weights in</span><select value={unit} onChange={event => { setUnit(event.target.value); setCopied(false) }}><option value="kg">kg</option><option value="lb">lb</option></select></label>
       <div className="coaching-actions">
-        <Button variant="primary" icon="clipboard" onClick={() => copy(prompt, () => setCopied(true))}>Copy message</Button>
+        <Button variant={copied ? 'plain' : 'primary'} icon="clipboard" onClick={() => copy(prompt, () => setCopied(true))}>Copy message</Button>
         <Button onClick={() => setShowPrompt(value => !value)}>{showPrompt ? 'Hide message' : 'Show message'}</Button>
       </div>
       {copied && <p role="status">Copied. Paste it into your AI chat, wait for its answer, then come back here.</p>}
       {copyFallback}
       {showPrompt && <textarea className="coaching-import-text" readOnly rows="10" value={prompt} aria-label="Import instructions" onFocus={event => event.target.select()} />}
-      <div className="coaching-actions"><Button variant="primary" onClick={() => setStep('paste')}>I have the AI's answer</Button></div>
+      <div className="coaching-actions"><Button variant={copied ? 'primary' : 'plain'} onClick={() => setStep('paste')}>I have the AI's answer</Button></div>
     </div>}
 
     {step === 'paste' && <div className="coaching-import-body">
@@ -166,7 +166,7 @@ export default function PlanImport({ unit: initialUnit = 'kg', clientName = 'you
         {copyFallback}
         <details><summary>Show details</summary><ul>{parsed.errors.map(item => <li key={item}>{item}</li>)}</ul></details>
       </div>}
-      <div className="coaching-actions"><Button onClick={() => setStep('copy')}>Previous step</Button><Button variant="primary" disabled={!plan} onClick={startReview}>Next: check exercises</Button></div>
+      <div className="coaching-actions"><Button onClick={() => setStep('copy')}>Previous step</Button><Button variant={parsed?.errors ? 'plain' : 'primary'} disabled={!plan} onClick={startReview}>Next: check exercises</Button></div>
     </div>}
 
     {step === 'review' && plan && <div className="coaching-import-body">
