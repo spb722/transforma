@@ -9,13 +9,33 @@ const isOfPlan = (S, id) => Object.values(S.program.routines).includes(id)
 const mondayOf = iso => shiftDay(iso, -((new Date(`${iso}T12:00:00`).getDay() + 6) % 7))
 const dateIn = (day, iso) => shiftDay(mondayOf(iso), WEEK.indexOf(day))
 
-/* This week. Without a ready-made plan every week is the same; with one the workouts can take turns, nothing of it is
+// The first workout of a ready-made plan while its day is still to come: { iso, routine }, otherwise null.
+export function firstWorkout(S, today) {
+  const now = programState(S, today, today)
+  if (!now || now.state === 'done' || now.workouts) return null
+  const { start } = S.program, on = iso => S.routines.find(r => r.id === effectiveRoutineId(S, iso, today) && isOfPlan(S, r.id))
+  const iso = Array.from({ length: 14 }, (_, i) => shiftDay(start, i)).find(on) || start
+  return iso > today ? { iso, routine: on(iso) } : null
+}
+/* The Monday of the week that Home and the page Plan open on: this one, or while the first workout of a plan is still to
+   come and nothing of one's own is planned in this one, the week of that workout. What is put on a free day of the weeks
+   of the plan is not of this week, so nothing jumps back after a tap. */
+export function shownWeek(S, today) {
+  const first = firstWorkout(S, today)?.iso
+  const own = first && WEEK.some(day => {
+    const iso = dateIn(day, today), id = S.dayPlan[iso] ?? (iso < S.program.start ? S.program.before : S.week)[day]
+    return !isOfPlan(S, id) && S.routines.some(r => r.id === id)
+  })
+  return mondayOf(first && !own ? first : today)
+}
+
+/* That week. Without a ready-made plan every week is the same; with one the workouts can take turns, nothing of it is
    planned before it starts or after its end, and a day changed for this week counts. ofPlan: the day belongs to the plan;
    a day before the start belongs to one's own week, also one that the plan will have. */
 export function weekRows(S, now = new Date()) {
-  const today = isoOf(now), program = programState(S, today, today)
+  const today = isoOf(now), program = programState(S, today, today), shown = shownWeek(S, today)
   return WEEK.map(day => {
-    const iso = dateIn(day, today), id = (program ? effectiveRoutineId : weeklyRoutineId)(S, iso, today)
+    const iso = dateIn(day, shown), id = (program ? effectiveRoutineId : weeklyRoutineId)(S, iso, today)
     return {
       day, routine: S.routines.find(r => r.id === id) || null,
       ofPlan: !!program && isOfPlan(S, S.week[day]) && !(program.state === 'soon' && iso < S.program.start)
@@ -33,7 +53,7 @@ export function choicesFor(S, now = new Date()) {
    started in, the days before it are both: one's own ones and days of the weeks to come. */
 export function setDay(s, day, id, now = new Date()) {
   if (id && !s.routines.some(r => r.id === id)) return
-  const today = isoOf(now), program = programState(s, today, today), iso = dateIn(day, today), early = !!program && iso < s.program.start
+  const today = isoOf(now), program = programState(s, today, today), iso = dateIn(day, shownWeek(s, today)), early = !!program && iso < s.program.start
   const later = !early || program.state !== 'soon' || (s.week[day] && !isOfPlan(s, s.week[day]))
   for (const week of [early && s.program.before, later && s.week].filter(Boolean)) {
     if (id) week[day] = id

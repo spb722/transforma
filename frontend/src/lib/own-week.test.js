@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { shiftDay } from './coaching/schedule.js'
 import { programRoutineId, startProgram, stopProgram } from './ready-plans.js'
 import inside from './ready-plans.json'
-import { choicesFor, deleteRoutine, setDay, weekRows } from './own-week.js'
+import { choicesFor, deleteRoutine, setDay, shownWeek, weekRows } from './own-week.js'
 
 const S = more => ({ unit: 'kg', routines: [{ id: 'r', name: 'Mine', ex: [] }, { id: 'p', name: 'Pull', ex: [] }], week: {}, dayPlan: {}, workouts: [], program: null, ...more })
 
@@ -48,12 +48,21 @@ describe('the week with a ready-made plan', () => {
         if (ofPlan) continue
         const date = `2026-12-${[, 28, 29, 30, 31][day]}`
         if (moved && day && day < 5) s.dayPlan[date] = moved
-        const others = weekRows(s, WED).filter(row => row.day !== day)
+        const others = weekRows(s, WED).filter(row => row.day !== day), week = shownWeek(s, '2026-12-30')
         setDay(s, day, id, WED)
         expect(weekRows(s, WED).find(row => row.day === day).routine?.id ?? null).toBe(id)
+        if (shownWeek(s, '2026-12-30') !== week) break                  // the last own day is gone: now it is the first week of the plan
         expect(weekRows(s, WED).filter(row => row.day !== day)).toEqual(others)
       }
     }
+  })
+  it('with nothing of one’s own this week it is the first week of the plan, and a free day changes there', () => {
+    const s = begin('2027-01-04', { week: {}, days: [2, 4], id: 'beginner-gym-short-2' })
+    expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2027-01-04', '- A - B - - -'])
+    for (const id of ['p', null]) { setDay(s, 6, id, WED); expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2027-01-04', `- A - B - ${id ?? '-'} -`]) }
+    expect(s.program.before).toEqual({})
+    s.dayPlan['2026-12-31'] = 'r'
+    expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2026-12-28', '- - - r - - -'])
   })
   it('before the start also a day whose own workout was put there while another plan ran', () => {
     const s = begin('2027-01-04')

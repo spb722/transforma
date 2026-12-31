@@ -50,7 +50,7 @@ const part = async (label, run, state, date = '2027-01-06') => {
     row: words => page.locator('.plans-row', { hasText: words }).first(), on: async date => { await page.clock.setFixedTime(noon(date)); await page.reload(); } };
   try {
     await page.goto('/'); await button('Continue without account').click(); await page.getByText('What will you train?').waitFor();
-    if (state) { await seedGuest(page, state); await page.reload(); await page.getByText('Week streak').waitFor(); }
+    if (state) { await seedGuest(page, state); await page.reload(); await page.getByRole('button', { name: 'Next week' }).waitFor(); }
     await run(tools);
   } catch (error) { ok(label, false, error.message.split('\n').slice(0, 4).join(' ')); if (SHOTS) await page.screenshot({ path: `${SHOTS}/broken-${label.replace(/\W+/g, '-')}.png` }).catch(() => {}); }
   await context.close();
@@ -82,6 +82,9 @@ await Promise.all([
     await day('Fri').click(); ok('too few days do not start', await button('Start plan').isDisabled() && await page.getByText('2 of 3 days chosen').isVisible());
     await day('Thu').click(); await page.getByText('Two of these days follow each other.', { exact: false }).waitFor(); await day('Thu').click(); await day('Sun').click();
     await button('Next Monday').click(); await button('Start plan').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
+    ok('the week is the first one of the plan, under the plan that is ready', await page.getByText('Your plan is ready').isVisible() && await page.getByText('11 – 17 January').isVisible() && await page.getByText('Mon 11 Jan · Full body A').isVisible());
+    ok('and nothing counts to zero', await page.getByText('Week streak').count() === 0 && await page.getByText('Body weight').count() === 0);
+    await button('Previous week').click(); ok('back is this week', await page.getByText('This week', { exact: true }).isVisible()); await page.goto('/#/plan'); await page.getByText('11 – 17 January').waitFor(); await page.goto('/#/home');
     let s = await saved(); ok('the plan starts next Monday, on the chosen days', s.program.start === '2027-01-11' && Object.keys(s.week).join() === '0,1,3', `${s.program.start} ${Object.keys(s.week)}`);
     await button('Start today instead').click(); await button('Look at my plan').waitFor({ state: 'detached' }).catch(() => {}); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '13-home-today');
     await page.getByRole('button', { name: /Full body A.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
@@ -110,15 +113,15 @@ await Promise.all([
     await row('Change my days').click(); await heading('Which days suit you?'); await page.locator('.plans-days button', { hasText: 'Fri' }).click(); await page.locator('.plans-days button', { hasText: 'Sat' }).click(); await look(page, '24-other-days');
     await button('Save my days').click(); await heading('Barbell basics, 3 days'); s = await saved(); ok('the days change, the swap stays', Object.keys(s.week).join() === '1,3,6' && s.routines.find(one => one.name === 'Full body A').ex[0].id !== before.routines[0].id, Object.keys(s.week).join());
     await row('Choose another plan').click(); await heading('All plans'); await button('All levels').click(); await row('Start at home').click(); await button('Choose this plan').click(); await dialog.getByText('Change to Start at home?').waitFor(); await look(page, '25-change');
-    await button('Keep the old one', dialog).click(); await button('Choose this plan').click(); await button('Change my plan', dialog).click(); await heading('Which days suit you?'); await button('Start plan').click(); await page.getByText('Your plan is saved').waitFor();
+    await button('Keep the old one', dialog).click(); await button('Choose this plan').click(); await button('Change my plan', dialog).click(); await heading('Which days suit you?'); await button('Start plan').click(); await page.getByText('Your plan is ready').waitFor();
     s = await saved(); ok('another plan takes its place', s.program.name === 'Start at home' && s.routines.length === 3, s.routines.map(one => one.name).join());
     await go('/plans/mine'); await row('Stop this plan').click(); await dialog.getByText('Stop this plan?').waitFor(); await look(page, '26-stop'); await button('Keep the plan', dialog).click(); await row('Stop this plan').click(); await button('Stop the plan', dialog).click();
-    await page.getByText('Week streak').waitFor(); s = await saved(); ok('after stopping everything of their own is as it was', !s.program && s.routines.length === 1 && own(s) === own(before), own(s)); ok('and Home is open', page.url().endsWith('/home'), page.url());
+    await page.getByRole('button', { name: 'Next week' }).waitFor(); s = await saved(); ok('after stopping everything of their own is as it was', !s.program && s.routines.length === 1 && own(s) === own(before), own(s)); ok('and Home is open', page.url().endsWith('/home'), page.url());
   }, mine),
 
   part('the end of a plan', async tools => {
-    const { page, saved, row, on } = tools;
-    await begin(tools, 'beginner-gym-short-2'); await page.getByText('Week 1 of 8').first().waitFor();
+    const { page, button, saved, row, on } = tools;
+    await begin(tools, 'beginner-gym-short-2'); await page.getByText('Starts on Thursday 7 January').waitFor(); ok('a plan that begins this week is ready until its first workout', await button('Start today instead').count() === 0 && await page.getByText('Rest day').count() === 0);
     // Two workouts in each of eight weeks, but one was missed.
     await page.evaluate(() => {
       const data = JSON.parse(localStorage.transforma_data_guest), { state } = data, { a, b } = state.program.routines, iso = n => new Date(Date.UTC(2027, 0, 4 + n)).toISOString().slice(0, 10);
@@ -173,7 +176,7 @@ await Promise.all([
     // Deleting B: A stays on Monday and Friday, and the next week goes on.
     await page.locator('.blocklist').nth(1).getByRole('button', { name: /^Full body B/ }).click(); await button('Delete routine').click(); await button('Delete', dialog).click(); await page.getByText('Week schedule').waitFor();
     ok('without the deleted workout the others keep their days', /^Full Body A \| Rest \| Rest \| Rest \| Full Body A \| Rest \| Rest$/i.test(await rows()), await rows());
-    await go('/plans/mine'); await row('Stop this plan').click(); await button('Stop the plan', dialog).click(); await page.getByText('Week streak').waitFor();
+    await go('/plans/mine'); await row('Stop this plan').click(); await button('Stop the plan', dialog).click(); await page.getByRole('button', { name: 'Next week' }).waitFor();
     const s = await saved(); ok('after stopping, the own week is the one that was changed before the start', JSON.stringify(Object.entries(s.week).sort()) === '[["2","own"],["5","own"]]' && s.routines.length === 1, JSON.stringify(s.week));
   }, mine),
 
@@ -262,7 +265,7 @@ await Promise.all([
       const trainer = await newIdentity(browser, 'trainer', phone), client = await newIdentity(browser, 'client', phone), { page } = client; page.setDefaultTimeout(15000);
       const { id } = await register(trainer, 'Tara Test'); await register(client, 'Asha Test');
       const call = async (who, method, path, body) => { const { status, payload } = await apiCall(who, path, { method, body: body && { mutationId: uuid(), ...body } }); if (status > 299) throw new Error(`${path}: ${status} ${JSON.stringify(payload)}`); return payload.data; };
-      await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'This week' }).click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Week 1 of 12').first().waitFor(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(1500);
+      await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'This week' }).click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Barbell basics').first().waitFor(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(1500);
       ok('somebody with an account can start a plan, and nobody asks about two versions', await page.getByText('Two versions found').count() === 0);
       const boss = await (await browser.newContext({ baseURL: BASE })).newPage(); await boss.goto('/');
       await boss.evaluate(async id => { for (const [path, body] of [['login', { username: 'admin', password: 'admin-password-for-tests' }], ['user/trainer', { id, trainer: true }]]) await fetch(`/api/admin/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }, id);

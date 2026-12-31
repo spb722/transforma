@@ -18,7 +18,7 @@
 /* with large letters the level goes under the words */
 :is(.plans-row,.plans-ex):has(.tag){flex-wrap:wrap}
 :is(.plans-row,.plans-ex):has(.tag)>span:first-child{flex-basis:7.5em}
-.plans-row:active{background:var(--surface-2)}
+button.plans-row:active{background:var(--surface-2)}
 .plans-row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .plans-row b{display:block;font-size:17px;font-weight:600;line-height:1.25}
 .plans-row small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--label-2)}

@@ -253,7 +253,7 @@ export function StartPlan({ plans, edit }) {
   const ready = days.length === plan.days, late = ready && !days.some(day => day >= (weekdayOf(today) || 7)), now = week && !late, tight = plan.days < 4 && days.some(day => days.includes(day % 7 + 1))
   const start = () => {
     change(s => startProgram(s, plan, { days, start: now ? today : later(mondayOf(today), 7) }))
-    toast(t('Your plan is saved')); nav('/home', { replace: true })
+    nav('/home', { replace: true })
   }
   const keep = () => { change(s => changeDays(s, days)); toast(t('Saved')); nav(-1) }
   return <Page title={edit ? t('Change my days') : t('Start the plan')} sub={plan.name} lead={!edit && <Warn id="doctor">{t('Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.')}</Warn>}

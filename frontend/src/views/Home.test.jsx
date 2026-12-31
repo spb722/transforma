@@ -20,6 +20,7 @@ const text = page => renderToStaticMarkup(<MemoryRouter>{page}</MemoryRouter>).r
 const on = (y, m, d) => vi.setSystemTime(new Date(y, m - 1, d, 12))
 const start = (id, days = [1, 3, 5], from = '2027-01-04') => startProgram(state.S, planOf(id), { days, start: from })
 const did = (key, d) => state.S.workouts.push({ id: d, d, routineId: state.S.program.routines[key], name: 'x', start: 0, end: 1, entries: [{ id: '0025', sets: [{ done: true, w: 40, r: 8 }] }] })
+const log = (d, done) => state.S.workouts.push({ id: d, d, name: 'x', start: 0, end: 1, entries: [{ id: '0025', sets: [{ done, w: 40, r: 8 }] }] })
 const own = { id: 'mine', name: 'Swimming', ex: [] }
 
 beforeEach(() => {
@@ -33,7 +34,13 @@ describe('Home without a plan', () => {
   it('offers the questions, the list, the trainer and training without a plan', () => {
     const html = text(<Home />)
     for (const words of ['What will you train?', 'Find my plan', 'See all plans', 'I have a trainer', 'Train without a plan']) expect(html).toContain(words)
-    expect(html).not.toContain('Rest day')
+    for (const words of ['Rest day', 'This week', 'Week streak', 'Body weight']) expect(html).not.toContain(words)
+  })
+  it('shows a number, the weight and the week as soon as they say something', () => {
+    state.S.bodyweight = [{ d: '2026-12-30', w: 80, t: 1 }]
+    expect(text(<Home />)).toContain('Body weight'); expect(text(<Home />)).not.toContain('Week streak')
+    log('2026-12-29', false); expect(text(<Home />)).not.toContain('Week streak')
+    log('2026-12-30', true); for (const words of ['Week streak', 'This week']) expect(text(<Home />)).toContain(words)
   })
   it('does not ask a client who has no plan yet for an invitation', () => {
     state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' } }
@@ -51,8 +58,20 @@ describe('Home with a plan', () => {
   it('says when it starts, and what comes first', () => {
     start(FULL_BODY)
     const html = text(<Home />)
-    for (const words of ['Starts on Monday 4 January', 'First workout: Full body A', 'Start today instead', 'Look at my plan', '12 weeks, 3 days a week', 'Start light']) expect(html).toContain(words)
-    expect(html).not.toContain('Rest day')
+    for (const words of ['Your plan is ready', 'Starts on Monday 4 January', 'Mo 4 A Tu 5 — We 6 B', '4 – 10 January', 'Mon 4 Jan · Full body A 5 exercises, about 45 minutes', 'Start today instead', 'Look at my plan', '12 weeks, 3 days a week', 'Start light']) expect(html).toContain(words)
+    for (const words of ['Rest day', 'Week streak', 'Body weight']) expect(html).not.toContain(words)
+  })
+  it('is ready until the first training day, also when it begins today', () => {
+    start(FULL_BODY, [1, 3, 5], '2026-12-31'); on(2026, 12, 31)
+    const html = text(<Home />)
+    for (const words of ['Your plan is ready', 'Starts on Friday 1 January', 'This week', 'Fri 1 Jan · Full body A']) expect(html).toContain(words)
+    for (const words of ['Rest day', 'Start today instead', 'Week 1 of 12']) expect(html).not.toContain(words)
+    on(2027, 1, 1); expect(text(<Home />)).not.toContain('Your plan is ready'); expect(text(<Home />)).toContain('Week 1 of 12')
+  })
+  it('stays on this week when something was finished in it', () => {
+    start(FULL_BODY); did('own', '2026-12-28')
+    expect(text(<Home />)).toMatch(/Prev This week Next Mo 28 Tu 29 —/)
+    expect(text(<Plan />)).toContain('4 – 10 January')
   })
   it('does not send somebody who does the plan again to look for weights', () => {
     start(FULL_BODY, undefined, '2026-12-21'); did('a', '2026-12-28'); start(FULL_BODY)
@@ -113,6 +132,19 @@ describe('Home with a plan', () => {
   })
 })
 
+describe('the days of the week', () => {
+  const days = () => [...renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>).matchAll(/class="daycell([^"]*)" aria-label="([^"]*)"/g)].map(([, look, name]) => (look.match(/has-\w+/)?.[0] ?? '-') + ' ' + name.split(', ').slice(1).join(' '))
+  it('are green when done, white when planned, and quiet when nothing was done', () => {
+    state.S.routines = [own]; state.S.week = { 1: 'mine', 2: 'mine', 5: 'mine' }; log('2026-12-29', true)
+    expect(days()).toEqual(['- Swimming', 'has-done Done Swimming', '- Rest', '- Rest', 'has-plan Swimming', '- Rest', '- Rest'])
+  })
+  it('of a client say what was missed, and a workout without a set is not a done one', () => {
+    const row = (d, more) => ({ id: d, scheduledDate: d, state: 'scheduled', prescription: { dayName: 'Legs', exercises: [] }, ...more })
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { name: 'Trainer', days: [] }, occurrences: [row('2026-12-28'), row('2026-12-29', { state: 'completed' }), row('2026-12-30', { state: 'completed', day: { state: 'zero' } }), row('2027-01-01'), row('2027-01-02', { state: 'canceled', cancellationReason: 'explicit' })] } }
+    expect(days()).toEqual(['has-ovr Missed', 'has-done Done', '- 0 sets', '- Rest', 'has-plan Train', '- Off', '- Rest'])
+  })
+})
+
 describe('the Plan tab', () => {
   it('leads to the ready-made plans', () => {
     expect(text(<Plan />)).toContain('Ready-made plans')
@@ -124,7 +156,7 @@ describe('the Plan tab', () => {
     start(FULL_BODY)
     expect(text(<Plan />)).toMatch(/Friday Rest Saturday Swimming Sunday Rest/)
     state.S.program.before = {}
-    expect(text(<Plan />)).toMatch(/Friday Rest Saturday Rest Sunday Rest/)
+    expect(text(<Plan />)).toMatch(/4 – 10 January Monday Full body A Tuesday Rest Wednesday Full body B/)
   })
   it('leads to my plan, and shows this week instead of the first one', () => {
     start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)

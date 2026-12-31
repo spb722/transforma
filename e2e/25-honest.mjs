@@ -116,7 +116,7 @@ await Promise.all([
     } catch (error) { ok('height and weight', false, error.message.split('\n').slice(0, 4).join(' ')); }
     try {
       const two = await newIdentity(browser, 'Leo', phone), { page } = two, button = name => page.getByRole('button', { name, exact: true }); page.setDefaultTimeout(15000);
-      await register(two, 'Leo'); await page.goto('/#/home'); await page.getByText('Week streak').waitFor(); await button('Log').first().click(); const dialog = page.getByRole('dialog').last(); await dialog.getByRole('textbox', { name: /^Weight/ }).fill('81'); await dialog.getByRole('button', { name: 'Save', exact: true }).click(); await dialog.waitFor({ state: 'detached' });
+      await register(two, 'Leo'); await page.goto('/#/stats'); await button('Log').first().click(); const dialog = page.getByRole('dialog').last(); await dialog.getByRole('textbox', { name: /^Weight/ }).fill('81'); await dialog.getByRole('button', { name: 'Save', exact: true }).click(); await dialog.waitFor({ state: 'detached' });
       await page.goto('/#/details?page=body'); await button('Next').click(); await page.goto('/#/details?page=check'); const line = page.getByRole('button', { name: /^Height and weight/ }); await line.waitFor(); await page.waitForTimeout(200);
       ok('a weigh-in counts as known, the height does not', /weight81 kg$/.test(await line.textContent()), await line.textContent());
     } catch (error) { ok('a weigh-in', false, error.message.split('\n').slice(0, 4).join(' ')); }
