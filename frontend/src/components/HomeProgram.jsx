@@ -1,11 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { exCount, isoOf, todayISO } from '../lib/format.js'
+import { exCount, fmtDate, todayISO } from '../lib/format.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { doneOn, effectiveRoutine } from '../lib/history.js'
 import { loadPlans, usePlans } from '../lib/plans-file.js'
-import { exercisesFor, programRoutineId, startProgram, startToday } from '../lib/ready-plans.js'
+import { exercisesFor, startProgram, startToday } from '../lib/ready-plans.js'
 import { PlanCard, PlanRow, daysOf } from '../views/ReadyPlans.jsx'
 import Icon from './Icon.jsx'
 
@@ -31,14 +31,23 @@ export function ChoosePlan({ coach, onEmpty, onTrainer }) {
       <button className="trainer-cta" onClick={() => nav('/plans')}><span>{t('Find my plan')}</span><Icon name="arrowRight" /></button>
     </div>
     <PlanRow title={t('See all plans')} sub={t('From the first day to advanced')} onClick={() => nav('/plans/all')} />
-    {onTrainer && <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />}
+    <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />
     <PlanRow title={t('Train without a plan')} sub={t('Choose exercises as you go')} onClick={onEmpty} />
     {coach && <PlanRow title={t('Let the Coach build it')} onClick={coach} />}
   </section>
 }
 
-// Above today's card: a plan that begins later, or one that is over.
-export function ProgramAhead({ now }) {
+// A client whose trainer has sent no plan yet: the plan comes from the trainer, so these two stay quiet.
+export function BeforeTrainersPlan({ onEmpty }) {
+  const nav = useNavigate()
+  return <section className="home-plan" style={{ marginTop: 22 }}>
+    <PlanRow title={t('Train without a plan')} sub={t('Choose exercises as you go')} onClick={onEmpty} />
+    <PlanRow title={t('Ready-made plans')} sub={t('From the first day to advanced')} onClick={() => nav('/plans/all')} />
+  </section>
+}
+
+// Above today's card: a plan whose `first` workout is still to come, or one that is over. `quiet`: today has a workout with the main button.
+export function ProgramAhead({ now, first, quiet }) {
   const nav = useNavigate(), S = useStore(s => s.S), update = useStore(s => s.update), { program } = S, today = todayISO(), over = now.state === 'done', { plans } = usePlans(over)
   if (over) {
     const again = () => loadPlans().then(all => {
@@ -58,20 +67,15 @@ export function ProgramAhead({ now }) {
       <PlanRow title={t('Answer the questions again')} sub={t('If your level, place or days changed')} onClick={() => nav('/plans')} />
     </section>
   }
-  if (now.state !== 'soon') return null
-  // The first day with a workout; noon, so that a change of the clock never moves a day.
-  const days = Array.from({ length: 7 }, (_, i) => { const day = new Date(`${program.start}T12:00:00`); day.setDate(day.getDate() + i); return day })
-  const first = days.find(day => programRoutineId(S, isoOf(day), today)), routine = first && S.routines.find(one => one.id === programRoutineId(S, isoOf(first), today))
+  if (!first) return null
   const trainedToday = S.workouts.some(w => w.d === today && Object.values(program.routines).includes(w.routineId))
   return <section className="home-plan" style={{ marginTop: 18 }}>
     <div className="trainer-block plans-best">
-      <div>{first && <p className="plans-text">{t('Starts on {0}', first.toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' }))}</p>}
+      <div><p className="plans-text row" style={{ gap: 6, fontWeight: 600 }}><Icon name="checkCircle" />{t('Your plan is ready')}</p>
         <h2>{program.name}</h2>
-        {routine && <p className="plans-text">{t('First workout: {0}, {1}', routine.name, exCount(routine.ex.length))}</p>}</div>
-      {!trainedToday && <button className="trainer-cta" onClick={() => { update(s => startToday(s, today)); toast(t('Your plan starts now')) }}><span>{t('Start today instead')}</span><Icon name="arrowRight" /></button>}
+        <p className="plans-text">{t('Starts on {0}', new Date(`${first.iso}T12:00:00`).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' }))}</p></div>
+      {now.state === 'soon' && !trainedToday && <div className={quiet ? 'trainer-quiet' : undefined}><button className={quiet ? undefined : 'trainer-cta'} onClick={() => { update(s => startToday(s, today)); toast(t('Your plan starts now')) }}><span>{t('Start today instead')}</span>{!quiet && <Icon name="arrowRight" />}</button></div>}
     </div>
-    <PlanRow title={t('Look at my plan')} sub={t('{0} weeks, {1} days a week', program.weeks, program.days)} onClick={() => nav('/plans/mine')} />
-    {findsWeights(S) && <FirstDays />}
   </section>
 }
 
@@ -83,9 +87,17 @@ export function todayOfPlan(S, now) {
   return minutes > 0 ? t('{0}, about {1} minutes', count, now.light ? Math.round(minutes * .6 / 5) * 5 : minutes) : count
 }
 
-// Under the seven days: how far the plan is.
-export function ProgramRow({ now }) {
+// Under the seven days: what comes first, and then how far the plan is.
+export function ProgramRow({ now, first }) {
   const nav = useNavigate(), S = useStore(s => s.S)
+  if (first) {
+    const { weeks, days, minutes } = S.program, count = first.routine && exCount(first.routine.ex.length)
+    return <section className="home-plan" style={{ marginTop: 2 }}>
+      {first.routine && <div className="plans-row"><span><b>{fmtDate(first.iso, true)} · {first.routine.name}</b><small>{minutes > 0 ? t('{0}, about {1} minutes', count, minutes) : count}</small></span></div>}
+      <PlanRow title={t('Look at my plan')} sub={t('{0} weeks, {1} days a week', weeks, days)} onClick={() => nav('/plans/mine')} />
+      {findsWeights(S) && <FirstDays />}
+    </section>
+  }
   return <section className="home-plan" style={{ marginTop: 2 }}>
     <PlanRow title={S.program.name} sub={weekLine(now)} onClick={() => nav('/plans/mine')} />
     <Bar now={now} lighter={S.program.lighter} />

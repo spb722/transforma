@@ -3,6 +3,7 @@ import { todayISO, isoOf, weekKey, fmtNum } from './format.js'
 import { isCardio } from './exercises.js'
 import { loadable } from './units.js'
 import { programRoutineId } from './ready-plans.js'
+import { shiftDay } from './coaching/schedule.js'
 
 // How an exercise is logged (issue #16). This used to be derived from the body part alone,
 // which meant a plank or a farmer's carry could only be timed by filing it under cardio.
@@ -136,6 +137,14 @@ export function effectiveRoutineId(S, iso, today = todayISO()) {
 export function effectiveRoutine(S, iso) {
   const id = effectiveRoutineId(S, iso)
   return id ? S.routines.find(r => r.id === id) || null : null
+}
+// The next day after `today` with a workout, two weeks ahead at most: { d, routine }, or null.
+export function nextPlanned(S, today = todayISO()) {
+  for (let i = 1; i <= 14; i++) {
+    const d = shiftDay(today, i), routine = S.routines.find(r => r.id === effectiveRoutineId(S, d, today))
+    if (routine) return { d, routine }
+  }
+  return null
 }
 export function buildSets(S, cfg) {
   const last = lastEntryFor(S, cfg.id)

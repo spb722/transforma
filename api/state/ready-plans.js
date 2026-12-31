@@ -151,7 +151,8 @@ export function programRoutineId(S, iso, today = here()) {
   const p = active(S)
   if (!p) return undefined
   const day = weekday(iso)
-  if (iso < p.start) return [p.before[day], S.week[day]].find(id => !idsOf(p).includes(id) && list(S.routines).some(routine => routine?.id && routine.id === id)) ?? null
+  // null in `before`: what stands in the week on that day is for the weeks of the plan only.
+  if (iso < p.start) return (p.before[day] === null ? [] : [p.before[day], S.week[day]]).find(id => !idsOf(p).includes(id) && list(S.routines).some(routine => routine?.id && routine.id === id)) ?? null
   if (!p.weekdays.includes(String(day))) return undefined
   const { week, over } = standing(S, p, iso, today)
   return over ? null : workoutOn(S, p, week, iso)

@@ -103,17 +103,21 @@ function Sheet({ sheet, isTop }) {
   }, [])
 
   const close = () => closeSheet(sheet.id)
+  // The second of two quick taps on what opened it lands here; that is not a tap beside the sheet.
+  const ready = useRef(false)
+  useEffect(() => { const timer = setTimeout(() => { ready.current = true }, 350); return () => clearTimeout(timer) }, [])
+  const beside = () => { if (ready.current && !sheet.locked) close() }
   if (sheet.kind === 'center') {
     return (
       <div ref={box}>
-        <div className="mback" onClick={() => { if (!sheet.locked) close() }} />
+        <div className="mback" onClick={beside} />
         <div className="center" ref={ref} role="dialog" aria-modal="true" tabIndex={-1}>{sheet.render(close)}</div>
       </div>
     )
   }
   return (
     <div ref={box}>
-      <div className="mback" onClick={() => { if (!sheet.locked) close() }} />
+      <div className="mback" onClick={beside} />
       <div className="sheet" ref={ref} role="dialog" aria-modal="true" tabIndex={-1} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="grab" style={{ visibility: sheet.locked ? 'hidden' : undefined }} />
         {isTop && <ClosingBanner />}
