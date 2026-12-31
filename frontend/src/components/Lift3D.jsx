@@ -8,7 +8,7 @@ import { Segmented } from './ui.jsx'
 // An exercise in 3D with coaching. "Learn" is slow and points things out, "Watch" is normal
 // speed. `brief` (during a workout) starts in Watch and shows only the picture and the
 // buttons, so the sets stay as close as they were.
-export default function Lift3D({ ex, load, brief, onMinimize, onFail }) {
+export default function Lift3D({ ex, load, brief, onFail }) {
   const stage = useRef(null), ink = useRef(null), bars = useRef({}), lift = useRef(null)
   const [now, setNow] = useState({ mode: brief ? 'watch' : 'learn', step: 1, playing: true })
   const [exercise, setExercise] = useState(null)   // its steps and muscles, once loaded
@@ -57,7 +57,6 @@ export default function Lift3D({ ex, load, brief, onMinimize, onFail }) {
         <button disabled={!ready} onClick={() => lift.current.toggle()}>
           <Icon name={now.playing ? 'pause' : 'play'} />{now.playing ? t('Pause') : t('Play')}
         </button>
-        {onMinimize && <button className="lift3d-min" aria-label={t('Minimize')} onClick={onMinimize}><Icon name="minimize" /></button>}
       </div>
     </div>
   )

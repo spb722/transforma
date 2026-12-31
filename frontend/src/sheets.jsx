@@ -454,13 +454,13 @@ export function deleteCustomEx(ex, afterDelete) {
 }
 
 /* ============================ exercise picker ============================ */
-function ExercisePicker({ onPick, close }) {
+function ExercisePicker({ onPick, title }) {
   return <>
-    <h3>{t('Add exercise')}</h3>
+    <h3>{title || t('Add exercise')}</h3>
     <ExerciseCatalogPicker onPick={onPick} onManual={() => customExSheet(null, ex => onPick(ex))} />
   </>
 }
-export const exercisePicker = onPick => ui().openSheet(close => <ExercisePicker onPick={onPick} close={close} />)
+export const exercisePicker = (onPick, title) => ui().openSheet(() => <ExercisePicker onPick={onPick} title={title} />)
 
 /* ============================ exercise config ============================ */
 // Progression settings for one exercise (issue #17). Shown inside the config sheet because

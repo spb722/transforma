@@ -169,7 +169,7 @@ await Promise.all([
     await edit(async () => { const box = dialog.locator('.stp-w', { hasText: 'Weight' }).locator('input'); await box.fill('60'); await box.press('Tab'); }); is = await squat(); ok('a weight can be typed', is.weight === 60, JSON.stringify(is));
     await go('/home'); await page.getByRole('button', { name: /Full body A.*Start/ }).click(); await button('Start without weighing in', dialog).click(); await page.getByRole('textbox', { name: /^Set 1: Weight/ }).waitFor();
     ok('and the workout starts with it', await page.getByRole('textbox', { name: /^Set 1: Weight/ }).inputValue() === '60' && await page.getByRole('textbox', { name: /^Set 1: Reps/ }).inputValue() === String(was.reps));
-    await button('Discard').click(); await button('Discard', dialog).click(); await go('/plan');
+    await button('Discard workout').click(); await button('Discard', dialog).click(); await go('/plan');
     // Deleting B: A stays on Monday and Friday, and the next week goes on.
     await page.locator('.blocklist').nth(1).getByRole('button', { name: /^Full body B/ }).click(); await button('Delete routine').click(); await button('Delete', dialog).click(); await page.getByText('Week schedule').waitFor();
     ok('without the deleted workout the others keep their days', /^Full Body A \| Rest \| Rest \| Rest \| Full Body A \| Rest \| Rest$/i.test(await rows()), await rows());

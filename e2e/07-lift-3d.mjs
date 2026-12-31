@@ -69,18 +69,21 @@ const sheet = async () => {
 };
 
 const workout = async () => {
-  const { context, page, errors, shot } = await open();
+  const { context, page, loaded, errors, shot } = await open();
   await page.goto('/#/workout'); await page.getByText('Push', { exact: true }).first().click();
   await page.getByText('Start without weighing in').click();
   for (let i = 0; i < 4 && await page.locator('#modal-root [role=dialog]').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+  const open3d = page.getByRole('button', { name: /Watch in 3D/ }); await open3d.waitFor(); await page.waitForTimeout(500);
+  ok('a workout starts with a small picture and downloads no 3D', !loaded.length && !await page.locator('.lift3d').count());
+  await open3d.click();
   await ready(page); await page.waitForTimeout(500); await shot('workout');
-  ok('a workout starts at normal speed, without the lesson', await on(page, 'Watch') && !await page.locator('.lift3d-steps').isVisible());
+  ok('in a workout it starts at normal speed, without the lesson', await on(page, 'Watch') && !await page.locator('.lift3d-steps').isVisible());
   await button(page, 'Learn').click(); await page.waitForTimeout(400); await shot('workout-learn');
   ok('Learn is one tap away', await page.locator('.lift3d-steps').isVisible());
-  await button(page, 'Minimize').click();
-  ok('Minimize goes back to the small animation', await page.locator('.exmedia.mini img').isVisible() && !await page.locator('.lift3d').count());
-  await page.getByRole('button', { name: 'Expand' }).click(); await ready(page);
-  ok('Expand brings the 3D back', await page.locator('.lift3d').count() === 1);
+  await page.getByRole('button', { name: /Minimize/ }).click();
+  ok('the same tap closes it', !await page.locator('.lift3d, .exmedia').count());
+  await open3d.click(); await ready(page);
+  ok('and brings the 3D back', await page.locator('.lift3d').count() === 1);
   // As on a busy phone: React takes the page off at once, and cleans up a moment later.
   await page.evaluate(() => { const { postMessage } = MessagePort.prototype; MessagePort.prototype.postMessage = function (...all) { setTimeout(() => postMessage.apply(this, all), 60); }; });
   await page.locator('#tabbar').getByRole('button', { name: 'Stats', exact: true }).click();
