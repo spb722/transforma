@@ -26,7 +26,7 @@ const part = async (label, state, run, options) => {
   try {
     await page.goto('/'); await button('Continue without account').click(); await page.getByText('What will you train?').waitFor();
     await seedGuest(page, { unit: 'kg', sound: false, gifSize: 'full', ...state }); loaded.length = 0; await page.reload();
-    await page.goto('/#/workout'); await page.getByRole('button', { name: 'Finish', exact: true }).waitFor(); await run(tools);
+    await page.goto('/#/workout'); await page.getByRole('button', { name: state.lang === 'de' ? 'Beenden' : 'Finish', exact: true }).waitFor(); await run(tools);
   } catch (error) { ok(label, false, error.message.split('\n').slice(0, 4).join(' ')); }
   await context.close();
 };
