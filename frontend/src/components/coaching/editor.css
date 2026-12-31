@@ -151,8 +151,8 @@ button.plan-card:active{background:var(--surface-2)}
 .plan-save-copy[open] summary{margin-bottom:12px}
 .plan-save-copy label{display:grid;gap:6px;margin-bottom:12px}
 .plan-send-bar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom, 0px));z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:12px 12px 12px 18px;border-radius:var(--r-card);background:var(--surface);box-shadow:0 0 24px rgba(0,0,0,.3)}
-.plan-send-bar>span{color:var(--label-2);font-size:14px;flex:1;min-width:0}
+  padding:12px;border-radius:var(--r-card);background:var(--surface);box-shadow:0 0 24px rgba(0,0,0,.3)}
+.plan-send-bar>span{color:var(--label-2);font-size:14px;flex:1;min-width:0;padding-left:6px}
 .plan-send-bar .btn{min-height:48px}
 @media(min-width:900px){.plan-send-bar{bottom:16px}.plan-overview-actions{display:flex;flex-wrap:wrap}}
 .plan-sent{margin:0 0 10px;padding:16px 18px;border-radius:var(--r-card);background:var(--trainer-fill);color:var(--trainer-on-fill)}
