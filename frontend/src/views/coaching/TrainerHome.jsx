@@ -8,7 +8,7 @@ import { lastPage } from '../../lib/nav.js'
 import { Button, EmptyState, SkeletonRow } from '../../components/ui.jsx'
 import { attentionReasons, sortClients } from '../../lib/coaching/attention.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
-import { niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
+import { loadProblem, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import './trainer-today.css'
 
 const feeLabel = totals => totals?.length ? totals.map(item => new Intl.NumberFormat(undefined, { style: 'currency', currency: item.currency }).format(item.amountMinor / 10 ** item.exponent)).join(' · ') : 'None'
@@ -47,7 +47,7 @@ export default function TrainerHome() {
     const current = () => active && useCoachingStore.getState().userId === userId
     setOverviewState(previous => ({ userId, data: previous.userId === userId ? previous.data : null, loading: true, error: '', profileError: '' }))
     loadBootstrap().catch(error => {
-      if (current()) setOverviewState(previous => ({ ...previous, profileError: error.message, data: [401, 403, 404].includes(error.status) ? null : previous.data }))
+      if (current()) setOverviewState(previous => ({ ...previous, profileError: loadProblem(error), data: [401, 403, 404].includes(error.status) ? null : previous.data }))
     })
     const refresh = async () => {
       const request = ++sequence
@@ -57,7 +57,7 @@ export default function TrainerHome() {
         if (current() && request === sequence) setOverviewState(previous => ({ ...previous, data: data || previous.data, loading: false, error: '' }))
       } catch (error) {
         if (current() && request === sequence) setOverviewState(previous => ({
-          ...previous, loading: false, error: error.message,
+          ...previous, loading: false, error: loadProblem(error),
           // Keep the last successful view through a connection failure only.
           data: [401, 403, 404].includes(error.status) ? null : previous.data
         }))

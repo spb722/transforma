@@ -27,6 +27,12 @@ describe('today workout card', () => {
     const buttons = [...render(workspace, 'trainer').matchAll(/<button.*?<\/button>/g)].map(([html]) => html.replace(/<[^>]*>/g, ''))
     expect(buttons).toEqual(['See the exercises', 'Move or change'])
   })
+  it('tells a trainer about their own day off, with two actions', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
+    const html = render({ ...workspace, occurrences: [{ ...occurrence, state: 'canceled', cancellationReason: 'explicit' }], today: { ...workspace.today, state: 'day_off', label: 'Day off', reason: 'explicit' } }, 'trainer')
+    expect(html).toContain('You gave this day off.')
+    expect([...html.matchAll(/<button.*?<\/button>/g)].map(([button]) => button.replace(/<[^>]*>/g, ''))).toEqual(['Move or change', 'Add a workout for today'])
+  })
   it('shows a trainer the started time and received-result boundary without an edit action', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
     const html = render({ ...workspace, occurrences: [{ ...occurrence, state: 'started' }], today: { ...workspace.today, state: 'in_progress', label: 'In progress', startedAt: '2026-10-01T12:10:00Z', syncStatus: 'awaiting_result' } }, 'trainer')

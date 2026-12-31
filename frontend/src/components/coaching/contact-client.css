@@ -6,3 +6,4 @@
 .contact-client input:focus-visible, .contact-client select:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .sheet .contact-client { background: none; padding: 0 0 8px; margin: 0; }
 .contact-client-close { margin-top: 10px; }
+.sheet .contact-client .btn.primary { background: var(--trainer-fill); color: var(--trainer-on-fill); }

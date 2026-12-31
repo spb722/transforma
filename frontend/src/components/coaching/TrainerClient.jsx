@@ -24,7 +24,8 @@ export default function TrainerClient({ workspace, refresh, ending, problem, onE
   const loadContact = () => { setContact(null); return coachingApi(`/contact?relationshipId=${encodeURIComponent(id)}`).then(setContact).catch(error => setContact({ problem: loadProblem(error) })) }
   useEffect(() => { if (active) loadContact() }, [id, active])
   const write = about => useUI.getState().openSheet(close => <ContactClient workspace={workspace} mode="trainer" about={about} onClose={close} />)
-  const openReason = ({ opens, about }) => opens !== 'contact' ? open(opens) : contact?.enabled ? write(about) : open('progress')
+  // Only a client who surely shares no number leads to the workout itself: the message loads the number too, and says so when it cannot.
+  const openReason = ({ opens, about }) => opens !== 'contact' ? open(opens) : contact?.enabled === false ? open(about.occurrenceId ? `workout?occurrence=${encodeURIComponent(about.occurrenceId)}` : 'progress') : write(about)
   const canWrite = contact?.enabled || contact?.contacts?.length > 0
   return <div className="client-page">
     <div>

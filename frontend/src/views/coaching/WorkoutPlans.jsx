@@ -130,6 +130,8 @@ function ClientWorkoutPlans({ relationshipId }) {
     setDirty(false)
   }, [trainerWorkspace, relationshipId])
 
+  // A change can be answered after this page was left. Loading this client then would take the next one off the screen.
+  const reload = async () => useCoachingStore.getState().trainerWorkspace?.relationship?.id === relationshipId ? loadTrainerWorkspace(relationshipId) : null
   const setDraft = next => { setDraftState(next); setDirty(true); setStatus('') }
   const setOccurrenceDraft = next => {
     setOccurrenceEditDraft(next)
@@ -207,14 +209,14 @@ function ClientWorkoutPlans({ relationshipId }) {
     try {
       const published = await save(() => retryableCoachingMutation('/plans/publish', { relationshipId, kind: 'workout', expectedVersion: trainerWorkspace?.workoutAssignmentVersion || 0, sourceTemplateId, content: draft }))
       setDirty(false)   // it is with the client now, whatever happens to the refresh below
-      const workspace = await loadTrainerWorkspace(relationshipId).catch(() => null)
+      const workspace = await reload().catch(() => null)
       // Without a fresh schedule the plan is sent all the same; the card then names no first workout.
       if (workspace && (workspace.workout?.revisionId !== published.revisionId || workspace.workoutAssignmentVersion !== published.version)) throw unverifiedChange()
       setFirstWorkout(workspace && ownAssignmentSchedule(workspace).upcoming.find(row => row.state === 'scheduled'))
       setView('sent')
       refreshSources()
     } catch (error) {
-      if (error.status === 409) { await loadTrainerWorkspace(relationshipId).catch(() => {}); setPublishConflict(true) }
+      if (error.status === 409) { await reload().catch(() => {}); setPublishConflict(true) }
       setStatus(error.status === 409 ? `${error.message}. The latest schedule is shown; your draft is preserved.` : error instanceof TypeError || error.status >= 500 ? loadProblem(error) : error.message)
     } finally { onItsWay.current = false; setSending(false) }
   }
@@ -229,7 +231,7 @@ function ClientWorkoutPlans({ relationshipId }) {
       setStatus('Deleting workout plan…')
       try {
         const removed = await save(() => retryableCoachingMutation('/plans/remove', { relationshipId, expectedVersion: trainerWorkspace?.workout?.version }))
-        const workspace = await loadTrainerWorkspace(relationshipId)
+        const workspace = await reload()
         if (!workspace || workspace.workout || workspace.workoutAssignmentVersion !== removed.version) throw unverifiedChange()
         setDraftState(emptyWorkout())
         setSourceTemplateId(null)
@@ -239,7 +241,7 @@ function ClientWorkoutPlans({ relationshipId }) {
         setView('choose')
         notify('Workout plan deleted')
       } catch (error) {
-        if (error.status === 409) await loadTrainerWorkspace(relationshipId).catch(() => {})
+        if (error.status === 409) await reload().catch(() => {})
         setStatus(error.message)
       } finally { setRemovingPlan(false) }
     }
@@ -303,13 +305,13 @@ function ClientWorkoutPlans({ relationshipId }) {
     try {
       const scheduledDate = moves[occurrence.id] || occurrence.scheduledDate
       const saved = await coachingMutation(`/occurrences/${action}`, { occurrenceId: occurrence.id, expectedVersion: occurrence.version, ...(action === 'restore' ? { scheduledDate } : {}), ...(action === 'customize' ? { prescription: null } : {}) })
-      const workspace = await loadTrainerWorkspace(relationshipId)
+      const workspace = await reload()
       if (!verifiedOccurrence(workspace, saved)) throw unverifiedChange()
       setMoves(current => { const next = { ...current }; delete next[occurrence.id]; return next })
       setManagedOccurrenceId(null)
       notify(action === 'cancel' ? 'Day off saved' : action === 'customize' ? 'Workout returned to the weekly plan' : 'Workout restored')
     } catch (error) {
-      if (error.status === 409) { await loadTrainerWorkspace(relationshipId).catch(() => {}); setOccurrenceConflicts(current => ({ ...current, [occurrence.id]: true })) }
+      if (error.status === 409) { await reload().catch(() => {}); setOccurrenceConflicts(current => ({ ...current, [occurrence.id]: true })) }
       const message = error.status === 409 ? `${error.message}. Schedule reloaded.` : error.message
       setOccurrenceErrors(current => ({ ...current, [occurrence.id]: message }))
       setStatus(message)
@@ -348,7 +350,7 @@ function ClientWorkoutPlans({ relationshipId }) {
     setOccurrenceErrors(current => ({ ...current, [editingOccurrence.id]: '' }))
     try {
       const saved = await coachingMutation('/occurrences/customize', { occurrenceId: editingOccurrence.id, expectedVersion: editingOccurrence.version, prescription: occurrencePrescription(occurrenceEditDraft) })
-      const workspace = await loadTrainerWorkspace(relationshipId)
+      const workspace = await reload()
       if (!verifiedOccurrence(workspace, saved)) throw unverifiedChange()
       setEditingOccurrence(null)
       setOccurrenceEditDraft(null)
@@ -357,7 +359,7 @@ function ClientWorkoutPlans({ relationshipId }) {
     } catch (error) {
       let message = error.message
       if (error.status === 409) {
-        const workspace = await loadTrainerWorkspace(relationshipId).catch(() => null)
+        const workspace = await reload().catch(() => null)
         const latest = (workspace?.occurrences || workspace?.workout?.occurrences || []).find(item => item.id === editingOccurrence.id)
         setOccurrenceConflicts(current => ({ ...current, [editingOccurrence.id]: true }))
         // Saving again must build on the newest version, or it would conflict forever.
@@ -436,9 +438,10 @@ function ClientWorkoutPlans({ relationshipId }) {
   // With no recurring plan but one-time workouts on the schedule, "overview" still has something to show.
   const hasOverview = !!currentPlan || rows.length > 0
   const leaveEditor = () => {
+    if (sending) return     // it cannot be thrown away any more, and the card comes in a moment
     const go = () => { setDirty(false); setView(hasOverview ? 'overview' : 'choose') }
     if (!dirty) go()
-    else confirmSheet({ title: 'Throw away your changes?', message: sending ? STILL_SENDING : `Nothing has been sent to ${clientName} yet.`, confirmText: 'Throw away', danger: true, onConfirm: go })
+    else confirmSheet({ title: 'Throw away your changes?', message: `Nothing has been sent to ${clientName} yet.`, confirmText: 'Throw away', danger: true, onConfirm: go })
   }
   const readyMade = [
     { key: 'starter', title: '3-day starter plan', subtitle: 'Push, Pull and Legs on Mon, Wed and Fri. Good for most beginners.', content: starterPlanSource(personalState) },

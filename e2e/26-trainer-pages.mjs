@@ -57,8 +57,8 @@ try {
   const { id } = await call(client, 'POST', '/api/coaching/invitations/accept', { token, consentVersion, confirmSharing: true }), here = `/clients/${id}`;
 
   console.log('\n== a workout plan is sent ==');
-  let posts = 0, answer = 'fail';
-  await desk.route('**/api/coaching/plans/publish', async route => { posts++; if (answer === 'fail') return route.abort(); const response = await route.fetch(); await new Promise(done => setTimeout(done, 1500)); await route.fulfill({ response }).catch(() => {}); });
+  let posts = 0, answer = 'fail', wait = 1500;
+  await desk.route('**/api/coaching/plans/publish', async route => { posts++; if (answer === 'fail') return route.abort(); const response = await route.fetch(); await new Promise(done => setTimeout(done, wait)); await route.fulfill({ response }).catch(() => {}); });
   const send = async () => { await desk.locator('.plan-send-bar button').tap(); await desk.getByRole('dialog').getByRole('button', { name: 'Send to Asha' }).evaluate(one => { one.click(); one.click(); }); };
   await page(`${here}/workout`, '.plan-card'); await button(/^3-day starter plan/).tap(); await desk.getByLabel('Plan name', { exact: true }).fill('My own name'); await desk.evaluate(() => window.scrollTo(0, 2000));
   await send(); await desk.locator('.plan-send-bar').getByText('Could not connect. Check your internet, then try again.').waitFor();
@@ -71,6 +71,12 @@ try {
   ok('the card is in sight and has the keyboard', await desk.evaluate(() => scrollY === 0 && document.activeElement.textContent === 'Sent to Asha'));
   ok('with the first workout', (await desk.locator('.dm-big p').textContent()).startsWith(`First workout: ${weekday} ${Number(date)} ${month}`) && (await desk.locator('.dm-big p').textContent()).endsWith(first.prescription.dayName), await desk.locator('.dm-big p').textContent());
   await look(desk, 'sent'); await button('Done').tap(); await heading('Plans and records').waitFor(); ok('Done leads to the client', url() === `#/studio${here}`, url());
+  // The answer comes when another client is open by now. That client is made up from Asha.
+  const other = '**/api/coaching/workspace?relationshipId=other'; await desk.route(other, async route => { const response = await route.fetch({ url: route.request().url().replace('=other', `=${id}`) }), json = await response.json(); json.data.relationship.id = 'other'; json.data.client.name = 'Chitra Test'; await route.fulfill({ response, json }).catch(() => {}); });
+  wait = 5000; await page(`${here}/workout`, '.plan-send-bar, .coaching-panel'); await button(/^Edit the weekly plan/).tap(); await desk.getByLabel('Plan name', { exact: true }).fill('Another name');
+  const answered = desk.waitForResponse('**/plans/publish'); await send(); await button('Sending…').waitFor(); await button('Back').tap(); await desk.waitForTimeout(300); ok('the arrow does not offer to throw away what is on its way', await desk.getByRole('dialog').count() === 0 && await button('Sending…').isVisible());
+  await desk.getByRole('link', { name: 'Overview' }).or(button('Overview')).first().tap(); await button('Leave').tap(); await heading('Clients').waitFor(); await desk.evaluate(() => { location.hash = '#/studio/clients/other'; }); await heading('Chitra Test').waitFor(); await desk.locator('.client-page').waitFor();
+  await answered; await desk.waitForTimeout(1000); ok('the next client stays when the plan of the one before arrives', await desk.locator('.client-page').isVisible() && await heading('Chitra Test').isVisible()); await desk.unroute(other);
 
   console.log('\n== the list ==');
   const reasons = [{ feedbackNeedsAttention: true, fees: [{ amountMinor: 100, currency: 'INR', exponent: 2, overdue: true }] }, { missedWorkouts: [{}, {}] }], names = ['Ben Test', 'Chitra Test', LONG, 'Dev Test'];
@@ -86,6 +92,8 @@ try {
   ok('the first client is high on the page, and more than two are in view', places[0][0] < 380 && inView > 2, `${places[0][0]} px, ${inView} clients`);
   ok('three groups', (await desk.locator('.trainer-today-group').allTextContents()).join() === 'Needs attention,Training today,Everyone else'); await look(desk, 'list');
 
+  await desk.route('**/api/coaching/overview', route => route.abort()); await page('', '.coaching-error'); ok('without a connection the list says so in plain words', /Could not connect/.test(await desk.locator('.coaching-error').textContent()), await desk.locator('.coaching-error').textContent());
+
   console.log('\n== one client ==');
   const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   let full = data => ({ ...data, client: { ...data.client, name: LONG }, missedWorkouts: [{ date: day(-2), occurrenceId: null, workoutName: 'Shoulders, arms and mobility' }, { date: day(-4), occurrenceId: null, workoutName: 'Push' }], feedbackNeedsAttention: true, weekly: { partial: 1, zero: 0 }, checkIn: { needsReview: true, weekStart: day(-3), adherence: 'mostly' },
@@ -94,13 +102,17 @@ try {
   const section = name => desk.locator('.sect', { has: heading(name) }), lines = name => section(name).locator('.lrow-t').allTextContents();
   await page(here, '.client-page'); ok('nothing is said when there is no reason', await heading('Needs attention').count() === 0);
   ok('one line for every page', (await lines('Plans and records')).join() === 'Details,Workout plan,Diet,Meals,Weekly check-in,Fees,Progress', (await lines('Plans and records')).join());
+  const missed = () => button(/^Missed 2 workouts/).tap();
   const whatsapp = button(/^Message on WhatsApp/); await desk.getByText('Asha has not shared a number').waitFor(); ok('no message without a number', await whatsapp.isDisabled()); await look(desk, 'client-quiet');
+  change = data => ({ ...data, missedWorkouts: [{ date: day(-2), occurrenceId: 'gone', workoutName: 'Push' }, { date: day(-4), occurrenceId: null, workoutName: 'Pull' }] });
+  await page(here, '.client-page'); await desk.getByText('Asha has not shared a number').waitFor(); await missed(); await desk.waitForURL('**/workout?occurrence=gone'); ok('without a number a missed workout opens that workout', true);
   await call(client, 'POST', '/api/coaching/contact/preference', { relationshipId: id, expectedVersion: 0, enabled: true, whatsAppNumber: '+919876543210' });
   change = full; await page(here, '.client-page'); await heading('Needs attention').waitFor();
   const wanted = [['Missed 2 workouts'], ['Feedback to review', 'progress'], ['Check-in to answer', 'check-in'], ['Unfinished workout', 'progress'], ['Dinner skipped 3 times', 'meals'], ['Fee overdue', 'fees']];
   ok('every reason has its line, the most important first', (await lines('Needs attention')).join() === wanted.map(([name]) => name).join(), (await lines('Needs attention')).join()); await desk.getByText('You see the message before you send it').waitFor(); await look(desk, 'client');
   for (const [name, place] of wanted.slice(1)) { await section('Needs attention').getByRole('button', { name: new RegExp(`^${name}`) }).tap(); await desk.waitForURL(`**/${id}/${place}`); await button('Back').tap(); await heading('Needs attention').waitFor(); }
-  await button(/^Missed 2 workouts/).tap(); const sheet = desk.getByRole('dialog'); await sheet.getByLabel('Workout date').waitFor();
+  const contact = '**/api/coaching/contact?*', slow = async route => { await new Promise(done => setTimeout(done, 1500)); await route.continue().catch(() => {}); }; await desk.route(contact, slow); await page(here, '.client-page');
+  await missed(); const sheet = desk.getByRole('dialog'); await sheet.getByLabel('Workout date').waitFor(); await desk.unroute(contact); ok('also before the number is known', url() === `#/studio${here}`, url());
   ok('a missed workout opens the message about its day', await sheet.getByLabel('Workout date').inputValue() === day(-2)); if (SHOTS) await desk.waitForTimeout(600).then(() => desk.screenshot({ path: `${SHOTS}/7-client-message.png` }));
   await sheet.getByRole('button', { name: 'Close', exact: true }).tap(); await sheet.waitFor({ state: 'detached' });
   await button(/^Add a workout for one date/).tap(); await desk.getByRole('heading', { name: 'Assign workout for a date' }).waitFor(); ok('a workout for one date opens where it can be seen', await desk.locator('.one-time-workout h2').evaluate(one => { const { top, bottom } = one.getBoundingClientRect(); return top >= 0 && bottom < innerHeight; }));

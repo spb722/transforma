@@ -28,6 +28,7 @@ describe('today workout summary', () => {
   it('uses an explicit day off when no active workout occupies the date', () => {
     const day = todayWorkout({ ...workspace, occurrences: [{ id: 'off', scheduledDate: '2026-10-02', state: 'canceled', cancellationReason: 'explicit', prescription: { dayName: 'Rest', exercises: [] } }] }, now)
     expect(day.state).toBe('day_off')
-    expect(emptyWorkoutReason(day.reason, 'trainer')).toContain('day off')
+    expect(emptyWorkoutReason(day.reason, 'trainer')).toBe('You gave this day off.')
+    expect(emptyWorkoutReason(day.reason, 'client')).toBe('Your trainer has marked this date as a day off.')
   })
 })
