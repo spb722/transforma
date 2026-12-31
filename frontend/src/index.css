@@ -810,10 +810,13 @@ h4.sec{
 /* superset: both exercises are on screen together, so the animations have to give way —
    at 180px you had to scroll a full screen between two exercises done back-to-back */
 .exmedia.compact img{height:120px}
+.exmedia.lost{height:120px;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--label-3)}
 /* the still picture beside the name; the whole row opens and closes the big one */
-.exshow{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:64px;text-align:left}
+.exrow{margin-bottom:8px;scroll-margin-top:calc(12px + var(--sat))}
+.exshow{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:64px;text-align:left}
 .exshow .thumb{width:64px;height:64px;border-radius:0;background:var(--surface-2)}
 .exshow b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2;text-transform:capitalize;overflow-wrap:anywhere}
+.exshow .grow{flex-basis:110px}   /* less room than that: the name goes under the picture */
 .ss-card .exshow b{font-size:17px}
 .exshow .tag{margin-top:6px;padding:5px 10px;font-size:13px;font-weight:600}
 
@@ -869,7 +872,8 @@ h4.sec{
    "102.5" between them, and the checkbox */
 .setcard{padding:12px}
 .ss-card .setcard{padding:0;margin:0 -4px}
-.setrow{scroll-margin:80px 0 calc(212px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
+.setrow{scroll-margin:80px 0 calc(84px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
+body.resting .setrow{scroll-margin-bottom:calc(212px + var(--sab))}
 .setrow+.setrow::before{
   content:'';position:absolute;left:28px;right:0;top:0;height:var(--hair);background:var(--sep);
 }
@@ -899,7 +903,7 @@ h4.sec{
 .setnote{flex:0 0 100%;padding:0 48px 4px 28px;font-size:13px;color:var(--label-2);text-align:left}
 button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .setrow.done:has(.repsleft,button.setnote){opacity:1}
-.setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab))}
+body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab))}
 .setrow .repsleft{flex:0 0 100%;padding:6px 0 8px}
 .repsleft p{margin:0 0 8px;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .repsleft small{display:block;margin-top:6px;font-size:13px;color:var(--label-2)}

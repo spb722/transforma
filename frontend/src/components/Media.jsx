@@ -12,13 +12,14 @@ import Lift3D from './Lift3D.jsx'
 export default function Media({ ex, id, compact, brief }) {
   const [playing, setPlaying] = useState(true)
   const [no3d, setNo3d] = useState(false)
-  const [here, setHere] = useState(false)
+  const [here, setHere] = useState(false), [lost, setLost] = useState(false)
   if (!ex.gif) return null
   const load = !no3d && !compact && lift3dFor(ex)
   if (load) return <Lift3D ex={ex} load={load} brief={brief} onFail={() => setNo3d(true)} />
+  if (lost) return <div className={'exmedia lost' + (compact ? ' compact' : '')} id={id}><Icon name="dumbbell" /></div>
   return (
     <div className={'exmedia' + (compact ? ' compact' : '') + (here ? ' here' : '')} id={id} onClick={() => setPlaying(p => !p)}>
-      <img decoding="async" src={playing ? gifSrc(ex) : imgSrc(ex)} alt={ex.n} onLoad={() => setHere(true)} />
+      <img decoding="async" src={playing ? gifSrc(ex) : imgSrc(ex)} alt={ex.n} onLoad={() => setHere(true)} onError={() => setLost(true)} />
       <span className="gifhint">
         <Icon name={playing ? 'pause' : 'play'} />{playing ? t('tap to pause') : t('tap to play')}
       </span>

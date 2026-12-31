@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -134,7 +134,7 @@ function ExerciseBlock({ entryIdx, next, compact, locked, onToggle, onAnswer, on
   // Everybody starts with the small still picture. 'full' was stored for everybody without a choice, so only 'big' is one.
   const big = S.gifSize === 'big', Show = ex.gif ? 'button' : 'div', watch = lift3dFor(ex) && !compact ? t('Watch in 3D') : t('Watch')
   return <>
-    <div className="row between" style={{ marginBottom: 8 }}>
+    <div className="row between exrow" data-entry={entryIdx}>
       <Show className="exshow" {...(ex.gif && { 'aria-expanded': big, onClick: () => update(s => { s.gifSize = big ? 'mini' : 'big' }) })}>
         <Thumb ex={ex} key={entry.id} />
         <span className="grow"><b>{locked ? entry.name || ex.n : ex.n}</b>{ex.gif && <span className="tag acc nocap"><Icon name={big ? 'minimize' : 'play'} />{big ? t('Minimize') : watch}</span>}</span>
@@ -216,12 +216,14 @@ function ActiveWorkout() {
   const changeExercise = (idx, change) => {
     stopWork(); useUI.setState({ answering: null })
     update(s => { if (s.active?.id === A.id && s.active.entries[idx]?.id === A.entries[idx].id) change(s) })
+    // Shows whose sets these are now, once the sheet has given the page its place back.
+    setTimeout(() => document.querySelector(`[data-entry="${useStore.getState().S.active?.cur}"]`)?.scrollIntoView({ block: 'nearest' }))
   }
   const swap = idx => {
     const picker = exercisePicker(ex => tapOnce(() => { changeExercise(idx, s => swapEntry(s, idx, ex.id)); picker.close() }), t('Swap exercise'))
   }
   const remove = idx => {
-    const take = () => { changeExercise(idx, s => removeEntry(s, idx)); if (!setsDoneActive(useStore.getState().S.active)) stopRest() }
+    const take = () => tapOnce(() => { changeExercise(idx, s => removeEntry(s, idx)); if (!setsDoneActive(useStore.getState().S.active)) stopRest() })
     if (!A.entries[idx].sets.some(set => set.done)) return take()
     confirmSheet({ title: t('Remove exercise?'), message: t('The sets you logged for it will be lost.'), confirmText: t('Remove exercise'), cancelText: t('Keep going'), danger: true, onConfirm: take })
   }
@@ -234,7 +236,7 @@ function ActiveWorkout() {
   // finish logs 0:38 of a 0:45 target rather than crediting the full prescription — and then
   // checks the set off through the normal path, so rest, supersets and the finish prompt all
   // behave exactly as they do for a reps set.
-  const startTimed = (idx, i) => {
+  const startTimed = (idx, i) => tapOnce(() => {      // "Done" comes up where the finger is
     const e = A.entries[idx]
     useUI.getState().startWork(e.sets[i].sec || 45, exOr(e.id).n, elapsed => {
       const now = useStore.getState().S.active, set = now?.entries[idx]?.sets[i]
@@ -242,7 +244,7 @@ function ActiveWorkout() {
       mutEntry(idx, en => { en.sets[i].sec = elapsed })
       if (!set.done) toggle(idx, i)
     })
-  }
+  })
 
   useEffect(() => () => useUI.setState({ answering: null }), [])
   const toggle = (idx, i, { zeroIsRight, left } = {}) => {
@@ -288,10 +290,12 @@ function ActiveWorkout() {
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
   }
 
-  // The rest timer floats over the list, so bring the set that comes next out from under it.
-  const resting = !!timer
+  // After a logged set the one that comes next is brought into view, and out from under the rest timer.
+  const resting = !!timer, before = useRef(done)
   useEffect(() => {
-    if (!resting || !next) return
+    const logged = done > before.current
+    before.current = done
+    if (!(resting || logged) || !next) return
     const frame = requestAnimationFrame(() => document.querySelector(`[data-set="${next.idx}-${next.i}"]`)?.scrollIntoView({
       block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
     }))

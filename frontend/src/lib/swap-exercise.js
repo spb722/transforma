@@ -13,6 +13,7 @@ export function swapEntry(s, idx, id) {
   const repsToReps = modeOf({ id }) === 'reps' && modeOf({ ...old.target, id: old.id }) === 'reps'
   const cfg = { ...defaultConfig(id), sets: Math.max(1, old.sets.length - done.length), ...(repsToReps && reps && { reps }), ...(restSec != null && { restSec }) }
   entries[idx] = { ...newEntry(s, id, cfg), ...(old.sg && { sg: old.sg }) }
+  s.active.cur = idx
   if (!done.length) return
   const { sg, ...alone } = old, [first] = unitOf(supersetUnits(entries), idx)
   entries.splice(first, 0, { ...alone, target: { ...old.target, sets: done.length }, sets: done, asked: true })

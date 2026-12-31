@@ -40,6 +40,7 @@ await Promise.all([
     await button('Next').click(); const show = page.locator('.exshow'); tools.slow = 1500; await show.click(); const color = () => page.locator('.exmedia').evaluate(one => getComputedStyle(one).backgroundColor); const before = await color(); ok('until it is there the place is grey', !/255|rgba/.test(before), before); await page.locator('.exmedia.here').waitFor(); tools.slow = 0; ok('one tap opens the moving picture', loaded.some(url => /\/gif\//.test(url)) && (await now()).entries.length === 2); await look('3-big');
     await page.reload(); await page.locator('.exmedia').waitFor(); ok('the choice is remembered', true); await show.click(); await page.locator('.exmedia').waitFor({ state: 'detached' }); ok('one tap closes it', await show.evaluate(one => one === document.activeElement));
     tools.lost = true; await page.reload(); await page.locator('div.thumb').waitFor(); ok('a picture that does not come leaves a plain sign', !await page.locator('.exshow img').count());
+    await show.click(); await page.locator('.exmedia.lost').waitFor(); ok('the big one too', !await page.locator('.exmedia img').count());
   }),
   part('logging', { active: active([entry(BENCH, sets(3, 0))]) }, async ({ page, dialog, button, log, done, closed, look }) => {
     const twice = async () => { const { x, y, width, height } = await log.boundingBox(); for (let i = 0; i < 2; i++) { await page.touchscreen.tap(x + width - 20, y + height / 2); await page.waitForTimeout(120); } };
@@ -73,6 +74,17 @@ await Promise.all([
     await page.getByRole('button', { name: 'Resume' }).click(); await log.waitFor(); const last = await page.locator('.narrow button').last().innerText(); ok('"Discard workout" is the last thing on the page', last === 'Discard workout', last);
     await button('Discard workout').click(); await button('Cancel', dialog).click(); await closed(); ok('it asks', !!await now()); await button('Discard workout').click(); await button('Discard', dialog).click(); await closed(); await page.waitForTimeout(300); ok('and then it is gone', !await now());
   }),
+  part('quick taps', { active: active([entry(BENCH, sets(3, 50), { sg: 'x' }), entry('2135', [{ sec: 30, w: 0, done: false }], { sg: 'x', target: { mode: 'time', sec: 30 } }), entry(FRONT, sets(6, 40)), entry(SQUAT, sets(3, 60)), entry(BENCH, sets(3, 50))]) }, async ({ page, button, dialog, log, done, pick, now }) => {
+    const twice = async one => { const { x, y, width, height } = await one.boundingBox(); for (let i = 0; i < 2; i++) { await page.touchscreen.tap(x + width / 2, y + height / 2); await page.waitForTimeout(180); } await page.waitForTimeout(500); };
+    const top = () => page.evaluate(() => Math.round(scrollY)), place = async () => page.evaluate(() => [document.querySelector('.logset').getBoundingClientRect().bottom, document.querySelector('#tabbar').getBoundingClientRect().top].map(Math.round));
+    ok('opening does not scroll', await top() === 0); await log.click(); await page.waitForTimeout(550); const [low, bar] = await place(); ok('in a superset the next button comes into view', low <= bar && await log.innerText() === 'Start set', `${low} of ${bar}`);
+    await page.evaluate(() => scrollBy(0, document.querySelector('.logset').getBoundingClientRect().top - 700)); await twice(log); ok('two taps on "Start set" only start the clock', await done() === '100 0 000000 000 000' && await page.locator('#timer.working').count() === 1, await done());
+    await button('Cancel', page.locator('#timer')).click(); await button('Next').click(); await button('Swap exercise').scrollIntoViewIfNeeded(); await button('Swap exercise').click(); await pick('barbell full squat', /^barbell full squat/i); await page.waitForTimeout(550);
+    const name = await page.locator('.exshow').boundingBox(); ok('after a swap the name is in view', name.y >= 0 && name.y < 400, String(name.y)); const count = (await now()).entries.length; await twice(button('Remove exercise')); ok('two taps on "Remove exercise" remove one', (await now()).entries.length === count - 1 && !await dialog.count());
+  }),
+  part('very large letters', { active: active([entry('0241', sets(3, 60))]) }, async ({ page, look }) => {
+    await look('3-large'); const lines = await page.locator('.exshow b').evaluate(one => Math.round(one.offsetHeight / 24)); ok('the name stays readable', lines <= 5, `${lines} lines`);
+  }, { viewport: { width: 195, height: 422 } }),
   part('a workout from a trainer', { active: active([entry(BENCH, sets(3, 50), { name: 'Bench press', target: { sets: sets(3, 50).map(() => ({ weight: 50, reps: 8 })), notes: 'Slow down.' } })], { assignedSessionId: 's1' }) }, async ({ button, log, look }) => {
     await look('3-trainer'); ok('it can be logged, not rebuilt', await log.count() === 1 && !await button('Swap exercise').count() && !await button('Discard workout').count());
   }),
