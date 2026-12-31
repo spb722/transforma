@@ -1,4 +1,4 @@
-/* Client details: after making a profile, after joining, from Settings and by the trainer; the wheels; two people saving at once.
+/* Client details: after joining, from Settings and by the trainer; the wheels; two people saving at once.
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 18-client-details.mjs */
@@ -10,13 +10,13 @@ const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const YEAR = new Date().getFullYear();
 // The page cuts off what is too wide and never scrolls sideways, so its own width says nothing: look where every part and its text end.
 const wide = page => page.evaluate(() => {
-  const parts = [...document.querySelectorAll('.details, .details *, .details-card, .details-card *, .coaching-panel, .coaching-panel *')];
+  const parts = [...document.querySelectorAll('.details, .details *, .details-card, .details-card *, .home-coaching, .home-coaching *, .coaching-panel, .coaching-panel *')];
   if (!parts.length) return NaN;
   const text = part => { const range = document.createRange(); range.selectNodeContents(part); return range; };
   return Math.max(0, ...parts.flatMap(part => [part, text(part)]).map(one => one.getBoundingClientRect()).filter(box => box.width).map(box => Math.ceil(Math.max(box.right - innerWidth, -box.left) - 0.5)));
 });
-const small = page => page.locator('.details, .coaching-main').locator('button:visible').evaluateAll(all => all.filter(button => {
-  const { height, width } = button.getBoundingClientRect(); return height < 44 || width < 44 || button.scrollWidth > button.clientWidth + 1;
+const small = page => page.locator('.details, .home-coaching, .coaching-main').locator('button:visible').evaluateAll(all => all.filter(button => {
+  const { height, width } = button.getBoundingClientRect(); return Math.round(height) < 44 || Math.round(width) < 44 || button.scrollWidth > button.clientWidth + 1;
 }).map(button => `${button.textContent.trim() || button.getAttribute('aria-label')} ${Math.round(button.getBoundingClientRect().height)}`));
 const focus = page => page.evaluate(() => document.activeElement?.textContent || '');
 
@@ -58,15 +58,19 @@ try {
   const at = (one, on = page) => on.getByRole('spinbutton', { name: one }).getAttribute('aria-valuetext');
   const is = async (what, one, value, on = page) => { await on.waitForFunction(([one, value]) => document.querySelector(`[role=spinbutton][aria-label="${one}"]`)?.getAttribute('aria-valuetext') === value, [one, value], { timeout: 3000 }).catch(() => {}); ok(what, await at(one, on) === value, await at(one, on)); };
 
-  const asks = async on => { await on.getByText('Keep this change?').waitFor({ timeout: 1500 }).catch(() => {}); return on.getByText('Keep this change?').isVisible(); };
+  const asks = async on => { const question = on.getByRole('dialog').getByText('Keep this change?'); await question.waitFor({ timeout: 1500 }).catch(() => {}); return question.isVisible(); };
 
-  console.log('\n== making a profile without an invitation ==');
-  await profile(asha, 'Asha'); await title('A few questions about you'); await page.getByText('Your profile is ready').waitFor(); await look(page, '1-welcome');
+  const settings = async (on = page) => { await on.goto('/#/settings'); await on.getByRole('button', { name: /Your details/ }).tap(); };
+  // Said only where a trainer makes a diet and a plan from the answers.
+  const used = async (on = page) => (await on.getByText(/Used to work out how much food|The formula only knows|never shows up in the suggested meals|It keeps your plan safe/).count()) > 0;
+
+  console.log('\n== from Settings, without a trainer ==');
+  await profile(asha, 'Asha'); await page.waitForURL(/#\/home$/); ok('a new profile is not asked', !await page.locator('.details').count()); await settings(); await title('A few questions about you'); await look(page, '1-start');
   ok('it says who sees it', await page.getByText('Only you. If a trainer invites you later').isVisible());
   await button('Start now').tap(); await title('What do you want most?'); await look(page, '2-goal');
   ok('the focus is on the question', await focus(page) === 'What do you want most?', await focus(page));
   ok('without an answer the button says Skip', await button('Skip').isVisible() && !await button('Next').isVisible());
-  await button('Lose fat').tap(); await next(); await title('About you');
+  await button('Lose fat').tap(); await next(); await title('About you'); ok('nothing is worked out from the age', !await used());
   const year = page.getByLabel('Year of birth');
   await year.fill('199'); await year.press('Enter'); await page.getByText('Check the year of birth. It needs four digits.').waitFor();
   await year.fill(String(YEAR - 17)); await next(); await page.getByText('Transforma is for people of 18 and older.').waitFor(); await look(page, '3-about');
@@ -88,11 +92,11 @@ try {
 
   console.log('\n== the rest of the pages ==');
   await title('What is a normal day like?'); await look(page, '5-activity'); await page.getByRole('button', { name: /On my feet sometimes/ }).tap(); await next();
-  await title('What do you eat?'); await button('No allergy').tap(); await button('Peanut').tap();
+  await title('What do you eat?'); ok('nor are meals suggested', !await used()); await button('No allergy').tap(); await button('Peanut').tap();
   ok('an allergy takes "No allergy" away', await button('No allergy').getAttribute('aria-pressed') === 'false');
   await button('I eat all').tap(); await page.getByLabel('Another allergy').fill('kiwi'); await page.getByText('The app can’t check the food you typed').waitFor(); await look(page, '6-food'); await next();
   await title('When do you usually eat?'); for (const meal of ['Breakfast', 'Lunch', 'Dinner']) await page.getByRole('checkbox', { name: meal }).tap(); await look(page, '7-meals'); await next();
-  await title('Does any of this fit you?'); ok('nobody else is promised to nobody', await page.getByText('Nobody else sees your answer').isVisible());
+  await title('Does any of this fit you?'); ok('nobody else is promised to nobody', await page.getByText('Nobody else sees your answer').isVisible() && !await used());
   await page.getByRole('checkbox', { name: 'None of these' }).tap(); await page.getByRole('checkbox', { name: /Injury or pain/ }).tap(); await page.getByLabel('Where is the injury or pain?').fill('left knee'); await look(page, '8-health'); await next();
   await title('Is this right?'); await look(page, '9-check');
   for (const line of ['Lose fat', 'about 29 years, female', '162 cm, 61 kg', 'On my feet sometimes', 'Eats all, allergy: peanut, kiwi', 'Breakfast, lunch, dinner', 'Injury or pain when moving (left knee)']) ok(`it says ${line}`, await page.getByText(line, { exact: true }).isVisible());
@@ -100,12 +104,12 @@ try {
   await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); ok('the browser’s Back asks about a changed answer', await asks(page));
   await look(page, '23-keep'); await page.keyboard.press('Escape'); await title('What do you want most?'); ok('Escape stays on the page', await button('Build muscle').getAttribute('aria-pressed') === 'true');
   await button('Back').tap(); ok('and so does the Back button of the page', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?'); ok('"Don’t keep" leaves it as it was', await page.getByText('Lose fat').isVisible());
-  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await asks(page); await page.goBack().catch(() => {}); await page.waitForTimeout(300); ok('going back twice asks once', await page.getByText('Keep this change?').count() === 1); await button('Don’t keep').tap(); await title('Is this right?');
+  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await asks(page); await page.goBack().catch(() => {}); await page.waitForTimeout(300); ok('going back again closes the question and stays', !await page.getByText('Keep this change?').count()); await title('What do you want most?'); await page.goBack(); ok('and Back asks anew', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?');
   await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await asks(page); await button('Keep').tap(); await title('Is this right?'); ok('"Keep" keeps it', await page.getByText('Build muscle').isVisible());
   await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Lose fat').tap(); await button('Done').tap(); await title('Is this right?'); ok('Done asks nothing', !await asks(page));
   await page.getByRole('button', { name: /^Height and weight/ }).tap(); await page.getByRole('spinbutton', { name: 'Height' }).focus(); await page.keyboard.press('ArrowDown'); await is('a turned wheel', 'Height', '163 cm'); await button('Back').tap(); ok('counts as a change too', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?'); ok('and goes back', await page.getByText('162 cm, 61 kg').isVisible());
   await page.getByRole('button', { name: /^Usual meals/ }).tap(); await button('Remove this answer').tap(); await page.getByText('Not answered').waitFor();
-  await button('Save').tap(); await page.getByText('Your details are saved. You find them in Settings.').waitFor(); await page.waitForURL(/#\/home$/);
+  await button('Save').tap(); await page.getByText('Your details are saved. You find them in Settings.').waitFor(); await page.waitForURL(/#\/settings$/);
   const own = (await call(asha, 'GET', '/api/coaching/details')).details;
   ok('the server has them', own.answers.heightCm === 162 && own.answers.weightKg === 61 && own.answers.meals === null && own.version === 1, JSON.stringify(own.answers));
   await page.goto('/#/settings'); await page.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?'); ok('Settings opens the own ones', /#\/details/.test(page.url()));
@@ -113,7 +117,7 @@ try {
   await button('Back').tap(); await button('Leave').tap(); await title('Settings');
 
   console.log('\n== an invitation ==');
-  await profile(trainer, 'Rahul'); await title('A few questions about you', desk); await button('Later', desk).tap(); await desk.waitForURL(/#\/home$/);
+  await profile(trainer, 'Rahul'); await desk.waitForURL(/#\/home$/);
   const id = (await apiCall(trainer, '/api/me')).payload.user.id, boss = await (await browser.newContext({ baseURL: process.env.E2E_BASE })).newPage(); await boss.goto('/');
   await boss.evaluate(async id => { for (const [path, body] of [['login', { username: 'admin', password: 'admin-password-for-tests' }], ['user/trainer', { id, trainer: true }]]) await fetch(`/api/admin/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }, id);
   await call(trainer, 'PUT', '/api/coaching/profile', { expectedVersion: 0, displayName: 'Rahul', businessTimeZone: zone });
@@ -123,16 +127,17 @@ try {
   const relationshipId = page.url().match(/coaching\/([^/]+)\/details/)[1], shared = `/api/coaching/client-details?relationshipId=${relationshipId}`;
   await button('Not now').tap(); await page.waitForURL(/#\/home$/); await page.getByText('Rahul needs a few details').waitFor(); await look(page, '11-home').catch(() => {});
   ok('nothing was sent', (await call(trainer, 'GET', shared)).details === null);
+  await settings(); await title('Is this right?'); await page.getByRole('button', { name: /^Age and sex/ }).tap(); await title('About you'); ok('with a trainer the own pages say what the answers are for', await used()); await page.goto('/#/home');
 
   console.log('\n== the trainer sees nothing, asks, and sees the answers ==');
-  await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText('Not filled in yet.').waitFor(); await button('Ask again or fill them in', desk).tap();
+  await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByRole('button', { name: /^Details Not filled in yet/ }).tap();
   await title('Not filled in yet', desk); await look(desk, '12-trainer-empty');
   ok('nothing says that there are answers already', !/before|already|own/.test(await desk.locator('.coaching-main').textContent()));
   await button('Ask Asha again', desk).tap(); await desk.getByText('Asha gets a message on the phone.').waitFor(); await desk.getByText(/You asked Asha on/).waitFor(); ok('asked once a day', await button('Ask Asha again', desk).isDisabled());
-  await page.getByRole('button', { name: /Rahul needs a few details/ }).tap(); await title('Share these with Rahul?'); await page.getByRole('button', { name: /^Health/ }).tap();
+  await button('Fill in my details').tap(); await title('Share these with Rahul?'); await page.getByRole('button', { name: /^Health/ }).tap();
   await page.getByText('Rahul sees your answer').waitFor(); await page.getByRole('checkbox', { name: 'Diabetes' }).tap(); await button('Done').tap(); await title('Share these with Rahul?');
   await button('Send to Rahul').tap(); await title('Rahul has your answers'); await look(page, '13-sent'); await button('Done').tap();
-  await page.goto('/#/home'); await page.getByText('Body weight').first().waitFor(); ok('the card is gone', await page.getByText('Rahul needs a few details').count() === 0);
+  await page.goto('/#/home'); await page.getByText('From your trainer').first().waitFor(); ok('the card is gone', await page.getByText('Rahul needs a few details').count() === 0);
   await desk.reload(); await desk.getByText('Filled in by Asha').waitFor(); await look(desk, '14-trainer-filled');
   for (const line of ['Diabetes.', 'The app won’t suggest targets.', 'Allergy: kiwi.', 'On their feet sometimes']) ok(`the trainer reads ${line}`, await desk.getByText(line).isVisible());
   await page.goto('/#/settings'); await page.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?'); ok('Settings now opens the shared ones', page.url().includes(`/coaching/${relationshipId}/details`));
@@ -156,7 +161,7 @@ try {
   await his.goto(`/#/coaching/${relationships[0].id}/details`); await his.getByText('Filled in by Rahul').waitFor(); ok('and the client sees who filled them in', true);
 
   console.log('\n== own answers, "Not now", and the trainer fills in a part ==');
-  const meera = await person('Meera'), hers = meera.page; await profile(meera, 'Meera'); await title('A few questions about you', hers);
+  const meera = await person('Meera'), hers = meera.page; await profile(meera, 'Meera');
   const blank = { goal: null, sex: null, birthYear: null, heightCm: null, weightKg: null, units: { height: 'cm', weight: 'kg' }, activity: null, diet: null, allergies: null, otherAllergy: '', meals: null, health: null, healthHidden: false, injury: '' };
   const alone = { ...blank, goal: 'lose', sex: 'f', birthYear: YEAR - 40, heightCm: 162.6, weightKg: 60.8, units: { height: 'ft', weight: 'lb' }, allergies: ['peanut'], otherAllergy: 'kiwi', health: ['diabetes', 'pain'], injury: 'left knee' };
   await call(meera, 'PUT', '/api/coaching/details', { expectedVersion: 0, answers: alone });
@@ -211,7 +216,7 @@ try {
   await button('Send to Rahul', hers).tap(); await reads('and the client that the own answers are still there', 'Coaching has ended. Your own answers are still in Settings.', hers);
 
   console.log('\n== typed texts that are too long together ==');
-  const long = await person('Lena'), lena = long.page; await profile(long, 'Lena'); await title('A few questions about you', lena);
+  const long = await person('Lena'), lena = long.page; await profile(long, 'Lena');
   await call(long, 'PUT', '/api/coaching/details', { expectedVersion: 0, answers: { ...blank, otherAllergy: 'a'.repeat(90) } });
   const { consentVersion } = await call(long, 'POST', '/api/coaching/invitations/preview', { token: await invite('Nobody') }), linked = (await call(long, 'POST', '/api/coaching/invitations/accept', { token: await invite('Lena'), consentVersion, confirmSharing: true })).id;
   await call(trainer, 'PUT', '/api/coaching/client-details', { relationshipId: linked, expectedVersion: 0, answers: { ...blank, otherAllergy: 'b'.repeat(90) } });

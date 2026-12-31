@@ -1,5 +1,5 @@
-import { useNavigate, useParams } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { exOr } from '../lib/exercises.js'
 import { uid } from '../lib/format.js'
@@ -9,7 +9,7 @@ import { supersetUnits, cleanupSg, exLine } from '../lib/history.js'
 import { Thumb } from '../components/Media.jsx'
 import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
-import { glyphOf } from '../lib/glyphs.js'
+import { glyphOf, DEFAULT_GLYPH } from '../lib/glyphs.js'
 import { Button, SelectRow, EmptyState } from '../components/ui.jsx'
 import { POLICIES_FOR, POLICY_NAME, POLICY_DESC } from '../lib/progression.js'
 import BodyMap from '../components/BodyMap.jsx'
@@ -27,12 +27,24 @@ export default function RoutineEdit() {
   const { id } = useParams()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  const r = S.routines.find(x => x.id === id)
+  // A new routine is only on this page (`draft`) while it has no name of its own and no exercise. The browser keeps `fresh` through a reload.
+  const { state } = useLocation(), [isNew] = useState(!!state?.fresh)
+  const [draft, setDraft] = useState(isNew ? { id, name: t('New routine'), emoji: DEFAULT_GLYPH, ex: [] } : null)
+  const stored = S.routines.find(x => x.id === id), r = stored || draft
   useEffect(() => { if (!r) nav('/plan') }, [!!r])
   if (!r) return null
 
   // Another device may have deleted it while a sheet with a change for it was open.
-  const edit = fn => update(s => { if (!s.routines.some(x => x.id === id)) s.routines.push(structuredClone(r)); fn(s.routines.find(x => x.id === id).ex) })
+  const change = fn => {
+    const there = useStore.getState().S.routines.find(x => x.id === id), next = structuredClone(there || r)
+    fn(next)
+    const empty = isNew && !next.ex.length && next.name === t('New routine')
+    setDraft(empty ? next : null)
+    if (!empty) update(s => { const at = s.routines.findIndex(x => x.id === id); s.routines.splice(at < 0 ? s.routines.length : at, 1, next) })
+    else if (there) update(s => deleteRoutine(s, id))
+    if (isNew) nav('/plan/r/' + id, { replace: true, state: empty ? { fresh: true } : null })
+  }
+  const edit = fn => change(x => fn(x.ex))
   const move = (i, dir) => edit(ex => { const j = i + dir; if (j < 0 || j >= ex.length) return;[ex[i], ex[j]] = [ex[j], ex[i]]; cleanupSg(ex) })
   const toggleLink = i => edit(ex => {
     if (i < 1) return
@@ -51,14 +63,14 @@ export default function RoutineEdit() {
       <button className="iconbtn" onClick={() => nav('/plan')} aria-label={t('Plan')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, minWidth: 0 }}>
         <input className="input" defaultValue={r.name} style={{ fontWeight: 600, fontSize: 20, letterSpacing: '-.021em' }}
-          onChange={e => update(s => { s.routines.find(x => x.id === id).name = e.target.value.trim() || t('Routine') })} />
+          onChange={e => change(x => { x.name = e.target.value.trim() || t(isNew ? 'New routine' : 'Routine') })} />
       </div>
-      <button className="iconbtn" aria-label={t('Pick an icon')} onClick={() => glyphPicker(r.emoji, g => update(s => { s.routines.find(x => x.id === id).emoji = g }))}><Icon name={glyphOf(r.emoji)} /></button>
+      <button className="iconbtn" aria-label={t('Pick an icon')} onClick={() => glyphPicker(r.emoji, g => change(x => { x.emoji = g }))}><Icon name={glyphOf(r.emoji)} /></button>
     </div>
 
     <div className="sect-b" style={{ marginBottom: 16 }}>
       <SelectRow icon="chartLine" title={t('Progression')} sheetTitle={t('Progression')}
-        value={r.prog || 'linear'} onChange={v => update(s => { s.routines.find(x => x.id === id).prog = v })}
+        value={r.prog || 'linear'} onChange={v => change(x => { x.prog = v })}
         options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
     </div>
     <div className="small dim" style={{ margin: '-10px 0 16px' }}>
@@ -105,12 +117,12 @@ export default function RoutineEdit() {
     <div className="small dim row" style={{ margin: '10px 0', gap: 5 }}><Icon name="link" style={{ fontSize: 13 }} />{t('Tap the link button on an exercise to superset it with the one above — you’ll do them back-to-back.')}</div>
     <Button variant="primary" onClick={() => exercisePicker(ex => exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r))} icon="plus">{t('Add exercise')}</Button>
     <div style={{ height: 10 }} />
-    <Button variant="danger" onClick={() => confirmSheet({
+    {stored && <Button variant="danger" onClick={() => confirmSheet({
       title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
       onConfirm: () => {
         update(s => deleteRoutine(s, id))
         nav('/plan')
       }
-    })}>{t('Delete routine')}</Button>
+    })}>{t('Delete routine')}</Button>}
   </div>
 }

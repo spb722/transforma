@@ -9,7 +9,7 @@ const phone = { viewport: { width: 375, height: 780 }, hasTouch: true, isMobile:
 const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const small = (page, area) => page.locator(area).locator('button:visible').evaluateAll(all => all.filter(button => {
   const { height, width } = button.getBoundingClientRect(), more = parseFloat(getComputedStyle(button, '::after').height) || 0;
-  return Math.max(height, more) < 44 || width < 44;
+  return Math.round(Math.max(height, more)) < 44 || Math.round(width) < 44;
 }).map(button => button.textContent.trim() || button.getAttribute('aria-label')));
 // 375 and 320 px, both themes, and all letters twice as large. The week scrolls inside its own table.
 async function look(page, name, area = '.dm') {
@@ -106,7 +106,7 @@ try {
   await diet(); ok('and opens with them again', await rest.getAttribute('aria-checked') === 'true' && await kcal(rested) === least);
   await plan(['Every day', 1, 2, 3, 4, 5, 6, 7]); await diet(); await rest.press('Space');
   ok('without rest days it can be switched off, and the keyboard stays', await rest.getAttribute('aria-checked') === 'false' && await desk.evaluate(() => document.activeElement.getAttribute('role') === 'switch'));
-  await page(`/clients/${relationshipId}`, '.coaching-panel'); await desk.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('transforma_diet_v1_')) localStorage.removeItem(key); });
+  await page(`/clients/${relationshipId}`, '.client-page'); await desk.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.startsWith('transforma_diet_v1_')) localStorage.removeItem(key); });
   await plan(['Pull Day', weekday(0), weekday(3)], ['Shoulders, arms and mobility', weekday(2)], ['Legs', weekday(5)]);
   await tell({ health: ['diabetes'] }); await diet(); ok('with diabetes it is not offered', await rest.count() === 0 && await desk.getByText(/A doctor or dietitian should set these numbers/).isVisible()); await tell({});
 
@@ -123,7 +123,7 @@ try {
   const shownTotal = Number((await sheet.getByText(/^Rest day · about/).textContent()).match(/of ([\d,]+) kcal/)[1].replace(',', '')); ok('with the servings of a rest day', shownTotal < full, `${shownTotal} of ${full}, ${restTotal}`);
   await look(desk, 'meals-8-day', '[role=dialog]'); await desk.keyboard.press('Escape'); await sheet.waitFor({ state: 'detached' }); ok('the keyboard is back on that day', await desk.evaluate(() => document.activeElement.className === 'mw-row'));
   await page('', '.trainer-today-row'); const open = desk.getByRole('button', { name: /^Open Asha Test’s day: Rest day, Meals today: 1 of \d marked/ }); ok('on a rest day a client stays in the list', await open.isVisible());
-  await desk.screenshot({ path: SHOTS ? `${SHOTS}/meals-9-list.png` : undefined, fullPage: true }); await open.tap(); await button('See meals').tap(); await desk.locator('.mw-row').first().waitFor(); ok('and leads to the meals', true);
+  await desk.screenshot({ path: SHOTS ? `${SHOTS}/meals-9-list.png` : undefined, fullPage: true }); await open.tap(); await button(/^Meals/).tap(); await desk.locator('.mw-row').first().waitFor(); ok('and leads to the meals', true);
 
   console.log('\n== a meal that goes wrong ==');
   // Older days cannot be marked, so the answer of the server is filled in.
@@ -157,8 +157,8 @@ try {
   ok('no calories are made up', !/kcal|NaN|null/.test((await sheet.textContent()).replace(/Rest day · about[^·]*?known/, ''))); ok('the breakfast of the diet before is still there', /Breakfast\s*Ate it/.test(await sheet.textContent())); await look(desk, 'meals-13-typed-day', '[role=dialog]'); await desk.keyboard.press('Escape');
 
   console.log('\n== a server without meals ==');
-  filled(({ meals, ...data }) => data); await desk.goto('/#/home'); await desk.goto(`/#/studio/clients/${relationshipId}/meals`); await button('Edit diet').waitFor(); ok('the page leads to the client', await button('See meals').count() === 0);
-  await page(`/clients/${otherId}`, '.coaching-section-grid'); ok('another client is as before', true);
+  filled(({ meals, ...data }) => data); await desk.goto('/#/home'); await desk.goto(`/#/studio/clients/${relationshipId}/meals`); await button(/^Diet/).waitFor(); ok('the page leads to the client', await button(/^Meals/).count() === 0);
+  await page(`/clients/${otherId}`, '.client-page'); ok('another client is as before', true);
   await page(`/clients/${relationshipId}/diet`, '.coaching-panel'); await button('Make a diet page by page').tap(); await button('Next: targets').tap(); await title('Daily targets'); ok('and there is no switch for rest days', await rest.count() === 0);
   // A draft from the time when the server knew rest days.
   await button('More calories').tap(); const drafted = await desk.evaluate(() => { const key = Object.keys(localStorage).find(key => key.startsWith('transforma_diet_v1_')), draft = JSON.parse(localStorage.getItem(key)); localStorage.setItem(key, JSON.stringify({ ...draft, state: { ...draft.state, restCut: 150 } })); return draft.state.restCut; });

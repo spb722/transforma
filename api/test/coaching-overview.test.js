@@ -39,8 +39,13 @@ test('finished partial and zero results remain explicit weekly follow-up reasons
    store.db.prepare("INSERT INTO workout_occurrences(id,assignment_id,relationship_id,revision_id,recurrence_key,scheduled_date,original_date,state,prescription_json,created_at,updated_at) VALUES(?,'a','r','v',?,?,?,'completed','{}','x','x')").run(id,id,date,date);
    store.db.prepare("INSERT INTO assigned_sessions(id,occurrence_id,relationship_id,client_id,revision_id,state,started_at,client_finished_at,received_at,scheduled_date,time_zone,unit,prescription_json,actual_json,summary_json) VALUES(?,?,'r','client-a','v','finished','x','x','x',?,'UTC','kg','{}','{}',?)").run(`s-${id}`,id,date,JSON.stringify({classification,completedSets:classification==='zero'?0:1}));
   }
-  const overview=workspaceService(store,{config,identities,now}).overview(testUsers.trainerA);
+  store.db.prepare("UPDATE assigned_sessions SET feedback_version=1,feedback_json=? WHERE id='s-zero'").run(JSON.stringify({note:'Knee hurts'}));
+  const workspaces=workspaceService(store,{config,identities,now}),overview=workspaces.overview(testUsers.trainerA);
   assert.equal(overview.items.length,1);
   assert.deepEqual(overview.items[0].weekly,{weekStart:'2026-09-07',weekEnd:'2026-09-13',scheduled:2,completed:1,partial:1,zero:1});
+  // The page of this client gives the trainer the same reasons; the client has no use for them.
+  const page=workspaces.get(testUsers.trainerA,'r'),own=workspaces.get(testUsers.clientA,'r');
+  assert.deepEqual([page.weekly,page.feedbackNeedsAttention],[overview.items[0].weekly,true]);
+  assert.equal('weekly' in own||'feedbackNeedsAttention' in own,false);
  }finally{store.close()}
 });

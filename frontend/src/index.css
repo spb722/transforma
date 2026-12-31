@@ -194,6 +194,9 @@ a{color:var(--acc-text);text-decoration:none}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 {-webkit-user-select:none;user-select:none}
 
+@keyframes turning{to{transform:rotate(360deg)}}
+.turning{transform-box:view-box;transform-origin:center;animation:turning .8s linear infinite}
+
 /* icons inherit colour and optical size from their context */
 .icn{
   width:1em;height:1em;flex:none;display:block;
@@ -232,10 +235,15 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 }
 /* while the rest timer floats above the tab bar, keep its height scrollable-past
    (the rest variant is two rows tall — ~44px more than the single-row work timer) */
-body.resting #app{padding-bottom:calc(250px + var(--sab))}
-body.resting #app:has(.repsleft){padding-bottom:calc(330px + var(--sab))}
+body.resting #app,#app:has(.wfoot){padding-bottom:calc(250px + var(--sab))}   /* a workout always, or it slides when the rest ends */
+#app:has(.wfoot.asks){padding-bottom:calc(330px + var(--sab))}
 @keyframes viewfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #app.vfade{animation:viewfade var(--med) var(--ease)}
+
+/* the first screen: its buttons stand at the bottom, near the thumb; on a desktop in the middle */
+#app:has(>.login){display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(16px + var(--sab))}
+.login{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;text-align:center}
+@media (max-width:999px){.login-head{margin:auto 0}}
 
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
@@ -266,6 +274,7 @@ h4.sec{
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;align-items:center;gap:12px}
 .row.between{justify-content:space-between}
+.row.tap{cursor:pointer}
 /* The part of a row that fills it. Without this, what follows drifts with the length of the text. */
 .grow{flex:1;min-width:0}
 /* a row's title and the smaller line under it, in any list */
@@ -298,19 +307,22 @@ h4.sec{
 .rule2{height:var(--hair);background:var(--sep);margin:12px 0 18px;border:0}
 
 .appbar{
-  min-height:32px;   /* as tall as its buttons, so titles sit at one height on every tab */
+  min-height:44px;   /* as tall as its buttons, so titles sit at one height on every tab */
   display:flex;justify-content:space-between;align-items:center;
   font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
-  color:var(--label-3);
+  color:var(--label-3);flex-wrap:wrap;
 }
+.appbar .row{margin-left:auto}
 .appbar .ondevice{color:var(--trainer-text);display:flex;align-items:center;gap:6px;font-weight:800}
 .appbar .ondevice .icn{font-size:16px;--icon-stroke:2}
 
-.screen-h h1{font-size:36px;font-weight:800;line-height:1;letter-spacing:-.025em;margin:0}
+.screen-h h1{overflow-wrap:anywhere;font-size:36px;font-weight:800;line-height:1;letter-spacing:-.025em;margin:0}
 .screen-h p{font-size:15px;color:var(--label-3);margin:4px 0 0}
 
 .bgrid{display:grid;gap:2px}
+.bgrid>*,.daycell>.daylabel{min-width:0;max-width:100%;overflow-wrap:anywhere}   /* very large text breaks instead of leaving the page */
 .bgrid-2{grid-template-columns:1fr 1fr}
+.facts{grid-template-columns:repeat(auto-fit,minmax(max(130px,50% - 2px),1fr));text-align:left}   /* one column in very large text */
 .bgrid-3{grid-template-columns:1fr 1fr 1fr}
 .bgrid-7{grid-template-columns:repeat(7,1fr)}
 .bcell{background:var(--surface);padding:16px}
@@ -323,6 +335,11 @@ h4.sec{
    the ink screen that Workout.jsx locks to dark theme */
 .bcell.inverted{background:var(--label);color:var(--bg)}
 .bcell.inverted .eyebrow{color:rgba(127,127,127,.8)}
+/* a record in the summary of a workout */
+.record{display:flex;align-items:center;gap:12px;margin-top:2px;padding:12px 16px;background:var(--acc-soft);text-align:left}
+.record .icn{flex:none;font-size:22px;color:var(--acc-text)}
+.record .grow{min-width:0;overflow-wrap:anywhere}
+.record strong{flex:none;font-size:22px;color:var(--acc-text);font-variant-numeric:tabular-nums}
 .bcell.on-fill{background:var(--trainer-fill);color:var(--trainer-on-fill)}
 .bcell.on-fill .eyebrow,.bcell.on-fill .sub{color:var(--trainer-on-fill);opacity:.85}
 
@@ -333,6 +350,14 @@ h4.sec{
 .exercise-list .tt{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.015em}
 .exercise-list .ss{margin-top:3px;color:var(--label-2);font-size:13px;line-height:1.3;letter-spacing:0}
 .exercise-list .btn,.exercise-list .tag{flex:none}
+.exercise-list .ss .tag{font-weight:700}
+.lessons .sect-b{display:flex;gap:8px;overflow-x:auto;background:none}
+.lessons button{flex:none;display:flex;flex-direction:column;width:128px;background:var(--surface);text-align:left;font-size:14px;font-weight:600;line-height:1.35}
+.lessons img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
+.lessons span{display:block;padding:9px;overflow-wrap:anywhere}
+.own-exercise{width:100%;margin-top:14px;padding:12px 14px;background:var(--surface);text-align:left}
+.own-exercise b{display:block;font-size:16px;font-weight:600}
+.own-exercise small{color:var(--label-2);font-size:13px}
 
 /* trainer-authored content: a full-bleed fill, not a bordered card, per
    research.md §1a — reserved for the primary action and anything the
@@ -341,11 +366,16 @@ h4.sec{
 .trainer-block .eyebrow{color:var(--trainer-on-fill);opacity:.92;font-weight:800}
 .trainer-block h2{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;margin:10px 0 0}
 .trainer-block .meta{font-size:14px;margin-top:10px;opacity:.9}
+/* a day with nothing to do: an ordinary card */
+.trainer-block.rest{--trainer-fill:var(--surface);--trainer-on-fill:var(--label)}
+.trainer-block.rest h2{font-size:28px}
+.trainer-block.rest :is(.eyebrow,.meta){color:var(--label-2);opacity:1}
 .trainer-cta{
   margin-top:16px;background:var(--trainer-on-fill);color:var(--trainer-fill);
   font-weight:800;font-size:15px;padding:14px;min-height:48px;box-sizing:border-box;
   display:flex;align-items:center;justify-content:space-between;width:100%;border:0;
 }
+.trainer-cta:disabled{opacity:.5;pointer-events:none}
 /* the quiet buttons under it: next to each other while both fit */
 .trainer-quiet{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .trainer-quiet button{
@@ -353,6 +383,7 @@ h4.sec{
   background:color-mix(in srgb,var(--trainer-on-fill) 16%,transparent);color:var(--trainer-on-fill);font-size:15px;font-weight:600;line-height:1.2;
 }
 .trainer-quiet .icn{font-size:18px;flex:none}
+.trainer-block.rest .trainer-cta{background:var(--surface-2);color:var(--label)}
 
 /* --- choosing the day to swap with (components/coaching/SwapDays.jsx) --- */
 .swap-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -442,6 +473,7 @@ h4.sec{
   letter-spacing:-.012em;background:var(--surface-2);color:var(--label);
   transition:transform var(--fast) var(--ease),background var(--fast),opacity var(--fast);
 }
+.btn.spread{justify-content:space-between;text-align:left}
 .btn .icn{font-size:19px}
 .btn:active{transform:scale(.975)}
 .btn.primary{background:var(--acc);color:var(--on-acc)}
@@ -453,7 +485,16 @@ h4.sec{
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
 .btn.xs{padding:5px 10px;width:auto;font-size:13px;border-radius:var(--r-sm);gap:4px}
+.home-weight .btn{min-width:44px;min-height:44px}
 .btn:disabled{opacity:.32;pointer-events:none}
+
+/* rows and cells that open something: lighter at once, a small give, back in --fast. Not for a button inside one. */
+:is(button.row,.row.tap,button.bcell,.daycell,.details-card,.trainer-cta,.trainer-today-row){transition:background-color var(--fast),transform var(--fast) var(--ease)}
+:is(button.row,.row.tap,button.bcell,.daycell,.details-card,.trainer-cta,.trainer-today-row):active:not(:has(button:active)){background-color:var(--pressed,var(--surface-2));transform:scale(var(--give,.975));transition-duration:0s,90ms}
+.daycell.selected{--pressed:var(--surface-3)}
+.daycell.today{--pressed:color-mix(in srgb,var(--label) 84%,var(--bg))}
+.trainer-cta{--pressed:color-mix(in srgb,var(--trainer-on-fill) 84%,var(--trainer-fill))}
+@media (prefers-reduced-motion:reduce){:root{--give:1}}
 
 /* ----------------------------------------------------------- tab bar ----- */
 /* Flat, equal-weight bar per the 2a Blackprint Green direction — no raised
@@ -494,6 +535,8 @@ h4.sec{
 }
 .home-coaching .bcell .icn{font-size:22px;color:var(--trainer-text)}
 .home-coaching .bcell.home-news{width:100%;min-height:52px;flex-direction:row;gap:10px;padding:12px;margin-bottom:2px;font-size:15px;text-align:left}
+.home-coaching .trainer-block{margin-bottom:2px}
+.home-coaching .trainer-cta{min-height:50px}
 .home-coaching .bcell.home-news .chev{margin-left:auto;font-size:16px;color:var(--label-3)}
 .home-alerts{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;text-align:left;color:var(--trainer-text)}
 
@@ -510,11 +553,15 @@ h4.sec{
   align-items:center;gap:2px;border:0;color:var(--label-3);
 }
 .daycell .lbl{font-size:10px;letter-spacing:.08em;font-weight:700;text-transform:uppercase}
+.daycell .lbl,.daycell .num{overflow-wrap:normal}
 .daycell .num{font-size:18px;font-weight:700;color:var(--label);margin:1px 0;font-variant-numeric:tabular-nums}
 .daycell .daylabel{font-size:9px;letter-spacing:.06em;font-weight:800;text-transform:uppercase;color:var(--label-3)}
 .daycell.today{background:var(--label);color:var(--bg)}
 .daycell.today .num{color:var(--bg);font-weight:800}
-.daycell.has-plan .daylabel,.daycell.has-done .daylabel{color:var(--trainer-text)}
+.daycell.has-plan .daylabel{color:var(--label)}
+.daycell.has-done .daylabel{color:var(--trainer-text)}
+.daycell .daylabel{min-height:14px}
+.daylabel .icn{display:block;font-size:14px}
 .daycell.has-ovr .daylabel{color:var(--orange-text)}
 .daycell.today .lbl,.daycell.today .daylabel{color:var(--bg)}   /* inverted cell: only the page colour reads on it */
 .daycell.selected:not(.today){background:var(--surface-2)}
@@ -780,28 +827,45 @@ h4.sec{
 .ck.on svg{stroke:var(--on-acc)}
 
 /* ------------------------------------------------------------- workout --- */
+/* the way on from an exercise; its last button changes its words, never its place */
+.wfoot{display:flex;gap:10px}
+.wfoot .btn{flex:2;min-width:0;padding-inline:8px}
+.wfoot .btn+.btn{flex:3}
+.wtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.wtop .btn{min-height:44px;margin-left:auto}
+.wname{flex:1 1 96px;min-width:0}
+.wname h1{margin:0;font-size:22px;font-weight:700;line-height:1.18;letter-spacing:-.021em;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.btn.wdiscard{margin-top:24px;color:var(--label-2);font-size:15px}
 .wprog{height:4px;background:var(--surface-2);overflow:hidden;margin-bottom:16px}
 .wprog i{display:block;height:100%;background:var(--acc);transition:width var(--med) var(--ease)}
-.exmedia{position:relative;border-radius:var(--r-lg);overflow:hidden;background:#fff;margin-bottom:12px}
+.exmedia{position:relative;border-radius:var(--r-lg);overflow:hidden;background:var(--surface-2);margin-bottom:12px}
 .exmedia img{width:100%;height:320px;object-fit:contain;display:block}
-.exmedia .gifhint,.exmedia .giftoggle{
-  position:absolute;bottom:9px;display:inline-flex;align-items:center;gap:4px;
+.exmedia.here{background:#fff}   /* grey until the picture is there */
+.exmedia .gifhint{
+  position:absolute;bottom:9px;right:9px;display:inline-flex;align-items:center;gap:4px;
   background:rgba(0,0,0,.45);color:#fff;border-radius:99px;padding:5px 11px;
   font-size:12px;font-weight:500;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
 }
-.exmedia .gifhint{right:9px}
-.exmedia .giftoggle{left:9px}
-.exmedia .gifhint .icn,.exmedia .giftoggle .icn{font-size:13px}
+.exmedia .gifhint .icn{font-size:13px}
 /* superset: both exercises are on screen together, so the animations have to give way —
    at 180px you had to scroll a full screen between two exercises done back-to-back */
 .exmedia.compact img{height:120px}
-.exmedia.mini img{height:84px}
+.exmedia.lost{height:120px;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--label-3)}
+/* the still picture beside the name; the whole row opens and closes the big one */
+.exrow{margin-bottom:8px;scroll-margin-top:calc(12px + var(--sat))}
+.exshow{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:64px;text-align:left}
+.exshow .thumb{width:64px;height:64px;border-radius:0;background:var(--surface-2)}
+.exshow b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.2;text-transform:capitalize;overflow-wrap:anywhere}
+.exshow .grow{flex-basis:110px}   /* less room than that: the name goes under the picture */
+.ss-card .exshow b{font-size:17px}
+.exshow .tag{margin-top:6px;padding:5px 10px;font-size:13px;font-weight:600}
 
 /* An exercise in 3D (Lift3D.jsx): the picture, then what to look at in it. The picture is always
    square and on white, in both themes, because the coaching marks are drawn for that. */
 .lift3d{margin-bottom:12px;background:var(--surface)}
 .lift3d-view{background:#fff}
+.lift3d-view:has(img){background:var(--surface-2)}
 .lift3d-stage{position:relative;aspect-ratio:1;max-width:420px;margin:0 auto}
 .lift3d.brief .lift3d-stage{max-width:320px}
 .lift3d-stage>*{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -835,7 +899,6 @@ h4.sec{
   display:flex;align-items:center;justify-content:center;gap:5px;
 }
 .lift3d-acts .seg-block>button:not(.on){background:var(--surface-2)}
-.lift3d-acts>.lift3d-min{flex:0 0 44px;padding:0}
 .lift3d button:disabled{opacity:1;cursor:default}
 
 .sethead{
@@ -850,7 +913,8 @@ h4.sec{
    "102.5" between them, and the checkbox */
 .setcard{padding:12px}
 .ss-card .setcard{padding:0;margin:0 -4px}
-.setrow{scroll-margin:80px 0 calc(212px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
+.setrow{scroll-margin:80px 0 calc(84px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
+body.resting .setrow{scroll-margin-bottom:calc(212px + var(--sab))}
 .setrow+.setrow::before{
   content:'';position:absolute;left:28px;right:0;top:0;height:var(--hair);background:var(--sep);
 }
@@ -874,11 +938,13 @@ h4.sec{
 .setacts .btn{padding-inline:0;white-space:nowrap;min-height:44px}
 .setrow.done .n{background:var(--acc);color:var(--on-acc)}
 .setrow.done{opacity:.45}
+/* stays clear of the stepper above it and the row below */
+.setrow .logset{margin:4px 0 7px}
 /* where the app finds the weight: the question of the set being done, and what was answered */
 .setnote{flex:0 0 100%;padding:0 48px 4px 28px;font-size:13px;color:var(--label-2);text-align:left}
 button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 .setrow.done:has(.repsleft,button.setnote){opacity:1}
-.setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab))}
+body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab))}
 .setrow .repsleft{flex:0 0 100%;padding:6px 0 8px}
 .repsleft p{margin:0 0 8px;font-size:15px;font-weight:600;letter-spacing:-.01em}
 .repsleft small{display:block;margin-top:6px;font-size:13px;color:var(--label-2)}
@@ -935,8 +1001,8 @@ button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 #timer.rest{flex-direction:column;align-items:stretch;gap:10px}
 #timer.rest .head{display:flex;align-items:center;gap:12px}
 #timer.rest .acts{display:flex;align-items:center;gap:8px}
-#timer.rest .acts .btn{padding-top:11px;padding-bottom:11px}   /* sweaty hands, mid-set */
-#timer.rest .acts .skip{margin-left:auto;min-width:84px}
+#timer.rest .acts .btn{flex:1;min-height:44px;padding:11px 6px}   /* sweaty hands, mid-set */
+#timer .count{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* work timer (issue #16): the same bar doing the opposite job — outlined and tinted so a
    glance tells "you are holding this" apart from "you are recovering". */
 #timer.working{border:var(--hair) solid var(--acc)}
@@ -947,13 +1013,18 @@ button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 }
 
 /* ---------------------------------------------------------------- modal -- */
-#modal-root{position:fixed;inset:0;z-index:100;display:none}
-#modal-root.open{display:block}
+/* a sheet that is leaving is inert: the page behind it can be used at once */
+#modal-root{position:fixed;inset:0;z-index:100;pointer-events:none}
+#modal-root:empty{display:none}
+#modal-root>:not([inert]){pointer-events:auto}
+#modal-root>[inert] *{animation:none!important}
 .mback{
   position:absolute;inset:0;background:rgba(0,0,0,.4);
   backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
   touch-action:none;overscroll-behavior:none;
+  animation:fadein .2s;
 }
+@keyframes fadein{from{opacity:0}}
 .sheet{
   position:absolute;left:0;right:0;bottom:0;background:var(--bg-el);
   border-radius:var(--r-xl) var(--r-xl) 0 0;
@@ -974,6 +1045,7 @@ button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 /* the main button of a long sheet stays on screen while the options scroll behind it */
 /* (sticky stops at the sheet's own padding, so reach over it or the options peek out below) */
 .sheet-cta{position:sticky;bottom:calc(-20px - var(--sab));z-index:1;background:inherit;padding:10px 0 calc(20px + var(--sab))}
+.sheet:has(.sheet-cta){scroll-padding-bottom:calc(80px + var(--sab))}   /* what gets the focus is not left under it */
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 14px}
 .sheet h3{font-size:20px;font-weight:600;letter-spacing:-.021em;margin-bottom:14px}
 .center{
@@ -1097,6 +1169,7 @@ button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
   --bm-base:color-mix(in srgb,var(--label) 11%,var(--surface));
 }
 .bm-v{flex:1;min-width:0;height:auto;max-height:min(46vh,340px)}
+.bodymap.low .bm-v{max-height:150px}.bodymap.low .bm-ph{height:150px}
 .bm-ph{height:200px}                       /* holds the space while the geometry loads */
 .bm-sil{fill:color-mix(in srgb,var(--label) 18%,var(--surface))}
 .bm-m{fill:var(--bm-base);transition:fill var(--med) var(--ease)}

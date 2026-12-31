@@ -10,8 +10,28 @@ import { chromium } from 'playwright';
 
 export const BASE = process.env.E2E_BASE || 'http://localhost:8080';
 
-export async function launch() {
-  return chromium.launch({ headless: process.env.E2E_HEADED ? false : true });
+export async function launch(engine = chromium) {
+  const browser = await engine.launch({ headless: process.env.E2E_HEADED ? false : true });
+  await asAPerson(browser);
+  return browser;
+}
+/* The app takes a second tap in the same place within 0.4 s for a slip (frontend/src/lib/one-tap.js). No person is faster, but a test
+   is: "Next" and "Next" again. So click and tap wait until that long after the one before. What tests two quick taps uses the mouse. */
+async function asAPerson(browser) {
+  const context = await browser.newContext(), locator = Object.getPrototypeOf((await context.newPage()).locator('body')), last = new WeakMap();
+  await context.close();
+  if (locator.asAPerson) return;
+  locator.asAPerson = true;
+  for (const how of ['click', 'tap']) {
+    const run = locator[how];
+    locator[how] = async function (...options) {
+      const page = this.page(), rest = (last.get(page) || 0) + 420 - Date.now();
+      if (rest > 0) await page.waitForTimeout(rest);
+      const done = await run.apply(this, options);
+      last.set(page, Date.now());
+      return done;
+    };
+  }
 }
 
 /** A browser context with a virtual authenticator already attached. */
@@ -66,11 +86,7 @@ export async function register(identity, name, { old } = {}) {
   await page.getByPlaceholder('Your name').fill(name);
   if (!old) await page.getByLabel(/I am 18 or older/).check();                     // a page from before the terms has no such box
   await page.getByRole('button', { name: 'Create passkey' }).click();
-  // A new profile opens the questions about the person; the other tests go on from Home. An old page has no such questions.
-  const later = page.getByRole('button', { name: 'Later', exact: true });
-  const who = await signedIn(page);
-  if (await later.waitFor({ timeout: 3000 }).then(() => true, () => false)) await later.click();
-  return who;
+  return signedIn(page);
 }
 
 /** Drive the real "Sign in with passkey" button (discoverable credential, no allowCredentials). */

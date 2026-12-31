@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { coachingApi, mutationId, retryableCoachingMutation, sendResults } from '../lib/coaching/api.js'
+import { coachingApi, sendOnce, sendResults } from '../lib/coaching/api.js'
 import { assignedOutbox } from '../lib/coaching/outbox.js'
 import { putTap, tapsToSend, withoutTap } from '../lib/coaching/meals.js'
 import { activeOwnRelationship } from '../lib/coaching/schedule.js'
@@ -50,7 +50,7 @@ async function fetchOwnWorkspace(relationshipId) {
   return { ...agreed.slice(from).reduce((now, change) => change(now), workspace), startedSession, cachedAt: Date.now() }
 }
 
-let unanswered = null     // a swap nobody knows the end of; trying again sends the same request
+const sendSwap = sendOnce()
 let refreshTimer = null
 let focusListener = null
 let ownRefreshTimer = null
@@ -88,6 +88,7 @@ export const useCoachingStore = create((set, get) => {
   ownViewedWorkspace: null,
   trainerOverview: null,
   trainerWorkspace: null,
+  trainerList: null,     // what the trainer looks for in the list of clients, and who they opened there: { key, search, filter, opened }
   loading: false,
   saving: false,
   error: null,
@@ -108,6 +109,7 @@ export const useCoachingStore = create((set, get) => {
       ownViewedWorkspace: null,
       trainerOverview: null,
       trainerWorkspace: null,
+      trainerList: null,
       loading: false,
       saving: false,
       error: null,
@@ -307,22 +309,20 @@ export const useCoachingStore = create((set, get) => {
 
   // Two days trade their workouts. Nothing changes here before the server has agreed; then the pages show it at once.
   async swapDays(swap) {
-    const { userId } = get(), generation = userGeneration, body = swapBody(swap), what = JSON.stringify([userId, body])
-    if (unanswered?.what !== what) unanswered = { what, id: mutationId() }
+    const { userId } = get(), generation = userGeneration, body = swapBody(swap)
     const again = () => Promise.all([get().ownWorkspace && get().refreshOwnCoaching(), ...['ownViewedWorkspace', 'trainerWorkspace'].map(key => {
       const id = get()[key]?.relationship?.id
       return id && get()[key === 'trainerWorkspace' ? 'loadTrainerWorkspace' : 'loadOwnWorkspace'](id)
     })]).catch(() => {})
     try {
-      const saved = await retryableCoachingMutation('/occurrences/swap', { ...body, mutationId: unanswered.id }, { owner: userId })
-      unanswered = null
+      const saved = await sendSwap('/occurrences/swap', body, { owner: userId })
       if (get().userId !== userId || generation !== userGeneration) return saved
       set(state => ({ ownWorkspace: withSwapped(state.ownWorkspace, saved), ownViewedWorkspace: withSwapped(state.ownViewedWorkspace, saved), trainerWorkspace: withSwapped(state.trainerWorkspace, saved) }))
       if (get().ownWorkspace) writeOwnCache(userId, get().ownWorkspace)
       again()
       return saved
     } catch (error) {
-      if (error.status && error.status < 500) { unanswered = null; if (!error.away) await again() }
+      if (error.status < 500 && !error.away) await again()
       throw error
     }
   },

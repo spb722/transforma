@@ -8,8 +8,8 @@ const state = vi.hoisted(() => ({ S: {}, workspace: null }))
 vi.mock('../store/useStore.js', () => ({ useStore: selector => selector({ S: state.S, update: () => {} }) }))
 vi.mock('../store/useUI.js', () => ({ useUI: selector => selector ? selector({ work: null }) : {} }))
 vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace }) }))
-vi.mock('../components/Media.jsx', () => ({ default: () => null }))
-vi.mock('../sheets.jsx', () => Object.fromEntries(['startFlow', 'beginAssignedWorkout', 'exercisePicker', 'exConfigSheet', 'exerciseDetailSheet', 'topWeightSheet', 'finishWorkout', 'workoutCompleteSheet', 'confirmSheet'].map(name => [name, () => {}])))
+vi.mock('../components/Media.jsx', () => ({ default: () => 'BIG PICTURE', Thumb: () => null }))
+vi.mock('../sheets.jsx', () => Object.fromEntries(['startFlow', 'beginAssignedWorkout', 'exercisePicker', 'exConfigSheet', 'exerciseDetailSheet', 'finishWorkout', 'confirmSheet'].map(name => [name, () => {}])))
 
 const base = { unit: 'kg', routines: [], week: {}, dayPlan: {}, workouts: [], exWeights: {}, active: null }
 const render = () => renderToStaticMarkup(<MemoryRouter><Workout /></MemoryRouter>)
@@ -27,7 +27,7 @@ describe('set controls', () => {
       expect(html).toContain(`aria-label="${name}"`)
     }
     const names = controls(html).map(tag => tag.match(/aria-label="([^"]*)"/)?.[1]).filter(name => name?.startsWith('Set '))
-    expect(names).toHaveLength(2 * 10)
+    expect(names).toHaveLength(2 * 10 + 1)
     expect(new Set(names).size).toBe(names.length)
   })
   it('names the timed start button too', () => {
@@ -42,13 +42,46 @@ describe('set controls', () => {
     expect(render()).toContain('Add set')
     state.S.active = active('reps', [{ w: 50, r: 8, done: false }], { assignedSessionId: 's1' })
     const html = render()
-    for (const text of ['Add set', 'Remove set', 'Add exercise']) expect(html).not.toContain(text)
+    for (const text of ['Add set', 'Remove set', 'Add exercise', 'Swap exercise', 'Remove exercise', 'Discard workout']) expect(html).not.toContain(text)
+    expect(html).toContain('Set 1: Log set')
+  })
+  const wide = html => [...html.matchAll(/logset[^>]*aria-label="([^"]*)"/g)].map(match => match[1])
+  it('gives the wide button to the next open set alone', () => {
+    const [open, done] = [{ w: 50, r: 8, done: false }, { w: 50, r: 8, done: true }], entry = (sets, sg = 'x') => ({ id: '0025', sg, target: { mode: 'reps' }, sets })
+    state.S.active = active('reps', [done, open, open]); expect(wide(render())).toEqual(['Set 2: Log set'])
+    state.S.active = active('reps', [done]); expect(wide(render())).toEqual([])
+    state.S.active = active('time', [{ sec: 45, w: 0, done: false }]); expect(wide(render())).toEqual(['Set 1: Start set'])
+    const pair = (a, b) => { state.S.active = active('reps', [], { entries: [entry(a), entry(b)] }); const html = render(); return [wide(html).length, html.indexOf('logset') > html.indexOf('ss-amp')] }
+    expect(pair([open, open], [open, open])).toEqual([1, false]); expect(pair([done, open], [open, open])).toEqual([1, true]); expect(pair([done, open], [done, open])).toEqual([1, false])
+  })
+  it('starts with the small picture, also where the old standard is stored, and remembers a big one', () => {
+    state.S.active = active('reps', [{ w: 50, r: 8, done: false }])
+    for (const [stored, big] of [['full', false], ['mini', false], ['big', true]]) { state.S.gifSize = stored; const html = render(); expect(html.includes('BIG PICTURE')).toBe(big); expect(html).toContain(`aria-expanded="${big}"`); expect(html).toContain(big ? 'Minimize' : 'Watch in 3D') }
   })
 })
 
 describe('checkbox', () => {
   it('takes an accessible name', () => {
     expect(renderToStaticMarkup(<Check checked label="Set 1 done" onChange={() => {}} />)).toContain('aria-label="Set 1 done"')
+  })
+})
+
+describe('the way on from an exercise', () => {
+  const [open, done] = [false, true].map(done => ({ sets: [{ w: 50, r: 8, done }] })), way = (cur, ...entries) => {
+    state.S.active = active('reps', [], { cur, entries: entries.map((entry, i) => ({ id: ['0025', '0043', '0027'][i], ...entry })) })
+    const [foot] = render().match(/<div class="wfoot">.*?<\/div>/), buttons = [...foot.matchAll(/<button.*?<\/button>/g)].map(([one]) => [one.replace(/<[^>]*>/g, ''), /btn primary/.test(one) ? 'green' : 'grey', ...(/disabled/.test(one) ? ['off'] : [])].join(' '))
+    return buttons[1]
+  }
+  it('is green once the exercise is done, also when only an earlier one is open', () => {
+    expect(way(0, open, open)).toBe('Next grey'); expect(way(0, done, open)).toBe('Next green')
+    expect(way(1, open, open)).toBe('Next grey off'); expect(way(1, open, done)).toBe('Next green')
+  })
+  it('waits for both halves of a superset', () => {
+    expect(way(0, { ...done, sg: 'x' }, { ...open, sg: 'x' }, open)).toBe('Next grey'); expect(way(0, { ...done, sg: 'x' }, { ...done, sg: 'x' }, open)).toBe('Next green')
+  })
+  it('is the end when everything is done, and then the only green button', () => {
+    expect(way(0, done, done)).toBe('Finish workout green'); expect(way(0, done)).toBe('Finish workout green')
+    expect(render().match(/btn primary/g)).toHaveLength(1); expect(render()).not.toContain('early')
   })
 })
 
@@ -75,7 +108,7 @@ describe('an exercise of a ready-made plan', () => {
   it('says when to stop, and asks how many more were possible', () => {
     workout(target)
     const html = render()
-    expect(html).toContain('Stop when you could do 3 more'); expect(html).toContain('The main lift of the day.'); expect(html).toContain('After set 1: how many more could you do?')
+    expect(html).toContain('Stop when you could do 3 more'); expect(html).toContain('The main lift of the day.'); expect(html).toContain('After set 1: how many more could you do?'); expect(html).not.toContain('Log set')
   })
   it('asks no such thing without a number to leave', () => {
     workout({ mode: 'reps', reps: 10 })

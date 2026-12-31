@@ -3,6 +3,7 @@ import { todayISO, isoOf, weekKey, fmtNum } from './format.js'
 import { isCardio } from './exercises.js'
 import { loadable } from './units.js'
 import { programRoutineId } from './ready-plans.js'
+import { shiftDay } from './coaching/schedule.js'
 
 // How an exercise is logged (issue #16). This used to be derived from the body part alone,
 // which meant a plank or a farmer's carry could only be timed by filing it under cardio.
@@ -137,6 +138,14 @@ export function effectiveRoutine(S, iso) {
   const id = effectiveRoutineId(S, iso)
   return id ? S.routines.find(r => r.id === id) || null : null
 }
+// The next day after `today` with a workout, two weeks ahead at most: { d, routine }, or null.
+export function nextPlanned(S, today = todayISO()) {
+  for (let i = 1; i <= 14; i++) {
+    const d = shiftDay(today, i), routine = S.routines.find(r => r.id === effectiveRoutineId(S, d, today))
+    if (routine) return { d, routine }
+  }
+  return null
+}
 export function buildSets(S, cfg) {
   const last = lastEntryFor(S, cfg.id)
   const n = Math.max(1, cfg.sets || 1)
@@ -196,6 +205,11 @@ export function setsDoneActive(A) {
   return n
 }
 export const lastBW = S => (S.bodyweight.length ? S.bodyweight[S.bodyweight.length - 1] : null)
+// Before a workout: once a week, also after a no. `bwSkipped`: the day somebody last started without weighing in.
+export function asksWeight(S, now = new Date()) {
+  const weekAgo = isoOf(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)), today = isoOf(now)
+  return ![...S.bodyweight.map(b => b.d), S.bwSkipped].some(d => d > weekAgo && d <= today)
+}
 
 // Group consecutive items sharing a superset id (sg) into "units" of indices.
 // items may be routine exercises ({sg}) or active-workout entries ({sg}).
@@ -207,6 +221,11 @@ export function supersetUnits(items) {
     else units.push([i])
   })
   return units
+}
+// The unit to go on with after entry `idx`: the next one with an open set, else an earlier one. Without any, all is done.
+export function nextOpenUnit(entries, idx) {
+  const open = supersetUnits(entries).filter(unit => unit.some(i => entries[i].sets.some(set => !set.done)))
+  return open.find(unit => unit[0] > idx) || open[0] || null
 }
 export function unitOf(units, idx) { return units.find(u => u.includes(idx)) || [idx] }
 

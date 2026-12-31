@@ -48,11 +48,10 @@ export function RegisterSheet({ close }) {
     setError(null); setBusy(true)
     try {
       const u = await passkeyRegister(n, code.trim(), coachingToken, agreed ? terms : undefined)
-      // There first, or signing in opens Home. Somebody with an invitation is asked after joining.
-      if (!coachingToken) await nav('/details?welcome', { flushSync: true })
       setUser(u, { created: true }); close()
+      if (!coachingToken) nav('/home', { replace: true })
       if (hasData(useStore.getState().S)) { await sync(); useUI.getState().toast(t('Profile created — data from this device moved into it')) }
-      else { await sync(); if (coachingToken) useUI.getState().toast(t('Welcome, {0}', u.name)) }          // the page with the questions says it itself
+      else { await sync(); useUI.getState().toast(t('Welcome, {0}', u.name)) }
     } catch (e) { fail(passkeyStopped(e) ? t('The passkey was not created. Your name is still here, so you can try again.') : e.message || t('Registration failed')) }
     setBusy(false)
   }
@@ -76,13 +75,13 @@ export function RegisterSheet({ close }) {
     </div>}
     {terms && <AgreeBox checked={agreed} onChange={v => { setAgreed(v); setError(null) }} error={error?.field === 'agree-box'} />}
     <div style={{ height: 12 }} />
-    <Button type="submit" variant="primary" disabled={busy}>{t('Create passkey')}</Button>
+    <Button type="submit" variant="primary" loading={busy}>{t('Create passkey')}</Button>
     {error && !error.field && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 10 }}>{error.text}</div>}
   </form>
 }
 
 export default function Login({ embedded = false, allowGuest = true }) {
-  const { setGuest, workKept, config } = useStore()
+  const { setGuest, workKept, known, config } = useStore()
   const [error, setError] = useState('')
   const tryIt = async () => {
     setError('')
@@ -110,20 +109,25 @@ export default function Login({ embedded = false, allowGuest = true }) {
     </div>
   )
 
+  const seen = known()
+  const enter = <Button variant={seen ? 'primary' : 'secondary'} icon="person" onClick={tryIt}>{t('Sign in with passkey')}</Button>
+  const create = <Button variant={seen ? 'secondary' : 'primary'} icon="sparkles" onClick={() => useUI.getState().openSheet(close => <RegisterSheet close={close} />)}>{t('Create new profile')}</Button>
   return (
-    <div className="narrow" style={wrap}>
-      {head}
-      <div className="muted" style={{ marginBottom: 34 }}>{t('Your workouts. Your weights. Your profile.')}</div>
-      {workKept() && <div className="card small muted" role="status" style={{ textAlign: 'left', marginBottom: 16 }}>{t('Work that has not been sent yet is kept on this device. Sign in with the same profile to get it back.')}</div>}
+    <div className={embedded ? 'narrow' : 'narrow login'} style={embedded ? wrap : null}>
+      <div className="login-head">
+        {head}
+        <div className="muted">{t('Your workouts. Your weights. Your profile.')}</div>
+        <div className="dim small" style={{ margin: '14px 0 24px', lineHeight: 1.5 }}>{t('A passkey lets you sign in with {0} instead of a password.', BIO)}<br />{t('Each profile keeps its own plan, workouts & body weight.')}</div>
+        {workKept() && <div className="card small muted" role="status" style={{ textAlign: 'left', marginBottom: 16 }}>{t('Work that has not been sent yet is kept on this device. Sign in with the same profile to get it back.')}</div>}
+      </div>
       {webauthnOK() ? <>
-        <Button variant="primary" icon="person" onClick={tryIt}>{t('Sign in with passkey')}</Button>
+        {error && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginBottom: 12, lineHeight: 1.5 }}>{error}</div>}
+        {seen ? enter : create}
         <div style={{ height: 10 }} />
-        <Button variant="secondary" icon="sparkles" onClick={() => useUI.getState().openSheet(close => <RegisterSheet close={close} />)}>{t('Create new profile')}</Button>
-        {error && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 12, lineHeight: 1.5 }}>{error}</div>}
+        {seen ? create : enter}
         <div style={{ height: 10 }} />
       </> : <div className="card small muted" style={{ textAlign: 'left' }}>{t("This browser doesn't support passkeys — you can still use transforma locally on this device.")}</div>}
       {allowGuest && <Button variant="ghost" className="dim" onClick={() => setGuest(true)}>{t('Continue without account')}</Button>}
-      <div className="dim small" style={{ marginTop: 26, lineHeight: 1.5 }}>{t('A passkey lets you sign in with {0} instead of a password.', BIO)}<br />{t('Each profile keeps its own plan, workouts & body weight.')}</div>
       {config?.terms && <LegalLinks center />}
     </div>
   )

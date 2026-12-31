@@ -1,21 +1,21 @@
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { DAYN, todayISO, uid, exCount } from '../lib/format.js'
-import { t } from '../lib/i18n.js'
+import { DAYN, todayISO, uid, exCount, fmtWeek } from '../lib/format.js'
+import { dateLocale, t } from '../lib/i18n.js'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { dayAssignSheet, planToolsSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, StatusBadge, EmptyState, ScreenHeader } from '../components/ui.jsx'
-import { glyphOf, DEFAULT_GLYPH } from '../lib/glyphs.js'
+import { glyphOf } from '../lib/glyphs.js'
 import { coachAvailable } from '../lib/coach.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
-import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { hasActiveCoachPlan, ownAssignmentSchedule, shiftDay } from '../lib/coaching/schedule.js'
 import { movedByTrainer } from '../lib/coaching/swap.js'
 import { useSeen } from '../lib/coaching/use-seen.js'
 import { zoneNote } from '../lib/coaching/words.js'
-import { weekRows } from '../lib/own-week.js'
+import { shownWeek, weekRows } from '../lib/own-week.js'
 import { programState } from '../lib/ready-plans.js'
 import { weekLine } from '../components/HomeProgram.jsx'
 import { PlanRow } from './ReadyPlans.jsx'
@@ -27,34 +27,31 @@ export default function Plan() {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const config = useStore(s => s.config)
-  const update = useStore(s => s.update)
   const coachOn = coachAvailable(config, user, { demo: DEMO, mobile: MOBILE })
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
   const assigned = ownAssignmentSchedule(ownWorkspace)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
 
   const program = coachPlanActive ? null : programState(S, todayISO())
-  const addRoutine = () => {
-    const r = { id: uid(), name: t('New routine'), emoji: DEFAULT_GLYPH, ex: [] }
-    update(s => { s.routines.push(r) })
-    nav('/plan/r/' + r.id)
-  }
+  const monday = shownWeek(S, todayISO())
+  // Nothing is stored before something is entered there.
+  const addRoutine = () => nav('/plan/r/' + uid(), { state: { fresh: true } })
 
   return <div className="narrow">
     <ScreenHeader
       title={t('Plan')}
-      subtitle={coachPlanActive ? t('Your coach-assigned schedule') : t('Your weekly routine')}
+      subtitle={!coachPlanActive && t('Your weekly routine')}
       syncLabel={syncLabel}
       action={!coachPlanActive && <div className="row" style={{ gap: 14 }}>
-        {coachOn && <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
-        <button className="iconbtn" style={{ width: 32, height: 32 }} onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>
+        {coachOn && <button className="iconbtn" onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
+        <button className="iconbtn" onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>
       </div>}
     />
     {coachPlanActive ? <CoachAssignedPlan workspace={ownWorkspace} assigned={assigned} /> : <>
       <div style={{ marginTop: 18 }}>{program
         ? <PlanRow title={S.program.name} sub={program.state === 'soon' ? t('{0} weeks, {1} days a week', S.program.weeks, S.program.days) : program.state === 'done' ? t('Finished') : weekLine(program)} onClick={() => nav('/plans/mine')} />
         : <PlanRow title={t('Ready-made plans')} sub={t('Answer three short questions and get a plan that fits you.')} onClick={() => nav('/plans')} />}</div>
-      <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Week schedule')}</h4>
+      <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{monday > todayISO() ? fmtWeek(monday, shiftDay(monday, 6)) : t('Week schedule')}</h4>
       <div className="blocklist">
         {weekRows(S).map(({ day: d, routine: r, ofPlan }) => <button key={d} className="row between" style={{ width: '100%', textAlign: 'left', flexWrap: 'wrap' }} onClick={() => !ofPlan ? dayAssignSheet(d) : nav(program.state === 'done' ? '/plans/mine' : '/plans/days')}>
             <div className="grow" style={{ fontSize: 15, fontWeight: 600, flexBasis: 'auto', minWidth: 'auto' }}>{t(DAYN[d])}</div>
@@ -92,23 +89,16 @@ function CoachAssignedPlan({ workspace, assigned }) {
     <div className="bcell" style={{ marginTop: 18 }}>
       <div className="row between" style={{ alignItems: 'flex-start', gap: 12 }}>
         <div>
-          <div className="eyebrow eyebrow-trainer"><Icon name="personCircle" />{t('Coach-assigned plan')}</div>
+          <div className="eyebrow eyebrow-trainer"><Icon name="personCircle" />{t('From your trainer')}</div>
           <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-.02em', marginTop: 2 }}>{plan.name}</div>
           <div style={{ fontSize: 13, color: 'var(--label-2)', marginTop: 4 }}>{t('Your trainer plans this. You can swap days.')}</div>
         </div>
       </div>
-      {workspace.cachedAt && <p className="small dim" style={{ marginTop: 10 }}>{t('Last refreshed')}: {new Date(workspace.cachedAt).toLocaleString()}</p>}
+      {workspace.cachedAt && <p className="small dim" style={{ marginTop: 10 }}>{t('Last loaded: {0}', new Date(workspace.cachedAt).toLocaleString(dateLocale()))}</p>}
     </div>
 
-    <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Training plan')}</h4>
-    {plan.days.map((day, i) => {
-      // "All sets rest Xs" only if every timed/reps exercise in the day actually
-      // agrees on X — a real plan's rest periods vary far more than the design's
-      // single-example mockup, so a wrong specific number would be worse than
-      // dropping it.
-      const restValues = new Set(day.exercises.map(e => e.restSec).filter(v => v != null))
-      const restNote = restValues.size === 1 ? t('All sets rest {0}s · targets are your trainer\'s.', [...restValues][0]) : t("Targets are your trainer's.")
-      const nextDay = plan.days[i + 1]
+    <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Exercises')}</h4>
+    {plan.days.map(day => {
       return <div key={day.id} style={{ marginBottom: 2 }}>
         <div className="row between" style={{ alignItems: 'baseline', marginTop: 20, paddingBottom: 8, borderBottom: '2px solid var(--label)' }}>
           <div style={{ fontSize: 18, fontWeight: 800, letterSpacing: '-.01em' }}>{day.name}</div>
@@ -124,19 +114,15 @@ function CoachAssignedPlan({ workspace, assigned }) {
             <div className="small dim">{exercise.restSec || 0}s {t('rest')}</div>
           </div>
         </div>)}</div>
-        <div className="row between" style={{ gap: 12, fontSize: 12, color: 'var(--label-3)', marginTop: 6 }}>
-          <span>{restNote}</span>
-          {nextDay && <span style={{ whiteSpace: 'nowrap' }}>{t('{0} below ↓', nextDay.name)}</span>}
-        </div>
       </div>
     })}
 
-    <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Coach schedule')}</h4>
+    <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Dates')}</h4>
     {assigned.upcoming.length ? <div className="blocklist">{assigned.upcoming.slice(0, 12).map(item => {
       const label = item.state === 'started' ? t('In progress')
-        : item.customized && movedByTrainer(item) ? t('Customized · Rescheduled')
-          : item.customized ? t('Customized')
-            : movedByTrainer(item) ? t('Rescheduled')
+        : item.customized && movedByTrainer(item) ? t('Changed and moved by your trainer')
+          : item.customized ? t('Changed by your trainer')
+            : movedByTrainer(item) ? t('Moved by your trainer')
               : item.scheduledDate === assigned.relationshipDate ? t('Today') : t('Scheduled')
       const statusKey = item.state === 'started' ? 'in-progress'
         : item.customized ? 'customized'
@@ -145,9 +131,9 @@ function CoachAssignedPlan({ workspace, assigned }) {
         <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone}</div></div>
         <StatusBadge status={statusKey} label={label} />
       </div>
-    })}</div> : <div className="bcell"><EmptyState icon="calendar" description={t('No upcoming workouts are scheduled.')} /></div>}
+    })}</div> : <div className="bcell"><EmptyState icon="calendar" description={t('Your trainer has not planned any dates yet.')} /></div>}
     {assigned.canceled.length > 0 && <>
-      <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Days off')}</h4>
+      <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Day off')}</h4>
       <div className="blocklist">{assigned.canceled.slice(0, 12).map(item => <div className="row between" key={item.id}>
         <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone}</div></div>
         <StatusBadge status="day-off" label={t('Day off')} />
@@ -161,5 +147,5 @@ function coachWeekday(value) {
 }
 
 function fmtCoachDate(value) {
-  return new Date(`${value}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
+  return new Date(`${value}T12:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'short' })
 }

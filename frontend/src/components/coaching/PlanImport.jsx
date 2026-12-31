@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Button, StatusBadge } from '../ui.jsx'
 import ExerciseCatalogPicker from '../ExerciseCatalogPicker.jsx'
+import { oneTap } from '../../lib/one-tap.js'
 import { coachingMutation } from '../../lib/coaching/api.js'
 import { confirmSheet } from '../../sheets.jsx'
 import { buildImportPrompt, fixupMessage, matchName, normalizeName, parsePlanImport, rememberChoice, rememberedChoices, weekContents } from '../../lib/coaching/plan-import.js'
@@ -34,13 +35,7 @@ export default function PlanImport({ unit: initialUnit = 'kg', clientName = 'you
   const [fixCopied, setFixCopied] = useState(false)
   const [reviewKeys, setReviewKeys] = useState([]) // exercises the trainer has to look at, fixed when the review starts
   const [duplicate, setDuplicate] = useState(null) // { group, loadFirst } while asking "replace or keep both?"
-  const [dupArmed, setDupArmed] = useState(false) // its buttons ignore taps for a moment, so a double tap on Save can't pick one
-  useEffect(() => {
-    setDupArmed(false)
-    if (!duplicate) return
-    const timer = setTimeout(() => setDupArmed(true), 800)
-    return () => clearTimeout(timer)
-  }, [duplicate])
+  useLayoutEffect(oneTap, [duplicate])
   const [copyFailed, setCopyFailed] = useState('') // text the phone refused to copy, shown so it can be copied by hand
   const saved = useRef([]) // weeks already saved, so a retry after a failure doesn't duplicate them
   const savedName = useRef('') // name those weeks were saved under, so a retry keeps using it
@@ -236,9 +231,9 @@ export default function PlanImport({ unit: initialUnit = 'kg', clientName = 'you
         {error && <p className="coaching-error" role="alert">{error}</p>}
         {duplicate ? <div className="coaching-import-duplicate" role="alert">
           <p><strong>You already saved "{duplicate.group.title}"</strong> on {savedOn(duplicate.group.items[0].created_at)}{duplicate.group.items.length > 1 ? ` (${duplicate.group.items.length} weeks)` : ''}. What should happen to it?</p>
-          <Button variant="primary" disabled={saving || !dupArmed} onClick={replaceAndSave}>{saving ? 'Saving…' : 'Replace the old one with this'}</Button>
-          <Button disabled={saving || !dupArmed} onClick={() => write(duplicate.loadFirst, copyName())}>Keep both (this one becomes "{copyName()}")</Button>
-          <Button disabled={saving || !dupArmed} onClick={() => setDuplicate(null)}>Cancel</Button>
+          <Button variant="primary" disabled={saving} onClick={replaceAndSave}>{saving ? 'Saving…' : 'Replace the old one with this'}</Button>
+          <Button disabled={saving} onClick={() => write(duplicate.loadFirst, copyName())}>Keep both (this one becomes "{copyName()}")</Button>
+          <Button disabled={saving} onClick={() => setDuplicate(null)}>Cancel</Button>
         </div>
         : unresolved ? <>
           <span><strong>{unresolved} exercise{unresolved === 1 ? '' : 's'} left to check.</strong> You can save when all are done.</span>

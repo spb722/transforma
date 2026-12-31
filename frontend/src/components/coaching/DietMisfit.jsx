@@ -6,9 +6,9 @@ import { loadFoods } from '../../lib/coaching/foods.js'
 
 export const doubtText = (name, foods) => `${name}’s details changed after this diet was sent. Check the diet.${foods.length ? ` It holds ${listed(foods)}.` : ''}`
 
-// On the client's page: tells the trainer when what the client has told since the diet was sent may not go with it.
-export default function DietMisfit({ workspace }) {
-  const { relationship, client, diet } = workspace, [doubt, setDoubt] = useState(null)
+// For the client's page: what the client has told since the diet was sent may not go with it. Null, or the foods that do not fit, perhaps none.
+export function useDietDoubt(workspace) {
+  const { relationship, diet } = workspace, [doubt, setDoubt] = useState(null)
   const active = !!diet && relationship.status === 'active'
   useEffect(() => {
     setDoubt(null)
@@ -19,5 +19,5 @@ export default function DietMisfit({ workspace }) {
       .then(([{ details }, foods]) => { if (here) setDoubt(dietDoubt(foods, details, diet)) }).catch(() => {})
     return () => { here = false }
   }, [relationship.id, diet?.revisionId, active])
-  return doubt && <p className="coaching-error" role="alert">{doubtText(client.name.split(' ')[0], doubt)}</p>
+  return doubt
 }

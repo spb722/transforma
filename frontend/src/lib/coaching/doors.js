@@ -20,3 +20,6 @@ export function detailsPath(ownWorkspace, bootstrap) {
   const shared = active && (bootstrap?.relationships?.find(item => item.id === relationshipId) || ownWorkspace)?.detailsFilled
   return shared ? `/coaching/${relationshipId}/details` : '/details'
 }
+
+// No answer about a trainer yet, because the first try to load it failed: this can be somebody's client.
+export const doorUnknown = ({ ownWorkspace, bootstrap, error }) => !ownWorkspace && !bootstrap && !!error && !(error.status >= 400 && error.status < 500)

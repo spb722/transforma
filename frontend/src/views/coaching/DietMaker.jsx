@@ -5,7 +5,7 @@ import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { doubtText } from '../../components/coaching/DietMisfit.jsx'
 import FoodSheet from '../../components/coaching/FoodSheet.jsx'
 import RestDays, { restDaysOf } from '../../components/coaching/RestDays.jsx'
-import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
+import { coachingApi, coachingMutation, sendOnce } from '../../lib/coaching/api.js'
 import { ACTIVITIES, ALLERGIES, blankAnswers, careOf, DIETS, listed, measure, missingForDiet } from '../../lib/coaching/details.js'
 import {
   addFood, allowedFood, canChangeTarget, canChooseDiet, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, keepRestDay, limitsOf, lineOf, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
@@ -113,6 +113,7 @@ export default function DietMaker({ workspace, load, onType }) {
       onConfirm: () => { dropDietDraft(userId, relationshipId); onType() } })
   }
 
+  const [publish] = useState(sendOnce)
   const send = async () => {
     setSending(true); setProblem('')
     try {
@@ -124,7 +125,7 @@ export default function DietMaker({ workspace, load, onType }) {
         return
       }
       const content = toContent(data.foods, data.answers, state, `Diet for ${name}`)
-      await save(() => coachingMutation('/plans/publish', { relationshipId, kind: 'diet', expectedVersion: version, content }))
+      await save(() => publish('/plans/publish', { relationshipId, kind: 'diet', expectedVersion: version, content }))
       dropDietDraft(userId, relationshipId)
       setKept(true); setDraftOf(null); setSent(true)
       await load()
@@ -139,7 +140,7 @@ export default function DietMaker({ workspace, load, onType }) {
     confirmText: `Send to ${name}`, cancelText: 'Not yet', onConfirm: send
   })
 
-  if (!state || ended) return <CoachingShell mode="trainer" title={`Diet for ${name}`} eyebrow={workspace.client?.name} action={<Button icon="chevronLeft" onClick={back}>Back</Button>}>
+  if (!state || ended) return <CoachingShell mode="trainer" title={`Diet for ${name}`} eyebrow={workspace.client?.name} back={back}>
     <section className="coaching-panel">{ended ? <p className="coaching-error" role="alert">{endedText(name)}</p> : loadError
       ? <div className="coaching-error" role="alert"><p>{loadError}</p><div className="coaching-actions"><Button onClick={start}>Try again</Button><Button onClick={type}>Type a diet yourself</Button></div></div>
       : <p role="status">Loading {name}’s details…</p>}</section>
@@ -153,12 +154,12 @@ export default function DietMaker({ workspace, load, onType }) {
   const shared = { data, state, change, name, targets, careful, title }
   const eyebrow = sent ? 'Sent' : meal ? 'Change a meal' : `${page} of 5${draftOf !== null && kept ? ', saved as a draft' : ''}`
 
-  return <CoachingShell mode="trainer" title={`Diet for ${name}`} eyebrow={eyebrow} action={<Button icon="chevronLeft" onClick={back}>Back</Button>}>
+  return <CoachingShell mode="trainer" title={`Diet for ${name}`} eyebrow={eyebrow} back={back}>
     <div className="dm">
       <div className="dm-progress" aria-hidden="true">{PAGES.map((label, i) => <i key={label} className={i < page ? 'on' : ''} />)}</div>
       {draftOf !== null && draftOf !== version && !sent && <ConflictBanner className="coaching-draft-notice" message={`A newer diet was sent to ${name} while you were editing. Sending yours replaces it.`} reloadLabel="Use the newer one"
         onReload={() => { dropDietDraft(userId, relationshipId); if (fromContent(workspace.diet?.content)) open(data, workspace.diet); else onType() }} />}
-      {sent ? <Sent name={name} title={title} rest={cut > 0} />
+      {sent ? <Sent name={name} title={title}>{name} sees the new diet now and gets a message on their phone.{cut > 0 && ' The smaller servings count from today, on every rest day.'}</Sent>
         : meal ? <MealPage {...shared} {...shown} day={day} usual={usual} meal={meal} change={day === 'rest' ? next => change(keepRestDay(state, next, meal.id)) : change} />
           : page === 1 ? <ClientPage {...shared} ask={ask} editDetails={editDetails} onType={type} doubt={dietDoubt(data.foods, data.details, workspace.diet)} />
             : page === 2 ? <TargetsPage {...shared} restDays={restDays} cut={cut} />
@@ -167,16 +168,17 @@ export default function DietMaker({ workspace, load, onType }) {
                   : <DayPage {...shared} {...shown} day={day} usual={usual} other={day && (day === 'rest' ? work : rest)} openMeal={id => go(5, id)}
                     onDay={day => setParams({ page: 5, day }, { replace: true, state: window.history.state?.usr })} />}
       {problem && !sent && <p className="coaching-error" role="alert">{problem}</p>}
-      <div className="dm-foot">{sent || meal ? <Button variant="primary" onClick={back}>Done</Button>
-        : <Button variant="primary" disabled={stop} onClick={() => page === 5 ? confirmSend() : go(page + 1)}>{sending ? 'Sending…' : next}</Button>}</div>
     </div>
+    <div className="dm-foot">{sent || meal ? <Button variant="primary" onClick={back}>Done</Button>
+      : <Button variant="primary" disabled={stop} onClick={() => page === 5 ? confirmSend() : go(page + 1)}>{sending ? 'Sending…' : next}</Button>}</div>
   </CoachingShell>
 }
 
 const Title = ({ title, children }) => <h2 ref={title} tabIndex={-1}>{children}</h2>
 
-function Sent({ name, title, rest }) {
-  return <><div className="dm-big"><Icon name="check" /><Title title={title}>Sent to {name}</Title><p>{name} sees the new diet now and gets a message on their phone.{rest && ' The smaller servings count from today, on every rest day.'}</p></div>
+// Also the end of sending a workout plan.
+export function Sent({ name, title, children }) {
+  return <><div className="dm-big"><Icon name="check" /><Title title={title}>Sent to {name}</Title><p>{children}</p></div>
     <p className="dm-sub">You can change it any time from {name}’s page.</p></>
 }
 

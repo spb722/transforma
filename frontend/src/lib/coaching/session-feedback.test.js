@@ -28,7 +28,7 @@ describe('session feedback drafts', () => {
       .mockResolvedValueOnce(response({ version: 1 }))
     const draft = { content: { note: 'Knee felt sore', difficulty: 4, pain: 3 }, version: 0 }
 
-    await expect(sendSessionFeedback('client-a', 'session-1', draft)).rejects.toThrow('Network offline')
+    await expect(sendSessionFeedback('client-a', 'session-1', draft)).rejects.toThrow('Could not connect')
     const pending = feedbackDraft('client-a', 'session-1')
     expect(pending.request).toMatchObject({ sessionId: 'session-1', expectedVersion: 0, note: 'Knee felt sore' })
     expect(pending.request.mutationId).toMatch(/^[0-9a-f-]{36}$/)

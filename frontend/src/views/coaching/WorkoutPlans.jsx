@@ -9,15 +9,17 @@ import PlanPicker, { daysLine, workoutsLine } from '../../components/coaching/Pl
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { useUI } from '../../store/useUI.js'
 import { useStore } from '../../store/useStore.js'
-import { coachingApi, coachingMutation, retryableCoachingMutation } from '../../lib/coaching/api.js'
+import { coachingApi, coachingMutation, retryableCoachingMutation, sendOnce } from '../../lib/coaching/api.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { planProblem } from '../../lib/coaching/plan-edit.js'
 import { normalizeWorkoutDraft, personalPlanSource, starterPlanSource } from '../../lib/coaching/plan-sources.js'
 import { onDate, swapTo } from '../../lib/coaching/swap.js'
+import { ownAssignmentSchedule } from '../../lib/coaching/schedule.js'
 import { loadProblem, niceDay } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
 import { confirmSheet } from '../../sheets.jsx'
 import { Button, StatusBadge, ConflictBanner } from '../../components/ui.jsx'
+import { Sent } from './DietMaker.jsx'
 
 // "2026-12-07" → "Mon 7 Dec". Dates are already in the client's time zone, so read them as plain calendar days.
 const niceDate = iso => iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) : ''
@@ -46,6 +48,7 @@ const verifiedOccurrence = (workspace, saved) => {
     && current.state === saved.state && current.customized === saved.customized
 }
 
+const STILL_SENDING = 'The plan is being sent right now. Stay here to see that it arrives.'
 const unverifiedChange = () => new Error('This change could not be verified. Reload the schedule and try again.')
 
 export default function WorkoutPlans() {
@@ -80,7 +83,11 @@ function ClientWorkoutPlans({ relationshipId }) {
   const [removingPlan, setRemovingPlan] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [loadTry, setLoadTry] = useState(0)
-  const [view, setView] = useState('overview') // overview: the client's plan · choose: pick a plan · edit: check it, then send
+  const [view, setView] = useState('overview') // overview: the client's plan · choose: pick a plan · edit: check it, then send · sent: it is with the client
+  const [sending, setSending] = useState(false)
+  const sentTitle = useRef(null)
+  const [firstWorkout, setFirstWorkout] = useState(null)
+  useEffect(() => { if (view === 'sent') { window.scrollTo(0, 0); sentTitle.current?.focus({ preventScroll: true }) } }, [view])
   const [importOpen, setImportOpen] = useState(false)
   const [savedStatus, setSavedStatus] = useState('')
   const [newPlanKey, setNewPlanKey] = useState(null) // the card just saved by an import, highlighted once
@@ -123,6 +130,8 @@ function ClientWorkoutPlans({ relationshipId }) {
     setDirty(false)
   }, [trainerWorkspace, relationshipId])
 
+  // A change can be answered after this page was left. Loading this client then would take the next one off the screen.
+  const reload = async () => useCoachingStore.getState().trainerWorkspace?.relationship?.id === relationshipId ? loadTrainerWorkspace(relationshipId) : null
   const setDraft = next => { setDraftState(next); setDirty(true); setStatus('') }
   const setOccurrenceDraft = next => {
     setOccurrenceEditDraft(next)
@@ -132,7 +141,7 @@ function ClientWorkoutPlans({ relationshipId }) {
   const clientName = trainerWorkspace ? fullName.split(' ')[0] : fullName
   const occurrenceDirty = !!occurrenceEditDraft && JSON.stringify(occurrenceEditDraft) !== JSON.stringify(occurrenceDraft(editingOccurrence))
   // Both editors can be open on this page, and the router keeps one guard, so they share it.
-  useLeaveGuard(dirty || occurrenceDirty, { message: dirty ? `This plan has not been sent to ${clientName}. Your changes will be lost.` : 'Your change to one workout has not been saved. It will be lost.' })
+  useLeaveGuard(dirty || occurrenceDirty, { message: sending ? STILL_SENDING : dirty ? `This plan has not been sent to ${clientName}. Your changes will be lost.` : 'Your change to one workout has not been saved. It will be lost.' })
   // The server names a problem but not the folded exercise it is in, so check here and open it.
   const planReady = () => {
     const problem = planProblem(draft)
@@ -190,21 +199,27 @@ function ClientWorkoutPlans({ relationshipId }) {
       onConfirm: doPublish
     })
   }
+  const [send] = useState(sendOnce)
+  const onItsWay = useRef(false)       // two quick taps in the question come before the button is off
   const doPublish = async () => {
-    setStatus('Sending…')
+    if (onItsWay.current) return
+    onItsWay.current = true
+    setSending(true)
+    setStatus('')
     setPublishConflict(false)
     try {
-      const published = await save(() => retryableCoachingMutation('/plans/publish', { relationshipId, kind: 'workout', expectedVersion: trainerWorkspace?.workoutAssignmentVersion || 0, sourceTemplateId, content: draft }))
+      const published = await save(() => send('/plans/publish', { relationshipId, kind: 'workout', expectedVersion: trainerWorkspace?.workoutAssignmentVersion || 0, sourceTemplateId, content: draft }))
       setDirty(false)   // it is with the client now, whatever happens to the refresh below
-      const workspace = await loadTrainerWorkspace(relationshipId).catch(() => { throw new Error(`Sent to ${clientName}, but this page could not refresh, so it may show the old schedule. Check your connection.`) })
-      if (workspace?.workout?.revisionId !== published.revisionId || workspace.workoutAssignmentVersion !== published.version) throw unverifiedChange()
-      await refreshSources()
-      setView('overview')
-      notify(`Sent to ${clientName}. It's on their phone now.`)
+      const workspace = await reload().catch(() => null)
+      // Without a fresh schedule the plan is sent all the same; the card then names no first workout.
+      if (workspace && (workspace.workout?.revisionId !== published.revisionId || workspace.workoutAssignmentVersion !== published.version)) throw unverifiedChange()
+      setFirstWorkout(workspace && ownAssignmentSchedule(workspace).upcoming.find(row => row.state === 'scheduled'))
+      setView('sent')
+      refreshSources()
     } catch (error) {
-      if (error.status === 409) { await loadTrainerWorkspace(relationshipId).catch(() => {}); setPublishConflict(true) }
-      setStatus(error.status === 409 ? `${error.message}. The latest schedule is shown; your draft is preserved.` : error.message)
-    }
+      if (error.status === 409) { await reload().catch(() => {}); setPublishConflict(true) }
+      setStatus(error.status === 409 ? `${error.message}. The latest schedule is shown; your draft is preserved.` : error instanceof TypeError || error.status >= 500 ? loadProblem(error) : error.message)
+    } finally { onItsWay.current = false; setSending(false) }
   }
 
   const removePlan = () => confirmSheet({
@@ -217,7 +232,7 @@ function ClientWorkoutPlans({ relationshipId }) {
       setStatus('Deleting workout plan…')
       try {
         const removed = await save(() => retryableCoachingMutation('/plans/remove', { relationshipId, expectedVersion: trainerWorkspace?.workout?.version }))
-        const workspace = await loadTrainerWorkspace(relationshipId)
+        const workspace = await reload()
         if (!workspace || workspace.workout || workspace.workoutAssignmentVersion !== removed.version) throw unverifiedChange()
         setDraftState(emptyWorkout())
         setSourceTemplateId(null)
@@ -227,7 +242,7 @@ function ClientWorkoutPlans({ relationshipId }) {
         setView('choose')
         notify('Workout plan deleted')
       } catch (error) {
-        if (error.status === 409) await loadTrainerWorkspace(relationshipId).catch(() => {})
+        if (error.status === 409) await reload().catch(() => {})
         setStatus(error.message)
       } finally { setRemovingPlan(false) }
     }
@@ -291,13 +306,13 @@ function ClientWorkoutPlans({ relationshipId }) {
     try {
       const scheduledDate = moves[occurrence.id] || occurrence.scheduledDate
       const saved = await coachingMutation(`/occurrences/${action}`, { occurrenceId: occurrence.id, expectedVersion: occurrence.version, ...(action === 'restore' ? { scheduledDate } : {}), ...(action === 'customize' ? { prescription: null } : {}) })
-      const workspace = await loadTrainerWorkspace(relationshipId)
+      const workspace = await reload()
       if (!verifiedOccurrence(workspace, saved)) throw unverifiedChange()
       setMoves(current => { const next = { ...current }; delete next[occurrence.id]; return next })
       setManagedOccurrenceId(null)
       notify(action === 'cancel' ? 'Day off saved' : action === 'customize' ? 'Workout returned to the weekly plan' : 'Workout restored')
     } catch (error) {
-      if (error.status === 409) { await loadTrainerWorkspace(relationshipId).catch(() => {}); setOccurrenceConflicts(current => ({ ...current, [occurrence.id]: true })) }
+      if (error.status === 409) { await reload().catch(() => {}); setOccurrenceConflicts(current => ({ ...current, [occurrence.id]: true })) }
       const message = error.status === 409 ? `${error.message}. Schedule reloaded.` : error.message
       setOccurrenceErrors(current => ({ ...current, [occurrence.id]: message }))
       setStatus(message)
@@ -336,7 +351,7 @@ function ClientWorkoutPlans({ relationshipId }) {
     setOccurrenceErrors(current => ({ ...current, [editingOccurrence.id]: '' }))
     try {
       const saved = await coachingMutation('/occurrences/customize', { occurrenceId: editingOccurrence.id, expectedVersion: editingOccurrence.version, prescription: occurrencePrescription(occurrenceEditDraft) })
-      const workspace = await loadTrainerWorkspace(relationshipId)
+      const workspace = await reload()
       if (!verifiedOccurrence(workspace, saved)) throw unverifiedChange()
       setEditingOccurrence(null)
       setOccurrenceEditDraft(null)
@@ -345,7 +360,7 @@ function ClientWorkoutPlans({ relationshipId }) {
     } catch (error) {
       let message = error.message
       if (error.status === 409) {
-        const workspace = await loadTrainerWorkspace(relationshipId).catch(() => null)
+        const workspace = await reload().catch(() => null)
         const latest = (workspace?.occurrences || workspace?.workout?.occurrences || []).find(item => item.id === editingOccurrence.id)
         setOccurrenceConflicts(current => ({ ...current, [editingOccurrence.id]: true }))
         // Saving again must build on the newest version, or it would conflict forever.
@@ -424,6 +439,7 @@ function ClientWorkoutPlans({ relationshipId }) {
   // With no recurring plan but one-time workouts on the schedule, "overview" still has something to show.
   const hasOverview = !!currentPlan || rows.length > 0
   const leaveEditor = () => {
+    if (sending) return     // it cannot be thrown away any more, and the card comes in a moment
     const go = () => { setDirty(false); setView(hasOverview ? 'overview' : 'choose') }
     if (!dirty) go()
     else confirmSheet({ title: 'Throw away your changes?', message: `Nothing has been sent to ${clientName} yet.`, confirmText: 'Throw away', danger: true, onConfirm: go })
@@ -434,16 +450,18 @@ function ClientWorkoutPlans({ relationshipId }) {
     { key: 'blank', title: 'Start from empty', subtitle: 'Add every exercise yourself.', content: emptyWorkout() }
   ]
   const otherClients = recent.filter(item => item.content?.days?.length && item.clientName !== trainerWorkspace?.client?.name).slice(0, 5)
-  const backButton = view === 'overview' || (view === 'choose' && !hasOverview)
-    ? <Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>
-    : view === 'choose' ? <Button icon="chevronLeft" onClick={() => { setImportOpen(false); setSavedStatus(''); setView('overview') }}>Back</Button>
-      : <Button icon="chevronLeft" onClick={leaveEditor}>Back</Button>
+  const toClient = () => nav(`/studio/clients/${relationshipId}`)
+  const back = view === 'edit' ? leaveEditor : view === 'choose' && hasOverview ? () => { setImportOpen(false); setSavedStatus(''); setView('overview') } : toClient
 
-  if (!trainerWorkspace) return <CoachingShell mode="trainer" title="Workout plan" eyebrow="Client" action={<Button icon="chevronLeft" onClick={() => nav(`/studio/clients/${relationshipId}`)}>Back</Button>}>
+  if (!trainerWorkspace) return <CoachingShell mode="trainer" title="Workout plan" eyebrow="Client" back={toClient}>
     <section className="coaching-panel"><p role={loadError ? 'alert' : 'status'}>{loadError || 'Loading client workout…'}</p>{loadError && <div className="coaching-actions"><Button onClick={() => setLoadTry(count => count + 1)}>Try again</Button></div>}</section>
   </CoachingShell>
 
-  return <CoachingShell mode="trainer" title={view === 'choose' ? 'Choose a plan' : view === 'edit' ? 'Check the plan' : 'Workout plan'} eyebrow={trainerWorkspace?.client?.name || 'Client'} action={backButton}>
+  return <CoachingShell mode="trainer" title={view === 'choose' ? 'Choose a plan' : view === 'edit' ? 'Check the plan' : 'Workout plan'} eyebrow={trainerWorkspace?.client?.name || 'Client'} back={back}>
+    {view === 'sent' && <div className="dm">
+      <Sent name={clientName} title={sentTitle}>{firstWorkout ? `First workout: ${niceDay(firstWorkout.scheduledDate).replace(',', '')}, ${firstWorkout.prescription.dayName}` : `${clientName} sees the new plan now.`}</Sent>
+      <Button variant="primary" onClick={toClient}>Done</Button>
+    </div>}
     {view === 'overview' && currentPlan && <section className="coaching-panel coaching-current-plan">
       <div>
         <span className="coaching-kicker">{clientName}'s plan right now</span>
@@ -482,10 +500,10 @@ function ClientWorkoutPlans({ relationshipId }) {
     {view === 'edit' && <div className="coaching-composer">
       {savedStatus && <p className="coaching-save-status plan-sent" role="status">{savedStatus}</p>}
       <p className="plan-step">Change anything you need. Nothing reaches {clientName} until you tap <strong>Send to {clientName}</strong>.</p>
-      <section className="coaching-panel">
+      <section className="coaching-panel" inert={sending}>
         <WorkoutPlanEditor ref={planEditor} value={draft} onChange={setDraft} onNotice={notify} />
       </section>
-      <details className="coaching-panel plan-save-copy">
+      <details className="coaching-panel plan-save-copy" inert={sending}>
         <summary>Save this plan for other clients too</summary>
         <label><span>Plan name</span><input aria-label="Plan name for your saved plans" value={templateName} onChange={event => setTemplateName(event.target.value)} placeholder="e.g. Beginner 3-day" /></label>
         <div className="coaching-actions">
@@ -496,7 +514,7 @@ function ClientWorkoutPlans({ relationshipId }) {
       {publishConflict && <ConflictBanner message={`Someone changed ${clientName}'s schedule while you were editing. The latest schedule is shown; your changes are kept.`} />}
       <div className="plan-send-bar">
         <span role="status">{status || (dirty ? `Not sent to ${clientName} yet` : '')}</span>
-        <Button variant="primary" icon="arrowRight" onClick={publish}>Send to {clientName}</Button>
+        <Button variant="primary" icon="arrowRight" disabled={sending} onClick={publish}>{sending ? 'Sending…' : `Send to ${clientName}`}</Button>
       </div>
     </div>}
 

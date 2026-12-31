@@ -10,6 +10,8 @@ import { checkInForm, saveProblem, useDraft } from '../../lib/coaching/check-in-
 import { followed, loadProblem, niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
 import { useSeen } from '../../lib/coaching/use-seen.js'
+import { keepFocus } from '../../lib/focus.js'
+import { confirmSheet } from '../../sheets.jsx'
 
 const CHOICES = [['all', 'All of it'], ['mostly', 'Most of it'], ['some', 'Some of it'], ['none', 'None of it']]
 const endOfWeek = monday => {
@@ -39,6 +41,7 @@ function CheckInView({ mode }) {
   const load = mode === 'trainer' ? store.loadTrainerWorkspace : store.loadOwnWorkspace
   useSeen(mode === 'client' ? workspace : null, 'reply')
   const [status, setStatus] = useState(''), [fields, setFields] = useState({}), [saving, setSaving] = useState(false)
+  const [receipt, setReceipt] = useState(null), [changing, setChanging] = useState(false)
   const choices = useRef(null)
   const [reports, setReports] = useState([]), [historyError, setHistoryError] = useState('')
   const [loading, setLoading] = useState(true), [loadError, setLoadError] = useState('')
@@ -61,12 +64,15 @@ function CheckInView({ mode }) {
   }, [load, relationshipId, userId])
   const weekStart = mondayInZone(new Date(), workspace?.relationship?.timeZone || 'UTC')
   // A previous week's version cannot create this week's distinct report.
-  const current = workspace?.checkIn?.weekStart === weekStart ? workspace.checkIn : null
+  const known = workspace?.checkIn?.weekStart === weekStart ? workspace.checkIn : null
+  // What the server gave back counts until the page has loaded again.
+  const current = receipt?.weekStart === weekStart && receipt.version > (known?.version || 0) ? receipt : known
   const report = mode === 'trainer' ? workspace?.checkIn : current
   const archived = workspace?.relationship?.status === 'ended'
   const form = useDraft(workspace ? `${current?.id || 'new'}:${current?.version || 0}` : null, () => checkInForm(current))
   // The report's own version counts too: a reply must not answer words the client has since changed.
   const reply = useDraft(workspace ? `${report?.id || 'none'}:${report?.version || 0}:${report?.response?.version || 0}` : null, () => report?.response?.text || '')
+  const writing = !current || form.dirty || changing
   // One question for the whole screen, because the router keeps a single blocker.
   useLeaveGuard(mode === 'trainer' ? reply.dirty : form.dirty && !archived)
   useEffect(() => {
@@ -95,12 +101,13 @@ function CheckInView({ mode }) {
       choices.current?.querySelector('button')?.focus()
       return
     }
-    setStatus('Saving…'); setFields({}); setSaving(true)
+    setStatus('Sending…'); setFields({}); setSaving(true)
     try {
-      await coachingMutation('/check-ins', { relationshipId, weekStart, expectedVersion: current?.version || 0, ...sent, weightValue: sent.weightValue === '' ? null : +sent.weightValue }, { method: 'PUT' })
+      const saved = await coachingMutation('/check-ins', { relationshipId, weekStart, expectedVersion: current?.version || 0, ...sent, weightValue: sent.weightValue === '' ? null : +sent.weightValue }, { method: 'PUT' })
       if (!here()) return
-      form.sent(sent)
-      setStatus('Saved')
+      form.sent(sent); setReceipt(saved); setChanging(false)
+      setStatus('')
+      keepFocus('.checkin-sent h2')
       await loadWorkspace().catch(() => {})
     } catch (error) {
       if (!here()) return
@@ -110,14 +117,24 @@ function CheckInView({ mode }) {
       if (error.status === 409) await loadWorkspace().catch(() => {})
     } finally { if (active.current) setSaving(false) }
   }
+  const showSent = () => { form.takeSaved(); setChanging(false); setFields({}); setStatus(''); keepFocus('.checkin-sent h2') }
+  const leaveAsItIs = () => {
+    if (!form.dirty) return showSent()
+    confirmSheet({ title: 'Throw away your changes?', message: 'The check-in stays as you sent it.', confirmText: 'Throw away', cancelText: 'Go on writing', danger: true, onConfirm: showSent })
+  }
   const history = archived ? reports : reports.filter(item => item.weekStart !== weekStart)
-  return <CoachingShell mode={mode} title="Weekly check-in" eyebrow={workspace?.client?.name || 'Coaching'} action={<Button icon="chevronLeft" onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>}>
+  return <CoachingShell mode={mode} title="Weekly check-in" eyebrow={workspace?.client?.name || 'Coaching'} back={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>
     <section className="coaching-panel">
       {loadError && <div className="coaching-error" role="alert"><p>{loadError}</p><div className="coaching-actions"><Button disabled={loading} onClick={() => loadWorkspace().catch(() => {})}>Try again</Button></div></div>}
       {!workspace ? loading && <p role="status">Loading check-in…</p> : mode === 'trainer' ? <>
         <h2>Client report</h2>{report ? <><h3>Week of {niceDay(report.weekStart)}</h3><div className="coaching-report"><strong>{followed(report.adherence)}</strong><p>{report.notes || 'No notes supplied.'}</p>{report.weightValue != null && <span>{report.weightValue} {report.weightUnit}</span>}</div></> : <p>No report this week.</p>}
         <CheckInResponse checkIn={report} reply={reply} onSaved={() => loadWorkspace().catch(() => {})} />
-      </> : archived ? <p className="coaching-muted">Archived check-in, read-only.</p> : <div className="coaching-form">
+      </> : archived ? <p className="coaching-muted">Archived check-in, read-only.</p> : !writing ? <div className="checkin-sent">
+        <h2 tabIndex={-1}>Sent to your trainer</h2>
+        <Report report={current} />
+        <small>{niceTime(current.updatedAt)}</small>
+        <Button icon="pencil" onClick={() => { setStatus(''); setChanging(true); keepFocus('.coaching-adherence .on') }}>Change it</Button>
+      </div> : <div className="coaching-form">
         <h2>How did the week go?</h2><p>{niceDay(weekStart)} to {niceDay(endOfWeek(weekStart))}{zoneNote(workspace.relationship.timeZone)}</p>
         <div className="coaching-question" role="group" aria-labelledby="checkin-question" aria-describedby={fields.adherence ? 'checkin-question-error' : undefined}>
           <span id="checkin-question">How much of your plan did you follow?</span>
@@ -126,8 +143,10 @@ function CheckInView({ mode }) {
         </div>
         <label><span>Weight, optional</span><div className="coaching-inline"><input type="number" min="1" step="0.1" value={form.value.weightValue} aria-invalid={!!fields.weightValue} onChange={event => edit({ weightValue: event.target.value })} /><select aria-label="Weight unit" value={form.value.weightUnit} onChange={event => edit({ weightUnit: event.target.value })}><option>kg</option><option>lb</option></select></div></label>
         <label><span>Notes, optional</span><textarea rows="5" value={form.value.notes} aria-invalid={!!fields.notes} aria-describedby={fields.notes ? 'checkin-notes-error' : undefined} onChange={event => edit({ notes: event.target.value })} />{fields.notes && <small id="checkin-notes-error" className="coaching-error">Notes {fields.notes}</small>}</label>
-        {form.outdated && <ConflictBanner className="coaching-draft-notice" message="This check-in was changed somewhere else while you were typing. Saving replaces it with what you typed." reloadLabel="Use the newer one" onReload={form.takeSaved} />}
-        <div className="coaching-actions"><Button variant="primary" disabled={saving} onClick={save}>Save check-in</Button><span role="status">{form.dirty && status === 'Saved' ? '' : status}</span></div>
+        {form.outdated && <ConflictBanner className="coaching-draft-notice" message="This check-in was changed somewhere else while you were typing. Sending replaces it with what you typed." reloadLabel="Use the newer one" onReload={showSent} />}
+        <p role="status" className="checkin-status">{status}</p>
+        <Button variant="primary" disabled={saving || (!!current && !form.dirty)} onClick={save}>{current ? 'Send the change' : 'Send to your trainer'}</Button>
+        {current && <Button variant="plain" disabled={saving} onClick={leaveAsItIs}>{form.dirty ? 'Throw away my changes' : 'Leave it as it is'}</Button>}
         {current?.response && <Response response={current.response} />}
       </div>}
     </section>

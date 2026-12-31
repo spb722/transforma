@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
-import { effectiveRoutine, lastEntryFor, bestWeightFor, buildSets, setsDoneActive, supersetUnits, unitOf, setLabel, modeOf, effortOf, newSet, doneOn } from '../lib/history.js'
+import { effectiveRoutine, lastEntryFor, bestWeightFor, setsDoneActive, nextOpenUnit, supersetUnits, unitOf, setLabel, modeOf, effortOf, newSet, doneOn } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
 import { beep, vibrate } from '../lib/sound.js'
-import { t } from '../lib/i18n.js'
+import { dateLocale, t } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
-import Media from '../components/Media.jsx'
+import { backTo } from '../lib/nav.js'
+import { lift3dFor } from '../lib/lifts3d.js'
+import { newEntry, removeEntry, swapEntry } from '../lib/swap-exercise.js'
+import { oneTap } from '../lib/one-tap.js'
+import Media, { Thumb } from '../components/Media.jsx'
 import SetCard from '../components/SetCard.jsx'
-import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, topWeightSheet, finishWorkout, workoutCompleteSheet, confirmSheet } from '../sheets.jsx'
+import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, EmptyState } from '../components/ui.jsx'
-import { nextPrescription, applyPrescription } from '../lib/progression.js'
 import { fillNext, findsWeight } from '../lib/auto-weight.js'
 import { missingWeight, fillWeight } from '../lib/set-weight.js'
 import { glyphOf } from '../lib/glyphs.js'
@@ -40,28 +43,29 @@ function StartChooser() {
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const others = S.routines.filter(r => r !== todayR)
   const todayDone = todayR && doneOn(S, todayISO(), todayR)
+  const starting = useUI(s => s.starting), wait = item => ({ loading: starting === item.id, disabled: !!starting && starting !== item.id })
   const begin = async occurrence => { setAssignedError(''); try { await beginAssignedWorkout(occurrence) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }
   if (coachPlanActive) return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Follow your coach-assigned schedule')}</div></div></div>
-    {ownWorkspace.cachedAt && <p className="small dim" style={{ marginBottom: 10 }}>{t('Last refreshed')}: {new Date(ownWorkspace.cachedAt).toLocaleString()}</p>}
+    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Given by your trainer')}</div></div></div>
+    {ownWorkspace.cachedAt && <p className="small dim" style={{ marginBottom: 10 }}>{t('Last loaded: {0}', new Date(ownWorkspace.cachedAt).toLocaleString(dateLocale()))}</p>}
     {assignedToday ? <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
-      <h2 className="accent">{assignedToday.state === 'started' ? t('Coach workout in progress') : t("Today's coach assignment")}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <h2 className="accent">{t('Today · given by your trainer')}</h2>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       {swaps.line && <p className="muted small" style={{ marginBottom: 12 }}>{swaps.line}</p>}
-      <Button variant="primary" icon="play" onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
+      <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Continue workout') : t('Start workout')}</Button>
       <SwapButton swaps={swaps} className="btn plain" style={{ marginTop: 8 }} />
     </div> : <div className="card">
-      <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} description={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Your trainer has given you a day off today.') : t('No coach workout is scheduled for today.')} />
+      <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} title={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Day off') : t('Rest day')} description={todayStatus?.state === 'canceled' && t('Your trainer gave you this day off.')} />
       {swaps.line && <p className="muted small" style={{ marginBottom: 12, textAlign: 'center' }}>{swaps.line}</p>}
       <SwapButton swaps={swaps} className="btn plain" style={{ marginBottom: 8 }} />
-      <Button onClick={() => nav('/plan')}>{t('View coach schedule')}</Button>
+      <Button onClick={() => nav('/plan')}>{t('See the full plan')}</Button>
     </div>}
     {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     {catchUp.length > 0 && <>
-      <h4 className="sec">{t('Missed workouts')}</h4>
+      <h4 className="sec">{t('Missed')}</h4>
       <div className="list">{catchUp.map(item => <div key={item.id} className="item" style={{ cursor: 'default' }}>
         <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtDate(item.scheduledDate, true)}</div></div>
-        <Button size="sm" variant="tinted" onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
+        <Button size="sm" variant="tinted" style={{ minHeight: 44 }} {...wait(item)} onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
       </div>)}</div>
       <p className="small dim" style={{ marginTop: 8 }}>{t('A missed workout counts for its own day.')}</p>
     </>}
@@ -69,9 +73,9 @@ function StartChooser() {
   return <div className="narrow">
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} — {todayR ? t('today is {0}', todayR.name) : t('rest day, but no one’s stopping you')}</div></div></div>
     {assignedToday && <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
-      <h2 className="accent">{t("Today's coach assignment")}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
-      <Button variant="primary" icon="play" onClick={() => begin(assignedToday)}>{t('Start coach assignment')}</Button>
+      <h2 className="accent">{t('Today · given by your trainer')}</h2>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{t('Start workout')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
     {todayR && <div className="card" style={{ borderColor: assignedToday ? undefined : 'var(--acc)' }}>
@@ -112,8 +116,9 @@ function Elapsed({ start }) {
 }
 
 /* ---------- one exercise block (reps: weight×reps · time: a held duration · cardio: duration+speed) ---------- */
-function ExerciseBlock({ entryIdx, compact, locked, onToggle, onAnswer, onField, onAddSet, onRemoveSet, onStartTimed }) {
+function ExerciseBlock({ entryIdx, next, compact, locked, onToggle, onAnswer, onField, onAddSet, onRemoveSet, onSwap, onRemove, onStartTimed }) {
   const S = useStore(s => s.S)
+  const update = useStore(s => s.update)
   const working = useUI(s => s.work)
   const entry = S.active.entries[entryIdx]
   const ex = exOr(entry.id)
@@ -121,18 +126,21 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onAnswer, onField,
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
   const last = lastEntryFor(S, entry.id)
-  // The same number the "confirm your working weight" sheet calls your best, so the two
-  // never disagree inside one session: heaviest logged set, or the working weight you kept.
   const best = cardio ? 0 : Math.max(bestWeightFor(S, entry.id), (S.exWeights[entry.id] || {}).w || 0)
   // What the progression policy decided for this session, and why (issue #17). Computed when
   // the session was built so the reason matches the numbers already in the rows.
   const plan = entry.plan, auto = findsWeight(entry.target)
+  // Everybody starts with the small still picture. 'full' was stored for everybody without a choice, so only 'big' is one.
+  const big = S.gifSize === 'big', Show = ex.gif ? 'button' : 'div', watch = lift3dFor(ex) && !compact ? t('Watch in 3D') : t('Watch')
   return <>
-    <Media ex={ex} key={entry.id} compact={compact} minimizable />
-    <div className="row between" style={{ marginBottom: 6 }}>
-      <div style={{ fontSize: compact ? 17 : 20, fontWeight: 600, letterSpacing: '-.02em', textTransform: 'capitalize', lineHeight: 1.2 }}>{locked ? entry.name || ex.n : ex.n}</div>
+    <div className="row between exrow" data-entry={entryIdx}>
+      <Show className="exshow" {...(ex.gif && { 'aria-expanded': big, onClick: () => update(s => { s.gifSize = big ? 'mini' : 'big' }) })}>
+        <Thumb ex={ex} key={entry.id} />
+        <span className="grow"><b>{locked ? entry.name || ex.n : ex.n}</b>{ex.gif && <span className="tag acc nocap"><Icon name={big ? 'minimize' : 'play'} />{big ? t('Minimize') : watch}</span>}</span>
+      </Show>
       <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
     </div>
+    {big && <Media ex={ex} key={entry.id} compact={compact} brief />}
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {cardio && <span className="tag acc"><Icon name="figureRun" />{t('Cardio')}</span>}
       {(ex.tg || ex.bp) && <span className="tag">{t(ex.tg || ex.bp)}</span>}
@@ -146,16 +154,16 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onAnswer, onField,
     </div>}
     {entry.target?.left != null && <div className="small" style={{ marginBottom: 4 }}><b>{t('Stop when you could do {0} more', entry.target.left)}</b></div>}
     {entry.target?.why && <div className="small muted" style={{ marginBottom: 4 }}>{entry.target.why}</div>}
-    {entry.target?.notes && <div className="card small" style={{ margin: '8px 0' }}><strong>{t('Coach note')}</strong><div className="muted">{entry.target.notes}</div></div>}
+    {entry.target?.notes && <div className="card small" style={{ margin: '8px 0' }}><strong>{t('Note from your trainer')}</strong><div className="muted">{entry.target.notes}</div></div>}
     {/* Where the app finds the weight, the rows below say all there is: the reps. */}
     {locked && auto && entry.target.restSec > 0 && <div className="small dim">{entry.target.restSec}s {t('rest')}</div>}
     {locked && !auto && <div className="card small" style={{ margin: '8px 0' }}>
       <strong>{t('Prescribed targets')}</strong>
       {(entry.target?.sets || []).map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(entry.target, set, displayUnit)}</div>)}
-      <div className="muted">{entry.target?.restSec || 0}s {t('rest')} · {t('Record your actual performance below.')}</div>
+      <div className="muted">{entry.target?.restSec || 0}s {t('rest')}</div>
     </div>}
-    <SetCard entry={entry} label={locked ? entry.name || ex.n : ex.n} unit={displayUnit} effort={effortOf(S)} rowKey={entryIdx}
-      locked={locked} timerBusy={!!working} onToggle={onToggle} onAnswer={onAnswer} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onStartTimed={onStartTimed} />
+    <SetCard entry={entry} label={locked ? entry.name || ex.n : ex.n} unit={displayUnit} effort={effortOf(S)} rowKey={entryIdx} next={next}
+      locked={locked} timerBusy={!!working} onToggle={onToggle} onAnswer={onAnswer} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onSwap={onSwap} onRemove={onRemove} onStartTimed={onStartTimed} />
   </>
 }
 
@@ -164,7 +172,7 @@ function ActiveWorkout() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
   const update = useStore(s => s.update)
-  const { startRest, stopRest, timer } = useUI()
+  const { startRest, stopRest, stopWork, timer } = useUI()
   const A = S.active
   const assignedSession = Boolean(A.assignedSessionId)
   const units = supersetUnits(A.entries)
@@ -172,11 +180,21 @@ function ActiveWorkout() {
   const unit = A.entries.length ? unitOf(units, cur) : []
   const unitIdx = units.findIndex(u => u === unit)
   const isSuperset = unit.length > 1
+  // The set to do now: in a superset that goes back and forth between the exercises.
+  const next = unit.flatMap(idx => A.entries[idx].sets.map((set, i) => ({ idx, i, done: set.done }))).filter(set => !set.done).sort((a, b) => a.i - b.i)[0]
 
   const total = A.entries.reduce((n, e) => n + e.sets.length, 0)
   const done = setsDoneActive(A)
+  // Where "Next" goes: one further, or once everything here is done to what is still open. Nowhere then means all is done.
+  const unitDone = unit.length > 0 && unit.every(idx => A.entries[idx].sets.every(set => set.done))
+  const onward = unitDone ? nextOpenUnit(A.entries, cur) : units[unitIdx + 1]
+  const allDone = unitDone && !onward
+  const goTo = to => update(s => { s.active.cur = to[0] })
+  const answering = useUI(s => s.answering)
+  useLayoutEffect(oneTap, [unitIdx, total, done, answering])     // something else lies under the finger now
+  useEffect(() => { window.scrollTo(0, 0) }, [unitIdx])
 
-  const mutEntry = (idx, fn) => update(s => { fn(s.active.entries[idx]) }, true)
+  const mutEntry = (idx, fn) => update(s => { const e = s.active?.entries[idx]; if (e) fn(e, s.active.entries) }, true)
   // Clearing an optional field drops the key rather than storing null, so a set only carries
   // what was actually logged — in the session, in history and in a backup.
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
@@ -188,17 +206,48 @@ function ActiveWorkout() {
   const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) setField(idx, i, 'rir', left); else toggle(idx, i, { left }) }
   const modeAt = idx => modeOf({ ...(A.entries[idx].target || {}), id: A.entries[idx].id })
   const addSet = idx => mutEntry(idx, e => { e.sets.push(newSet(e)) })
-  const removeSet = idx => mutEntry(idx, e => { if (e.sets.length > 1) e.sets.pop() })
+  const removeSet = idx => {
+    const e = A.entries[idx], n = e.sets.length, last = e.sets[n - 1]
+    // Only the set that was asked about: something may have changed meanwhile.
+    const remove = () => mutEntry(idx, e => { if (n > 1 && e.sets.length === n) e.sets.pop() })
+    if (!last.done) return remove()
+    confirmSheet({
+      title: t('Remove set?'), message: `${t('Set {0}', n)}: ${setLabel(e.id, last, e.target)}. ${t('It is already logged and will be lost.')}`,
+      confirmText: t('Remove set'), cancelText: t('Keep set'), danger: true, onConfirm: remove
+    })
+  }
+
+  // Something may have changed while a sheet was open: only the exercise that was asked about.
+  const changeExercise = (idx, change) => {
+    stopWork(); useUI.setState({ answering: null })
+    update(s => { if (s.active?.id === A.id && s.active.entries[idx]?.id === A.entries[idx].id) change(s) })
+    // Shows whose sets these are now, once the sheet has given the page its place back.
+    setTimeout(() => document.querySelector(`[data-entry="${useStore.getState().S.active?.cur}"]`)?.scrollIntoView({ block: 'nearest' }))
+  }
+  const swap = idx => {
+    const picker = exercisePicker(ex => { changeExercise(idx, s => swapEntry(s, idx, ex.id)); picker.close() }, t('Swap exercise'))
+  }
+  const remove = idx => {
+    const take = () => { changeExercise(idx, s => removeEntry(s, idx)); if (!setsDoneActive(useStore.getState().S.active)) stopRest() }
+    if (!A.entries[idx].sets.some(set => set.done)) return take()
+    confirmSheet({ title: t('Remove exercise?'), message: t('The sets you logged for it will be lost.'), confirmText: t('Remove exercise'), cancelText: t('Keep going'), danger: true, onConfirm: take })
+  }
+  const discard = () => confirmSheet({
+    title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), cancelText: t('Keep going'), danger: true,
+    onConfirm: () => { update(s => { s.active = null }); stopRest(); stopWork(); nav('/home') }
+  })
 
   // A timed set is held, not typed. The work timer records what was actually held — an early
   // finish logs 0:38 of a 0:45 target rather than crediting the full prescription — and then
-  // checks the set off through the normal path, so rest, supersets and the finish prompt all
-  // behave exactly as they do for a reps set.
+  // checks the set off through the normal path, so rest and supersets behave
+  // exactly as they do for a reps set.
   const startTimed = (idx, i) => {
     const e = A.entries[idx]
     useUI.getState().startWork(e.sets[i].sec || 45, exOr(e.id).n, elapsed => {
+      const now = useStore.getState().S.active, set = now?.entries[idx]?.sets[i]
+      if (now?.id !== A.id || now.entries[idx].id !== e.id || !set) return            // finished or changed meanwhile
       mutEntry(idx, en => { en.sets[i].sec = elapsed })
-      if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i)
+      if (!set.done) toggle(idx, i)
     })
   }
 
@@ -216,10 +265,8 @@ function ActiveWorkout() {
       })
       return
     }
-    const cardioEntry = m === 'cardio'
-    const isLastUnit = unitIdx >= units.length - 1
-    let askTop = false, exJustDone = false, workoutDone = false
-    mutEntry(idx, e => {
+    let exJustDone = false
+    mutEntry(idx, (e, entries) => {
       e.sets[i].done = !e.sets[i].done
       if (e.sets[i].done) {
         beep(S.sound, 1040, 0.12); vibrate(30)
@@ -227,30 +274,22 @@ function ActiveWorkout() {
         if (auto) fillNext(e, i, A.unit || S.unit)
         else fillWeight(ex, m, e.sets, i)
         const isLastExInUnit = idx === unit[unit.length - 1]
-        const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
+        const unitDone = unit.every(ui => entries[ui].sets.every(x => x.done))
         if (isLastExInUnit && !unitDone) startRest(e.target?.restSec ?? S.restSec)
         else if (unitDone) stopRest()
-        if (unitDone && isLastUnit) workoutDone = true      // last exercise's last set → done
-        // Only reps training has a "working weight" worth confirming — a bodyweight plank
-        // has nothing to put in that slider. In a ready-made plan the sets say it all.
-        if (e.sets.every(x => x.done)) { exJustDone = true; if (!A.assignedSessionId && m === 'reps' && e.target?.left == null && !e.asked) { e.asked = true; askTop = true } }
+        exJustDone = e.sets.every(x => x.done)
       } else if (auto) delete e.sets[i].rir      // the question comes back with the set
     })
-    // reps: topWeight first (it chains into the finish/continue prompt on the last unit).
-    // cardio/timed or already-confirmed: go straight to the prompt.
-    if (askTop) topWeightSheet(idx)
-    else if (workoutDone) workoutCompleteSheet()
-    else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
+    if (exJustDone && m === 'cardio') useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
   }
 
-  // The rest timer floats over the list, so bring the set that comes next out from under it.
-  const resting = !!timer
+  // After a logged set the one that comes next is brought into view, and out from under the rest timer.
+  const resting = !!timer, before = useRef(done)
   useEffect(() => {
-    if (!resting) return
-    const open = unit.flatMap(idx => A.entries[idx].sets.map((set, i) => ({ idx, i, done: set.done }))).filter(set => !set.done)
-    const next = open.sort((a, b) => a.i - b.i)[0]
-    if (!next) return
+    const logged = done > before.current
+    before.current = done
+    if (!(resting || logged) || !next) return
     const frame = requestAnimationFrame(() => document.querySelector(`[data-set="${next.idx}-${next.i}"]`)?.scrollIntoView({
       block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
     }))
@@ -296,12 +335,11 @@ function ActiveWorkout() {
   }, [])
 
   return <div className="narrow">
-    <div className="row between" style={{ alignItems: 'center' }}>
-      <button className="iconbtn" aria-label={assignedSession ? t('Back') : t('Discard')} onClick={assignedSession ? () => nav('/home') : () => confirmSheet({ title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true, onConfirm: () => { update(s => { s.active = null }); stopRest(); nav('/home') } })}><Icon name={assignedSession ? 'chevronLeft' : 'xmark'} /></button>
-      <div className="eyebrow eyebrow-trainer"><Icon name="dot" />{A.name}{assignedSession ? ' · ' + t('Coach assigned') : ''}</div>
-      <button className="iconbtn" style={{ color: 'var(--acc-text)' }} aria-label={t('Finish')} onClick={finishWorkout}><Icon name="check" /></button>
+    <div className="wtop">
+      <button className="iconbtn" aria-label={t('Back')} onClick={() => backTo('/home')}><Icon name="chevronLeft" /></button>
+      <div className="wname"><h1>{A.name}</h1>{assignedSession && <div className="eyebrow eyebrow-trainer"><Icon name="dot" />{t('From your trainer')}</div>}</div>
+      <Button size="sm" variant="secondary" icon="flag" onClick={finishWorkout}>{t('Finish')}</Button>
     </div>
-    <hr className="rule2" style={{ margin: '10px 0 8px' }} />
     <div className="row between" style={{ marginBottom: 6 }}>
       <div className="eyebrow"><Elapsed start={A.start} /></div>
       <div className="eyebrow">{t('{0} sets', done + '/' + total)}</div>
@@ -315,41 +353,38 @@ function ActiveWorkout() {
           <div className="ss-hd"><Icon name="link" />{t('Superset · do these back-to-back, rest after both')}</div>
           {unit.map((idx, k) => <div key={idx} className="ss-ex">
             {k > 0 && <div className="ss-amp">+</div>}
-            <ExerciseBlock entryIdx={idx} compact locked={assignedSession}
-              onToggle={i => toggle(idx, i)} onAnswer={(i, left) => answer(idx, i, left)} onField={(i, f, v) => setField(idx, i, f, v)} onAddSet={() => addSet(idx)} onRemoveSet={() => removeSet(idx)} onStartTimed={i => startTimed(idx, i)} />
+            <ExerciseBlock entryIdx={idx} next={next?.idx === idx ? next.i : null} compact locked={assignedSession}
+              onToggle={i => toggle(idx, i)} onAnswer={(i, left) => answer(idx, i, left)} onField={(i, f, v) => setField(idx, i, f, v)} onAddSet={() => addSet(idx)} onRemoveSet={() => removeSet(idx)} onSwap={() => swap(idx)} onRemove={() => remove(idx)} onStartTimed={i => startTimed(idx, i)} />
           </div>)}
         </div>
       ) : (
-        <ExerciseBlock entryIdx={cur} locked={assignedSession} onToggle={i => toggle(cur, i)} onAnswer={(i, left) => answer(cur, i, left)} onField={(i, f, v) => setField(cur, i, f, v)} onAddSet={() => addSet(cur)} onRemoveSet={() => removeSet(cur)} onStartTimed={i => startTimed(cur, i)} />
+        <ExerciseBlock entryIdx={cur} next={next?.i} locked={assignedSession} onToggle={i => toggle(cur, i)} onAnswer={(i, left) => answer(cur, i, left)} onField={(i, f, v) => setField(cur, i, f, v)} onAddSet={() => addSet(cur)} onRemoveSet={() => removeSet(cur)} onSwap={() => swap(cur)} onRemove={() => remove(cur)} onStartTimed={i => startTimed(cur, i)} />
       )}
     </> : <EmptyState icon="dumbbell" description={t('Add your first exercise to begin.')} />}
 
     <div style={{ height: 12 }} />
-    <div className="row">
-      <Button icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => update(s => { s.active.cur = units[unitIdx - 1][0] })}>{t('Prev')}</Button>
-      <Button trailingIcon="chevronRight" disabled={unitIdx < 0 || unitIdx >= units.length - 1} onClick={() => update(s => { s.active.cur = units[unitIdx + 1][0] })}>{t('Next')}</Button>
+    <div className={A.entries.some(e => findsWeight(e.target)) ? 'wfoot asks' : 'wfoot'}>
+      <Button variant="secondary" icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => goTo(units[unitIdx - 1])}>{t('Prev')}</Button>
+      {allDone
+        ? <Button variant="primary" icon="flag" onClick={finishWorkout}>{t('Finish workout')}</Button>
+        : <Button variant={unitDone ? 'primary' : 'secondary'} trailingIcon="chevronRight" disabled={!onward} onClick={() => goTo(onward)}>{t('Next')}</Button>}
     </div>
     <div style={{ height: 10 }} />
     {!assignedSession && <Button onClick={() => {
       const routine = S.routines.find(r => r.id === A.routineId)
       const picker = exercisePicker(ex => exConfigSheet(ex, null, cfg => {
         update(s => {
-          const full = { ...cfg, id: ex.id }
-          const plan = nextPrescription(s, full, s.routines.find(r => r.id === s.active.routineId))
-          s.active.entries.push({ id: ex.id, target: { ...cfg }, plan, sets: applyPrescription(buildSets(s, full), plan) })
+          s.active.entries.push(newEntry(s, ex.id, cfg))
           s.active.cur = s.active.entries.length - 1
         })
         picker.close()
       }, null, routine, t('Add to workout')))
     }} icon="plus">{t('Add exercise')}</Button>}
     <div style={{ height: 10 }} />
-    {(() => {
-      const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
-      const allDone = A.entries.length > 0 && exDone === A.entries.length
-      return <button className={allDone ? 'btn primary' : 'btn ghost dim'} onClick={finishWorkout}>
-        {allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + A.entries.length)}
-      </button>
-    })()}
+    {!allDone && <button className="btn ghost dim" onClick={finishWorkout}>
+      {t('Finish workout early · {0} exercises', A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length + '/' + A.entries.length)}
+    </button>}
+    {!assignedSession && <button className="btn ghost wdiscard" onClick={discard}>{t('Discard workout')}</button>}
     <div style={{ height: 40 }} />
   </div>
 }

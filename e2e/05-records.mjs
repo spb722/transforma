@@ -12,7 +12,7 @@ const seed = {
 };
 const step = async (label, run) => {
   const context = await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 844 } });
-  const page = await context.newPage(); page.setDefaultTimeout(6000);
+  const page = await context.newPage(); page.setDefaultTimeout(15000);  // 3D without a graphics card is slow
   page.on('pageerror', error => ok(`${label}: page error`, false, error.message));
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const saved = () => stored(page);
@@ -91,7 +91,7 @@ await Promise.all([
   }),
   step('searching', async ({ page, go }) => {
     await go('/library');
-    const first = async query => { await page.getByPlaceholder('Search…').fill(query); await page.waitForTimeout(150); return (await page.locator('.exercise-list .tt').nth(1).innerText().catch(() => 'nothing')).toLowerCase(); };
+    const first = async query => { await page.getByPlaceholder('Search…').fill(query); await page.waitForTimeout(150); return (await page.locator('.exercise-list .tt').first().innerText().catch(() => 'nothing')).toLowerCase(); };
     for (const [query, name] of [['pushup', 'push-up'], ['lat pull down', 'cable pulldown'], ['bench press', 'barbell bench press']]) {
       const found = await first(query); ok(`"${query}" leads to ${name}`, found === name, found);
     }
@@ -102,8 +102,7 @@ await Promise.all([
     await button('Start Push Day').click();
     await button('Start without weighing in', dialog).click();
     await page.getByRole('checkbox', { name: 'Set 1 done' }).click();
-    await dialog.locator('.btn.primary').click(); await page.waitForTimeout(300);
-    if (await button('Finish workout', dialog).count()) await button('Finish workout', dialog).click();
+    await button('Finish workout').click();
     await button('Nice!').click();
     await go('/home');
     await page.getByText('Done today', { exact: true }).waitFor();

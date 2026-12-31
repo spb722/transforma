@@ -1,10 +1,10 @@
 import SessionFeedback from './components/coaching/SessionFeedback.jsx'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, allExercises } from './lib/exercises.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
+import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, asksWeight, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
@@ -454,13 +454,13 @@ export function deleteCustomEx(ex, afterDelete) {
 }
 
 /* ============================ exercise picker ============================ */
-function ExercisePicker({ onPick, close }) {
+function ExercisePicker({ onPick, title }) {
   return <>
-    <h3>{t('Add exercise')}</h3>
+    <h3>{title || t('Add exercise')}</h3>
     <ExerciseCatalogPicker onPick={onPick} onManual={() => customExSheet(null, ex => onPick(ex))} />
   </>
 }
-export const exercisePicker = onPick => ui().openSheet(close => <ExercisePicker onPick={onPick} close={close} />)
+export const exercisePicker = (onPick, title) => ui().openSheet(() => <ExercisePicker onPick={onPick} title={title} />)
 
 /* ============================ exercise config ============================ */
 // Progression settings for one exercise (issue #17). Shown inside the config sheet because
@@ -725,7 +725,7 @@ function WorkoutDetail({ w, close }) {
   const vol = w.vol ?? workoutVolume(w), refused = refusedHere(w)
   return <>
     <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), ...(vol > 0 ? [fmtVol(vol, displayUnit)] : []), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [refused ? t('Coach assigned') : w.assignedSync === 'synced' ? t('From your trainer · sent to them') : t('From your trainer · will send when online')] : [])].join(' · ')}</div>
+    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), ...(vol > 0 ? [fmtVol(vol, displayUnit)] : []), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [refused ? t('From your trainer') : w.assignedSync === 'synced' ? t('From your trainer · sent to them') : t('From your trainer · will send when online')] : [])].join(' · ')}</div>
     {refused && <div className="card small" role="status">{t('The server did not accept this workout, so your trainer does not have it. It is safe on this device.')}</div>}
     {w.assignedReceivedAt && <p className="small muted">{t('Server received')}: {new Date(w.assignedReceivedAt).toLocaleString()}</p>}
     {worked.length > 0 && <>
@@ -814,7 +814,7 @@ export function WorkoutRow({ w, onClick }) {
   return <div className="item" onClick={onClick}>
     <span className="lrow-i"><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[w.assignedSessionId ? t('Coach assigned') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
+      <div className="ss">{[w.assignedSessionId ? t('From your trainer') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('Synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />
   </div>
@@ -822,7 +822,13 @@ export function WorkoutRow({ w, onClick }) {
 
 /* ============================ workout lifecycle ============================ */
 export function startFlow(routineId) {
-  bwSheet({ required: true, onDone: bw => beginWorkout(routineId, bw) })
+  // A second tap: the first one has started it already.
+  if (S().active) return nav('/workout')
+  if (!asksWeight(S())) return beginWorkout(routineId, null)
+  bwSheet({ required: true, onDone: bw => {
+    if (!bw) update(s => { s.bwSkipped = todayISO() })
+    beginWorkout(routineId, bw)
+  } })
 }
 // Without a last time the app finds no weight, but the person may have typed one for this exercise.
 const typedWeight = entry => {
@@ -848,6 +854,16 @@ export function beginWorkout(routineId, bw) {
   nav('/workout')
 }
 export async function beginAssignedWorkout(occurrence) {
+  if (ui().starting) return
+  useUI.setState({ starting: occurrence.id })
+  try { await openAssigned(occurrence) } catch (error) {
+    // The server may have started it although no answer came.
+    useCoachingStore.getState().refreshOwnCoaching().catch(() => {})
+    // Without an answer the browser has only its own technical words, and a server that is down has none.
+    throw error.status >= 500 || error.name === 'TypeError' || error.name === 'TimeoutError' ? new Error(t('Could not connect. Check your internet, then try again.')) : error
+  } finally { useUI.setState({ starting: null }) }
+}
+async function openAssigned(occurrence) {
   const user = useStore.getState().user
   if (!user) throw new Error('Sign in to start an assigned workout')
   const resumeLocal = () => {
@@ -861,15 +877,16 @@ export async function beginAssignedWorkout(occurrence) {
   let started = occurrence.state === 'started' && workspace?.startedSession?.occurrenceId === occurrence.id
     ? workspace.startedSession
     : null
+  const signal = AbortSignal.timeout?.(20_000)
   if (!started && occurrence.state === 'started' && workspace?.relationship?.id) {
-    const sessions = await coachingApi(`/sessions?relationshipId=${encodeURIComponent(workspace.relationship.id)}`)
+    const sessions = await coachingApi(`/sessions?relationshipId=${encodeURIComponent(workspace.relationship.id)}`, { signal })
     started = sessions.items?.find(item => item.state === 'started' && item.occurrenceId === occurrence.id) || null
   }
   if (!started && occurrence.state === 'started') throw new Error('This workout is already in progress. Refresh and try Resume again.')
   if (!started) {
     if (resumeLocal()) return
     const sessionId = mutationId()
-    started = await coachingApi('/sessions/start', { method: 'POST', body: { sessionId, occurrenceId: occurrence.id, expectedOccurrenceVersion: occurrence.version } })
+    started = await coachingApi('/sessions/start', { method: 'POST', signal, body: { sessionId, occurrenceId: occurrence.id, expectedOccurrenceVersion: occurrence.version } })
   }
   // A different workout or account may have opened while the request was pending.
   if (resumeLocal()) return
@@ -890,71 +907,6 @@ export async function beginAssignedWorkout(occurrence) {
   useUI.getState().stopRest()
   nav('/workout')
 }
-function TopWeight({ entryIdx, close }) {
-  const st = useStore(s => s.S)
-  const A = st.active
-  const displayUnit = A?.unit || st.unit
-  // The workout can end underneath this sheet: finishing from the last exercise clears
-  // `active`, and this re-renders before the sheet is torn down. Everything below is
-  // read defensively and the sheet dismisses itself — reading A.entries straight took
-  // the whole app down with it. Hooks still run unconditionally, so the bail-out has
-  // to sit after every one of them.
-  const entry = A ? A.entries[entryIdx] : null
-  const ex = entry && EXIDX[entry.id]
-  const maxSet = entry ? Math.max(0, ...entry.sets.filter(s => s.done).map(s => s.w || 0)) : 0
-  const prevBest = entry ? Math.max((st.exWeights[entry.id] || {}).w || 0, bestWeightFor(st, entry.id)) : 0
-  const [first] = useState(entry ? shownWeight(Math.max(maxSet, prevBest) || entry.target.weight || 0) : 0), [v, setV] = useState(first)
-  useHold(v !== first)
-  useEffect(() => { if (!entry) close() }, [!entry])
-
-  const units = supersetUnits(A ? A.entries : [])
-  const unit = entry ? unitOf(units, entryIdx) : []
-  const unitDone = !!entry && unit.every(i => A.entries[i].sets.every(s => s.done))
-  const unitIdx = units.findIndex(u => u === unit)
-  const isLastUnit = unitIdx === units.length - 1
-  if (!entry || !ex) return null
-
-  const commit = advance => {
-    const n = Math.round((v || 0) * 10) / 10
-    if (!isFinite(n) || n < 0) { toast(t('Enter a valid weight')); return }
-    update(s => {
-      s.active.entries[entryIdx].topW = n
-      const cur = s.exWeights[entry.id]
-      s.exWeights[entry.id] = { w: Math.max(n, cur ? cur.w : 0), d: todayISO() }
-    })
-    close()
-    if (advance && unitDone) {
-      if (isLastUnit) workoutCompleteSheet()               // whole workout done → finish/continue prompt
-      else update(s => { s.active.cur = units[unitIdx + 1][0] })
-    } else toast(t('Tracked — next time starts at {0}', fmtNum(S().exWeights[entry.id].w) + ' ' + displayUnit))
-  }
-  return <>
-    <h3 className="capitalize row" style={{ gap: 8 }}><Icon name="checkCircle" style={{ color: 'var(--acc-text)' }} />{t('{0} done', ex.n)}</h3>
-    <div className="muted small">{t('Confirm the weight you worked with — your highest becomes the default next time.')}{!unitDone && unit.length > 1 ? ' ' + t('Then finish the superset partner.') : ''}</div>
-    <WeightInput value={v} setValue={setV} unit={displayUnit} />
-    <div style={{ height: 10 }} />
-    {prevBest > 0 ? <div className="small dim" style={{ textAlign: 'center', marginBottom: 12 }}>{t('Previous best:')} {fmtNum(prevBest)} {displayUnit}{maxSet > loadable(prevBest) && <span style={{ color: 'var(--yellow-text)' }}> — {t('new record!')}</span>}</div> : <div style={{ height: 4 }} />}
-    {unitDone ? <>
-      <Button variant="primary" trailingIcon={isLastUnit ? null : 'chevronRight'} onClick={() => commit(true)}>{isLastUnit ? t('Save') : t('Save & next exercise')}</Button>
-      <div style={{ height: 8 }} /><Button variant="ghost" className="dim" onClick={() => commit(false)}>{t('Just close')}</Button>
-    </> : <Button variant="primary" onClick={() => commit(false)}>{t('Save weight')}</Button>}
-  </>
-}
-export const topWeightSheet = entryIdx => ui().openSheet(close => <TopWeight entryIdx={entryIdx} close={close} />)
-
-// Shown when the last exercise's last set is checked — finish, or keep going.
-function WorkoutComplete({ close }) {
-  return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name="checkCircle" /></div>
-    <h3 style={{ margin: '8px 0' }}>{t("That's the whole workout!")}</h3>
-    <div className="muted small" style={{ marginBottom: 16 }}>{t('Every exercise done — great work. Finish up, or keep going and add another exercise.')}</div>
-    <Button variant="primary" icon="flag" onClick={() => { close(); finishWorkout() }}>{t('Finish workout')}</Button>
-    <div style={{ height: 8 }} />
-    <Button onClick={() => { close(); useUI.getState().toast(t('Keep going — tap “+ Add exercise” below')) }}>{t('Continue workout')}</Button>
-  </div>
-}
-export const workoutCompleteSheet = () => ui().openSheet(close => <WorkoutComplete close={close} />, { kind: 'center' })
-
 // How the session felt, in one tap (F9). Optional forever — the Coach reads it when it is
 // there and never asks twice. Stored on the finished workout itself, so a rating stays tied
 // to the session it describes rather than living in a log nothing else can see.
@@ -985,33 +937,31 @@ function SessionRating({ w }) {
   </div>
 }
 
-function FinishSummary({ w, prs, e1prs = [], close }) {
+function FinishSummary({ w, total, records, close }) {
   const st = useStore(s => s.S)
   const displayUnit = w.assignedPrescription?.unit || st.unit
   const coachOn = !!useStore(s => s.config)?.coach?.enabled && !!st.coach?.consent?.agreedAt
-  const targetSets = w.assignedPrescription?.exercises?.reduce((total, exercise) => total + exercise.sets.length, 0)
-  const completedSets = setsDone(w)
-  const summaryTitle = targetSets == null || completedSets === targetSets ? t('Workout complete!')
-    : completedSets === 0 ? t('Empty attempt saved') : t('Partial workout saved')
-  return <div style={{ textAlign: 'center', padding: '8px 0' }}>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name="trophy" /></div>
-    <h3 style={{ margin: '8px 0' }}>{summaryTitle}</h3>
-    {targetSets != null && <p className="muted small">{completedSets}/{targetSets} {t('prescribed sets recorded')}</p>}
-    <div className="bgrid bgrid-2" style={{ textAlign: 'left' }}>
-      <div className="bcell"><div className="eyebrow">{t('Duration')}</div><div className="big" style={{ fontSize: 22 }}>{fmtDur(w.end - w.start)}</div></div>
-      <div className="bcell"><div className="eyebrow">{t('Volume')}</div><div className="big" style={{ fontSize: 22 }}>{fmtVol(w.vol ?? workoutVolume(w), displayUnit)}</div></div>
-      <div className="bcell"><div className="eyebrow">{t('Sets')}</div><div className="big" style={{ fontSize: 22 }}>{setsDone(w)}</div></div>
-      <div className="bcell"><div className="eyebrow">{t('PRs')}</div><div className="big" style={{ fontSize: 22, color: prs.length ? 'var(--trainer-text)' : undefined }}>{prs.length || '—'}</div></div>
+  const done = setsDone(w), complete = done === total, load = loadOfWorkouts([w])
+  const facts = [[t('Duration'), fmtDur(w.end - w.start)], [t('Sets'), t('{0} of {1}', done, total)], [t('Volume'), fmtVol(w.vol ?? workoutVolume(w), displayUnit)], [t('PRs'), records.filter(r => r.w).length || '—']]
+  return <div style={{ textAlign: 'center', background: 'inherit' }}>
+    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name={complete ? 'trophy' : 'checkCircle'} /></div>
+    <h3 style={{ margin: '8px 0 2px', fontSize: 28 }}>{complete ? t('Workout complete!') : done ? t('Workout saved') : t('Finished with no sets')}</h3>
+    <p className="muted small" style={{ marginBottom: 14 }}>{w.name} · {fmtDate(w.d, true)}</p>
+    <div className="bgrid facts">
+      {facts.map(([name, value]) => <div key={name} className="bcell"><div className="eyebrow">{name}</div><div className="big" style={{ fontSize: 22 }}>{value}</div></div>)}
     </div>
-    {(prs.length > 0 || e1prs.length > 0) && <div style={{ textAlign: 'left', marginBottom: 12 }}>
-      {prs.map(id => <div key={id} className="small accent capitalize row" style={{ gap: 5 }}><Icon name="trophy" style={{ fontSize: 13 }} />{t('New PR:')} {(EXIDX[id] || {}).n || id}</div>)}
-      {e1prs.map(p => <div key={p.id} className="small accent capitalize row" style={{ gap: 5 }}><Icon name="chartLine" style={{ fontSize: 13 }} />{t('Best estimated 1RM:')} {(EXIDX[p.id] || {}).n || p.id} · {fmtNum(p.est)} {displayUnit}</div>)}
-    </div>}
-    <h4 className="sec" style={{ textAlign: 'left' }}>{t('What you just trained')}</h4>
-    <BodyMap load={loadOfWorkouts([w])} body={st.body} />
+    {records.map(r => <div key={r.id} className="record">
+      <Icon name={r.w ? 'medal' : 'chartLine'} />
+      <div className="grow"><b className="capitalize">{(EXIDX[r.id] || {}).n || r.id}</b>
+        <div className="small">{!r.w && <>{t('Estimated 1RM')} · </>}{t('Previous best:')} {fmtNum(r.prev)} {displayUnit}</div></div>
+      <strong>{fmtNum(r.w || r.est)} {displayUnit}</strong>
+    </div>)}
+    {Object.keys(load).length > 0 && <>
+      <h4 className="sec" style={{ textAlign: 'left' }}>{t('What you just trained')}</h4>
+      <BodyMap className="low" load={load} body={st.body} />
+    </>}
     {w.assignedSessionId ? <SessionFeedback sessionId={w.assignedSessionId} /> : coachOn && <SessionRating w={w} />}
-    <div style={{ height: 14 }} />
-    <Button variant="primary" onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button>
+    <div className="sheet-cta"><Button variant={w.assignedSessionId ? 'secondary' : 'primary'} onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button></div>
   </div>
 }
 export function finishWorkout() {
@@ -1019,6 +969,8 @@ export function finishWorkout() {
   if (!A) return
   const done = setsDoneActive(A)
   const total = A.entries.reduce((n, e) => n + e.sets.length, 0)
+  // Coaching can have ended while the workout was open. It can still be sent, but the trainer does not see it.
+  const { status, id } = useCoachingStore.getState().ownWorkspace?.relationship || {}, reads = !!A.assignedSessionId && status === 'active' && id === A.relationshipId
   // Nothing was done, so there is nothing to save. A coach workout still can be sent in empty:
   // the trainer needs to know it was opened and not done.
   if (!done && !A.assignedSessionId) {
@@ -1028,30 +980,34 @@ export function finishWorkout() {
     })
     return
   }
-  if (!done) { confirmSheet({ title: t('Nothing logged yet'), message: t('You haven’t checked off any sets. Finish the workout anyway?'), confirmText: t('Finish anyway'), onConfirm: doFinishWorkout }); return }
-  if (done < total) { confirmSheet({ title: t('Finish early?'), message: t(total - done === 1 ? '{0} set still unchecked. Finish the workout now?' : '{0} sets still unchecked. Finish the workout now?', total - done), confirmText: t('Finish workout'), onConfirm: doFinishWorkout }); return }
+  if (!done) { confirmSheet({ title: t('Nothing logged yet'), message: t('You haven’t checked off any sets. Finish the workout anyway?') + (reads ? ' ' + t('Your trainer will see that you opened this workout and did none of it.') : ''), confirmText: t('Finish anyway'), cancelText: t('Keep going'), onConfirm: doFinishWorkout }); return }
+  if (done < total) { confirmSheet({ title: t('Finish early?'), message: t(total - done === 1 ? '{0} set still unchecked. Finish the workout now?' : '{0} sets still unchecked. Finish the workout now?', total - done) + (reads ? ' ' + t('Your trainer will see {0} of {1} sets done.', done, total) : ''), confirmText: t('Finish workout'), cancelText: t('Keep going'), onConfirm: doFinishWorkout }); return }
   doFinishWorkout()
 }
 function doFinishWorkout() {
   const st = S()
   const A = st.active
   if (!A) return
-  const prs = []
-  const e1prs = []
+  // `prs` is kept with the workout. The summary shows `won`: a record needs something to beat, so the first time is none.
+  const prs = [], won = new Map(), total = A.entries.reduce((n, e) => n + e.sets.length, 0)
   if (!A.assignedSessionId) A.entries.forEach(e => {
     const mx = Math.max(0, ...e.sets.filter(s => s.done).map(s => s.w))
-    if (mx > loadable(bestWeightFor(st, e.id))) prs.push(e.id)
+    const best = loadable(bestWeightFor(st, e.id))
+    if (mx > best) {
+      prs.push(e.id)
+      if (best && !(won.get(e.id)?.w > mx)) won.set(e.id, { id: e.id, w: mx, prev: best })
+    }
     // A heavier estimate without a heavier top set is its own kind of progress —
     // same weight for more reps. Reported separately so it can't be read as a load PR.
     const rec = is1RMRecord(st, e.id, e)
-    if (rec && !prs.includes(e.id)) e1prs.push({ id: e.id, ...rec })
+    if (rec?.prev && !prs.includes(e.id) && !(won.get(e.id)?.est > rec.est)) won.set(e.id, { id: e.id, est: rec.est, prev: rec.prev })
   })
   const w = {
     id: A.id, d: A.d, start: A.start, end: Date.now(), routineId: A.routineId, name: A.name, bw: A.bw,
     // `target` (what the session prescribed) is kept alongside the sets: without it a
     // finished workout cannot say whether it hit its reps, and a timed session reads back
     // as "0 reps". It is what the progression engine works from.
-    entries: A.entries.map(e => ({ id: e.id, sets: e.sets, topW: e.topW || null, target: e.target || null })).filter(e => e.sets.some(s => s.done)),
+    entries: A.entries.map(e => ({ id: e.id, sets: e.sets, topW: null, target: e.target || null })).filter(e => e.sets.some(s => s.done)),
     prs
   }
   w.vol = workoutVolume(w)
@@ -1070,7 +1026,7 @@ function doFinishWorkout() {
   }
   update(s => {
     if (!A.assignedSessionId) w.entries.forEach(e => {
-      const mx = Math.max(0, ...e.sets.filter(x => x.done).map(x => x.w || 0), e.topW || 0)
+      const mx = Math.max(0, ...e.sets.filter(x => x.done).map(x => x.w || 0))
       if (mx > 0) { const cur = s.exWeights[e.id]; if (!cur || mx > cur.w) s.exWeights[e.id] = { w: mx, d: w.d } }
     })
     s.workouts.push(w)
@@ -1086,5 +1042,5 @@ function doFinishWorkout() {
     })
     .catch(() => {})
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishSummary w={w} prs={prs} e1prs={e1prs} close={close} />, { kind: 'center', locked: true })
+  ui().openSheet(close => <FinishSummary w={w} total={total} records={[...won.values()]} close={close} />, { locked: true })
 }

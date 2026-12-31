@@ -9,7 +9,7 @@ const browser = await launch();
 const shot = async (page, name) => process.env.SHOTS && await page.waitForTimeout(500) === undefined && page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
 async function join(name) {
   const one = await newIdentity(browser, name), { page } = one;
-  await page.setViewportSize({ width: 360, height: 780 }); page.setDefaultTimeout(6000);
+  await page.setViewportSize({ width: 360, height: 780 }); page.setDefaultTimeout(15000);  // 3D without a graphics card is slow
   await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
   await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
@@ -48,7 +48,7 @@ try {
   console.log('\n== the client trains ==');
   const row = n => page.locator(`[data-set="0-${n - 1}"]`), weights = async () => (await stored(page)).active.entries[0].sets.map(set => set.w);
   const say = (n, number) => row(n).locator('.repsleft').getByRole('button', { name: `Set ${n}: ${number} left`, exact: true }).click();
-  await page.reload(); await page.goto('/#/workout'); await page.getByRole('button', { name: 'Start coach assignment' }).click();
+  await page.reload(); await page.goto('/#/workout'); await page.getByRole('button', { name: 'Start workout' }).click();
   await page.getByText('First time: pick a weight you can lift easily.').waitFor(); await row(1).scrollIntoViewIfNeeded(); await shot(page, 'aw-first');
   ok('the other sets wait', await row(2).getByText('Weight comes after set 1').isVisible() && await row(3).getByText('Weight comes after set 2').isVisible());
   await say(1, '3'); await page.getByText('How much did you lift?').waitFor(); ok('no weight, no guess', true);

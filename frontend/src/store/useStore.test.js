@@ -43,6 +43,24 @@ it('clears expired account data before an empty different account can import it'
   expect(JSON.parse(values.get('transforma_person')).user.id).toBe('b')
 })
 
+it('knows that somebody has signed in here before, without keeping who', async () => {
+  const store = useStore.getState()
+  store.setGuest(true)
+  expect(store.known()).toBe(false)
+  store.setUser({ id: 'a' })
+  store.setUser(null, { forget: true })
+  expect(store.known()).toBe(true)
+  expect(JSON.stringify([...values])).not.toContain('"a"')
+})
+
+it('counts somebody who has been signed in since before that was noted', async () => {
+  values.set('transforma_person', JSON.stringify({ user: { id: 'a' } }))
+  vi.resetModules()
+  const store = (await import('./useStore.js')).useStore.getState()
+  store.setUser(null, { forget: true })
+  expect(store.known()).toBe(true)
+})
+
 it('preserves unowned guest history when the guest creates a profile', async () => {
   const store = useStore.getState()
   store.update(s => Object.assign(s, privateState))

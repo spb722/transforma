@@ -27,7 +27,7 @@ it('says that this browser is not supported when the server refuses its push ser
   const texts = new Set()
   for (const lang of Object.keys(LANGS)) { await setLang(lang); texts.add(await enablePush().catch(e => e.message)) }
   expect(texts.size).toBe(12)
-})
+}, 30_000)   // loads all languages, which takes its time on a busy computer
 
 it('keeps the subscription when the server takes it', async () => {
   answer = [200, { ok: true }]

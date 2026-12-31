@@ -12,7 +12,7 @@ vi.mock('../../sheets.jsx', () => ({ confirmSheet: vi.fn(), beginAssignedWorkout
 vi.mock('../../components/coaching/TodayWorkoutCard.jsx', () => ({ default: () => null }))
 vi.mock('../../components/coaching/ContactClient.jsx', () => ({ default: () => null }))
 vi.mock('../../components/coaching/OneTimeWorkout.jsx', () => ({ default: () => null }))
-vi.mock('../../components/coaching/DietMisfit.jsx', () => ({ default: () => null }))
+vi.mock('../../components/coaching/DietMisfit.jsx', () => ({ useDietDoubt: () => null }))
 
 // 19:30 UTC on the 28th is 01:00 on the 29th for this client.
 const zone = 'Asia/Kolkata', NOW = '2026-12-28T19:30:00Z'
@@ -57,6 +57,23 @@ describe('the list of clients', () => {
     const at = ['Dinner not as planned 3 times', 'Everyone else', 'Dev'].map(part => text.lastIndexOf(part))
     expect(at.every(place => place > 0)).toBe(true); expect(at).toEqual([...at].sort((a, b) => a - b))
   })
+  it('has the search of this visit to the list, and none in a new one', () => {
+    const found = key => { state.trainerList = { key, search: 'ash', filter: 'all' }; return list(item('Asha'), item('Dev')) }
+    expect(found('default')).toMatch(/value="ash"/); expect(visible(found('default'))).not.toContain('Dev')
+    expect(found('another')).toMatch(/value=""/); expect(visible(found('another'))).toContain('Dev')
+    state.trainerList = null
+  })
+  it('tells who trains today from the rest, and shows the reason in orange before the day', () => {
+    const today = { date: '2026-12-29', timeZone: zone, state: 'scheduled', label: 'Scheduled', workoutName: 'Push' }
+    const text = visible(list(item('Dev'), item('Esha', { today }), item('Chitra', { today, missedWorkouts: [{}, {}] })))
+    const parts = ['Needs attention C Chitra Missed 2 workouts Push · scheduled today', 'Training today E Esha Push · scheduled', 'Everyone else D Dev Planned rest day'], at = parts.map(part => text.lastIndexOf(part))
+    expect(at.every(place => place > 0), text).toBe(true); expect(at).toEqual([...at].sort((a, b) => a - b))
+  })
+  it('shows neither search nor filters nor fees before there is a client', () => {
+    const text = visible(list())
+    expect(text).toContain('No clients yet'); expect(text).not.toMatch(/All clients|Outstanding fees/)
+    state.bootstrap = { trainerProfile: null }; expect(visible(list())).toContain('Set up and invite'); expect(visible(list())).not.toContain('No clients yet')
+  })
   it('has no headings when nobody needs anything', () => expect(visible(list(item('Dev', { meals: null })))).not.toContain('Everyone else'))
   it('says when there is no diet, and nothing with an older server', () => {
     expect(visible(list(item('Meera', { meals: null })))).toContain('No diet yet')
@@ -67,11 +84,11 @@ describe('the list of clients', () => {
 describe('the page of one client', () => {
   it('leads to the meals and names what goes wrong', () => {
     const text = visible(html(<ClientWorkspace mode="trainer" />))
-    for (const part of ['Dinner not as planned 3 times', 'See meals', 'the plans you gave them, the meals they mark, check-ins and fees']) expect(text).toContain(part)
+    for (const part of ['Needs attention', 'Dinner not as planned 3 times', 'See the last 7 days', 'Meals Today: 1 of 2 marked', 'the plans you gave them, the meals they mark, check-ins and fees']) expect(text).toContain(part)
   })
   it('says nothing about meals with an older server', () => {
     state.trainerWorkspace = { ...workspace, meals: undefined }
-    expect(visible(html(<ClientWorkspace mode="trainer" />))).not.toContain('See meals')
+    expect(visible(html(<ClientWorkspace mode="trainer" />))).not.toMatch(/Meals|Needs attention/)
   })
 })
 

@@ -21,7 +21,7 @@ export default function History() {
   const refused = pending.filter(item => item.attention), waiting = pending.length - refused.length
   const titleOf = item => {
     const w = S.workouts.find(one => one.assignedSessionId === item.sessionId), day = w?.d || item.clientFinishedAt?.slice(0, 10)
-    return [w?.name || t('Coach assigned'), day && fmtDate(day, true)].filter(Boolean).join(' · ')
+    return [w?.name || t('From your trainer'), day && fmtDate(day, true)].filter(Boolean).join(' · ')
   }
   const retrySync = async () => {
     setSyncing(true); setSyncError('')
