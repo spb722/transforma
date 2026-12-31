@@ -57,6 +57,12 @@ describe('the list of clients', () => {
     const at = ['Dinner not as planned 3 times', 'Everyone else', 'Dev'].map(part => text.lastIndexOf(part))
     expect(at.every(place => place > 0)).toBe(true); expect(at).toEqual([...at].sort((a, b) => a - b))
   })
+  it('has the search of this visit to the list, and none in a new one', () => {
+    const found = key => { state.trainerList = { key, search: 'ash', filter: 'all' }; return list(item('Asha'), item('Dev')) }
+    expect(found('default')).toMatch(/value="ash"/); expect(visible(found('default'))).not.toContain('Dev')
+    expect(found('another')).toMatch(/value=""/); expect(visible(found('another'))).toContain('Dev')
+    state.trainerList = null
+  })
   it('has no headings when nobody needs anything', () => expect(visible(list(item('Dev', { meals: null })))).not.toContain('Everyone else'))
   it('says when there is no diet, and nothing with an older server', () => {
     expect(visible(list(item('Meera', { meals: null })))).toContain('No diet yet')

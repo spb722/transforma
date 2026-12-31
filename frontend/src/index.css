@@ -266,6 +266,7 @@ h4.sec{
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row{display:flex;align-items:center;gap:12px}
 .row.between{justify-content:space-between}
+.row.tap{cursor:pointer}
 /* The part of a row that fills it. Without this, what follows drifts with the length of the text. */
 .grow{flex:1;min-width:0}
 /* a row's title and the smaller line under it, in any list */
@@ -454,6 +455,14 @@ h4.sec{
 .btn.sm .icn{font-size:16px}
 .btn.xs{padding:5px 10px;width:auto;font-size:13px;border-radius:var(--r-sm);gap:4px}
 .btn:disabled{opacity:.32;pointer-events:none}
+
+/* rows and cells that open something: lighter at once, a small give, back in --fast. Not for a button inside one. */
+:is(button.row,.row.tap,button.bcell,.daycell,.details-card,.trainer-cta,.trainer-today-row){transition:background-color var(--fast),transform var(--fast) var(--ease)}
+:is(button.row,.row.tap,button.bcell,.daycell,.details-card,.trainer-cta,.trainer-today-row):active:not(:has(button:active)){background-color:var(--pressed,var(--surface-2));transform:scale(var(--give,.975));transition-duration:0s,90ms}
+.daycell.selected{--pressed:var(--surface-3)}
+.daycell.today{--pressed:color-mix(in srgb,var(--label) 84%,var(--bg))}
+.trainer-cta{--pressed:color-mix(in srgb,var(--trainer-on-fill) 84%,var(--trainer-fill))}
+@media (prefers-reduced-motion:reduce){:root{--give:1}}
 
 /* ----------------------------------------------------------- tab bar ----- */
 /* Flat, equal-weight bar per the 2a Blackprint Green direction — no raised

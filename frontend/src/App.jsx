@@ -6,7 +6,7 @@ import { useUI } from './store/useUI.js'
 import { bindUI, Button, OfflineBanner } from './components/ui.jsx'
 import { ACCENTS } from './lib/format.js'
 import { setLang, t, useLang } from './lib/i18n.js'
-import { setNav } from './lib/nav.js'
+import { setNav, visited } from './lib/nav.js'
 import { closeFirst } from './lib/back.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { DEMO } from './lib/demo.js'
@@ -153,6 +153,7 @@ function Shell() {
   useEffect(() => { document.documentElement.lang = S.lang || 'en' }, [langV, S.lang])
   // every tab/route change starts at the top of the page
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
+  useEffect(() => { visited(loc.pathname) }, [loc])
   // bound to the workout, not to the route — checking Stats mid-session keeps the screen on
   useWakeLock(!!S.active && S.keepAwake !== false)
 

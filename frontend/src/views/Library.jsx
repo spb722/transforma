@@ -42,14 +42,14 @@ export default function Library() {
     <div className="blocklist exercise-list">
       {/* a plain div, not a button — the exercise row below nests a real <button>
           ("Plan"), and a button can't legally contain another button */}
-      <div className="row between" style={{ cursor: 'pointer' }} onClick={() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim())}>
+      <div className="row between tap" onClick={() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim())}>
         <div className="thumb thumb-x"><Icon name="sparkles" /></div>
         <div className="exercise-copy"><div className="tt">{t('Create your own exercise')}</div><div className="ss">{t('name + body part, no animation')}</div></div><Icon name="plus" className="chev" />
       </div>
       {f.slice(0, shown).map(e => {
         const best = bestWeightFor(S, e.id)
         const details = [e.tg || e.bp, e.eq].filter(Boolean).map(value => t(value)).join(' · ')
-        return <div key={e.id} className="row between" style={{ cursor: 'pointer' }} onClick={() => exerciseDetailSheet(e)}>
+        return <div key={e.id} className="row between tap" onClick={() => exerciseDetailSheet(e)}>
           <Thumb ex={e} />
           <div className="exercise-copy"><div className="tt capitalize">{e.n}</div>{details && <div className="ss capitalize">{details}</div>}</div>
           {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}

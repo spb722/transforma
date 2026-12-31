@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import JoinAlerts from '../../components/coaching/JoinAlerts.jsx'
@@ -24,9 +24,12 @@ const emptyDayLabel = today => today?.reason === 'planned_rest_day' ? 'Planned r
 
 export default function TrainerHome() {
   const nav = useNavigate()
-  const { userId, bootstrap, trainerOverview, loadBootstrap, loadTrainerOverview, startRevalidation, stopRevalidation } = useCoachingStore()
-  const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('all')
+  const { userId, bootstrap, trainerOverview, trainerList, loadBootstrap, loadTrainerOverview, startRevalidation, stopRevalidation } = useCoachingStore()
+  // Kept for this place in the browser's history, so the way back finds it and a new visit starts empty.
+  // In memory only: names have no place in the address.
+  const { key } = useLocation()
+  const { search, filter, opened } = trainerList?.key === key ? trainerList : { search: '', filter: 'all' }
+  const keep = next => useCoachingStore.setState({ trainerList: { key, search, filter, ...next } })
   const [retry, setRetry] = useState(0)
   const [overviewState, setOverviewState] = useState(() => ({ userId, data: trainerOverview, loading: true, error: '', profileError: '' }))
   useEffect(() => {
@@ -60,6 +63,25 @@ export default function TrainerHome() {
   const error = state?.error || state?.profileError
   const allClients = overview?.items || []
   const clients = useMemo(() => sortClients((overview?.items || []).filter(item => item.client.name.toLowerCase().includes(search.trim().toLowerCase()) && matches[filter](item))), [overview, search, filter])
+  // Back from a client: their row is where it was on the screen, also when the list has another order by now, and lights up.
+  const list = useRef(null), placed = useRef(null)
+  const place = () => {
+    const row = list.current?.querySelector(`[data-id="${opened.id}"]`)
+    window.scrollTo(0, opened.y + (row ? row.offsetTop - opened.top : 0))
+    placed.current = window.scrollY
+    return row
+  }
+  useEffect(() => {
+    if (!opened || !overview || placed.current !== null) return
+    // After the shell has put the new page at its top.
+    const frame = requestAnimationFrame(() => place()?.animate([{ backgroundColor: 'color-mix(in srgb, var(--trainer-text) 32%, var(--surface))' }, {}], { duration: 1100, easing: 'ease-in' }))
+    return () => cancelAnimationFrame(frame)
+  }, [overview])
+  useLayoutEffect(() => {
+    if (!opened || placed.current === null || state?.loading) return
+    if (window.scrollY === placed.current) place()           // not when they have scrolled on meanwhile
+    keep()
+  }, [state?.loading])
   const count = id => allClients.filter(matches[id]).length
   const filters = [
     { id: 'all', label: 'All clients', count: count('all') },
@@ -79,18 +101,18 @@ export default function TrainerHome() {
       <article><span>Needs attention</span><strong>{overview ? count('attention') : '—'}</strong></article>
     </div>
     <section className="coaching-panel">
-      <div className="coaching-panel-head"><div><h2>Today</h2><p>Each client’s day uses their coaching time zone. Open a client to view or assign a workout.</p></div><label className="coaching-search"><Icon name="magnifier" /><input aria-label="Search clients" value={search} onChange={e => setSearch(e.target.value)} placeholder="Search clients" /></label></div>
-      <div className="trainer-today-filters" role="group" aria-label="Filter clients">{filters.map(option => <button key={option.id} type="button" aria-pressed={filter === option.id} onClick={() => setFilter(option.id)}>{option.label}<span>{overview ? option.count : '—'}</span></button>)}</div>
+      <div className="coaching-panel-head"><div><h2>Today</h2><p>Each client’s day uses their coaching time zone. Open a client to view or assign a workout.</p></div><label className="coaching-search"><Icon name="magnifier" /><input aria-label="Search clients" value={search} onChange={e => keep({ search: e.target.value })} placeholder="Search clients" /></label></div>
+      <div className="trainer-today-filters" role="group" aria-label="Filter clients">{filters.map(option => <button key={option.id} type="button" aria-pressed={filter === option.id} onClick={() => keep({ filter: option.id })}>{option.label}<span>{overview ? option.count : '—'}</span></button>)}</div>
       {!overview ? (
         state?.loading ? <div className="coaching-client-list" role="status" aria-label="Loading clients"><SkeletonRow /><SkeletonRow /><SkeletonRow /></div> : <p>Client data is unavailable.</p>
       ) : clients.length === 0 ? (
         <EmptyState icon="person" title={!allClients.length ? 'No clients yet' : search ? 'No matching clients' : emptyTitle[filter]} description={!allClients.length ? 'Create a secure invitation when you are ready.' : search ? 'Try a different name or filter.' : filter === 'training' ? 'Choose All clients to assign a workout or view a rest day.' : filter === 'checkin' ? 'This week’s check-ins are all in.' : 'You’re up to date with your clients.'} />
-      ) : <div className="coaching-client-list">
+      ) : <div ref={list} className="coaching-client-list">
         {clients.map((item, i) => {
           const reasons = attentionReasons(item), before = i ? needsAttention(clients[i - 1]) : null
           // Those who need something come first; without anybody like that there is nothing to tell apart.
           const heading = filter !== 'all' ? '' : reasons.length ? before === null && 'Needs attention' : before && 'Everyone else'
-          return <Fragment key={item.relationship.id}>{heading && <h3 className="trainer-today-group">{heading}</h3>}<button className="trainer-today-row" onClick={() => nav(`/studio/clients/${item.relationship.id}`)} aria-label={`Open ${item.client.name}’s day: ${[dayLabel(item), mealsLine(item.meals), ...reasons].filter(Boolean).join(', ')}`}>
+          return <Fragment key={item.relationship.id}>{heading && <h3 className="trainer-today-group">{heading}</h3>}<button className="trainer-today-row" data-id={item.relationship.id} onClick={e => { keep({ opened: { id: item.relationship.id, top: e.currentTarget.offsetTop, y: window.scrollY } }); nav(`/studio/clients/${item.relationship.id}`) }} aria-label={`Open ${item.client.name}’s day: ${[dayLabel(item), mealsLine(item.meals), ...reasons].filter(Boolean).join(', ')}`}>
             <span className="coaching-avatar" aria-hidden="true">{item.client.name.slice(0, 1).toUpperCase()}</span>
             <span className="trainer-today-client">
               <span className="trainer-today-heading"><strong>{item.client.name}</strong><span className={`trainer-today-status trainer-today-status-${item.today?.state || 'no_workout'}`}>{dayLabel(item)}</span></span>

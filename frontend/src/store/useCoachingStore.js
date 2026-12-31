@@ -88,6 +88,7 @@ export const useCoachingStore = create((set, get) => {
   ownViewedWorkspace: null,
   trainerOverview: null,
   trainerWorkspace: null,
+  trainerList: null,     // what the trainer looks for in the list of clients, and who they opened there: { key, search, filter, opened }
   loading: false,
   saving: false,
   error: null,
@@ -108,6 +109,7 @@ export const useCoachingStore = create((set, get) => {
       ownViewedWorkspace: null,
       trainerOverview: null,
       trainerWorkspace: null,
+      trainerList: null,
       loading: false,
       saving: false,
       error: null,
