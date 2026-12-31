@@ -324,6 +324,11 @@ h4.sec{
    the ink screen that Workout.jsx locks to dark theme */
 .bcell.inverted{background:var(--label);color:var(--bg)}
 .bcell.inverted .eyebrow{color:rgba(127,127,127,.8)}
+/* a record in the summary of a workout */
+.record{display:flex;align-items:center;gap:12px;margin-top:2px;padding:12px 16px;background:var(--acc-soft);text-align:left}
+.record .icn{flex:none;font-size:22px;color:var(--acc-text)}
+.record .grow{min-width:0;overflow-wrap:anywhere}
+.record strong{flex:none;font-size:22px;color:var(--acc-text);font-variant-numeric:tabular-nums}
 .bcell.on-fill{background:var(--trainer-fill);color:var(--trainer-on-fill)}
 .bcell.on-fill .eyebrow,.bcell.on-fill .sub{color:var(--trainer-on-fill);opacity:.85}
 
@@ -789,6 +794,10 @@ h4.sec{
 .ck.on svg{stroke:var(--on-acc)}
 
 /* ------------------------------------------------------------- workout --- */
+/* the way on from an exercise; its last button changes its words, never its place */
+.wfoot{display:flex;gap:10px}
+.wfoot .btn{flex:2;min-width:0;padding-inline:8px}
+.wfoot .btn+.btn{flex:3}
 .wprog{height:4px;background:var(--surface-2);overflow:hidden;margin-bottom:16px}
 .wprog i{display:block;height:100%;background:var(--acc);transition:width var(--med) var(--ease)}
 .exmedia{position:relative;border-radius:var(--r-lg);overflow:hidden;background:#fff;margin-bottom:12px}
@@ -944,8 +953,8 @@ button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 #timer.rest{flex-direction:column;align-items:stretch;gap:10px}
 #timer.rest .head{display:flex;align-items:center;gap:12px}
 #timer.rest .acts{display:flex;align-items:center;gap:8px}
-#timer.rest .acts .btn{padding-top:11px;padding-bottom:11px}   /* sweaty hands, mid-set */
-#timer.rest .acts .skip{margin-left:auto;min-width:84px}
+#timer.rest .acts .btn{flex:1;padding:11px 6px}   /* sweaty hands, mid-set */
+#timer .count{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* work timer (issue #16): the same bar doing the opposite job — outlined and tinted so a
    glance tells "you are holding this" apart from "you are recovering". */
 #timer.working{border:var(--hair) solid var(--acc)}
@@ -1111,6 +1120,7 @@ button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
   --bm-base:color-mix(in srgb,var(--label) 11%,var(--surface));
 }
 .bm-v{flex:1;min-width:0;height:auto;max-height:min(46vh,340px)}
+.bodymap.low .bm-v{max-height:150px}.bodymap.low .bm-ph{height:150px}
 .bm-ph{height:200px}                       /* holds the space while the geometry loads */
 .bm-sil{fill:color-mix(in srgb,var(--label) 18%,var(--surface))}
 .bm-m{fill:var(--bm-base);transition:fill var(--med) var(--ease)}

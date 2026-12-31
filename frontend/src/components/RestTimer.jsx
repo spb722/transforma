@@ -3,7 +3,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { answerText, findsWeight } from '../lib/auto-weight.js'
 import { fmtNum } from '../lib/format.js'
-import { supersetUnits, unitOf } from '../lib/history.js'
+import { setsDoneActive, supersetUnits, unitOf } from '../lib/history.js'
 import { t } from '../lib/i18n.js'
 import { Button } from './ui.jsx'
 
@@ -64,19 +64,19 @@ export default function RestTimer() {
   )
   // Three controls plus the clock don't fit one line on a phone — at 360px the bar is left
   // with about 30px and stops saying anything. So the rest variant stacks: clock and bar
-  // read at a glance, controls get their own row. −15 and +15 sit together in number-line
-  // order; Skip is pushed to the far edge, away from the button you tap to buy more time.
+  // read at a glance, controls get their own row.
   return (
     <div id="timer" className={next ? 'rest with-next' : 'rest'}>
       {next && <NextSet next={next} unit={active.unit || unit} />}
       <div className="head">
         <div className="t">{clock(timer.left)}</div>
         <div className="bar"><i style={{ width: pct + '%' }} /></div>
+        {active && <div className="count">{t('{0} sets', setsDoneActive(active) + '/' + active.entries.reduce((n, e) => n + e.sets.length, 0))}</div>}
       </div>
       <div className="acts">
-        <Button size="sm" icon="minus" onClick={() => addRest(-15)}>15s</Button>
-        <Button size="sm" icon="plus" onClick={() => addRest(15)}>15s</Button>
-        <Button size="sm" variant="primary" className="skip" onClick={stopRest}>{t('Skip')}</Button>
+        <Button size="sm" variant="secondary" icon="minus" onClick={() => addRest(-15)}>15s</Button>
+        <Button size="sm" variant="secondary" icon="plus" onClick={() => addRest(15)}>15s</Button>
+        <Button size="sm" variant="secondary" onClick={stopRest}>{t('Skip')}</Button>
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -10,7 +10,7 @@ import { t } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
 import Media from '../components/Media.jsx'
 import SetCard from '../components/SetCard.jsx'
-import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, topWeightSheet, finishWorkout, workoutCompleteSheet, confirmSheet } from '../sheets.jsx'
+import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, EmptyState } from '../components/ui.jsx'
 import { nextPrescription, applyPrescription } from '../lib/progression.js'
@@ -121,8 +121,6 @@ function ExerciseBlock({ entryIdx, compact, locked, onToggle, onAnswer, onField,
   const mode = modeOf({ ...(entry.target || {}), id: entry.id })
   const cardio = mode === 'cardio'
   const last = lastEntryFor(S, entry.id)
-  // The same number the "confirm your working weight" sheet calls your best, so the two
-  // never disagree inside one session: heaviest logged set, or the working weight you kept.
   const best = cardio ? 0 : Math.max(bestWeightFor(S, entry.id), (S.exWeights[entry.id] || {}).w || 0)
   // What the progression policy decided for this session, and why (issue #17). Computed when
   // the session was built so the reason matches the numbers already in the rows.
@@ -175,14 +173,20 @@ function ActiveWorkout() {
 
   const total = A.entries.reduce((n, e) => n + e.sets.length, 0)
   const done = setsDoneActive(A)
+  // Where "Next" goes: one further, or once everything here is done to what is still open. Nowhere then means all is done.
+  const unitDone = unit.length > 0 && unit.every(idx => A.entries[idx].sets.every(set => set.done))
+  const onward = unitDone ? nextOpenUnit(A.entries, cur) : units[unitIdx + 1]
+  const allDone = unitDone && !onward
+  // The second of two quick taps would pass an exercise, or tick a set of the one that has just come up.
+  const moved = useRef(0), justMoved = () => Date.now() - moved.current < 400
+  const goTo = to => { if (justMoved()) return; moved.current = Date.now(); update(s => { s.active.cur = to[0] }) }
+  useEffect(() => { window.scrollTo(0, 0) }, [unitIdx])
 
   const mutEntry = (idx, fn) => update(s => { const e = s.active?.entries[idx]; if (e) fn(e, s.active.entries) }, true)
   // Clearing an optional field drops the key rather than storing null, so a set only carries
   // what was actually logged — in the session, in history and in a backup.
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
-    // The weight that was confirmed belongs to the sets as they were.
-    if (e.sets[i].done && field === 'w') delete e.topW
     // Correcting a set changes the weight that came from it.
     if (e.sets[i].done && findsWeight(e.target)) fillNext(e, i, A.unit || S.unit)
   })
@@ -193,7 +197,7 @@ function ActiveWorkout() {
   const removeSet = idx => {
     const e = A.entries[idx], n = e.sets.length, last = e.sets[n - 1]
     // Only the set that was asked about: something may have changed meanwhile.
-    const remove = () => mutEntry(idx, e => { if (n > 1 && e.sets.length === n) { if (e.sets.pop().done) delete e.topW } })
+    const remove = () => mutEntry(idx, e => { if (n > 1 && e.sets.length === n) e.sets.pop() })
     if (!last.done) return remove()
     confirmSheet({
       title: t('Remove set?'), message: `${t('Set {0}', n)}: ${setLabel(e.id, last, e.target)}. ${t('It is already logged and will be lost.')}`,
@@ -203,18 +207,19 @@ function ActiveWorkout() {
 
   // A timed set is held, not typed. The work timer records what was actually held — an early
   // finish logs 0:38 of a 0:45 target rather than crediting the full prescription — and then
-  // checks the set off through the normal path, so rest, supersets and the finish prompt all
-  // behave exactly as they do for a reps set.
+  // checks the set off through the normal path, so rest and supersets behave
+  // exactly as they do for a reps set.
   const startTimed = (idx, i) => {
     const e = A.entries[idx]
     useUI.getState().startWork(e.sets[i].sec || 45, exOr(e.id).n, elapsed => {
       mutEntry(idx, en => { en.sets[i].sec = elapsed })
-      if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i)
+      if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i, { held: true })
     })
   }
 
   useEffect(() => () => useUI.setState({ answering: null }), [])
-  const toggle = (idx, i, { zeroIsRight, left } = {}) => {
+  const toggle = (idx, i, { zeroIsRight, left, held } = {}) => {
+    if (justMoved() && !held) return
     useUI.setState({ answering: null })
     const m = modeAt(idx), auto = findsWeight(A.entries[idx].target)
     const ex = exOr(A.entries[idx].id)
@@ -223,12 +228,11 @@ function ActiveWorkout() {
         title: t('How much did you lift?'), message: t('The weight is still 0. Add it to see your progress later.'),
         // after the dialog has closed and handed focus back
         confirmText: t('Add the weight'), onConfirm: () => setTimeout(() => document.querySelector(`[data-set="${idx}-${i}"] input`)?.focus(), 50),
-        cancelText: t('Log it as 0 {0}', A.unit || S.unit), onCancel: () => toggle(idx, i, { zeroIsRight: true, left })
+        cancelText: t('Log it as 0 {0}', A.unit || S.unit), onCancel: () => toggle(idx, i, { zeroIsRight: true, left, held })
       })
       return
     }
-    const cardioEntry = m === 'cardio'
-    let askTop = false, exJustDone = false, workoutDone = false
+    let exJustDone = false
     mutEntry(idx, (e, entries) => {
       e.sets[i].done = !e.sets[i].done
       if (e.sets[i].done) {
@@ -240,20 +244,10 @@ function ActiveWorkout() {
         const unitDone = unit.every(ui => entries[ui].sets.every(x => x.done))
         if (isLastExInUnit && !unitDone) startRest(e.target?.restSec ?? S.restSec)
         else if (unitDone) stopRest()
-        workoutDone = !nextOpenUnit(entries, idx)
-        // Only reps training has a "working weight" worth confirming — a bodyweight plank
-        // has nothing to put in that slider. In a ready-made plan the sets say it all.
-        if (e.sets.every(x => x.done)) { exJustDone = true; if (!A.assignedSessionId && m === 'reps' && e.target?.left == null && !e.asked) { e.asked = true; askTop = true } }
-      } else {
-        delete e.topW
-        if (auto) delete e.sets[i].rir      // the question comes back with the set
-      }
+        exJustDone = e.sets.every(x => x.done)
+      } else if (auto) delete e.sets[i].rir      // the question comes back with the set
     })
-    // reps: topWeight first (it chains into the finish/continue prompt when all is done).
-    // cardio/timed or already-confirmed: go straight to the prompt.
-    if (askTop) topWeightSheet(idx)
-    else if (workoutDone) workoutCompleteSheet()
-    else if (exJustDone && cardioEntry) useUI.getState().toast(t('Cardio logged'))
+    if (exJustDone && m === 'cardio') useUI.getState().toast(t('Cardio logged'))
     else if (exJustDone && m === 'time') useUI.getState().toast(t('Hold logged'))
   }
 
@@ -338,9 +332,11 @@ function ActiveWorkout() {
     </> : <EmptyState icon="dumbbell" description={t('Add your first exercise to begin.')} />}
 
     <div style={{ height: 12 }} />
-    <div className="row">
-      <Button icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => update(s => { s.active.cur = units[unitIdx - 1][0] })}>{t('Prev')}</Button>
-      <Button trailingIcon="chevronRight" disabled={unitIdx < 0 || unitIdx >= units.length - 1} onClick={() => update(s => { s.active.cur = units[unitIdx + 1][0] })}>{t('Next')}</Button>
+    <div className="wfoot">
+      <Button variant="secondary" icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => goTo(units[unitIdx - 1])}>{t('Prev')}</Button>
+      {allDone
+        ? <Button variant="primary" icon="flag" onClick={finishWorkout}>{t('Finish workout')}</Button>
+        : <Button variant={unitDone ? 'primary' : 'secondary'} trailingIcon="chevronRight" disabled={!onward} onClick={() => goTo(onward)}>{t('Next')}</Button>}
     </div>
     <div style={{ height: 10 }} />
     {!assignedSession && <Button onClick={() => {
@@ -356,13 +352,9 @@ function ActiveWorkout() {
       }, null, routine, t('Add to workout')))
     }} icon="plus">{t('Add exercise')}</Button>}
     <div style={{ height: 10 }} />
-    {(() => {
-      const exDone = A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length
-      const allDone = A.entries.length > 0 && exDone === A.entries.length
-      return <button className={allDone ? 'btn primary' : 'btn ghost dim'} onClick={finishWorkout}>
-        {allDone ? t('Finish workout') : t('Finish workout early · {0} exercises', exDone + '/' + A.entries.length)}
-      </button>
-    })()}
+    {!allDone && <button className="btn ghost dim" onClick={finishWorkout}>
+      {t('Finish workout early · {0} exercises', A.entries.filter(e => e.sets.length && e.sets.every(s => s.done)).length + '/' + A.entries.length)}
+    </button>}
     <div style={{ height: 40 }} />
   </div>
 }

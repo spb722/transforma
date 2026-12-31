@@ -102,8 +102,7 @@ await Promise.all([
     await button('Start Push Day').click();
     await button('Start without weighing in', dialog).click();
     await page.getByRole('checkbox', { name: 'Set 1 done' }).click();
-    await dialog.locator('.btn.primary').click(); await page.waitForTimeout(300);
-    if (await button('Finish workout', dialog).count()) await button('Finish workout', dialog).click();
+    await button('Finish workout').click();
     await button('Nice!').click();
     await go('/home');
     await page.getByText('Done today', { exact: true }).waitFor();

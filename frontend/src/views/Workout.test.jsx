@@ -9,7 +9,7 @@ vi.mock('../store/useStore.js', () => ({ useStore: selector => selector({ S: sta
 vi.mock('../store/useUI.js', () => ({ useUI: selector => selector ? selector({ work: null }) : {} }))
 vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace }) }))
 vi.mock('../components/Media.jsx', () => ({ default: () => null }))
-vi.mock('../sheets.jsx', () => Object.fromEntries(['startFlow', 'beginAssignedWorkout', 'exercisePicker', 'exConfigSheet', 'exerciseDetailSheet', 'topWeightSheet', 'finishWorkout', 'workoutCompleteSheet', 'confirmSheet'].map(name => [name, () => {}])))
+vi.mock('../sheets.jsx', () => Object.fromEntries(['startFlow', 'beginAssignedWorkout', 'exercisePicker', 'exConfigSheet', 'exerciseDetailSheet', 'finishWorkout', 'confirmSheet'].map(name => [name, () => {}])))
 
 const base = { unit: 'kg', routines: [], week: {}, dayPlan: {}, workouts: [], exWeights: {}, active: null }
 const render = () => renderToStaticMarkup(<MemoryRouter><Workout /></MemoryRouter>)
@@ -49,6 +49,25 @@ describe('set controls', () => {
 describe('checkbox', () => {
   it('takes an accessible name', () => {
     expect(renderToStaticMarkup(<Check checked label="Set 1 done" onChange={() => {}} />)).toContain('aria-label="Set 1 done"')
+  })
+})
+
+describe('the way on from an exercise', () => {
+  const [open, done] = [false, true].map(done => ({ sets: [{ w: 50, r: 8, done }] })), way = (cur, ...entries) => {
+    state.S.active = active('reps', [], { cur, entries: entries.map((entry, i) => ({ id: ['0025', '0043', '0027'][i], ...entry })) })
+    const [foot] = render().match(/<div class="wfoot">.*?<\/div>/), buttons = [...foot.matchAll(/<button.*?<\/button>/g)].map(([one]) => [one.replace(/<[^>]*>/g, ''), /btn primary/.test(one) ? 'green' : 'grey', ...(/disabled/.test(one) ? ['off'] : [])].join(' '))
+    return buttons[1]
+  }
+  it('is green once the exercise is done, also when only an earlier one is open', () => {
+    expect(way(0, open, open)).toBe('Next grey'); expect(way(0, done, open)).toBe('Next green')
+    expect(way(1, open, open)).toBe('Next grey off'); expect(way(1, open, done)).toBe('Next green')
+  })
+  it('waits for both halves of a superset', () => {
+    expect(way(0, { ...done, sg: 'x' }, { ...open, sg: 'x' }, open)).toBe('Next grey'); expect(way(0, { ...done, sg: 'x' }, { ...done, sg: 'x' }, open)).toBe('Next green')
+  })
+  it('is the end when everything is done, and then the only green button', () => {
+    expect(way(0, done, done)).toBe('Finish workout green'); expect(way(0, done)).toBe('Finish workout green')
+    expect(render().match(/btn primary/g)).toHaveLength(1); expect(render()).not.toContain('early')
   })
 })
 

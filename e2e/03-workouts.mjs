@@ -78,7 +78,7 @@ try {
   await client.page.getByText('Keep your knees tracking over your toes.').waitFor({ timeout: 15000 });
   ok('a server-started workout recovers when local active state is missing', await client.page.getByText('Coach assigned', { exact: false }).first().isVisible());
   await client.page.getByRole('checkbox').click();
-  await client.page.locator('#modal-root').getByRole('button', { name: 'Finish workout', exact: true }).click();
+  await client.page.getByRole('button', { name: 'Finish workout', exact: true }).click();
   await client.page.getByRole('button', { name: 'Nice!' }).click();
   await client.page.goto('/#/history');
   await client.page.getByText('Coach assigned', { exact: false }).first().waitFor({ timeout: 15000 });

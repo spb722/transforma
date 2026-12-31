@@ -1,10 +1,10 @@
-/* What is stored is what was done or chosen: the weight after an exercise, "every exercise done", removing a logged set,
+/* What is stored is what was done or chosen: the weights, the way on and the end of a workout, removing a logged set,
  * a new routine, height and weight. Needs a TEST server like 16-auto-weight.mjs. Guests on a phone, and one account of its own.
  *
  *   E2E_BASE=http://localhost:5190 node 25-honest.mjs */
 import { launch, BASE, newIdentity, register, apiCall, ok, seedGuest, stored } from './lib.mjs';
 
-const browser = await launch(), [BENCH, SQUAT, PUSH_UP] = ['0025', '0043', '0662'];
+const browser = await launch(), [BENCH, SQUAT, PUSH_UP] = ['0025', '0043', '0662'], MANY = [BENCH, SQUAT, '0027', '0334', '0294', '0032'];
 const phone = { baseURL: BASE, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' };
 const sets = (n, w, more) => Array.from({ length: n }, () => ({ w, r: 8, done: false, ...more }));
 const entry = (id, list, more = {}) => ({ id, ...more, target: { mode: 'reps', sets: list.length, reps: 8, weight: 0, restSec: 0, ...more.target }, sets: list });
@@ -19,9 +19,9 @@ const part = async (label, state, run) => {
   const dialog = page.getByRole('dialog').last(), button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const saved = () => stored(page), at = async () => (await saved()).active.cur;
   const tools = {
-    page, dialog, button, saved, at, go: path => page.goto('/#' + path), whole: page.getByText("That's the whole workout!"), closed: () => dialog.waitFor({ state: 'detached' }),
-    tick: (n, scope = page) => scope.getByRole('checkbox', { name: `Set ${n} done` }).click(), asked: () => dialog.getByRole('textbox', { name: /^Weight/ }).inputValue(),
-    move: async name => { const was = await at(); await button(name).click(); await page.waitForFunction(was => JSON.parse(localStorage.getItem('transforma_data_guest')).state.active.cur !== was, was); }
+    page, dialog, button, saved, at, go: path => page.goto('/#' + path), closed: () => dialog.waitFor({ state: 'detached' }),
+    tick: (n, scope = page) => scope.getByRole('checkbox', { name: `Set ${n} done` }).click(),
+    move: async name => { const was = await at(); await button(name).click(); await page.waitForFunction(was => JSON.parse(localStorage.getItem('transforma_data_guest')).state.active.cur !== was, was); await page.waitForTimeout(450); }      // as fast as a person
   };
   try {
     await page.goto('/'); await button('Continue without account').click(); await page.getByText('What will you train?').waitFor();
@@ -31,50 +31,61 @@ const part = async (label, state, run) => {
   await context.close();
 };
 const finish = async ({ button, dialog, saved, page }) => { await page.locator('.btn', { hasText: /^Finish workout/ }).last().click(); if (await dialog.getByText('Finish early?').isVisible()) await button('Finish workout', dialog).click(); await button('Nice!').waitFor(); return saved(); };
+const green = locator => locator.evaluate(one => one.classList.contains('primary')), box = locator => locator.evaluate(one => { const { x, y, width, height } = one.getBoundingClientRect(); return [x, y + scrollY, width, height, scrollY].map(Math.round).join(); });
+const timed = more => entry('2135', sets(1, 0, { sec: 30 }), { target: { mode: 'time', sec: 30 }, ...more });
 
 await Promise.all([
   part('the weight of today', { ...history, active: active([entry(BENCH, sets(2, 50)), entry(SQUAT, sets(1, 60))]) }, async tools => {
-    const { tick, dialog, button, asked, saved, closed, page } = tools;
-    await tick(1); await tick(2); await dialog.waitFor();
-    ok('it starts from what was lifted today', await asked() === '50', await asked()); ok('and still names the best', await dialog.getByText('77.5 kg').isVisible());
-    const before = JSON.stringify((await saved()).active); await button('Just close', dialog).click(); await closed();
-    let s = await saved(); ok('"Just close" stores nothing, and stays on the exercise', JSON.stringify(s.active) === before && s.exWeights[BENCH].w === 77.5, JSON.stringify(s.active.entries[0]));
-    ok('and claims nothing', !await page.getByText(/Tracked/).isVisible());
-    s = await finish(tools); const [done] = s.workouts.at(-1).entries;
-    ok('the workout has what was lifted', s.workouts.length === 2 && !done.topW && done.sets.every(set => set.w === 50)); ok('the best weight is not lowered', s.exWeights[BENCH].w === 77.5);
-  }),
-  part('a set corrected afterwards', { ...history, unit: 'lb', active: active([entry(BENCH, sets(1, 500)), entry(SQUAT, sets(1, 60))]) }, async tools => {
-    const { tick, dialog, button, asked, saved, closed, move, page } = tools;
-    await tick(1); await dialog.waitFor(); ok('in lb too', await asked() === '500' && await dialog.getByText('77.5 lb').isVisible(), await asked());
-    await button('Save & next exercise', dialog).click(); await closed(); await move('Prev');
-    await page.getByRole('textbox', { name: 'Set 1: Weight (lb)' }).fill('50');
+    const { tick, dialog, button, page } = tools, next = button('Next');
+    await tick(1); ok('Next is grey while a set is open', !await green(next)); await page.waitForTimeout(400); const before = await box(next);
+    await tick(2); await page.waitForTimeout(400); ok('after the last set no window, and Next is green in its place', !await dialog.count() && await green(next) && await box(next) === before, `${before} ${await box(next)}`);
     const s = await finish(tools), [done] = s.workouts.at(-1).entries;
-    ok('a corrected set takes the confirmed weight with it', !done.topW && done.sets[0].w === 50 && s.exWeights[BENCH].w === 77.5, `${done.topW} ${s.exWeights[BENCH].w}`);
+    ok('the workout has what was lifted', s.workouts.length === 2 && !done.topW && done.sets.every(set => set.w === 50)); ok('the best weight is not lowered', s.exWeights[BENCH].w === 77.5);
+    ok('with a set open it is "saved", and says how much', await dialog.getByText('Workout saved').isVisible() && await dialog.getByText('2 of 3').isVisible());
   }),
-  part('a new best and bodyweight', { ...history, active: active([entry(BENCH, sets(1, 80)), entry(PUSH_UP, sets(1, 0))]) }, async tools => {
-    const { tick, dialog, button, asked, closed, whole } = tools;
-    await tick(1); await dialog.getByText('new record!').waitFor(); await button('Save & next exercise', dialog).click(); await closed();
-    await tick(1); await dialog.waitFor(); ok('without a weight it is 0', await asked() === '0', await asked());
-    await button('Save', dialog).click(); await whole.waitFor(); await button('Finish workout', dialog).click(); await button('Nice!').waitFor();
-    const s = await tools.saved(); ok('a higher weight is the one for next time', s.exWeights[BENCH].w === 80 && s.workouts.at(-1).entries[0].topW === 80); ok('and none is made up for bodyweight', !s.exWeights[PUSH_UP] && !s.workouts.at(-1).entries[1].topW);
+  part('a set corrected afterwards', { ...history, unit: 'lb', active: active([entry(BENCH, sets(1, 500), { topW: 500, asked: true }), entry(SQUAT, sets(1, 60))]) }, async tools => {
+    const { tick, move, page } = tools;
+    await tick(1); await move('Next'); await move('Prev'); await page.getByRole('textbox', { name: 'Set 1: Weight (lb)' }).fill('50');
+    const s = await finish(tools), [done] = s.workouts.at(-1).entries;
+    ok('a wrong weight that was corrected is nowhere', !done.topW && done.sets[0].w === 50 && s.exWeights[BENCH].w === 77.5, `${done.topW} ${s.exWeights[BENCH].w}`);
   }),
-  part('any order', { active: active([entry(BENCH, sets(1, 50)), entry('2135', sets(1, 0, { sec: 30 }), { target: { mode: 'time', sec: 30 } }), entry(SQUAT, sets(1, 60), { sg: 'x' }), entry(PUSH_UP, sets(1, 0), { sg: 'x' })]) }, async ({ page, tick, dialog, button, closed, move, at, whole }) => {
-    await move('Next'); await move('Next'); const pair = page.locator('.setcard');
-    await tick(1, pair.first()); await dialog.getByText('Then finish the superset partner.').waitFor(); await button('Save weight', dialog).click(); await closed(); ok('half a superset stays there', await at() === 2);
-    await tick(1, pair.last()); await dialog.waitFor(); ok('the last in the row is not the end', !await button('Save', dialog).count());
-    await button('Save & next exercise', dialog).click(); await closed(); await page.getByText('Exercise 1 / 3').waitFor(); ok('it goes to the earlier open one', await at() === 0 && !await whole.isVisible());
-    await tick(1); await dialog.waitFor(); await button('Save & next exercise', dialog).click(); await closed(); ok('then to the next open one', await at() === 1, String(await at()));
-    await tick(1); await whole.waitFor(); ok('with the last open set the message comes, here of a timed one', true); await button('Continue workout', dialog).click(); await closed();
-    await tick(1); await page.waitForTimeout(200); ok('not when a set is opened again', !await whole.isVisible());
+  part('a new best and bodyweight', { ...history, active: active([entry(BENCH, sets(1, 80)), entry(PUSH_UP, sets(1, 0))]) }, async ({ page, tick, move, dialog, button, saved }) => {
+    await tick(1); await move('Next'); await tick(1); ok('no window at the end either', !await dialog.count()); ok('one green button on the page', await page.locator('.btn.primary').count() === 1);
+    await button('Finish workout').dblclick(); await button('Nice!').waitFor(); const said = await dialog.innerText();
+    ok('all done is complete', /Workout complete!/.test(said) && /2 of 2/.test(said)); ok('a record has its number and what it beat', /Previous best: 77.5 kg\s+80 kg/.test(said) && !/push-up/i.test(said), said.replace(/\s+/g, ' '));
+    const s = await saved(); ok('two taps keep one workout', s.workouts.length === 2); ok('a higher weight is the one for next time', s.exWeights[BENCH].w === 80); ok('and none is made up for bodyweight', !s.exWeights[PUSH_UP]);
+    await button('Nice!').click(); await page.getByText('Week streak').waitFor();
   }),
-  part('a workout from a trainer', { active: active([entry(BENCH, sets(1, 50), { target: { sets: [{ weight: 50, reps: 8 }] } }), entry(SQUAT, sets(1, 60), { target: { sets: [{ weight: 60, reps: 8 }] } })], { assignedSessionId: 's1' }) }, async ({ page, tick, move, dialog, button, closed, whole }) => {
-    await move('Next'); await tick(1); await page.waitForTimeout(300); ok('the last in the row is not the end here either', !await dialog.count());
-    await move('Prev'); await tick(1); await whole.waitFor(); ok('the message speaks of the trainer', await dialog.getByText('Finish now to send it to your trainer.').isVisible());
-    await button('Continue workout', dialog).click(); await closed(); ok('and offers no exercise to add', !await page.getByText(/Keep going — tap/).isVisible());
+  part('any order', { active: active([entry(BENCH, sets(1, 50)), timed(), entry(SQUAT, sets(1, 60), { sg: 'x' }), entry(PUSH_UP, sets(1, 0), { sg: 'x' })]) }, async ({ page, tick, button, move, at }) => {
+    await move('Next'); await move('Next'); const pair = page.locator('.setcard'), end = button('Finish workout');
+    ok('the last in the row leads nowhere yet', await button('Next').isDisabled());
+    await tick(1, pair.first()); ok('half a superset is not done', await button('Next').isDisabled()); await tick(1, pair.last()); ok('the last in the row is not the end', await green(button('Next')) && !await end.count());
+    await move('Next'); await page.getByText('Exercise 1 / 3').waitFor(); ok('it goes to the earlier open one', await at() === 0); ok('which starts at its top', await page.evaluate(() => scrollY) === 0);
+    await tick(1); await move('Next'); ok('then to the next open one', await at() === 1, String(await at()));
+    await tick(1); await end.waitFor(); ok('with the last open set it is the end, here of a timed one', await green(end));
+    await tick(1); await button('Next').waitFor(); ok('not when a set is opened again', !await end.count() && !await green(button('Next')));
   }),
-  part('a ready-made plan', { active: active([entry(BENCH, sets(1, 50), { target: { left: 3, autoWeight: true } }), entry(SQUAT, sets(1, 60), { target: { left: 3, autoWeight: true } })]) }, async ({ page, tick, move, dialog, whole }) => {
-    await move('Next'); await tick(1); await page.waitForTimeout(300); ok('no message in a ready-made plan while one is open', !await dialog.count());
-    await move('Prev'); await tick(1); await whole.waitFor(); ok('and one when all is done', true);
+  part('two quick taps', { active: active([entry(BENCH, sets(3, 50)), entry(SQUAT, sets(3, 60)), entry(BENCH, sets(3, 50))]) }, async ({ page, button, at, saved }) => {
+    const next = button('Next'); await next.scrollIntoViewIfNeeded(); await next.dblclick(); await page.waitForTimeout(300);
+    ok('two quick taps on Next go one further and log nothing', await at() === 1 && (await saved()).active.entries.every(one => one.sets.every(set => !set.done)), String(await at()));
+  }),
+  part('a workout from a trainer', { active: active([entry(BENCH, sets(1, 50), { target: { sets: [{ weight: 50, reps: 8 }] } }), entry(SQUAT, sets(1, 60), { target: { sets: [{ weight: 60, reps: 8 }] } })], { assignedSessionId: 's1' }) }, async ({ page, tick, move, dialog, button }) => {
+    await move('Next'); await tick(1); ok('the last in the row is not the end here either', await green(button('Next')) && !await dialog.count());
+    await move('Next'); await tick(1); ok('and the end is the same button', await green(button('Finish workout')) && !await dialog.count());
+  }),
+  part('a ready-made plan', { active: active([entry(BENCH, sets(1, 50), { target: { left: 3, autoWeight: true } }), entry(SQUAT, sets(1, 60), { target: { left: 3, autoWeight: true } })]) }, async ({ page, tick, move, dialog, button }) => {
+    await move('Next'); await tick(1); ok('a ready-made plan goes on to the open one', await green(button('Next')) && !await dialog.count());
+    await move('Next'); await tick(1); ok('and ends the same way', await green(button('Finish workout')) && !await dialog.count());
+  }),
+  part('a small phone and many records', { workouts: [{ ...old, entries: MANY.map(id => ({ id, topW: null, target: null, sets: [{ w: 40, r: 8, done: true }] })) }], active: active(MANY.map(id => entry(id, sets(1, 42.5, { done: true })))) }, async ({ page, dialog, button }) => {
+    await page.setViewportSize({ width: 320, height: 568 }); await button('Finish workout').click(); const nice = button('Nice!'); await nice.waitFor(); await page.waitForTimeout(500);
+    const inView = () => nice.evaluate(one => { const r = one.getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight && one.contains(document.elementFromPoint(r.x + 5, r.y + 5)); });
+    ok('six records: "Nice!" is in view at once', await inView() && await dialog.locator('.record').count() === 6); ok('nothing is wider than the page', await dialog.evaluate(one => one.scrollWidth <= one.clientWidth) && await dialog.evaluate(one => one.scrollTop) === 0);
+    await dialog.evaluate(one => { one.scrollTop = 99999; }); ok('and at the end of the page', await inView() && await dialog.locator('.bodymap').evaluate((map, nice) => map.getBoundingClientRect().bottom <= document.querySelector('.sheet-cta').getBoundingClientRect().top + 1));
+  }),
+  part('a rest', { active: active([entry(BENCH, sets(3, 50), { target: { restSec: 60 } }), entry(SQUAT, sets(1, 60))]) }, async ({ page, tick, button }) => {
+    const bar = page.locator('#timer'); await tick(1); await bar.waitFor(); ok('the rest says how far the workout is', /1\/4 sets/.test(await bar.innerText()), await bar.innerText());
+    await tick(2); ok('and counts on', /2\/4 sets/.test(await bar.innerText())); ok('Skip is as quiet as the other two', !await bar.locator('.primary').count()); await button('Skip', bar).click(); await bar.waitFor({ state: 'detached' });
   }),
   part('removing a set', { active: active([entry(BENCH, [...sets(2, 50, { done: true }), ...sets(1, 50)])]) }, async ({ page, dialog, button, closed, saved }) => {
     const count = async () => (await saved()).active.entries[0].sets.length, remove = () => button('Remove set').first().click();

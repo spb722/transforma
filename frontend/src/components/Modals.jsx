@@ -48,8 +48,8 @@ function Sheet({ sheet, isTop }) {
     const el = ref.current
     if (!el) return
     const items = focusablesIn(el)
-    // Not a text field in a dialog: that would scroll past its title and open the phone keyboard.
-    ;(sheet.kind === 'center' && items[0]?.matches('textarea, input') ? el : items[0] || el).focus()
+    // Not a text field in a dialog: that would scroll past its title and open the phone keyboard. A locked sheet is read from its top.
+    ;((sheet.kind === 'center' && items[0]?.matches('textarea, input')) || (sheet.kind === 'sheet' && sheet.locked) ? el : items[0] || el).focus()
     const onKeyDown = e => {
       if (e.key === 'Escape') { if (!sheet.locked) closeSheet(sheet.id); return }
       if (e.key !== 'Tab') return

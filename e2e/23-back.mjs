@@ -73,8 +73,7 @@ const run = async engine => {
     }),
     step('locked', async ({ page, button, sheets, back, at, says }) => {
       await page.goto('/#/workout'); await button('Start Push Day').click(); await button('Start without weighing in', sheets).click();
-      await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); await sheets.last().locator('.btn.primary').click();
-      const finish = button('Finish workout', sheets); if (await finish.waitFor({ timeout: 1000 }).then(() => true, () => false)) await finish.click(); await button('Nice!').waitFor();
+      await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); await button('Finish workout').click(); await button('Nice!').waitFor();
       const here = await at(); await back(); await back();
       says('a locked one stays, and the page too', await button('Nice!').isVisible() && await at() === here, await at());
       await button('Nice!').click(); await page.getByText('Week streak').waitFor(); says('and its button works', await at() === '#/home', await at());

@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import file from './lib/ready-plans.json'
 import { startProgram } from './lib/ready-plans.js'
-import { beginWorkout, dayAssignSheet, dayOverrideSheet, lowReps, topWeightSheet } from './sheets.jsx'
+import { beginWorkout, dayAssignSheet, dayOverrideSheet, finishWorkout, lowReps } from './sheets.jsx'
 
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
@@ -76,14 +76,19 @@ it('adds no lower number of reps to an exercise of a plan that has none', () => 
   expect(lowReps({ reps: 10 })).toBe(8)
   expect(lowReps({ reps: 2 })).toBe(1)
 })
-it('asks for the weight of today, not the best one, and names what comes next', () => {
-  const entry = (id, w, done = true) => ({ id, target: { mode: 'reps', weight: 90 }, sets: [{ w: w - 5, r: 8, done }, { w, r: 8, done }] })
-  const asked = () => { topWeightSheet(0); return renderToStaticMarkup(state.sheet(() => {})) }
-  state.S.exWeights = { '0025': { w: 77.5, d: '2027-01-01' } }
-  state.S.active = { cur: 0, entries: [entry('0025', 50), entry('0043', 60, false)] }
-  expect(asked()).toMatch(/value="50"[^]*Previous best: 77.5 kg[^]*Save &amp; next exercise/)
-  state.S.active.entries[1].sets.forEach(set => { set.done = true })
-  expect(asked()).not.toContain('next exercise')
-  state.S.active.entries[0] = entry('0025', 5); state.S.active.entries[0].sets.pop()          // done without a weight
-  expect(asked()).toContain('value="0"')
+// `lists`: the sets of each exercise as [weight, reps, open]. Gives what the summary says, and the workout that was kept.
+const finish = (lists, more) => {
+  state.S.active = { id: 'w' + state.S.workouts.length, d: '2027-01-04', start: Date.now(), name: 'Push', cur: 0, entries: lists.map(([id, ...sets]) => ({ id, topW: 500, asked: true, sets: sets.map(([w, r, open]) => ({ w, r, done: !open })), ...more })) }
+  finishWorkout(); if (state.S.active) renderToStaticMarkup(state.sheet(() => {}))
+  return state.S.active ? null : [renderToStaticMarkup(state.sheet(() => {})).replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), state.S.workouts.at(-1)]
+}
+it('a record in the summary beat something, and an exercise has one line, not two', () => {
+  const [first, kept] = finish([['0025', [57.5, 8]], ['0027', [40, 8]], ['0043', [60, 15]]])
+  expect(first).toMatch(/Workout complete! .*Sets 3 of 3 .*PRs — What you/); expect(first).not.toContain('Previous best'); expect(kept.prs).toEqual(['0025', '0027', '0043'])
+  const [next, then] = finish([['0025', [57.5, 9]], ['0025', [62.5, 8]], ['0025', [60, 8]], ['0027', [40, 10]], ['0043', [60, 8]]])
+  expect(next).toMatch(/PRs 1 barbell bench press Previous best: 57.5 kg 62.5 kg barbell bent over row Estimated 1RM · Previous best: 50.7 kg 53.3 kg What you/i); expect(then.prs).toEqual(['0025', '0025'])
+})
+it('the next starting weight is the heaviest set lifted, not one confirmed before the update', () => {
+  const [, { entries: [entry] }] = finish([['0025', [50, 8], [52.5, 6]]])
+  expect(entry.topW).toBe(null); expect(state.S.exWeights['0025'].w).toBe(52.5)
 })
