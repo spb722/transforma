@@ -50,8 +50,7 @@ export default function Library() {
         const details = [e.tg || e.bp, e.eq].filter(Boolean).map(value => t(value)).join(' · ')
         return <div key={e.id} className="row between tap" onClick={() => exerciseDetailSheet(e)}>
           <Thumb ex={e} />
-          <div className="exercise-copy"><div className="tt capitalize">{e.n}</div><div className="ss capitalize">{details} {lift3dFor(e) && <span className="tag acc">3D</span>}</div></div>
-          {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}
+          <div className="exercise-copy"><div className="tt capitalize">{e.n}</div><div className="ss capitalize">{details} {lift3dFor(e) && <span className="tag acc">3D</span>} {best > 0 && <span className="tag acc">{fmtNum(best)}</span>}</div></div>
           <Button size="sm" icon="plus" onClick={ev => { ev.stopPropagation(); addToRoutineSheet(e) }}>{t('Plan')}</Button>
         </div>
       })}

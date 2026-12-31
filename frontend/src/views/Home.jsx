@@ -320,7 +320,7 @@ export default function Home() {
     {(bw || trained.length > 0 || program?.state === 'on' || coachPlanActive) && <div className="bcell">
       <div className="row between" style={{ marginBottom: 6, flexWrap: 'wrap' }}>
         <h2 className="eyebrow">{t('Body weight')}</h2>
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <Button variant="secondary" size="sm" icon={S.targetW ? 'target' : null} aria-label={S.targetW ? `${t('Goal')} ${fmtNum(S.targetW)} ${S.unit}` : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
           <Button variant="secondary" size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
         </div>

@@ -48,7 +48,7 @@ const look = async width => {
     const tops = {};
     for (const [path, name] of [['/home', 'Home'], ['/plan', 'Plan'], ['/plan/r/b', 'A routine'], ['/workout', 'Start'], ['/history', 'History'], ['/library', 'Exercises'], ['/settings', 'Settings'], ['/stats', 'Stats']]) {
       await page.goto('/#' + path); await page.waitForTimeout(400); await check(name);
-      if (await page.locator('.appbar').count()) tops[name] = Math.round((await page.locator('h1').first().boundingBox()).y);
+      tops[name] = Math.round((await page.locator('#app h1').first().boundingBox()).y);
     }
     ok(`the titles stand at one height at ${width}px`, 'Exercises' in tops && new Set(Object.values(tops)).size === 1, JSON.stringify(tops));
     await page.goto('/#/history'); await page.getByText('Upper body and core').first().click(); await page.waitForTimeout(500);

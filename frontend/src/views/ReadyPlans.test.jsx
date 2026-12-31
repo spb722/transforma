@@ -51,7 +51,7 @@ describe('the result', () => {
   it('shows one plan that fits, and why; two others are behind it', () => {
     state.S.planAnswers = { level: 'new', place: 'gym', days: 3 }
     const html = text(at('/plans/match', <Match plans={plans} goal="fit" />))
-    for (const words of ['Your plan Learn the gym, 3 days', 'It fits you: in a gym, 3 days a week, new to training.', 'See every exercise', 'Other plans and goals', 'Choose my days']) expect(html).toContain(words)
+    for (const words of ['Your plan Learn the gym, 3 days', 'It fits you: in a gym, 3 days a week and new to training.', 'See every exercise', 'Other plans and goals', 'Choose my days']) expect(html).toContain(words)
     const others = text(at('/plans/other', <Other plans={plans} goal="fit" />))
     for (const words of ['These could fit too', 'Goal: Get stronger and fitter', 'Change my answers', `See all ${plans.length} plans`]) expect(others).toContain(words)
   })

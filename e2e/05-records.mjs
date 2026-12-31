@@ -105,7 +105,7 @@ await Promise.all([
     await button('Finish workout').click();
     await button('Nice!').click();
     await go('/home');
-    await page.getByText('Done today', { exact: true }).waitFor();
+    await page.getByText('Done.', { exact: true }).waitFor();
     ok('Home says a finished planned workout is done', await page.getByText('See what you did').isVisible());
     await go('/workout');
     ok('Start says so too, and allows another go', await page.getByText('Done today').isVisible() && await button('Do it again').isVisible() && (await saved()).workouts.length === 3);

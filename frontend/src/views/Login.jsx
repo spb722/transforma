@@ -72,7 +72,7 @@ function ProfileForm({ button, label, focus, done, children }) {
     {errorAt('reg-name')}
     {inviteOnly && !coachingToken && <>
       <div style={{ height: 10 }} />
-      <input {...box('reg-code', t('Invite code'), v => setCode(v.toUpperCase()))} autoComplete="off" value={code} style={{ letterSpacing: '.14em', fontWeight: 600, textAlign: 'center' }} />
+      <input {...box('reg-code', t('Invite code'), v => setCode(v.toUpperCase()))} autoComplete="off" value={code} />
       {errorAt('reg-code')}
       <div className="dim small" style={{ marginTop: 6 }}>{t('This app is invite-only — enter the code you were given.')}</div>
     </>}
@@ -108,7 +108,7 @@ export function KeepSafe() {
   if (user || !S.program) return <Navigate to="/home" replace />
   return <div className="narrow keep-safe rise">
     <button className="iconbtn" aria-label={t('Back')} onClick={home}><Icon name="chevronLeft" /></button>
-    <h1 ref={top} tabIndex={-1} className="wide">{t('Keep your plan safe')}</h1>
+    <h1 ref={top} tabIndex={-1} className="headline">{t('Keep your plan safe')}</h1>
     <p className="muted">{t('With a profile, your plan and workouts come back on a new phone.')}</p>
     <ProfileForm label={t('Your name')} button={t('Create my profile')}>
       <div className="card no-password"><Icon name="lock" /><div><b>{t('No password')}</b><p>{t('Your phone makes a passkey: a key that only opens with your face, finger or screen lock.')}</p></div></div>
@@ -155,7 +155,7 @@ export default function Welcome() {
       {green && <img className={'lamp' + (lit ? ' on' : '')} src={hero} alt="" onLoad={() => setLit(true)} />}
     </div>
     <div className="welcome-in rise">
-      <h1 className="wide">{t('Stronger than last time.')}</h1>
+      <h1 className="headline">{t('Stronger than last time.')}</h1>
       <p className="welcome-line">{t('A plan that fits you, and the right weight for every set.')}</p>
       {/* Demo build: there is no server to sign in to, the only way in is without a profile. */}
       {DEMO ? <>

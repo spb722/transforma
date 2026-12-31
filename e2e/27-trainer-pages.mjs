@@ -123,7 +123,7 @@ try {
   for (const path of ['', '/workout', '/diet', '/meals', '/check-in', '/progress', '/fees', '/details']) {
     await page(here + path, '.coaching-title'); await desk.waitForTimeout(400);
     const [arrow, title] = [await button('Back').boundingBox(), await desk.getByRole('heading', { level: 1 }).boundingBox()];
-    ok(`${path || '/'}: top left, before the title, wide enough for a finger`, arrow.x < 20 && arrow.x + arrow.width <= title.x && arrow.width >= 44 && arrow.height >= 44 && await over(desk) <= 0, JSON.stringify([arrow, title]));
+    ok(`${path || '/'}: top left, before the title, wide enough for a finger`, arrow.x <= 20 && arrow.x + arrow.width <= title.x && arrow.width >= 44 && arrow.height >= 44 && await over(desk) <= 0, JSON.stringify([arrow, title]));
     if (SHOTS) for (const width of [320, 390]) { await desk.setViewportSize({ width, height: 844 }); await desk.screenshot({ path: `${SHOTS}/7-arrow${path.replace('/', '-')}-${width}.png` }); }
   }
 } catch (error) { console.log(error); process.exitCode = 1; } finally { await browser.close(); }

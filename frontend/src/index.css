@@ -126,7 +126,6 @@
   --yellow:#ffcc00; --teal:#30b0c7; --indigo:#5856d6; --pink:#ff2d55;
   --purple:#af52de; --mint:#00c7be; --brown:#a2845e; --grey:#8e8e93;
 
-
   --red-text:    color-mix(in srgb, var(--red) 50%, #000);
   --orange-text: color-mix(in srgb, var(--orange) 50%, #000);
   --green-text:  color-mix(in srgb, var(--green) 50%, #000);
@@ -166,7 +165,8 @@ body{
 button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;letter-spacing:inherit}
 input,select,textarea{font:inherit;color:var(--label);letter-spacing:inherit}
 img{max-width:100%}
-a{color:inherit;text-underline-offset:3px}
+a{color:inherit;text-decoration:none}
+.small>a{text-decoration:underline;text-underline-offset:3px}
 :focus{outline:none}
 :focus-visible{outline:3px solid var(--label);outline-offset:2px}   /* reads on every accent, too */
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
@@ -186,7 +186,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 
 /* ------------------------------------------------------------- headlines -- */
 /* A headline wraps between words, and inside one only when the word alone is wider than the page. */
-.wide,.hdr h1,.screen-h h1,.trainer-block h2,.wname h1,.bcell .big,.tile .v,.stat-v,.plans-facts b,.details h1,.coaching-header h1,.join-card h1,
+.headline,.hdr h1,.screen-h h1,.trainer-block h2,.wname h1,.bcell .big,.tile .v,.stat-v,.plans-facts b,.details h1,.coaching-header h1,.join-card h1,
 .now-card h2,.coaching-hero h2,.coaching-stat-grid strong:not(.coaching-small-value),.dm h2,.meal-card h3,.today-workout h2,.exshow b,.record strong,.bw-read,.workout-details-heading h2{
   font-family:var(--font-wide);font-weight:800;letter-spacing:var(--track);line-height:1.06;overflow-wrap:break-word;text-wrap:balance;
 }
@@ -214,10 +214,11 @@ body.resting #app,#app:has(.wfoot){padding-bottom:calc(250px + var(--sab))}   /*
 #app.vfade{animation:viewfade var(--med) var(--ease)}
 
 /* large title, the way a nav bar does it */
-.hdr{display:flex;align-items:center;gap:12px;min-height:44px;margin:0 0 20px}
+.hdr{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:0 0 20px}
 .hdr>div{flex:1;min-width:0}
 .hdr h1{font-size:28px}
-.hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em;margin-top:4px}
+.hdr h1,.screen-h h1{padding:7px 0}   /* as tall as the buttons beside it, so titles stand at one height on every page */
+.hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em}
 
 .iconbtn{
   /* 44px minimum touch target (FR-018) — the icon itself stays visually the
@@ -262,9 +263,9 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 .eyebrow .icn{font-size:16px;--icon-stroke:2}
 
 .screen-h{margin-bottom:20px}
-.screen-h>div{display:flex;align-items:center;gap:12px;min-height:44px}   /* as tall as its buttons, so titles stand at one height on every tab */
+.screen-h>div{display:flex;align-items:center;gap:12px;min-height:44px}
 .screen-h h1{flex:1;min-width:0;font-size:28px}
-.screen-h p{font-size:15px;line-height:1.33;color:var(--label-2);margin-top:4px}
+.screen-h p{font-size:15px;line-height:1.33;color:var(--label-2)}
 
 .bgrid{display:grid;gap:10px}
 .bgrid>*,.daycell>.daylabel{min-width:0;max-width:100%;overflow-wrap:anywhere}   /* very large text breaks instead of leaving the page */
@@ -286,11 +287,12 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 }
 :is(.blocklist,.list,.swap-list,.plans-list,.dm-list,.day-list,.dm-found,.meal-plate,.meal-list,.coaching-client-list,.sect-b,.lines) :focus-visible{outline-offset:-3px}
 .blocklist>*{padding:12px 18px}
-.exercise-list .row{min-height:74px;text-align:left}
-.exercise-list .exercise-copy{flex:1;min-width:0}
+.exercise-list .row{flex-wrap:wrap;gap:6px 10px;min-height:74px;text-align:left}
+.exercise-list .exercise-copy{flex:1 1 5em;min-width:0;overflow-wrap:break-word}
 .exercise-list .tt{font-size:16px;font-weight:600;line-height:1.25;letter-spacing:-.015em}
 .exercise-list .ss{margin-top:3px;color:var(--label-2);font-size:13px;line-height:1.3;letter-spacing:0}
-.exercise-list .btn,.exercise-list .tag{flex:none}
+.exercise-list .btn.sm{flex:none;margin:0 -4px 0 auto;padding-inline:4px}
+.exercise-list .tag{padding:1px 5px;font-size:12px}
 .lessons .sect-b{display:flex;gap:10px;overflow-x:auto;background:none}
 .lessons button{flex:none;display:flex;flex-direction:column;width:132px;border-radius:var(--r-pic);overflow:hidden;background:var(--surface);text-align:left;font-size:14px;font-weight:600;line-height:1.35}
 .lessons img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
@@ -354,6 +356,7 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 /* sitting in a list row: shrink to content instead of filling the row */
 .seg-inline{flex:none;min-width:120px}
 .seg-range{margin-bottom:10px}
+@media(max-width:350px){.seg-range>button{padding-inline:1px;font-size:14px;letter-spacing:-.02em}}
 .seg-inline>button{min-width:min-content;white-space:nowrap;padding:6px 12px;font-size:14px}
 
 /* ------------------------------------------------------ inset group list -- */
@@ -385,7 +388,11 @@ h4.sect-t{margin-top:26px}
 .lrow-m{flex:1;min-width:min-content;display:flex;flex-direction:column;gap:1px}
 .lrow-t{font-size:17px;letter-spacing:-.012em;line-height:1.25}
 .lrow-s{font-size:13px;color:var(--label-2);line-height:1.3}
-.lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:0 1 auto;min-width:0;text-align:end}
+.lrow-v{color:var(--label-2);font-size:17px;letter-spacing:-.012em;flex:0 1 auto;min-width:0;margin-left:auto;overflow-wrap:break-word;text-align:end}
+/* a value that does not fit beside the name goes under it, together with its arrow */
+.lrow:has(>.lrow-v){flex-wrap:wrap}
+.lrow-v:has(+.lrow-c){padding-right:calc(1em + 11px)}
+.lrow-v+.lrow-c{margin-left:calc(-1em - 12px)}
 .lrow-c{color:var(--label-2);font-size:16px;flex:none;--icon-stroke:2.4}
 .lrow-k{font-size:17px;flex:none;--icon-stroke:2.4}
 .lrow.danger,.lrow.danger .lrow-t{color:var(--red-text)}
@@ -455,20 +462,20 @@ h4.sect-t{margin-top:26px}
 .home-plan{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 /* what to do now: the plate is beside the words, and a word too long for that goes under it */
 .now-card{display:block;width:100%;padding:22px;overflow:hidden;border-radius:var(--r-card);background:var(--surface);text-align:left}
-.now-card h2{font-size:31px;margin:8px 0 0}
+.now-card h2{font-size:min(31px,6.9vw);margin:8px 0 0}
 .now-card h2:first-child{margin-top:0}
 .now-card p:not(.eyebrow){margin-top:10px;font-size:17px;line-height:1.35;color:var(--label-2)}
 .now-card h2+p~p{margin-top:2px}
 .now-card .btn{clear:both;margin-top:20px}
-.now-card .plate{float:right;width:min(var(--size),54vw);margin:-68px -84px 0 0;shape-outside:circle(52%)}
+.now-card .plate{float:right;width:min(var(--size),54vw);margin:-76px -92px 0 0}
 .today-more{display:flex;align-items:center;gap:6px;margin-top:14px;font-weight:600}
 .today-more .icn{font-size:16px}
 .now-card>.chev{display:block;margin-top:14px;font-size:20px}
 .now-card .plan-bar{margin-top:18px}
 .plan-bar{display:flex}
-.plan-card{width:100%;display:grid;gap:14px;text-align:left}
-.plan-card b{display:block;font-size:18px;font-weight:600;line-height:1.25}
-.plan-card small{display:block;margin-top:2px;font-size:15px;color:var(--label-2)}
+.home-program{width:100%;display:grid;gap:14px;text-align:left}
+.home-program b{display:block;font-size:18px;font-weight:600;line-height:1.25}
+.home-program small{display:block;margin-top:2px;font-size:15px;color:var(--label-2)}
 .home-week{padding:14px 0 8px}
 .week-head{display:flex;align-items:center;margin-bottom:8px}
 .week-head h2{min-width:0;font-size:19px;font-weight:600;line-height:1.2}
@@ -532,7 +539,7 @@ h4.sect-t{margin-top:26px}
 
 /* ---------------------------------------------------------------- chips -- */
 .chips{
-  display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;
+  display:flex;gap:8px;overflow-x:auto;margin:-5px;padding:5px;   /* room for the ring of the Tab key */
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
 }
 .chips::-webkit-scrollbar{display:none}
@@ -645,10 +652,11 @@ h4.sect-t{margin-top:26px}
 
 /* --- switch --- */
 .sw{
-  width:51px;height:31px;border-radius:99px;background:var(--surface-3);
+  position:relative;width:51px;height:31px;border-radius:99px;background:var(--surface-3);
   flex:none;padding:2px;display:flex;align-items:center;
   transition:background var(--med) var(--ease);
 }
+.sw::before{content:"";position:absolute;inset:-7px 0}   /* 44px for a finger */
 .sw .knob{
   width:27px;height:27px;border-radius:50%;background:#fff;
   box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);
@@ -721,7 +729,7 @@ h4.sect-t{margin-top:26px}
 /* ------------------------------------------------------------- workout --- */
 /* the way on from an exercise; its last button changes its words, never its place */
 .wfoot{display:flex;gap:10px}
-.wfoot .btn{flex:2;min-width:0;padding-inline:8px}
+.wfoot .btn{flex:2;min-width:0;min-height:58px;padding-inline:8px}
 .wfoot .btn+.btn{flex:3}
 .wtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
 .wtop .btn{margin-left:auto;border-radius:22px;background:var(--surface)}
@@ -757,7 +765,7 @@ h4.sect-t{margin-top:26px}
 .exshow b::first-letter{text-transform:uppercase}
 .exshow .grow{flex-basis:110px}   /* less room than that: the name goes under the picture */
 .ss-card .exshow b{font-size:18px}
-.exshow .tag{margin-top:8px;padding:8px 10px;font-size:14px;line-height:18px}
+.exshow .tag{margin-top:8px;padding:8px 10px;font-size:14px}
 
 /* An exercise in 3D (Lift3D.jsx): the picture, then what to look at in it. The picture is always
    square and on white, in both themes, because the coaching marks are drawn for that. */
@@ -797,29 +805,37 @@ h4.sect-t{margin-top:26px}
   font-size:13px;color:var(--label-2);
 }
 .sethead .n-sp{width:24px;flex:none}
-.sethead .w-sp{flex:1.2;text-align:center}
-.sethead .r-sp{flex:1;text-align:center}
+.sethead .w-sp{flex:1.2 0 var(--w);text-align:center}
+.sethead .r-sp{flex:1 0 var(--r);text-align:center}
 .sethead .ck-sp{width:44px;flex:none}
 /* every pixel here goes to the buttons: at 360px a row is a number, two 36px pairs with
    "102.5" between them, and the checkbox */
-.setcard{padding:14px 12px 8px}
+.setcard{--pm:36px;--w:calc(2*var(--pm) + 44px);--r:calc(2*var(--pm) + 22px);padding:14px 12px 8px}   /* room for "102.5" and for "12" */
 .ss-card .setcard{padding:0;margin:0 -4px}
 .setrow{scroll-margin:80px 0 calc(84px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
 body.resting .setrow{scroll-margin-bottom:calc(212px + var(--sab))}
 .setrow .n{width:24px;flex:none;text-align:center;font-size:16px;font-weight:600;color:var(--label-2)}
-.setrow .stp.w{flex:1.2;min-width:0}
-.setrow .stp.r{flex:1;min-width:0}
-.setrow .stp button{width:36px}
+.setrow .stp{font-size:17px}
+.setrow .stp.w{flex:1.2 0 var(--w);min-width:calc(2*var(--pm) + 2.6em)}
+.setrow .stp.r{flex:1 0 var(--r);min-width:calc(2*var(--pm) + 1.3em)}
+.setrow .stp button{width:var(--pm)}
 .setrow .stp .val{padding:0}
 .setrow .stp .num{font-size:17px;height:46px}
-.setrow .chk{width:44px;height:44px}
+.setrow .chk{width:44px;height:44px;margin-left:auto}
+/* the smallest phones: the card goes closer to the edge of the screen, so the numbers keep their place */
+@media(max-width:350px){
+  .setcard.setcard{--pm:34px;margin-inline:-12px;padding-inline:8px}
+  .ss-card .setcard.setcard{margin-inline:-14px;padding-inline:0}
+  .setcard :is(.setrow .n,.n-sp){width:20px}
+  .setcard :is(.setrow,.sethead){column-gap:3px}
+}
 /* the value that does not fit on the first line; the insets keep it under the columns above */
 .setsub{flex:0 0 100%;display:flex;align-items:center;gap:4px;padding:0 48px 0 28px}
 .setsub>.w{flex:1.2;min-width:0;text-align:center;font-size:13px;color:var(--label-2)}
 .setsub .stp.w{flex:1.6}
 /* starts at the same edge as the weight column; a long language gets a second line, not a broken word */
 .setacts{display:flex;flex-wrap:wrap;gap:0 20px;padding:8px 0 0 28px}
-.setacts .btn{padding-inline:0;white-space:nowrap;min-height:44px}
+.setacts .btn{max-width:100%;padding-inline:0;min-height:44px}
 .setrow.done{opacity:.62}
 /* stays clear of the stepper above it and the row below */
 .setrow .logset{min-height:54px;margin:4px 0 8px}
@@ -962,7 +978,7 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
 .glyph-cell.on{background:var(--label);color:var(--bg)}
 
 /* --- big weight readout --- */
-.bwstep{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0 6px}
+.bwstep{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:14px 0 6px}
 .bw-pm{
   width:50px;height:50px;border-radius:50%;background:var(--surface);flex:none;
   color:var(--label);display:flex;align-items:center;justify-content:center;font-size:19px;
@@ -1116,10 +1132,10 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
 .cal-legend i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px}
 
 /* --- accent swatches --- */
-.swatches{display:grid;grid-template-columns:repeat(8,minmax(0,32px));gap:12px}
-.swatch{aspect-ratio:1;border-radius:50%;position:relative;transition:transform var(--fast)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,44px);margin:-6px}
+.swatch{height:44px;padding:6px;background-clip:content-box!important;border-radius:50%;position:relative;transition:transform var(--fast)}
 .swatch:active{transform:scale(.9)}
-.swatch.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--label)}
+.swatch.on::after{content:'';position:absolute;inset:2px;border-radius:50%;box-shadow:0 0 0 2px var(--label)}
 
 /* --- supersets --- */
 .ss-label{font-size:14px;font-weight:600;margin:0;padding:12px 18px 4px;display:flex;align-items:center;gap:6px}

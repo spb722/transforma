@@ -1,5 +1,5 @@
 /* The short pages about a person: one question at a time, the buttons always in reach. */
-.details{display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - var(--sat) - 8px)}
+.details{display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - var(--sat) - 16px)}
 #app:has(>.details){padding-bottom:0}
 .details-bar{display:flex;align-items:center;gap:12px}
 .details-bar p{font-weight:600;min-width:0;overflow-wrap:anywhere}

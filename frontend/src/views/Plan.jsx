@@ -83,7 +83,7 @@ function CoachAssignedPlan({ workspace, assigned }) {
   return <>
     <div className="bcell">
       <div className="eyebrow eyebrow-trainer"><Icon name="personCircle" />{t('From your trainer')}</div>
-      <h2 className="wide" style={{ fontSize: 25 }}>{plan.name}</h2>
+      <h2 className="headline" style={{ fontSize: 25 }}>{plan.name}</h2>
       <div className="muted" style={{ fontSize: 15, marginTop: 6 }}>{t('Your trainer plans this. You can swap days.')}</div>
       {workspace.cachedAt && <p className="small dim" style={{ marginTop: 10 }}>{t('Last loaded: {0}', new Date(workspace.cachedAt).toLocaleString(dateLocale()))}</p>}
     </div>

@@ -73,8 +73,8 @@ export default function TrainerHome() {
   const allClients = overview?.items || []
   const clients = useMemo(() => sortClients((overview?.items || []).filter(item => item.client.name.toLowerCase().includes(search.trim().toLowerCase()) && matches[filter](item))), [overview, search, filter])
   // Only the whole list has headings, and without anybody who trains or needs something there is nothing to tell apart.
-  const lines = filter === 'all' ? GROUPS.flatMap(group => clients.filter(item => groupOf(item) === group)) : clients
-  const headings = filter === 'all' && lines.length > 0 && groupOf(lines[0]) !== GROUPS[2]
+  const groups = filter === 'all' && clients.some(item => groupOf(item) !== GROUPS[2])
+    ? GROUPS.map(heading => ({ heading, items: clients.filter(item => groupOf(item) === heading) })).filter(group => group.items.length) : [{ items: clients }]
   // Back from a client: their row is where it was on the screen, also when the list has another order by now, and lights up.
   const list = useRef(null), placed = useRef(null)
   const place = () => {
@@ -126,10 +126,10 @@ export default function TrainerHome() {
         state?.loading ? <div className="coaching-client-list" role="status" aria-label="Loading clients"><SkeletonRow /><SkeletonRow /><SkeletonRow /></div> : <p>Client data is unavailable.</p>
       ) : clients.length === 0 ? (
         <EmptyState icon="person" title={search ? 'No matching clients' : emptyTitle[filter]} description={search ? 'Try a different name or filter.' : filter === 'training' ? 'Choose All clients to assign a workout or view a rest day.' : filter === 'checkin' ? 'This week’s check-ins are all in.' : 'You’re up to date with your clients.'} />
-      ) : <div ref={list} className="coaching-client-list">
-        {lines.map((item, i) => {
-          const reasons = attentionReasons(item), heading = headings && (!i || groupOf(lines[i - 1]) !== groupOf(item)) && groupOf(item), times = timesOf(item.today)
-          return <Fragment key={item.relationship.id}>{heading && <h2 className="trainer-today-group">{heading}</h2>}<button className="trainer-today-row" data-id={item.relationship.id} onClick={e => { keep({ opened: { id: item.relationship.id, top: e.currentTarget.offsetTop, y: window.scrollY } }); nav(`/studio/clients/${item.relationship.id}`) }} aria-label={`Open ${item.client.name}’s day: ${[dayText(item), mealsLine(item.meals), ...reasons].filter(Boolean).join(', ')}`}>
+      ) : <div ref={list}>
+        {groups.map(({ heading, items }) => <Fragment key={heading}>{heading && <h2 className="trainer-today-group">{heading}</h2>}<div className="coaching-client-list">{items.map(item => {
+          const reasons = attentionReasons(item), times = timesOf(item.today)
+          return <button className="trainer-today-row" key={item.relationship.id} data-id={item.relationship.id} onClick={e => { keep({ opened: { id: item.relationship.id, top: e.currentTarget.offsetTop, y: window.scrollY } }); nav(`/studio/clients/${item.relationship.id}`) }} aria-label={`Open ${item.client.name}’s day: ${[dayText(item), mealsLine(item.meals), ...reasons].filter(Boolean).join(', ')}`}>
             <span className="coaching-avatar" aria-hidden="true">{item.client.name.slice(0, 1).toUpperCase()}</span>
             <span className="trainer-today-client">
               <strong>{item.client.name}</strong>
@@ -139,8 +139,8 @@ export default function TrainerHome() {
               <small>{[mealsLine(item.meals), `${item.weekly.completed} of ${item.weekly.scheduled} this week`].filter(Boolean).join(' · ')}</small>
             </span>
             <Icon name="chevronRight" />
-          </button></Fragment>
-        })}
+          </button>
+        })}</div></Fragment>)}
       </div>}
       {overview && <section className="coaching-panel trainer-today-fees"><h2>Outstanding fees</h2><p>{feeLabel(overview.feeTotals)}</p></section>}
     </>}

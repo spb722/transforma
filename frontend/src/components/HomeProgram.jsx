@@ -33,10 +33,10 @@ export function ChoosePlan({ coach, onEmpty, onTrainer }) {
       <Button variant="primary" onClick={() => nav('/plans')}>{t('Find my plan')}</Button>
     </div>
     <div className="plans-list">
-    <PlanRow title={t('See all plans')} sub={t('From the first day to advanced')} onClick={() => nav('/plans/all')} />
-    <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />
-    <PlanRow title={t('Train without a plan')} sub={t('Choose exercises as you go')} onClick={onEmpty} />
-    {coach && <PlanRow title={t('Let the Coach build it')} onClick={coach} />}
+      <PlanRow title={t('See all plans')} sub={t('From the first day to advanced')} onClick={() => nav('/plans/all')} />
+      <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />
+      <PlanRow title={t('Train without a plan')} sub={t('Choose exercises as you go')} onClick={onEmpty} />
+      {coach && <PlanRow title={t('Let the Coach build it')} onClick={coach} />}
     </div>
   </section>
 }
@@ -67,8 +67,8 @@ export function ProgramAhead({ now, first, quiet }) {
       </div>
       {next.length > 0 && <><h2 className="home-plan-h">{t('What fits next')}</h2><div className="plans-list">{next.map(plan => <PlanCard key={plan.id} plan={plan} note={plan.short} />)}</div></>}
       <div className="plans-list">
-      <PlanRow title={t('Do this plan again')} sub={t('You go on with the weights you have now')} onClick={again} />
-      <PlanRow title={t('Answer the questions again')} sub={t('If your level, place or days changed')} onClick={() => nav('/plans')} />
+        <PlanRow title={t('Do this plan again')} sub={t('You go on with the weights you have now')} onClick={again} />
+        <PlanRow title={t('Answer the questions again')} sub={t('If your level, place or days changed')} onClick={() => nav('/plans')} />
       </div>
     </section>
   }
@@ -101,7 +101,7 @@ export function ProgramRow({ now, first }) {
     </section>
   }
   return <>
-    <button className="bcell plan-card" onClick={() => nav('/plans/mine')}>
+    <button className="bcell home-program" onClick={() => nav('/plans/mine')}>
       <span className="row"><span className="grow"><b>{S.program.name}</b><small>{weekLine(now)}</small></span><Icon name="chevronRight" className="chev" /></span>
       <Bar now={now} />
     </button>

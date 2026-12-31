@@ -224,9 +224,9 @@ export default function Stats() {
 
     <div className="cols" style={{ marginTop: 10 }}>
       <div className="bcell">
-        <div className="row between" style={{ marginBottom: 8 }}>
+        <div className="row between" style={{ marginBottom: 8, flexWrap: 'wrap' }}>
           <h2 className="eyebrow">{t('Body weight')}</h2>
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <Button size="sm" icon="target" style={S.targetW ? { color: 'var(--yellow-text)' } : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
             <Button size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
           </div>

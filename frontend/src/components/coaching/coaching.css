@@ -45,7 +45,7 @@
 .coaching-header p,.coaching-header h1{overflow-wrap:anywhere}
 .coaching-header h1{font-size:28px}
 .coaching-main .btn{background:var(--surface-2)}
-.coaching-main .btn.plain,.coaching-main .btn.ghost{background:none}
+.coaching-main .btn.ghost{background:none}
 body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-main .badge-success{color:var(--trainer-text)}
 .coaching-main .badge-danger{color:var(--coach-danger-text)}
@@ -85,7 +85,8 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-client-list>button,.coaching-invite-row{
   width:100%;min-height:68px;display:flex;align-items:center;gap:14px;text-align:left;padding:12px 18px;
 }
-.coaching-panel>.coaching-invite-row{padding:12px 0}
+.coaching-panel .coaching-invite-row{padding:12px 0}
+.coaching-panel .coaching-client-list>*+*{background-size:100% 1px;background-position:0 0}
 .coaching-client-list>button>span:nth-child(2),.coaching-invite-row>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .coaching-invite-row{flex-wrap:wrap}
 .coaching-invite-row>span{flex:1 1 140px}

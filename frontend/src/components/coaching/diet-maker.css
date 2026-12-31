@@ -48,8 +48,8 @@
 .dm-big{background:var(--trainer-fill);color:var(--trainer-on-fill);border-radius:var(--r-card);padding:18px;display:grid;gap:8px;justify-items:center;text-align:center}
 .dm-big .dm-note,.dm-big .dm-note button{color:inherit;font-size:14px}
 .dm-big>.icn{font-size:34px}
-.dm-calories{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
-.dm-calories output{min-width:0}
+.dm-calories{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;width:100%}
+.dm-calories output{flex:1 0 0;min-width:min-content}
 .dm-calories output b{font-size:clamp(30px,calc(20vw - 34px),46px);white-space:nowrap;font-family:var(--font-wide);font-weight:800;letter-spacing:var(--track);line-height:1.06}
 .dm-calories button{background:color-mix(in srgb,var(--trainer-on-fill) 18%,transparent)}
 

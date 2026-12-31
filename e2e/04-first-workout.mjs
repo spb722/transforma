@@ -133,8 +133,8 @@ try {
 
   await step('Home shows the finished workout', async () => {
     await page.goto('/#/home');
-    ok('Home shows the finished workout', await shows(page.getByText('Done today', { exact: true })) && await page.getByText('Rest day', { exact: true }).count() === 0);
-    await page.getByRole('button', { name: /Done today/ }).click();
+    ok('Home shows the finished workout', await shows(page.getByRole('button', { name: /See what you did/ })) && await page.getByText('Rest day', { exact: true }).count() === 0);
+    await page.getByRole('button', { name: /See what you did/ }).click();
     ok('and opens what was done', await shows(dialog.getByText('Barbell Bench Press', { exact: false }).first()));
     await page.keyboard.press('Escape');
   });

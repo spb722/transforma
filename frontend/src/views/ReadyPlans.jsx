@@ -31,7 +31,6 @@ const find = (list, id) => list.find(item => item.id === id)
 const change = fn => useStore.getState().update(fn)
 const toast = words => useUI.getState().toast(words)
 
-const inRow = parts => new Intl.ListFormat(dateLocale(), { type: 'unit' }).format(parts)
 export const listed = parts => new Intl.ListFormat(dateLocale(), { type: 'conjunction' }).format(parts)
 // 1 is Monday, 7 is Sunday; the first of January 2024 was a Monday.
 const dayName = day => new Date(2024, 0, day, 12).toLocaleDateString(dateLocale(), { weekday: 'short' })
@@ -113,7 +112,7 @@ export function Questions() {
     <div className="answers">{choices.map(([value, title, sub]) => {
       const now = answers[key] === value, number = key === 'days'
       return <button key={value} className={'answer' + (now ? ' on' : '')} aria-pressed={now} aria-label={number ? `${dayCount(value)}. ${sub}` : undefined} onClick={() => choose(value)}>
-        {number && <span className="wide">{value}</span>}<span><b>{title}</b><small>{sub}</small></span>{now && <Icon name="check" />}
+        {number && <span className="headline">{value}</span>}<span><b>{title}</b><small>{sub}</small></span>{now && <Icon name="check" />}
       </button>
     })}</div>
     {step === 1 && !someone && <Button variant="ghost" className="dim" onClick={skip}>{t('Skip the questions')}</Button>}
@@ -154,7 +153,7 @@ export function Match({ plans, goal, own }) {
   return <Page className="match rise" heading={best.name} foot={<Button variant="primary" onClick={choose}>{t('Choose my days')}</Button>}
     above={<><Plate size={272} parts={best.weeks} lit={1} light land word={plateWord(best.weeks, t('weeks'))} /><p className="match-over">{missing.length ? t('The closest plan we have') : t('Your plan')}</p></>}>
     <p className="details-sub">{missing.length ? t('Different from your answers: {0}.', listed(missing))
-      : t('It fits you: {0}.', inRow([t(MINE[answers.place]), t('{0} days a week', answers.days), t(MINE[answers.level])]))}{needsOf(best) && ' ' + needsOf(best)}</p>
+      : t('It fits you: {0}.', listed([t(MINE[answers.place]), t('{0} days a week', answers.days), t(MINE[answers.level])]))}{needsOf(best) && ' ' + needsOf(best)}</p>
     <Facts plan={best} />
     <div className="plans-list">
       <PlanRow title={t('See every exercise')} onClick={() => nav(`/plans/${best.id}`)} />

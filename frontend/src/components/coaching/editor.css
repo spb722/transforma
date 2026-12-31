@@ -203,7 +203,7 @@ button.plan-card:active{background:var(--surface-2)}
 .day-name strong{font-size:16px;font-weight:600}
 .day-name small{display:block;margin-top:2px;font-size:14px;color:var(--label-2)}
 .day-row.rest strong{font-weight:400;color:var(--label-2)}
-.day-row:is(.hit,.from){margin:4px 0;padding-inline:14px;border-radius:var(--r)}
+.day-row:is(.hit,.from){padding-inline:14px;border-radius:var(--r)}
 .day-row.hit{background-color:color-mix(in srgb,var(--trainer-text) 16%,var(--surface))}
 .day-act{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;margin-left:auto;padding:4px 14px;border-radius:14px;font-size:15px;font-weight:600;background:var(--surface-2);color:var(--label)}
 .day-act .icn{font-size:16px}

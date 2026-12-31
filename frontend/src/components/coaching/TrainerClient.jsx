@@ -11,7 +11,6 @@ import OneTimeWorkout from './OneTimeWorkout.jsx'
 import TodayWorkoutCard from './TodayWorkoutCard.jsx'
 import './trainer-client.css'
 
-
 // One client, for the trainer: why they need you, then today, then the way to every page.
 export default function TrainerClient({ workspace, refresh, ending, problem, onEnd }) {
   const { id, status } = workspace.relationship, active = status === 'active', name = workspace.client?.name || 'this client', first = name.split(' ')[0]

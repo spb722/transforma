@@ -19,7 +19,7 @@ export const plateWord = (number, unit = '') => [`${number} ${unit}`.trim(), Str
 
 const Arcs = ({ ring: { whole, arcs }, center, r, width, step }) => arcs.map(({ from, length, lit }, i) =>
   <circle key={i} className={lit ? 'lit' : undefined} cx={center} cy={center} r={r} fill="none" strokeWidth={width} pathLength={whole}
-    strokeDasharray={`${length} ${whole}`} strokeDashoffset={-from} transform={`rotate(-90 ${center} ${center})`} style={step ? { '--i': i * step + 'ms' } : undefined} />)
+    {...length < whole && { strokeDasharray: `${length} ${whole}`, strokeDashoffset: -from }} transform={`rotate(-90 ${center} ${center})`} style={step ? { '--i': i * step + 'ms' } : undefined} />)
 
 /* The plate. `say` is its sentence for a screen reader; without one it is silent, because the text beside it says the same.
    `light` is the picture with the green light, so it is only for the green accent. `land`: it comes down and its parts light up one by one. */

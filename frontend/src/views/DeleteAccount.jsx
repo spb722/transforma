@@ -32,7 +32,7 @@ export default function DeleteAccount() {
   const problem = error && <p className="small" role="alert" style={{ color: 'var(--red-text)', lineHeight: 1.5 }}>{error}</p>
 
   if (done && !user) return <div className="narrow delete-account" role="status">
-    <h1 className="wide" style={{ fontSize: 28 }}>{t('Your account is deleted')}</h1>
+    <h1 className="headline" style={{ fontSize: 28 }}>{t('Your account is deleted')}</h1>
     <p className="muted" style={{ lineHeight: 1.5 }}>{t('Your passkey stays in {0} until you remove it there. On your other devices, sign out or remove the app.', VAULT)}</p>
     <Button variant="primary" onClick={() => nav('/', { replace: true })}>{t('Close')}</Button>
   </div>
