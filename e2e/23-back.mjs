@@ -24,7 +24,8 @@ const run = async engine => {
       await page.goto('/'); await button('Continue without account').click();
       await seedGuest(page, seed); await page.reload(); await page.getByText('Week streak').waitFor();
       // From page to page the way a person goes: two entries in the history.
-      await page.goto('/#/stats'); await page.goto('/#/history'); await page.getByText('Session 0', { exact: true }).waitFor();
+      await page.goto('/#/stats'); await page.waitForTimeout(300); await page.evaluate(() => scrollTo(0, 240)); await page.waitForTimeout(100);
+      await page.goto('/#/history'); await page.getByText('Session 0', { exact: true }).waitFor();
       await test({ page, button, sheets, back, at, top, gone, says });
     } catch (error) { says(label, false, error.message.split("\n").slice(0, 3).join(" ")); }
     await context.close();
@@ -41,7 +42,8 @@ const run = async engine => {
       says('and the page kept its place', place > 200 && await top() === place, `${place} -> ${await top()}`);
       await gone(); says('and still has it when the sheet has left', await top() === place, `${place} -> ${await top()}`);
       await back(); says('with nothing open Back leaves the page', await at() === '#/stats', await at());
-      await back(1); says('and Forward goes on again', await at() === '#/history', await at());
+      says('and the page before is at its old place too', await top() === 240, `240 -> ${await top()}`);
+      await back(1); says('and Forward goes on again', await at() === '#/history' && await top() === place, `${await at()} ${place} -> ${await top()}`);
     }),
     step('leaving', async ({ page, sheets, back, gone, says }) => {
       const watch = () => page.evaluate(() => { window.seen = []; const look = () => { const box = document.querySelector('#modal-root > [inert]'); if (box) seen.push([Math.round(box.lastChild.getBoundingClientRect().top), +getComputedStyle(box.firstChild).opacity]); window.looking = requestAnimationFrame(look); }; look(); });

@@ -6,7 +6,7 @@ vi.mock('../store/useStore.js', () => ({ useStore: {} }))
 
 // A browser's history, a router that shows what it hears of, and leave-guard.js, which can hold it back.
 let pages, at, heard, tell, router, win, hold
-const settle = () => new Promise(done => setTimeout(done, 5))
+const settle = () => new Promise(done => setTimeout(done, 20))
 const move = by => setTimeout(() => {
   if (!(at + by in pages)) return
   at += by
@@ -17,7 +17,7 @@ const move = by => setTimeout(() => {
 const shows = name => { router.state = { location: { name } }; tell(router.state) }
 beforeEach(() => {
   pages = [{ idx: 0 }, { idx: 1 }, { idx: 2 }]; at = 2; hold = false
-  win = { history: { get state() { return pages[at] }, replaceState: state => { pages[at] = state }, go: move }, addEventListener: (type, listener) => { heard = listener } }
+  win = { document: { documentElement: { style: {}, getBoundingClientRect() {} } }, history: { get state() { return pages[at] }, replaceState: state => { pages[at] = state }, go: move }, addEventListener: (type, listener) => { heard = listener } }
   router = { state: { location: { name: 2 } }, subscribe: listener => { tell = listener }, pop: vi.fn(() => { if (!hold) shows(at) }) }
   closeFirst(() => router, win)
   useUI.setState({ sheets: [] })
@@ -28,7 +28,7 @@ const back = async (by = -1) => { move(by); await settle() }
 it('closes the top one each time, then leaves the page', async () => {
   open(); open()
   await back(); expect([left(), at]).toEqual([1, 2])
-  await back(); expect([left(), at]).toEqual([0, 2])
+  await back(); expect([left(), at, win.document.documentElement.style.minHeight]).toEqual([0, 2, ''])
   expect(router.pop).not.toHaveBeenCalled()
   await back(); expect([at, router.state.location.name]).toEqual([1, 1])
 })
