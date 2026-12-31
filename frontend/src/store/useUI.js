@@ -18,7 +18,7 @@ let workTick = null
 let workDone = null
 
 export const useUI = create((set, get) => ({
-  sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center', locked }
+  sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center'|'page', locked }
   atOnce: false,       // the last closing was without a movement
   toastMsg: '',
   toastAction: null,   // { label, run }, a button on the message, for example Undo; or a list of them

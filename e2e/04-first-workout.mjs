@@ -104,7 +104,7 @@ try {
     ok('the add button is named for the workout and on screen', box.y + box.height <= 844, `bottom ${Math.round(box.y + box.height)} of 844`);
     ok('nothing shows through below it', await add.evaluate(el => { const sheet = el.closest('.sheet').getBoundingClientRect(); return !!document.elementFromPoint(sheet.x + sheet.width / 2, sheet.bottom - 4).closest('.sheet-cta'); }));
     const [title, value] = await dialog.locator('.lrow').first().evaluate(row => ['.lrow-t', '.lrow-v'].map(selector => { const range = document.createRange(); range.selectNodeContents(row.querySelector(selector)); return range.getBoundingClientRect().toJSON(); }));
-    ok('the progression rule does not run into its label', title.right <= value.left, `${Math.round(title.right)} then ${Math.round(value.left)}`);
+    ok('the progression rule does not run into its label', title.right <= value.left || title.bottom <= value.top, `${Math.round(title.right)} then ${Math.round(value.left)}`);
     await add.click();
     ok('adding returns to the workout', await page.getByRole('dialog').first().waitFor({ state: 'detached' }).then(() => true, () => false));
   });

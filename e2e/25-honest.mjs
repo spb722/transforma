@@ -42,7 +42,7 @@ await Promise.all([
     ok('after the last set no window, and Next is green', !await dialog.count() && await green(next)); ok('it moves by the wide button that is gone, and no more', after.x === before.x && after.width === before.width && after.height === before.height && Math.abs(before.y - after.y - wide) < 6, `${before.y} ${after.y} ${wide}`);
     const s = await finish(tools), [done] = s.workouts.at(-1).entries;
     ok('the workout has what was lifted', s.workouts.length === 2 && !done.topW && done.sets.every(set => set.w === 50)); ok('the best weight is not lowered', s.exWeights[BENCH].w === 77.5);
-    ok('with a set open it is "saved", and says how much', await dialog.getByText('Workout saved').isVisible() && await dialog.getByText('2 of 3').isVisible());
+    ok('with a set open it is "saved", and says how much', await dialog.getByText('Workout saved').isVisible() && await dialog.getByText('2 of 3', { exact: true }).isVisible());
   }),
   part('a set corrected afterwards', { ...history, unit: 'lb', active: active([entry(BENCH, sets(1, 500), { topW: 500, asked: true }), entry(SQUAT, sets(1, 60))]) }, async tools => {
     const { tick, move, page } = tools;
@@ -50,12 +50,15 @@ await Promise.all([
     const s = await finish(tools), [done] = s.workouts.at(-1).entries;
     ok('a wrong weight that was corrected is nowhere', !done.topW && done.sets[0].w === 50 && s.exWeights[BENCH].w === 77.5, `${done.topW} ${s.exWeights[BENCH].w}`);
   }),
-  part('a new best and bodyweight', { ...history, active: active([entry(BENCH, sets(1, 80)), entry(PUSH_UP, sets(1, 0))]) }, async ({ page, tick, move, dialog, button, saved }) => {
+  part('a new best and bodyweight', { ...history, routines: [{ id: 'r1', name: 'Push Day', emoji: 'dumbbell', ex: [{ id: BENCH, sets: 3, reps: 8, weight: 50, mode: 'reps', rest: 60 }] }], week: { 1: 'r1' }, active: active([entry(BENCH, sets(1, 80)), entry(PUSH_UP, sets(1, 0))]) }, async ({ page, tick, move, dialog, button, saved }) => {
     await tick(1); await move('Next'); await tick(1); ok('no window at the end either', !await dialog.count()); ok('one green button on the page', await page.locator('.btn.primary').count() === 1);
     await button('Finish workout').dblclick(); await button('Nice!').waitFor(); const said = await dialog.innerText();
-    ok('all done is complete', /Workout complete!/.test(said) && /2 of 2/.test(said)); ok('a record has its number and what it beat', /Previous best: 77.5 kg\s+80 kg/.test(said) && !/push-up/i.test(said), said.replace(/\s+/g, ' '));
+    ok('all done is complete', /Workout complete!/.test(said) && /2 of 2/.test(said)); ok('a record has its number and what it beat', /80 kg\s+Your best barbell bench press\. Before: 77.5 kg/i.test(said) && !/push-up/i.test(said), said.replace(/\s+/g, ' '));
     const s = await saved(); ok('two taps keep one workout', s.workouts.length === 2); ok('a higher weight is the one for next time', s.exWeights[BENCH].w === 80); ok('and none is made up for bodyweight', !s.exWeights[PUSH_UP]);
-    await button('Nice!').click(); await page.getByText('Week streak').waitFor();
+    // The plate drops into the day: one, never in the way, and gone afterwards.
+    const plates = () => page.locator('body > .plate').count(); await page.emulateMedia({ reducedMotion: 'no-preference' }); await button('Nice!').evaluate(one => { one.click(); one.click(); });
+    await page.getByText('Week streak').waitFor(); await page.waitForTimeout(150); ok('one plate flies, also after two taps', await plates() === 1);
+    await page.waitForTimeout(1300); ok('nothing of it stays', await plates() === 0 && await page.locator('.num.waits').count() === 0); ok('Home has the focus', await page.evaluate(() => document.activeElement.tagName === 'H1' && !!document.activeElement.closest('.home')));
   }),
   part('any order', { active: active([entry(BENCH, sets(1, 50)), timed(), entry(SQUAT, sets(1, 60), { sg: 'x' }), entry(PUSH_UP, sets(1, 0), { sg: 'x' })]) }, async ({ page, tick, button, move, at }) => {
     await move('Next'); await move('Next'); const pair = page.locator('.setcard'), end = button('Finish workout');
@@ -96,13 +99,13 @@ await Promise.all([
   }),
   part('very large letters', { active: active([entry(BENCH, sets(6, 100, { done: true }))]) }, async ({ page, dialog, button }) => {
     await page.setViewportSize({ width: 195, height: 422 }); await button('Finish workout').click(); await button('Nice!').waitFor();
-    ok('the numbers of the summary fit', await dialog.evaluate(one => one.scrollWidth <= one.clientWidth && [...one.querySelectorAll('.facts .big')].every(big => big.scrollWidth <= big.clientWidth && big.offsetHeight < 30)));
+    ok('the numbers of the summary fit', await dialog.evaluate(one => one.scrollWidth <= one.clientWidth && [...one.querySelectorAll('.finish-facts .headline')].every(big => big.scrollWidth <= big.clientWidth && big.offsetHeight < 30)), await dialog.evaluate(one => `${one.scrollWidth}/${one.clientWidth} ` + [...one.querySelectorAll('.finish-facts .headline')].map(big => `${big.innerText} ${big.scrollWidth}/${big.clientWidth} ${big.offsetHeight}`)));
   }),
   part('a small phone and many records', { workouts: [{ ...old, entries: MANY.map(id => ({ id, topW: null, target: null, sets: [{ w: 40, r: 8, done: true }] })) }], active: active(MANY.map(id => entry(id, sets(1, 42.5, { done: true })))) }, async ({ page, dialog, button }) => {
     await page.setViewportSize({ width: 320, height: 568 }); await button('Finish workout').click(); const nice = button('Nice!'); await nice.waitFor(); await page.waitForTimeout(500);
     const inView = () => nice.evaluate(one => { const r = one.getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight && one.contains(document.elementFromPoint(r.x + 5, r.y + 5)); });
-    ok('six records: "Nice!" is in view at once', await inView() && await dialog.locator('.record').count() === 6); ok('nothing is wider than the page', await dialog.evaluate(one => one.scrollWidth <= one.clientWidth) && await dialog.evaluate(one => one.scrollTop) === 0);
-    await dialog.evaluate(one => { one.scrollTop = 99999; }); ok('and at the end of the page', await inView() && await dialog.locator('.bodymap').evaluate((map, nice) => map.getBoundingClientRect().bottom <= document.querySelector('.sheet-cta').getBoundingClientRect().top + 1));
+    ok('six records: "Nice!" is in view at once', await inView() && await dialog.locator('.blocklist .row').count() === 5); ok('nothing is wider than the page', await dialog.evaluate(one => one.scrollWidth <= one.clientWidth) && await dialog.evaluate(one => one.scrollTop) === 0);
+    await dialog.evaluate(one => { one.scrollTop = 99999; }); ok('and at the end of the page', await inView() && await dialog.locator('.bodymap').evaluate((map, nice) => map.getBoundingClientRect().bottom <= document.querySelector('.page-foot').getBoundingClientRect().top + 1));
   }),
   part('a rest', { active: active([entry(BENCH, sets(3, 50), { target: { restSec: 60 } }), entry(SQUAT, sets(1, 60))]) }, async ({ page, tick, button }) => {
     const bar = page.locator('#timer'); await tick(1); await bar.waitFor(); ok('the rest says how far the workout is', /1\/4 sets/.test(await bar.innerText()), await bar.innerText());

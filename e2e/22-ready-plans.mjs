@@ -71,7 +71,7 @@ await Promise.all([
     await page.waitForFunction(() => document.activeElement.textContent === 'Where do you train?', null, { timeout: 2000 }).catch(() => {}); ok('each question gets the focus', await focus() === 'Where do you train?', await focus());
     await look(page, '3-question-2'); await press('In a gym'); await heading('How many days a week?'); await look(page, '4-question-3');
     await button('Back').click(); await heading('Where do you train?'); ok('Back shows the answer that was given', await answer('In a gym').getAttribute('aria-pressed') === 'true'); await answer('In a gym').click();
-    await answer(/^4 days/).click(); await page.getByText('It fits you: in a gym, 4 days a week, 6 months to 2 years of training.').waitFor(); await page.waitForTimeout(1200); await look(page, '5-result');
+    await answer(/^4 days/).click(); await page.getByText('It fits you: in a gym, 4 days a week and 6 months to 2 years of training.').waitFor(); await page.waitForTimeout(1200); await look(page, '5-result');
     ok('it fits all answers', await page.getByRole('heading', { name: 'Strength, 4 days' }).isVisible()); ok('and the goal is not said to be from the details of a guest', (await row('Other plans and goals').click(), await row('See all').waitFor(), await look(page, '5-other'), await page.getByText('From your details', { exact: false }).count() === 0));
     await row('Goal: Get stronger and fitter').click(); await dialog.getByText('Lose fat').waitFor(); await look(page, '6-goal'); await dialog.getByText('Lose fat').click();
     await heading('Lose fat, 4 days'); ok('another goal gives another plan', true); await row('Other plans and goals').click(); await row('Goal: Lose fat').waitFor();
@@ -217,14 +217,14 @@ await Promise.all([
   part('without the internet, with own workouts', async ({ page, context, row, answer }) => {
     await page.waitForLoadState('networkidle'); await context.setOffline(true); await page.locator('.tabbar, nav').getByRole('button', { name: 'Plan' }).or(page.locator('nav a', { hasText: 'Plan' })).first().click();
     await row('Ready-made plans').click(); await answer('Not yet').click(); await answer('In a gym').click(); await answer(/^3 days/).click();
-    ok('somebody with own workouts finds a plan without the internet', await page.getByText('It fits you: in a gym, 3 days a week, new to training.').waitFor().then(() => true, () => false));
+    ok('somebody with own workouts finds a plan without the internet', await page.getByText('It fits you: in a gym, 3 days a week and new to training.').waitFor().then(() => true, () => false));
   }, mine),
 
   part('without the internet', async tools => {
     const { page, context, button, go, heading, row, answer } = tools;
     await page.waitForLoadState('networkidle'); await context.setOffline(true);
     await button('Find my plan').click(); await answer('Not yet').click(); await answer('In a gym').click(); await answer(/^3 days/).click();
-    ok('somebody who has seen Home finds a plan without the internet', await page.getByText('It fits you: in a gym, 3 days a week, new to training.').waitFor().then(() => true, () => false)); await context.setOffline(false); await page.reload();
+    ok('somebody who has seen Home finds a plan without the internet', await page.getByText('It fits you: in a gym, 3 days a week and new to training.').waitFor().then(() => true, () => false)); await context.setOffline(false); await page.reload();
     await begin(tools, 'beginner-gym-full-body-3'); await page.getByText('Week 1 of 12').first().waitFor(); await context.setOffline(true);
     await page.locator('.home-program').click(); await heading('Barbell basics, 3 days'); await row('Change my days').click(); await heading('Which days suit you?'); await button('Save my days').click(); await heading('Barbell basics, 3 days');
     await go('/plans?q=1'); await heading('How long have you trained?'); ok('the plan and the questions open without the internet', true);

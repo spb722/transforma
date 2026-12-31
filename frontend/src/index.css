@@ -187,7 +187,7 @@ button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp butto
 /* ------------------------------------------------------------- headlines -- */
 /* A headline wraps between words, and inside one only when the word alone is wider than the page. */
 .headline,.hdr h1,.screen-h h1,.trainer-block h2,.wname h1,.bcell .big,.tile .v,.stat-v,.plans-facts b,.details h1,.coaching-header h1,.join-card h1,
-.now-card h2,.coaching-hero h2,.coaching-stat-grid strong:not(.coaching-small-value),.dm h2,.meal-card h3,.today-workout h2,.exshow b,.record strong,.bw-read,.workout-details-heading h2{
+.now-card h2,.coaching-hero h2,.coaching-stat-grid strong:not(.coaching-small-value),.dm h2,.meal-card h3,.today-workout h2,.exshow b,.bw-read,.workout-details-heading h2{
   font-family:var(--font-wide);font-weight:800;letter-spacing:var(--track);line-height:1.06;overflow-wrap:break-word;text-wrap:balance;
 }
 
@@ -217,7 +217,7 @@ body.resting #app,#app:has(.wfoot){padding-bottom:calc(250px + var(--sab))}   /*
 .hdr{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:0 0 20px}
 .hdr>div{flex:1;min-width:0}
 .hdr h1{font-size:28px}
-.hdr h1,.screen-h h1{padding:7px 0}   /* as tall as the buttons beside it, so titles stand at one height on every page */
+.hdr h1,.screen-h h1{min-height:44px;padding:7px 0}   /* as tall as the buttons beside it, so titles stand at one height on every page */
 .hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em}
 
 .iconbtn{
@@ -418,7 +418,7 @@ h4.sect-t{margin-top:26px}
 .btn.spread{justify-content:space-between;text-align:left}
 .btn>span{min-width:0;overflow-wrap:break-word}
 .btn .icn{font-size:20px}
-.btn:active{transform:scale(.97);background:var(--surface-3)}
+.btn:active{transform:scale(var(--give,.97));background:var(--surface-3)}
 .btn.primary{min-height:58px;border-radius:var(--r-btn);font-size:18px;font-weight:700;background:var(--acc);color:var(--on-acc)}
 .btn.primary:active{background:color-mix(in srgb,var(--acc) 86%,var(--bg))}
 .btn.danger{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red-text)}
@@ -943,6 +943,11 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
   box-shadow:0 20px 60px -12px rgba(0,0,0,.5);
   animation:pop .28s var(--ease);
 }
+/* a whole page over the page: its foot is always in view */
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);scroll-padding-bottom:calc(100px + var(--sab));animation:fadein .2s}
+.page:focus{outline:none}
+.page-in{display:flex;flex-direction:column;min-height:100%;max-width:480px;margin:0 auto;padding:calc(var(--sat) + 16px) var(--pad) 0}
+.page-foot{position:sticky;bottom:0;z-index:1;margin-top:auto;padding:10px 0 calc(16px + var(--sab));background:var(--bg)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.94);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 
 /* --- RIR/RPE conversion table (effort help sheet) ---

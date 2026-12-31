@@ -213,7 +213,7 @@ export default function Home() {
   const setsToday = S.active ? S.active.entries.reduce((n, e) => n + e.sets.length, 0) : canTrain ? exercisesFor(S, routine, todayISO()).reduce((n, ex) => n + (+ex.sets || 0), 0) : 0
   const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done.') : routine ? routine.name : t('Rest day')
   const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine && !planIds.includes(routine.id) ? ' · ' + t('rescheduled') : ''
-  const coachMeta = S.active ? t('In progress. Tap below to carry on.')
+  const coachMeta = S.active ? t('{0} of {1} sets', setsDoneActive(S.active), setsToday)
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? exCount(exerciseCount) : null].filter(Boolean).join(' · ')
 
   // Until this trainer's own data is here, nobody knows whether there is a plan.

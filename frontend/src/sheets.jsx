@@ -1,9 +1,10 @@
 import SessionFeedback from './components/coaching/SessionFeedback.jsx'
+import FinishPage from './components/FinishPage.jsx'
 import { useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, allExercises } from './lib/exercises.js'
-import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
+import { fmtDate, fmtNum, fmtVol, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
 import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, asksWeight, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
@@ -11,7 +12,7 @@ import { nav } from './lib/nav.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
-import { Button, NumberField, Slider, Switch, Segmented, SelectRow, TextArea } from './components/ui.jsx'
+import { Button, NumberField, Slider, Switch, Segmented, SelectRow } from './components/ui.jsx'
 import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
 import BodyMap, { BodyMapLegend } from './components/BodyMap.jsx'
 import { loadOfWorkouts, rankOf, MUSCLE_NAME } from './lib/muscles.js'
@@ -907,63 +908,6 @@ async function openAssigned(occurrence) {
   useUI.getState().stopRest()
   nav('/workout')
 }
-// How the session felt, in one tap (F9). Optional forever — the Coach reads it when it is
-// there and never asks twice. Stored on the finished workout itself, so a rating stays tied
-// to the session it describes rather than living in a log nothing else can see.
-function SessionRating({ w }) {
-  const update = useStore(s => s.update)
-  const [rating, setRating] = useState(w.rating || null)
-  const [note, setNote] = useState('')
-  const onWorkout = (s, fn) => { const rec = (s.workouts || []).find(x => x.id === w.id); if (rec) fn(rec) }
-  const pick = v => {
-    const next = v === rating ? null : v
-    setRating(next)
-    update(s => onWorkout(s, rec => { if (next) rec.rating = next; else delete rec.rating }))
-  }
-  const saveNote = () => update(s => onWorkout(s, rec => {
-    const v = note.trim()
-    if (v) rec.note = v.slice(0, 300); else delete rec.note
-  }))
-  return <div style={{ textAlign: 'left', marginTop: 16 }}>
-    <h4 className="sec">{t('How did that feel?')}</h4>
-    <Segmented
-      options={[{ value: 'easy', label: t('Too easy') }, { value: 'right', label: t('About right') }, { value: 'hard', label: t('Brutal') }]}
-      value={rating} onChange={pick} />
-    {!!rating && <>
-      <div style={{ height: 8 }} />
-      <TextArea rows={2} maxLength={300} value={note} onChange={e => setNote(e.target.value)} onBlur={saveNote}
-        placeholder={t('Anything worth remembering? (optional)')} />
-    </>}
-  </div>
-}
-
-function FinishSummary({ w, total, records, close }) {
-  const st = useStore(s => s.S)
-  const displayUnit = w.assignedPrescription?.unit || st.unit
-  const coachOn = !!useStore(s => s.config)?.coach?.enabled && !!st.coach?.consent?.agreedAt
-  const done = setsDone(w), complete = done === total, load = loadOfWorkouts([w])
-  const facts = [[t('Duration'), fmtDur(w.end - w.start)], [t('Sets'), t('{0} of {1}', done, total)], [t('Volume'), fmtVol(w.vol ?? workoutVolume(w), displayUnit)], [t('PRs'), records.filter(r => r.w).length || '—']]
-  return <div style={{ textAlign: 'center', background: 'inherit' }}>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name={complete ? 'trophy' : 'checkCircle'} /></div>
-    <h3 style={{ margin: '8px 0 2px', fontSize: 28 }}>{complete ? t('Workout complete!') : done ? t('Workout saved') : t('Finished with no sets')}</h3>
-    <p className="muted small" style={{ marginBottom: 14 }}>{w.name} · {fmtDate(w.d, true)}</p>
-    <div className="bgrid facts">
-      {facts.map(([name, value]) => <div key={name} className="bcell"><div className="eyebrow">{name}</div><div className="big" style={{ fontSize: 22 }}>{value}</div></div>)}
-    </div>
-    {records.map(r => <div key={r.id} className="record">
-      <Icon name={r.w ? 'medal' : 'chartLine'} />
-      <div className="grow"><b className="capitalize">{(EXIDX[r.id] || {}).n || r.id}</b>
-        <div className="small">{!r.w && <>{t('Estimated 1RM')} · </>}{t('Previous best:')} {fmtNum(r.prev)} {displayUnit}</div></div>
-      <strong>{fmtNum(r.w || r.est)} {displayUnit}</strong>
-    </div>)}
-    {Object.keys(load).length > 0 && <>
-      <h4 className="sec" style={{ textAlign: 'left' }}>{t('What you just trained')}</h4>
-      <BodyMap className="low" load={load} body={st.body} />
-    </>}
-    {w.assignedSessionId ? <SessionFeedback sessionId={w.assignedSessionId} /> : coachOn && <SessionRating w={w} />}
-    <div className="sheet-cta"><Button variant={w.assignedSessionId ? 'secondary' : 'primary'} onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button></div>
-  </div>
-}
 export function finishWorkout() {
   const A = S().active
   if (!A) return
@@ -1042,5 +986,5 @@ function doFinishWorkout() {
     })
     .catch(() => {})
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishSummary w={w} total={total} records={[...won.values()]} close={close} />, { locked: true })
+  ui().openSheet(close => <FinishPage w={w} total={total} records={[...won.values()]} close={close} />, { kind: 'page', locked: true })
 }

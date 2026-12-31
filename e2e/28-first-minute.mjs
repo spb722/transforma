@@ -36,7 +36,7 @@ await Promise.all([
     await answer('In a gym').click(); await page.goBack(); await q(1); await page.waitForTimeout(600); ok('Back is stronger than the next question', await heading('How long have you trained?').isVisible() && await answer('Less than 6 months').getAttribute('aria-pressed') === 'true');
     await answer('Less than 6 months').dblclick(); await q(2); await page.waitForTimeout(500); await q(2); ok('two quick taps on an answer go one page on', true);
     await answer('In a gym').click(); await q(3); await page.locator('.answer').nth(1).click();
-    ok('the plan says why it fits', await shows(page.getByText('It fits you: in a gym, 3 days a week, less than 6 months of training.'))); ok('and lights the first of its weeks', await page.locator('.plate .lit').count() === 1 && await page.locator('.plate circle').count() === 12);
+    ok('the plan says why it fits', await shows(page.getByText('It fits you: in a gym, 3 days a week and less than 6 months of training.'))); ok('and lights the first of its weeks', await page.locator('.plate .lit').count() === 1 && await page.locator('.plate circle').count() === 12);
     ok('nobody is a guest yet', await page.evaluate(() => JSON.parse(localStorage.transforma_person || 'null')) === null);
     await button('Choose my days').click(); await button('Start plan').waitFor(); await page.waitForTimeout(450); await button('Start plan').dblclick(); await heading('Keep your plan safe').waitFor(); ok('the plan is started', (await saved()).program.name === 'Barbell basics, 3 days' && (await saved()).routines.length === 2);
     await page.reload(); ok('a reload stays there, with the plan', await shows(heading('Keep your plan safe')));

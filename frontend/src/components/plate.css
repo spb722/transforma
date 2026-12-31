@@ -14,4 +14,5 @@
 @keyframes part-lit{from{stroke:#4a4e4b}40%{stroke:#fff}}
 /* what stands under a plate that lands comes up one after the other; all of it can be used from the first moment */
 .rise>*{animation:rise .42s calc(var(--k,0)*55ms) cubic-bezier(.22,.8,.2,1) both}
+.rise>:nth-child(2){--k:1}.rise>:nth-child(3){--k:2}.rise>:nth-child(4){--k:3}.rise>:nth-child(5){--k:4}.rise>:nth-child(n+6){--k:5}
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
