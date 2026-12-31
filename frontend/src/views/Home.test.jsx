@@ -42,6 +42,14 @@ describe('Home without a plan', () => {
     state.workspace.detailsFilled = true
     expect(text(<Home />)).toMatch(/From your trainer Workout plan No plan yet Diet/); expect(text(<Home />)).not.toMatch(/Find my plan|few details/)
   })
+  it('does not say that there is no plan before this trainer’s data is here', () => {
+    state.bootstrap = { relationships: [{ id: 'r', status: 'active' }] }
+    const old = { relationship: { id: 'old', status: 'ended', timeZone: 'UTC' }, detailsFilled: true }
+    for (const workspace of [null, old]) {
+      state.workspace = workspace
+      expect(text(<Home />)).toMatch(/From your trainer Diet .*Train without a plan/); expect(text(<Home />)).not.toMatch(/No plan yet|Find my plan/)
+    }
+  })
   it('is as without a trainer when the coaching is paused or has ended', () => {
     state.workspace = { relationship: { id: 'r', status: 'paused', timeZone: 'UTC' }, detailsFilled: false }
     expect(text(<Home />)).toContain('Find my plan')

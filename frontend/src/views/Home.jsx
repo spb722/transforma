@@ -200,12 +200,14 @@ export default function Home() {
   const coachMeta = S.active ? t('In progress. Tap below to carry on.')
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? (exerciseCount === 1 ? t('1 exercise') : t('{0} exercises', exerciseCount)) : null].filter(Boolean).join(' · ')
 
+  // Until this trainer's own data is here, nobody knows whether there is a plan.
+  const known = ownWorkspace?.relationship?.status === 'active' && ownWorkspace.relationship.id === coaching.relationshipId
   // What the trainer sent and asks for. It comes first while the trainer's plan is still to come.
   const fromTrainer = coaching.active && (
     <section className="home-coaching">
       <h2 className="eyebrow">{t('From your trainer')}</h2>
       <DetailsCard workspace={ownWorkspace} main={waiting} />
-      {waiting && ownWorkspace?.detailsFilled !== false && <div className="bcell home-news"><strong>{t('Workout plan')}</strong><span className="muted small">{t('No plan yet')}</span></div>}
+      {waiting && known && ownWorkspace.detailsFilled !== false && <div className="bcell home-news"><strong>{t('Workout plan')}</strong><span className="muted small">{t('No plan yet')}</span></div>}
       {news.plan && <button className="bcell home-news" onClick={() => nav('/plan')}><span className="tag acc">{t('New')}</span><strong>{t('Workout plan')}</strong><Icon name="chevronRight" className="chev" /></button>}
       <div className="bgrid bgrid-3">
         {[['diet', 'list', 'Diet', news.diet && t('New')], ['check-in', 'checkCircle', 'Weekly check-in', news.reply && t('New reply')], ['fees', 'clipboard', 'Fees', news.fee && (news.fee === 'overdue' ? t('Overdue') : t('To pay'))]].map(([page, icon, label, note]) => (
