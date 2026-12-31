@@ -66,11 +66,7 @@ export async function register(identity, name, { old } = {}) {
   await page.getByPlaceholder('Your name').fill(name);
   if (!old) await page.getByLabel(/I am 18 or older/).check();                     // a page from before the terms has no such box
   await page.getByRole('button', { name: 'Create passkey' }).click();
-  // A new profile opens the questions about the person; the other tests go on from Home. An old page has no such questions.
-  const later = page.getByRole('button', { name: 'Later', exact: true });
-  const who = await signedIn(page);
-  if (await later.waitFor({ timeout: 3000 }).then(() => true, () => false)) await later.click();
-  return who;
+  return signedIn(page);
 }
 
 /** Drive the real "Sign in with passkey" button (discoverable credential, no allowCredentials). */

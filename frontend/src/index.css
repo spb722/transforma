@@ -237,6 +237,11 @@ body.resting #app:has(.repsleft){padding-bottom:calc(330px + var(--sab))}
 @keyframes viewfade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 #app.vfade{animation:viewfade var(--med) var(--ease)}
 
+/* the first screen: its buttons stand at the bottom, near the thumb; on a desktop in the middle */
+#app:has(>.login){display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(16px + var(--sab))}
+.login{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;text-align:center}
+@media (max-width:999px){.login-head{margin:auto 0}}
+
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 18px}
 .hdr:has(>.iconbtn){align-items:center}
