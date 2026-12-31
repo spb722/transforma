@@ -44,6 +44,13 @@ describe('assigned session start and resume', () => {
     await expect(beginAssignedWorkout({ ...occurrence, state: 'scheduled' })).rejects.toThrow('profile changed')
     expect(state.S.active).toBeNull()
   })
+  it('says that there is no connection when the server is down, and keeps the words of an answer', async () => {
+    const workout = { ...occurrence, state: 'scheduled' }
+    api.mockRejectedValueOnce(Object.assign(new Error('Unable to save this change'), { status: 502 }))
+    await expect(beginAssignedWorkout(workout)).rejects.toThrow('Could not connect.')
+    api.mockRejectedValueOnce(Object.assign(new Error('Reload today’s workout before starting'), { status: 409 }))
+    await expect(beginAssignedWorkout(workout)).rejects.toThrow('Reload today’s workout')
+  })
   it('ignores a second tap until the first is answered', async () => {
     const workout = { ...occurrence, state: 'scheduled' }
     let fail; api.mockImplementationOnce(() => new Promise((_, reject) => { fail = reject }))

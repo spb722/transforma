@@ -192,6 +192,8 @@ export default function Home() {
           : coachPlanActive ? null
             : doneToday ? t('See what you did') : routine ? t('Start workout') : null
   const working = toToday ? swaps.busy : !!starting && starting === selectedOccurrence?.id
+  // While another workout is being opened, a button that would start or move one is off.
+  const mustWait = !!starting && !working && (toToday || selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state)))
   // Only the button starts or continues a workout, so that a tap beside it does nothing. A finished day and a rest day open as a whole.
   const canTrain = S.active || (routine && !doneToday), Card = canTrain ? 'div' : 'button'
   const todayTitle = S.active && !coachPlanActive ? t('{0} — in progress', S.active.name) : S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done today') : routine ? routine.name : t('Rest day')
@@ -231,7 +233,7 @@ export default function Home() {
         {selectedIsToday && swaps.line && <div className="meta">{swaps.line}</div>}
         {toToday?.other && <div className="meta">{t('{0} moves to {1}', toToday.other.prescription?.dayName, fmtDate(coachDate, true))}</div>}
         {primaryLabel && (
-          <button className="trainer-cta" aria-busy={working || undefined} aria-disabled={working || undefined} onClick={onPrimary}>
+          <button className="trainer-cta" disabled={mustWait} aria-busy={working || undefined} aria-disabled={working || undefined} onClick={onPrimary}>
             <span>{primaryLabel}</span><Icon name={working ? 'loading' : toToday ? 'swap' : 'arrowRight'} />
           </button>
         )}

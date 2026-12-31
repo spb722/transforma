@@ -853,8 +853,8 @@ export async function beginAssignedWorkout(occurrence) {
   try { await openAssigned(occurrence) } catch (error) {
     // The server may have started it although no answer came.
     useCoachingStore.getState().refreshOwnCoaching().catch(() => {})
-    // Without an answer the browser has only its own technical words.
-    throw error.name === 'TypeError' || error.name === 'TimeoutError' ? new Error(t('Could not connect. Check your internet, then try again.')) : error
+    // Without an answer the browser has only its own technical words, and a server that is down has none.
+    throw error.status >= 500 || error.name === 'TypeError' || error.name === 'TimeoutError' ? new Error(t('Could not connect. Check your internet, then try again.')) : error
   } finally { useUI.setState({ starting: null }) }
 }
 async function openAssigned(occurrence) {

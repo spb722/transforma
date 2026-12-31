@@ -84,7 +84,10 @@ await Promise.all([
     await button('Next Monday').click(); await button('Start plan').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
     let s = await saved(); ok('the plan starts next Monday, on the chosen days', s.program.start === '2027-01-11' && Object.keys(s.week).join() === '0,1,3', `${s.program.start} ${Object.keys(s.week)}`);
     await button('Start today instead').click(); await button('Look at my plan').waitFor({ state: 'detached' }).catch(() => {}); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '13-home-today');
-    await button('Start workout').click(); await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
+    // On a screen this high the second of two quick taps lands beside the window that the first one opened.
+    const size = page.viewportSize(); await page.setViewportSize({ width: 390, height: 844 }); const { x, y, width, height } = await button('Start workout').boundingBox(), arrow = [x + width - 28, y + height / 2];
+    await page.touchscreen.tap(...arrow); await page.waitForTimeout(150); await page.touchscreen.tap(...arrow); await page.waitForTimeout(500); ok('two quick taps open one window, and leave it open', await page.getByRole('dialog').count() === 1); await page.setViewportSize(size);
+    await button('Start without weighing in', dialog).click(); await page.getByText('First time: pick a weight you can lift easily.').first().waitFor(); await look(page, '14-workout');
     s = await saved(); ok('the workout asks for no weight', s.active.entries.every(entry => entry.sets.every(set => !set.w)));
     ok('and says when to stop', await page.getByText(/Stop when you could do \d more/).first().isVisible());
     await page.getByRole('textbox', { name: /^Set 1: Weight/ }).fill('40'); await button('Set 1: 4+ left').click();

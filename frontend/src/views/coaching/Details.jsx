@@ -147,7 +147,7 @@ export default function Details({ mode }) {
   }
   // In the row of pages a turned wheel is an answer at once, so that Back keeps it like the others.
   const turn = patch => { setTurned(now => ({ ...now, ...patch })); if (!edit) change(patch) }
-  const drop = () => leaveStep(without(step, answers))
+  const drop = () => { leaveStep(without(step, answers)); setBusy(now => now && 'drop') }          // which button shows that it works
   const send = () => save(answers, () => {
     if (trainer) return nav(pathname)
     if (!own) return go('?page=sent')
@@ -256,8 +256,8 @@ export default function Details({ mode }) {
         <Question {...{ step, answers, change, known, turn, name, own, trainer, say, heading, problem }} />
         <div className="details-foot">
           {step !== 'about' && problem}
-          <Button variant={edit || ready ? 'primary' : 'secondary'} loading={busy} onClick={next}>{edit ? say('Done') : ready ? say('Next') : say('Skip')}</Button>
-          {edit ? has && <Button disabled={busy} onClick={drop}>{say('Remove this answer')}</Button> : step === 'body' && ready && <Button onClick={drop}>{say('Skip')}</Button>}
+          <Button variant={edit || ready ? 'primary' : 'secondary'} loading={busy === true} disabled={busy === 'drop'} onClick={next}>{edit ? say('Done') : ready ? say('Next') : say('Skip')}</Button>
+          {edit ? has && <Button loading={busy === 'drop'} disabled={busy === true} onClick={drop}>{say('Remove this answer')}</Button> : step === 'body' && ready && <Button onClick={drop}>{say('Skip')}</Button>}
         </div>
       </>}
   </div>

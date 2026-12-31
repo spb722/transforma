@@ -68,7 +68,9 @@ describe('the card of today', () => {
     state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences: [occurrence] }, occurrences: [occurrence] }
     expect(button('Start workout')).not.toContain('aria-busy')
     state.starting = 'o'
-    expect(button('Start workout')).toContain('aria-busy="true"')
+    expect(button('Start workout')).toContain('aria-busy="true"'); expect(button('Start workout')).not.toContain('disabled=""')
+    state.starting = 'another'
+    expect(button('Start workout')).toContain('disabled=""'); expect(button('Start workout')).not.toContain('aria-busy')
   })
 })
 

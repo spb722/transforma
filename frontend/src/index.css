@@ -350,6 +350,7 @@ h4.sec{
   font-weight:800;font-size:15px;padding:14px;min-height:48px;box-sizing:border-box;
   display:flex;align-items:center;justify-content:space-between;width:100%;border:0;
 }
+.trainer-cta:disabled{opacity:.5;pointer-events:none}
 /* the quiet buttons under it: next to each other while both fit */
 .trainer-quiet{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .trainer-quiet button{
