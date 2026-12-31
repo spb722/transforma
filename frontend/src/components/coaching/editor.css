@@ -1,8 +1,9 @@
 /* The editor of a workout plan, its days and its dates. */
-.coaching-schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
-.coaching-schedule>div{padding:14px 16px;border-radius:var(--r);background:var(--surface-2)}
+.coaching-schedule{margin-top:12px}
+.coaching-schedule>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(auto,45%);align-items:center;column-gap:12px;padding:4px 0 12px;border-top:var(--hair) solid var(--coach-border)}
+.coaching-schedule-name{grid-area:1/1}
+.coaching-schedule small{grid-area:1/2/3/3;text-align:right}
 .coaching-schedule span,.coaching-schedule small{display:block;color:var(--label-2);font-size:14px;text-transform:capitalize}
-.coaching-schedule strong{display:block;font-size:16px;margin:5px 0}
 
 .coaching-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .coaching-editor>label,.coaching-editor-heading>label{display:grid;gap:5px;min-width:0}
@@ -189,7 +190,7 @@ button.plan-card:active{background:var(--surface-2)}
 
 /* The coming days, by week (PlanWeeks.jsx). While a day is being chosen, the whole row is its button. */
 .day-weeks{margin-top:14px}
-.day-weeks h3{font-size:15px;font-weight:600;margin:20px 0 8px}
+.day-weeks h3{font-size:15px;line-height:1.3;font-weight:600;margin:20px 0 8px}
 .day-weeks section:first-of-type h3{margin-top:0}
 .day-weeks>.btn{margin-top:14px}
 .day-list{list-style:none}
@@ -213,7 +214,7 @@ button.plan-card:active{background:var(--surface-2)}
 .day-row.from{background-color:var(--trainer-fill);color:var(--trainer-on-fill)}
 .day-row.from small,.day-row.from .swap-date,.day-row.from .swap-date b{color:var(--trainer-on-fill)}
 .day-row.from .day-act{background:color-mix(in srgb,var(--trainer-on-fill) 18%,transparent);color:var(--trainer-on-fill)}
-.coaching-panel .day-hint{margin:0;font-size:15px;line-height:1.2;font-weight:600;color:var(--trainer-text)}
+.coaching-panel .day-hint{margin:0;font-size:15px;line-height:1.3;font-weight:600;color:var(--trainer-text)}
 /* it takes the place of "This week", so the list stays where it is */
 .choosing .day-hint{position:sticky;top:0;z-index:2;padding-bottom:8px;background:var(--surface)}
 .choosing section:first-of-type h3{display:none}

@@ -3,6 +3,7 @@
 .coaching-meal{padding:16px;border-radius:var(--r);background:var(--surface-2);display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
 .coaching-meal label{display:grid;gap:5px;min-width:0}
 .coaching-editor .coaching-meal input{background:var(--surface)}
+.coaching-main .coaching-meal .btn.plain{background:var(--surface-3)}
 .coaching-meal-head{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:8px}
 .coaching-diet-item{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 44px;align-items:end;gap:8px}
 .coaching-meal-head>.btn,.coaching-diet-item>.btn{width:44px;height:44px;min-height:44px;padding:0;color:var(--label-2)}

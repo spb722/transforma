@@ -193,7 +193,7 @@ function FeeView({ mode }) {
                     )}
                     {mode === 'trainer' && fee.status === 'unpaid' && (
                       <>
-                        <Button variant="primary" onClick={() => action('confirm', fee)}>
+                        <Button onClick={() => action('confirm', fee)}>
                           Mark as paid
                         </Button>
                         <Button onClick={() => action('void', fee)}>Cancel fee</Button>
