@@ -131,7 +131,8 @@ export default function Details({ mode }) {
   }
 
   const lastWeight = trainer ? kilos(theirs?.checkIn?.weightValue, theirs?.checkIn?.weightUnit) : kilos(lastBW(S)?.w, S.unit)
-  const stands = answers && (turned || { heightCm: startValue('height', answers), weightKg: (edit && from?.weightKg) || startValue('weight', answers, lastWeight) })
+  // What the person turned, what is stored, or a weight from a weigh-in. Where a wheel starts without one of them is no answer.
+  const known = answers && { heightCm: answers.heightCm, weightKg: (edit && from?.weightKg) || answers.weightKg || lastWeight || null, ...turned }
   const leaveStep = next => {
     if (!edit) { setMine(now => ({ ...now, answers: next })); setTurned(null); return go(`?page=${STEPS[STEPS.indexOf(step) + 1] || 'check'}`) }
     if (trainer) return save(next, onward)
@@ -142,10 +143,10 @@ export default function Details({ mode }) {
     if (busy) return
     const problem = problemOf(step, answers, YEAR)
     if (problem) { setError(say(problem)); document.getElementById('birth-year')?.focus(); return }
-    leaveStep(step === 'body' ? withAnswer('body', answers, stands) : answers)
+    leaveStep(step === 'body' ? withAnswer('body', answers, known) : answers)
   }
   // In the row of pages a turned wheel is an answer at once, so that Back keeps it like the others.
-  const turn = patch => { setTurned({ ...stands, ...patch }); if (!edit) change(patch) }
+  const turn = patch => { setTurned(now => ({ ...now, ...patch })); if (!edit) change(patch) }
   const drop = () => leaveStep(without(step, answers))
   const send = () => save(answers, () => {
     if (trainer) return nav(pathname)
@@ -193,7 +194,7 @@ export default function Details({ mode }) {
   const at = step ? STEPS.indexOf(step) : page === 'check' ? STEPS.length : -1
   const bar = step ? trainer ? `${name}’s details` : t('Your details') : page === 'check' ? trainer ? `${name}’s details` : t('Your answers') : own ? t('Your profile') : t('Coaching with {0}', name)
   const later = () => nav('/home')
-  const has = !!step && !!answers && answered(step, answers)
+  const has = !!step && !!answers && answered(step, answers), ready = has || (step === 'body' && !!known && answered(step, known))
   const first = params.has('welcome') || params.has('joined')          // right after making a profile or joining: there is no page to go back to
 
   return <div className="narrow details" onKeyDown={event => event.key === 'Enter' && event.target.tagName === 'INPUT' && next()}>
@@ -252,18 +253,18 @@ export default function Details({ mode }) {
       </>
 
       : <>
-        <Question {...{ step, answers, change, stands, turn, name, own, trainer, say, heading, problem }} />
+        <Question {...{ step, answers, change, known, turn, name, own, trainer, say, heading, problem }} />
         <div className="details-foot">
           {step !== 'about' && problem}
-          <Button variant={edit || has || step === 'body' ? 'primary' : 'secondary'} disabled={busy} onClick={next}>{edit ? say('Done') : has || step === 'body' ? say('Next') : say('Skip')}</Button>
-          {edit ? has && <Button disabled={busy} onClick={drop}>{say('Remove this answer')}</Button> : step === 'body' && <Button onClick={drop}>{say('Skip')}</Button>}
+          <Button variant={edit || ready ? 'primary' : 'secondary'} disabled={busy} onClick={next}>{edit ? say('Done') : ready ? say('Next') : say('Skip')}</Button>
+          {edit ? has && <Button disabled={busy} onClick={drop}>{say('Remove this answer')}</Button> : step === 'body' && ready && <Button onClick={drop}>{say('Skip')}</Button>}
         </div>
       </>}
   </div>
 }
 
 // `say` translates, except on a trainer's pages, which are English like the rest of the studio.
-function Question({ step, answers: a, change, stands, turn, name, own, trainer, say, heading, problem }) {
+function Question({ step, answers: a, change, known, turn, name, own, trainer, say, heading, problem }) {
   const one = (list, key) => <div className="sect-b details-list">{list.map(item => {
     const sub = trainer && item.theirSub || item.sub, on = a[key] === item.id
     return <button key={item.id} className="lrow tap" aria-pressed={on} onClick={() => change({ [key]: item.id })}>
@@ -289,8 +290,8 @@ function Question({ step, answers: a, change, stands, turn, name, own, trainer, 
   if (step === 'body') return <>
     <div>{heading(say('Height and weight'))}<p className="details-sub">{trainer ? `Scroll to ${name}’s. A rough number is fine.` : t('Scroll to yours. A rough number is fine.')}</p></div>
     <div className="wheels">
-      <Measure kind="height" label={say('Height')} unitLabel={say('Unit of height')} units={['cm', 'ft']} unit={a.units.height} value={stands.heightCm} onTurn={heightCm => turn({ heightCm })} onUnit={height => change({ units: { height } })} />
-      <Measure kind="weight" label={say('Weight')} unitLabel={say('Unit of weight')} units={['kg', 'lb']} unit={a.units.weight} value={stands.weightKg} onTurn={weightKg => turn({ weightKg })} onUnit={weight => change({ units: { weight } })} />
+      <Measure kind="height" label={say('Height')} unitLabel={say('Unit of height')} units={['cm', 'ft']} unit={a.units.height} value={startValue('height', { ...a, ...known })} onTurn={heightCm => turn({ heightCm })} onUnit={height => change({ units: { height } })} />
+      <Measure kind="weight" label={say('Weight')} unitLabel={say('Unit of weight')} units={['kg', 'lb']} unit={a.units.weight} value={startValue('weight', { ...a, ...known })} onTurn={weightKg => turn({ weightKg })} onUnit={weight => change({ units: { weight } })} />
     </div>
   </>
   if (step === 'act') return <>{heading(trainer ? `What is a normal day like for ${name}?` : t('What is a normal day like?'))}{one(ACTIVITIES, 'activity')}</>

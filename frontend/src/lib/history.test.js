@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort } from './history.js'
+import { modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, nextOpenUnit } from './history.js'
 import { EXDB } from './exercises.js'
 
 // Real ids out of the shipped catalogue, so the body-part fallback is exercised for real.
@@ -318,4 +318,17 @@ describe('workoutVolume', () => {
     ] }
     expect(workoutVolume(w)).toBe(600)
   })
+})
+
+describe('nextOpenUnit', () => {
+  const row = (...marks) => marks.map(([open, sg]) => ({ sg, sets: [{ done: true }, { done: !open }] }))
+  it('goes on with the next open exercise, then with an earlier one', () => {
+    expect(nextOpenUnit(row([1], [0], [1]), 1)).toEqual([2])
+    expect(nextOpenUnit(row([0], [1], [0]), 2)).toEqual([1])
+  })
+  it('takes a superset as one, open until both are done', () => {
+    expect(nextOpenUnit(row([0], [0, 'a'], [1, 'a'], [1]), 0)).toEqual([1, 2])
+    expect(nextOpenUnit(row([0, 'a'], [1, 'a']), 0)).toEqual([0, 1])
+  })
+  it('says when all is done', () => expect(nextOpenUnit(row([0], [0, 'a'], [0, 'a']), 0)).toBeNull())
 })

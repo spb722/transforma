@@ -208,6 +208,11 @@ export function supersetUnits(items) {
   })
   return units
 }
+// The unit to go on with after entry `idx`: the next one with an open set, else an earlier one. Without any, all is done.
+export function nextOpenUnit(entries, idx) {
+  const open = supersetUnits(entries).filter(unit => unit.some(i => entries[i].sets.some(set => !set.done)))
+  return open.find(unit => unit[0] > idx) || open[0] || null
+}
 export function unitOf(units, idx) { return units.find(u => u.includes(idx)) || [idx] }
 
 export function streakWeeks(S) {

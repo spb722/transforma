@@ -4,7 +4,7 @@ import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, allExercises } from './lib/exercises.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
+import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, nextOpenUnit, supersetUnits, unitOf, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
 import { beep, vibrate } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
@@ -903,30 +903,24 @@ function TopWeight({ entryIdx, close }) {
   const ex = entry && EXIDX[entry.id]
   const maxSet = entry ? Math.max(0, ...entry.sets.filter(s => s.done).map(s => s.w || 0)) : 0
   const prevBest = entry ? Math.max((st.exWeights[entry.id] || {}).w || 0, bestWeightFor(st, entry.id)) : 0
-  const [first] = useState(entry ? shownWeight(Math.max(maxSet, prevBest) || entry.target.weight || 0) : 0), [v, setV] = useState(first)
+  const [first] = useState(shownWeight(maxSet)), [v, setV] = useState(first)
   useHold(v !== first)
   useEffect(() => { if (!entry) close() }, [!entry])
 
-  const units = supersetUnits(A ? A.entries : [])
-  const unit = entry ? unitOf(units, entryIdx) : []
-  const unitDone = !!entry && unit.every(i => A.entries[i].sets.every(s => s.done))
-  const unitIdx = units.findIndex(u => u === unit)
-  const isLastUnit = unitIdx === units.length - 1
   if (!entry || !ex) return null
+  const unit = unitOf(supersetUnits(A.entries), entryIdx)
+  const unitDone = unit.every(i => A.entries[i].sets.every(s => s.done))
+  const next = nextOpenUnit(A.entries, entryIdx)
 
-  const commit = advance => {
-    const n = Math.round((v || 0) * 10) / 10
+  // It becomes the starting weight for next time when the workout is finished (doFinishWorkout), if it is the highest.
+  const save = () => {
+    const n = Math.round((v || 0) * 100) / 100
     if (!isFinite(n) || n < 0) { toast(t('Enter a valid weight')); return }
-    update(s => {
-      s.active.entries[entryIdx].topW = n
-      const cur = s.exWeights[entry.id]
-      s.exWeights[entry.id] = { w: Math.max(n, cur ? cur.w : 0), d: todayISO() }
-    })
+    update(s => { s.active.entries[entryIdx].topW = n })
     close()
-    if (advance && unitDone) {
-      if (isLastUnit) workoutCompleteSheet()               // whole workout done → finish/continue prompt
-      else update(s => { s.active.cur = units[unitIdx + 1][0] })
-    } else toast(t('Tracked — next time starts at {0}', fmtNum(S().exWeights[entry.id].w) + ' ' + displayUnit))
+    if (!unitDone) toast(t('Tracked — next time starts at {0}', fmtNum(Math.max(n, maxSet, st.exWeights[entry.id]?.w || 0)) + ' ' + displayUnit))
+    else if (next) update(s => { s.active.cur = next[0] })
+    else workoutCompleteSheet()
   }
   return <>
     <h3 className="capitalize row" style={{ gap: 8 }}><Icon name="checkCircle" style={{ color: 'var(--acc-text)' }} />{t('{0} done', ex.n)}</h3>
@@ -935,22 +929,23 @@ function TopWeight({ entryIdx, close }) {
     <div style={{ height: 10 }} />
     {prevBest > 0 ? <div className="small dim" style={{ textAlign: 'center', marginBottom: 12 }}>{t('Previous best:')} {fmtNum(prevBest)} {displayUnit}{maxSet > loadable(prevBest) && <span style={{ color: 'var(--yellow-text)' }}> — {t('new record!')}</span>}</div> : <div style={{ height: 4 }} />}
     {unitDone ? <>
-      <Button variant="primary" trailingIcon={isLastUnit ? null : 'chevronRight'} onClick={() => commit(true)}>{isLastUnit ? t('Save') : t('Save & next exercise')}</Button>
-      <div style={{ height: 8 }} /><Button variant="ghost" className="dim" onClick={() => commit(false)}>{t('Just close')}</Button>
-    </> : <Button variant="primary" onClick={() => commit(false)}>{t('Save weight')}</Button>}
+      <Button variant="primary" trailingIcon={next ? 'chevronRight' : null} onClick={save}>{next ? t('Save & next exercise') : t('Save')}</Button>
+      <div style={{ height: 8 }} /><Button variant="ghost" className="dim" onClick={close}>{t('Just close')}</Button>
+    </> : <Button variant="primary" onClick={save}>{t('Save weight')}</Button>}
   </>
 }
 export const topWeightSheet = entryIdx => ui().openSheet(close => <TopWeight entryIdx={entryIdx} close={close} />)
 
-// Shown when the last exercise's last set is checked — finish, or keep going.
+// Shown when every set of every exercise is checked — finish, or keep going.
 function WorkoutComplete({ close }) {
+  const [trainers] = useState(() => !!S().active?.assignedSessionId)          // nothing can be added to that one
   return <div style={{ textAlign: 'center', padding: '8px 0' }}>
     <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name="checkCircle" /></div>
     <h3 style={{ margin: '8px 0' }}>{t("That's the whole workout!")}</h3>
-    <div className="muted small" style={{ marginBottom: 16 }}>{t('Every exercise done — great work. Finish up, or keep going and add another exercise.')}</div>
+    <div className="muted small" style={{ marginBottom: 16 }}>{trainers ? t('Every exercise done — great work. Finish now to send it to your trainer.') : t('Every exercise done — great work. Finish up, or keep going and add another exercise.')}</div>
     <Button variant="primary" icon="flag" onClick={() => { close(); finishWorkout() }}>{t('Finish workout')}</Button>
     <div style={{ height: 8 }} />
-    <Button onClick={() => { close(); useUI.getState().toast(t('Keep going — tap “+ Add exercise” below')) }}>{t('Continue workout')}</Button>
+    <Button onClick={() => { close(); if (!trainers) toast(t('Keep going — tap “+ Add exercise” below')) }}>{t('Continue workout')}</Button>
   </div>
 }
 export const workoutCompleteSheet = () => ui().openSheet(close => <WorkoutComplete close={close} />, { kind: 'center' })

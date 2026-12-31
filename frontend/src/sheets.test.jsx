@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import file from './lib/ready-plans.json'
 import { startProgram } from './lib/ready-plans.js'
-import { beginWorkout, dayAssignSheet, dayOverrideSheet, lowReps } from './sheets.jsx'
+import { beginWorkout, dayAssignSheet, dayOverrideSheet, lowReps, topWeightSheet } from './sheets.jsx'
 
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
@@ -75,4 +75,15 @@ it('adds no lower number of reps to an exercise of a plan that has none', () => 
   expect(lowReps({ reps: 5, left: 2, repsMin: 3 })).toBe(3)
   expect(lowReps({ reps: 10 })).toBe(8)
   expect(lowReps({ reps: 2 })).toBe(1)
+})
+it('asks for the weight of today, not the best one, and names what comes next', () => {
+  const entry = (id, w, done = true) => ({ id, target: { mode: 'reps', weight: 90 }, sets: [{ w: w - 5, r: 8, done }, { w, r: 8, done }] })
+  const asked = () => { topWeightSheet(0); return renderToStaticMarkup(state.sheet(() => {})) }
+  state.S.exWeights = { '0025': { w: 77.5, d: '2027-01-01' } }
+  state.S.active = { cur: 0, entries: [entry('0025', 50), entry('0043', 60, false)] }
+  expect(asked()).toMatch(/value="50"[^]*Previous best: 77.5 kg[^]*Save &amp; next exercise/)
+  state.S.active.entries[1].sets.forEach(set => { set.done = true })
+  expect(asked()).not.toContain('next exercise')
+  state.S.active.entries[0] = entry('0025', 5); state.S.active.entries[0].sets.pop()          // done without a weight
+  expect(asked()).toContain('value="0"')
 })

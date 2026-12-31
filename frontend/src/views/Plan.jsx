@@ -6,7 +6,7 @@ import { useSyncBadge } from '../lib/sync-badge.js'
 import { dayAssignSheet, planToolsSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, StatusBadge, EmptyState, ScreenHeader } from '../components/ui.jsx'
-import { glyphOf, DEFAULT_GLYPH } from '../lib/glyphs.js'
+import { glyphOf } from '../lib/glyphs.js'
 import { coachAvailable } from '../lib/coach.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
@@ -27,18 +27,14 @@ export default function Plan() {
   const S = useStore(s => s.S)
   const user = useStore(s => s.user)
   const config = useStore(s => s.config)
-  const update = useStore(s => s.update)
   const coachOn = coachAvailable(config, user, { demo: DEMO, mobile: MOBILE })
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)
   const assigned = ownAssignmentSchedule(ownWorkspace)
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
 
   const program = coachPlanActive ? null : programState(S, todayISO())
-  const addRoutine = () => {
-    const r = { id: uid(), name: t('New routine'), emoji: DEFAULT_GLYPH, ex: [] }
-    update(s => { s.routines.push(r) })
-    nav('/plan/r/' + r.id)
-  }
+  // Nothing is stored before something is entered there.
+  const addRoutine = () => nav('/plan/r/' + uid(), { state: { fresh: true } })
 
   return <div className="narrow">
     <ScreenHeader

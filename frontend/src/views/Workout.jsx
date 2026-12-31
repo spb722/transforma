@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
-import { effectiveRoutine, lastEntryFor, bestWeightFor, buildSets, setsDoneActive, supersetUnits, unitOf, setLabel, modeOf, effortOf, newSet, doneOn } from '../lib/history.js'
+import { effectiveRoutine, lastEntryFor, bestWeightFor, buildSets, setsDoneActive, nextOpenUnit, supersetUnits, unitOf, setLabel, modeOf, effortOf, newSet, doneOn } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
 import { beep, vibrate } from '../lib/sound.js'
 import { t } from '../lib/i18n.js'
@@ -176,11 +176,13 @@ function ActiveWorkout() {
   const total = A.entries.reduce((n, e) => n + e.sets.length, 0)
   const done = setsDoneActive(A)
 
-  const mutEntry = (idx, fn) => update(s => { fn(s.active.entries[idx]) }, true)
+  const mutEntry = (idx, fn) => update(s => { const e = s.active?.entries[idx]; if (e) fn(e, s.active.entries) }, true)
   // Clearing an optional field drops the key rather than storing null, so a set only carries
   // what was actually logged — in the session, in history and in a backup.
   const setField = (idx, i, field, v) => mutEntry(idx, e => {
     if (v == null) delete e.sets[i][field]; else e.sets[i][field] = v
+    // The weight that was confirmed belongs to the sets as they were.
+    if (e.sets[i].done && field === 'w') delete e.topW
     // Correcting a set changes the weight that came from it.
     if (e.sets[i].done && findsWeight(e.target)) fillNext(e, i, A.unit || S.unit)
   })
@@ -188,7 +190,16 @@ function ActiveWorkout() {
   const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) setField(idx, i, 'rir', left); else toggle(idx, i, { left }) }
   const modeAt = idx => modeOf({ ...(A.entries[idx].target || {}), id: A.entries[idx].id })
   const addSet = idx => mutEntry(idx, e => { e.sets.push(newSet(e)) })
-  const removeSet = idx => mutEntry(idx, e => { if (e.sets.length > 1) e.sets.pop() })
+  const removeSet = idx => {
+    const e = A.entries[idx], n = e.sets.length, last = e.sets[n - 1]
+    // Only the set that was asked about: something may have changed meanwhile.
+    const remove = () => mutEntry(idx, e => { if (n > 1 && e.sets.length === n) { if (e.sets.pop().done) delete e.topW } })
+    if (!last.done) return remove()
+    confirmSheet({
+      title: t('Remove set?'), message: `${t('Set {0}', n)}: ${setLabel(e.id, last, e.target)}. ${t('It is already logged and will be lost.')}`,
+      confirmText: t('Remove set'), cancelText: t('Keep set'), danger: true, onConfirm: remove
+    })
+  }
 
   // A timed set is held, not typed. The work timer records what was actually held — an early
   // finish logs 0:38 of a 0:45 target rather than crediting the full prescription — and then
@@ -217,9 +228,8 @@ function ActiveWorkout() {
       return
     }
     const cardioEntry = m === 'cardio'
-    const isLastUnit = unitIdx >= units.length - 1
     let askTop = false, exJustDone = false, workoutDone = false
-    mutEntry(idx, e => {
+    mutEntry(idx, (e, entries) => {
       e.sets[i].done = !e.sets[i].done
       if (e.sets[i].done) {
         beep(S.sound, 1040, 0.12); vibrate(30)
@@ -227,16 +237,19 @@ function ActiveWorkout() {
         if (auto) fillNext(e, i, A.unit || S.unit)
         else fillWeight(ex, m, e.sets, i)
         const isLastExInUnit = idx === unit[unit.length - 1]
-        const unitDone = unit.every(ui => (ui === idx ? e : A.entries[ui]).sets.every(x => x.done))
+        const unitDone = unit.every(ui => entries[ui].sets.every(x => x.done))
         if (isLastExInUnit && !unitDone) startRest(e.target?.restSec ?? S.restSec)
         else if (unitDone) stopRest()
-        if (unitDone && isLastUnit) workoutDone = true      // last exercise's last set → done
+        workoutDone = !nextOpenUnit(entries, idx)
         // Only reps training has a "working weight" worth confirming — a bodyweight plank
         // has nothing to put in that slider. In a ready-made plan the sets say it all.
         if (e.sets.every(x => x.done)) { exJustDone = true; if (!A.assignedSessionId && m === 'reps' && e.target?.left == null && !e.asked) { e.asked = true; askTop = true } }
-      } else if (auto) delete e.sets[i].rir      // the question comes back with the set
+      } else {
+        delete e.topW
+        if (auto) delete e.sets[i].rir      // the question comes back with the set
+      }
     })
-    // reps: topWeight first (it chains into the finish/continue prompt on the last unit).
+    // reps: topWeight first (it chains into the finish/continue prompt when all is done).
     // cardio/timed or already-confirmed: go straight to the prompt.
     if (askTop) topWeightSheet(idx)
     else if (workoutDone) workoutCompleteSheet()
