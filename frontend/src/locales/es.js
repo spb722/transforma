@@ -1197,6 +1197,8 @@ export default {
   'Keep the old one': 'Quedarme con el anterior',
   'My plan': 'Mi plan',
   'Workout plan': 'Plan de entrenamiento',
+  'Next: {0}': 'Siguiente: {0}',
+  'No plan yet': 'Aún no hay plan',
   'Choose this plan': 'Elegir este plan',
   'This plan is made for {0}. An easier one often brings you further.': 'Este plan está hecho para {0}. Uno más fácil a menudo te lleva más lejos.',
   'Your week': 'Tu semana',

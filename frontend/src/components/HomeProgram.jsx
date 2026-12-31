@@ -31,9 +31,18 @@ export function ChoosePlan({ coach, onEmpty, onTrainer }) {
       <button className="trainer-cta" onClick={() => nav('/plans')}><span>{t('Find my plan')}</span><Icon name="arrowRight" /></button>
     </div>
     <PlanRow title={t('See all plans')} sub={t('From the first day to advanced')} onClick={() => nav('/plans/all')} />
-    {onTrainer && <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />}
+    <PlanRow title={t('I have a trainer')} sub={t('Open the invitation link')} onClick={onTrainer} />
     <PlanRow title={t('Train without a plan')} sub={t('Choose exercises as you go')} onClick={onEmpty} />
     {coach && <PlanRow title={t('Let the Coach build it')} onClick={coach} />}
+  </section>
+}
+
+// A client whose trainer has sent no plan yet: the plan comes from the trainer, so these two stay quiet.
+export function BeforeTrainersPlan({ onEmpty }) {
+  const nav = useNavigate()
+  return <section className="home-plan" style={{ marginTop: 22 }}>
+    <PlanRow title={t('Train without a plan')} sub={t('Choose exercises as you go')} onClick={onEmpty} />
+    <PlanRow title={t('Ready-made plans')} sub={t('From the first day to advanced')} onClick={() => nav('/plans/all')} />
   </section>
 }
 

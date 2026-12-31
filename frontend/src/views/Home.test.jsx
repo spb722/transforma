@@ -6,9 +6,9 @@ import { startProgram, startToday } from '../lib/ready-plans.js'
 import Home from './Home.jsx'
 import Plan from './Plan.jsx'
 
-const state = vi.hoisted(() => ({ S: {}, workspace: null, starting: null }))
+const state = vi.hoisted(() => ({ S: {}, workspace: null, bootstrap: null, starting: null }))
 vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: state.S, user: { id: 'a', name: 'Asha' }, config: null, update: () => {} }), { getState: () => ({ S: state.S }) }) }))
-vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace, bootstrap: null }) }))
+vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace, bootstrap: state.bootstrap }) }))
 vi.mock('../store/useUI.js', () => ({ useUI: Object.assign(selector => selector({ starting: state.starting }), { getState: () => ({ toast() {} }) }) }))
 vi.mock('../lib/sync-badge.js', () => ({ useSyncBadge: () => '' }))
 vi.mock('../lib/plans-file.js', async () => { const { default: { plans } } = await import('../lib/ready-plans.json'); return { usePlans: () => ({ plans }), loadPlans: () => {} } })
@@ -26,7 +26,7 @@ const own = { id: 'mine', name: 'Swimming', ex: [] }
 beforeEach(() => {
   vi.useFakeTimers()
   on(2026, 12, 30)
-  state.workspace = null; state.starting = null
+  state.workspace = state.bootstrap = state.starting = null
   state.S = { unit: 'kg', routines: [], week: {}, dayPlan: {}, workouts: [], exWeights: {}, bodyweight: [], customEx: [], active: null, program: null, planAnswers: null }
 })
 
@@ -36,10 +36,26 @@ describe('Home without a plan', () => {
     for (const words of ['What will you train?', 'Find my plan', 'See all plans', 'I have a trainer', 'Train without a plan']) expect(html).toContain(words)
     expect(html).not.toContain('Rest day')
   })
-  it('does not ask a client who has no plan yet for an invitation', () => {
-    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' } }
-    const html = text(<Home />)
-    expect(html).toContain('What will you train?'); expect(html).toContain('From your trainer'); expect(html).not.toContain('I have a trainer')
+  it('puts the trainer first for a client who has no plan yet, and what they can do alone last', () => {
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, trainer: { displayName: 'Tara' }, detailsFilled: false }
+    expect(text(<Home />)).toMatch(/From your trainer Tara needs a few details .*Fill in my details .*Diet .*This week .*Train without a plan .*Ready-made plans/)
+    for (const words of ['What will you train?', 'Find my plan', 'I have a trainer', 'No plan yet']) expect(text(<Home />)).not.toContain(words)
+    state.workspace.detailsFilled = true
+    expect(text(<Home />)).toMatch(/From your trainer Workout plan No plan yet Diet/); expect(text(<Home />)).not.toMatch(/Find my plan|few details/)
+  })
+  it('does not say that there is no plan before this trainer’s data is here', () => {
+    state.bootstrap = { relationships: [{ id: 'r', status: 'active' }] }
+    const old = { relationship: { id: 'old', status: 'ended', timeZone: 'UTC' }, detailsFilled: true }
+    for (const workspace of [null, old]) {
+      state.workspace = workspace
+      expect(text(<Home />)).toMatch(/From your trainer Diet .*Train without a plan/); expect(text(<Home />)).not.toMatch(/No plan yet|Find my plan/)
+    }
+  })
+  it('is as without a trainer when the coaching is paused or has ended', () => {
+    state.workspace = { relationship: { id: 'r', status: 'paused', timeZone: 'UTC' }, detailsFilled: false }
+    expect(text(<Home />)).toContain('Find my plan')
+    state.workspace.relationship.status = 'active'; state.bootstrap = { relationships: [{ id: 'r', status: 'ended' }] }
+    expect(text(<Home />)).toContain('Find my plan'); expect(text(<Home />)).not.toMatch(/From your trainer|few details/)
   })
   it('changes nothing for people with own workouts', () => {
     state.S.routines = [own]; state.S.week = { 3: 'mine' }
@@ -71,6 +87,34 @@ describe('the card of today', () => {
     expect(button('Start workout')).toContain('aria-busy="true"'); expect(button('Start workout')).not.toContain('disabled=""')
     state.starting = 'another'
     expect(button('Start workout')).toContain('disabled=""'); expect(button('Start workout')).not.toContain('aria-busy')
+  })
+})
+
+describe('what comes next', () => {
+  it('on a day without a workout, on a finished day and never before a workout', () => {
+    start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 4)
+    expect(text(<Home />)).toMatch(/Done today x Next: Wed 6 Jan · Full body B/)
+    on(2027, 1, 6); expect(text(<Home />)).not.toContain('Next:')
+    on(2027, 1, 7); expect(text(<Home />)).toMatch(/Rest day Next: Fri 8 Jan · Full body A/); expect(text(<Home />)).not.toContain('Missed')
+    state.S.dayPlan['2027-01-08'] = 'rest'
+    expect(text(<Home />)).toContain('Next: Mon 11 Jan · Full body B')
+  })
+  it('one workout a week is seven days away, and nothing planned says nothing', () => {
+    state.S.routines = [own]; state.S.week = { 3: 'mine' }
+    state.S.workouts = [{ id: 'w', d: '2026-12-30', routineId: 'mine', name: 'Swimming', entries: [] }]
+    expect(text(<Home />)).toContain('Next: Wed 6 Jan · Swimming')
+    state.S.week = {}; state.S.workouts = []
+    expect(text(<Home />)).toContain('Rest day'); expect(text(<Home />)).not.toContain('Next:')
+  })
+  it('with a trainer it is an ordinary card', () => {
+    const row = (d, extra) => ({ id: d, scheduledDate: d, state: 'scheduled', prescription: { dayName: 'Legs', exercises: [] }, ...extra })
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences: [row('2027-01-04'), row('2026-12-28'), row('2027-01-01')] } }
+    const block = () => renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>).match(/<div class="trainer-block[^"]*"/)[0]
+    expect(text(<Home />)).toContain('Today Rest day Next: Fri 1 Jan · Legs'); expect(block()).toContain('rest')
+    state.workspace.workout.occurrences.push(row('2026-12-30', { state: 'canceled', cancellationReason: 'explicit' }))
+    expect(text(<Home />)).toMatch(/Day off Next: Fri 1 Jan · Legs/); expect(block()).toContain('rest')
+    state.workspace.workout.occurrences[3] = row('2026-12-30')
+    expect(text(<Home />)).toContain('Today · given by your trainer Legs'); expect(text(<Home />)).not.toContain('Next:'); expect(block()).not.toContain('rest')
   })
 })
 

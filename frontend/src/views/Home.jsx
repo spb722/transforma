@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { doneOn, effectiveRoutine, effectiveRoutineId, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
+import { doneOn, effectiveRoutine, effectiveRoutineId, nextPlanned, streakWeeks, lastBW, setsDoneActive } from '../lib/history.js'
 import { fmtNum, fmtDate, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, bwDeltaColor, workoutDetailSheet } from '../sheets.jsx'
@@ -27,7 +27,7 @@ import { beginAssignedWorkout } from '../sheets.jsx'
 import { useUI } from '../store/useUI.js'
 import { usePlans } from '../lib/plans-file.js'
 import { programState } from '../lib/ready-plans.js'
-import { ChoosePlan, ProgramAhead, ProgramRow, todayOfPlan } from '../components/HomeProgram.jsx'
+import { BeforeTrainersPlan, ChoosePlan, ProgramAhead, ProgramRow, todayOfPlan } from '../components/HomeProgram.jsx'
 import { letterOf } from './ReadyPlans.jsx'
 
 function shiftIso(value, amount) {
@@ -102,7 +102,7 @@ export default function Home() {
   // A ready-made plan waits while a trainer's plan is active.
   const program = coachPlanActive ? null : programState(S, todayISO()), planIds = program ? Object.values(S.program.routines) : []
   usePlans(!coachPlanActive)                                     // so that a plan can be found, and its exercises swapped, without the internet as well
-  const nothingPlanned = !coachPlanActive && !program && !S.routines.length && !S.active
+  const nothingPlanned = !coachPlanActive && !program && !S.routines.length && !S.active, waiting = nothingPlanned && coaching.active
   const aboutToday = !S.active && todayOfPlan(S, program)
   const bw = lastBW(S)
   const prevBW = S.bodyweight.length > 1 ? S.bodyweight[S.bodyweight.length - 2] : null
@@ -166,7 +166,7 @@ export default function Home() {
     if (routine) startFlow(routine.id); else dayOverrideSheet(todayISO())
   }
 
-  const coachTitle = selectedOccurrence?.state === 'canceled' ? t('Day off') : selectedOccurrence?.prescription?.dayName || (selectedIsToday && swaps.line ? t('Rest day') : t('No coach workout scheduled'))
+  const coachTitle = selectedOccurrence?.state === 'canceled' ? t('Day off') : selectedOccurrence ? selectedOccurrence.prescription?.dayName || t('Workout') : t('Rest day')
   // Only notes the client needs; "given by your trainer" is already in the line above the title.
   // A finished workout reads "Done ✓", unless the server knows it was partial or had no sets.
   // (Not the server label in general: a workout finished here may still be "Scheduled" there.)
@@ -177,7 +177,12 @@ export default function Home() {
         : selectedOccurrence.customized ? t('Changed by your trainer')
           : movedByTrainer(selectedOccurrence) ? t('Moved by your trainer') : null
   const doneWorkout = selectedOccurrence?.state === 'completed' ? finishedHere(selectedOccurrence) : null
-  const nextOccurrence = coachPlanActive ? (ownWorkspace.workout?.occurrences || []).filter(row => row.state === 'scheduled' && row.scheduledDate > coachDate && !finishedHere(row)).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate))[0] : null
+  // Nothing to do on the selected day: an ordinary card, which says what comes next.
+  const coachRest = coachPlanActive && !S.active && (!selectedOccurrence || selectedOccurrence.state === 'canceled')
+  const nextOccurrence = (coachRest || selectedOccurrence?.state === 'completed') && assigned.upcoming.find(row => row.state === 'scheduled' && row.scheduledDate > coachDate && !finishedHere(row))
+  const nextOwn = !coachPlanActive && !S.active && (doneToday || !routine) ? nextPlanned(S) : null
+  const next = nextOccurrence ? [nextOccurrence.scheduledDate, nextOccurrence.prescription?.dayName || t('Workout')] : nextOwn && [nextOwn.d, nextOwn.routine.name]
+  const nextLine = next && t('Next: {0}', `${fmtDate(next[0], true)} · ${next[1]}`)
   const exerciseCount = selectedOccurrence?.prescription?.exercises?.length || 0
 
   // Trainer-authored days get the full-bleed green block (research.md §1a: green is
@@ -201,6 +206,24 @@ export default function Home() {
   const coachMeta = S.active ? t('In progress. Tap below to carry on.')
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? (exerciseCount === 1 ? t('1 exercise') : t('{0} exercises', exerciseCount)) : null].filter(Boolean).join(' · ')
 
+  // Until this trainer's own data is here, nobody knows whether there is a plan.
+  const known = ownWorkspace?.relationship?.status === 'active' && ownWorkspace.relationship.id === coaching.relationshipId
+  // What the trainer sent and asks for. It comes first while the trainer's plan is still to come.
+  const fromTrainer = coaching.active && (
+    <section className="home-coaching">
+      <h2 className="eyebrow">{t('From your trainer')}</h2>
+      <DetailsCard workspace={ownWorkspace} main={waiting} />
+      {waiting && known && ownWorkspace.detailsFilled !== false && <div className="bcell home-news"><strong>{t('Workout plan')}</strong><span className="muted small">{t('No plan yet')}</span></div>}
+      {news.plan && <button className="bcell home-news" onClick={() => nav('/plan')}><span className="tag acc">{t('New')}</span><strong>{t('Workout plan')}</strong><Icon name="chevronRight" className="chev" /></button>}
+      <div className="bgrid bgrid-3">
+        {[['diet', 'list', 'Diet', news.diet && t('New')], ['check-in', 'checkCircle', 'Weekly check-in', news.reply && t('New reply')], ['fees', 'clipboard', 'Fees', news.fee && (news.fee === 'overdue' ? t('Overdue') : t('To pay'))]].map(([page, icon, label, note]) => (
+          <button key={page} className="bcell" onClick={() => nav(`/coaching/${coaching.relationshipId}/${page}`)}><Icon name={icon} />{t(label)}{note && <span className={'tag ' + (page === 'fees' && news.fee === 'overdue' ? 'bad' : 'acc')}>{note}</span>}</button>
+        ))}
+      </div>
+      {hasNews && canAlert && user && <button className="home-alerts" onClick={turnOnAlerts}><Icon name="bell" />{t('Get an alert when your trainer sends something')}</button>}
+    </section>
+  )
+
   return <div className="narrow">
     <ScreenHeader
       title={user ? t('Hi {0}', user.name) : 'transforma'}
@@ -220,17 +243,18 @@ export default function Home() {
     <MealCard workspace={ownWorkspace} />
 
     {program && <ProgramAhead now={program} />}
-    {nothingPlanned && <ChoosePlan onEmpty={() => startFlow(null)} coach={coachOn && (() => nav(hasConsent(S, config) ? '/coach/intake' : '/coach'))}
-      onTrainer={!coaching.active && (() => user ? nav('/coaching') : useUI.getState().toast(t('Open the link your trainer sent you.')))} />}
+    {nothingPlanned && !waiting && <ChoosePlan onEmpty={() => startFlow(null)} coach={coachOn && (() => nav(hasConsent(S, config) ? '/coach/intake' : '/coach'))}
+      onTrainer={() => user ? nav('/coaching') : useUI.getState().toast(t('Open the link your trainer sent you.'))} />}
+    {waiting && fromTrainer}
 
     {coachPlanActive ? (
-      <div className="trainer-block" style={{ marginTop: 22 }}>
-        <div className="eyebrow"><Icon name="personCircle" />{selectedIsToday ? t('Today · given by your trainer') : fmtDate(coachDate, true)}</div>
+      <div className={'trainer-block' + (coachRest ? ' rest' : '')} style={{ marginTop: 22 }}>
+        <div className="eyebrow"><Icon name={coachRest ? 'moon' : 'personCircle'} />{selectedIsToday ? selectedOccurrence ? t('Today · given by your trainer') : t('Today') : fmtDate(coachDate, true)}</div>
         <h2>{todayTitle}</h2>
         {coachMeta && <div className="meta">{coachMeta}</div>}
         {selectedIsLate && selectedOccurrence.state === 'scheduled' && <div className="meta">{t('Missed. You can still do it until {0}.', fmtDate(shiftDay(selectedOccurrence.scheduledDate, LATE_DAYS), true))}</div>}
-        {selectedOccurrence?.state === 'completed' && nextOccurrence && <div className="meta">{t('Next: {0}', `${fmtDate(nextOccurrence.scheduledDate, true)} · ${nextOccurrence.prescription?.dayName || ''}`)}</div>}
         {selectedIsToday && swaps.line && <div className="meta">{swaps.line}</div>}
+        {nextLine && <div className="meta">{nextLine}</div>}
         {toToday?.other && <div className="meta">{t('{0} moves to {1}', toToday.other.prescription?.dayName, fmtDate(coachDate, true))}</div>}
         {primaryLabel && (
           <button className="trainer-cta" disabled={mustWait} aria-busy={working || undefined} aria-disabled={working || undefined} onClick={onPrimary}>
@@ -250,6 +274,7 @@ export default function Home() {
             <h2 style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-.02em', margin: '6px 0 0' }}>{todayTitle}{todayMeta}</h2>
             {aboutToday && <div className="muted small" style={{ marginTop: 2 }}>{aboutToday}</div>}
             {doneToday && <div className="muted small" style={{ marginTop: 2 }}>{doneToday.name}</div>}
+            {nextLine && <div className="muted small" style={{ marginTop: 2 }}>{nextLine}</div>}
           </div>
           {!canTrain && (primaryLabel ? <span className="tag acc" style={{ flex: 'none' }}>{primaryLabel}</span> : <Icon name="plus" className="chev" />)}
         </div>
@@ -257,19 +282,7 @@ export default function Home() {
       </Card>
     )}
 
-    {coaching.active && (
-      <section className="home-coaching">
-        <h2 className="eyebrow">{t('From your trainer')}</h2>
-        <DetailsCard workspace={ownWorkspace} />
-        {news.plan && <button className="bcell home-news" onClick={() => nav('/plan')}><span className="tag acc">{t('New')}</span><strong>{t('Workout plan')}</strong><Icon name="chevronRight" className="chev" /></button>}
-        <div className="bgrid bgrid-3">
-          {[['diet', 'list', 'Diet', news.diet && t('New')], ['check-in', 'checkCircle', 'Weekly check-in', news.reply && t('New reply')], ['fees', 'clipboard', 'Fees', news.fee && (news.fee === 'overdue' ? t('Overdue') : t('To pay'))]].map(([page, icon, label, note]) => (
-            <button key={page} className="bcell" onClick={() => nav(`/coaching/${coaching.relationshipId}/${page}`)}><Icon name={icon} />{t(label)}{note && <span className={'tag ' + (page === 'fees' && news.fee === 'overdue' ? 'bad' : 'acc')}>{note}</span>}</button>
-          ))}
-        </div>
-        {hasNews && canAlert && user && <button className="home-alerts" onClick={turnOnAlerts}><Icon name="bell" />{t('Get an alert when your trainer sends something')}</button>}
-      </section>
-    )}
+    {!waiting && fromTrainer}
 
     <div className="row between" style={{ margin: '22px 0 10px' }}>
       <button className="eyebrow" style={{ minHeight: 32 }} onClick={() => moveWeek(-1)} aria-label="Previous week"><Icon name="chevronLeft" />{t('Prev')}</button>
@@ -278,6 +291,7 @@ export default function Home() {
     </div>
     <div className="bgrid bgrid-7">{strip}</div>
     {program?.state === 'on' && <ProgramRow now={program} />}
+    {waiting && <BeforeTrainersPlan onEmpty={() => startFlow(null)} />}
 
     {coachOn && !coachPlanActive && <CoachCard nav={nav} />}
 
