@@ -132,7 +132,7 @@ try {
   await button('Fill in my details').tap(); await title('Share these with Rahul?'); await page.getByRole('button', { name: /^Health/ }).tap();
   await page.getByText('Rahul sees your answer').waitFor(); await page.getByRole('checkbox', { name: 'Diabetes' }).tap(); await button('Done').tap(); await title('Share these with Rahul?');
   await button('Send to Rahul').tap(); await title('Rahul has your answers'); await look(page, '13-sent'); await button('Done').tap();
-  await page.goto('/#/home'); await page.getByText('Body weight').first().waitFor(); ok('the card is gone', await page.getByText('Rahul needs a few details').count() === 0);
+  await page.goto('/#/home'); await page.getByText('From your trainer').first().waitFor(); ok('the card is gone', await page.getByText('Rahul needs a few details').count() === 0);
   await desk.reload(); await desk.getByText('Filled in by Asha').waitFor(); await look(desk, '14-trainer-filled');
   for (const line of ['Diabetes.', 'The app won’t suggest targets.', 'Allergy: kiwi.', 'On their feet sometimes']) ok(`the trainer reads ${line}`, await desk.getByText(line).isVisible());
   await page.goto('/#/settings'); await page.getByRole('button', { name: /Your details/ }).tap(); await title('Is this right?'); ok('Settings now opens the shared ones', page.url().includes(`/coaching/${relationshipId}/details`));
