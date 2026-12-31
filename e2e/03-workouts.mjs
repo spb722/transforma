@@ -59,7 +59,7 @@ try {
   ok('week navigation selects and displays that week’s coach workout', selectedWeekText.includes('Coach Squat Day') && selectedWeekText.includes('1 exercise'), selectedWeekText);
   await client.page.getByRole('button', { name: 'Previous week' }).click();
   await client.page.goto('/#/plan');
-  await client.page.getByText('Given by your trainer', { exact: true }).waitFor({ timeout: 15000 });
+  await client.page.getByText('From your trainer', { exact: true }).waitFor({ timeout: 15000 });
   ok('Personal Plan shows only the detailed read-only coach plan', await client.page.getByText('Your trainer plans this. You can swap days.', { exact: true }).isVisible() && await client.page.getByRole('heading', { name: 'Exercises', exact: true }).isVisible() && await client.page.getByRole('button', { name: 'New' }).count() === 0 && await client.page.getByText('Week schedule', { exact: true }).count() === 0);
   await client.page.goto('/#/workout');
   await client.page.getByText('Today · given by your trainer', { exact: true }).waitFor({ timeout: 15000 });

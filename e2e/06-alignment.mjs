@@ -45,9 +45,12 @@ const look = async width => {
     await page.goto('/'); await page.getByRole('button', { name: 'Continue without account', exact: true }).click();
     await seedGuest(page, seed);
     await page.reload(); await page.getByText('Week streak').waitFor();
-    for (const [path, name] of [['/plan', 'Plan'], ['/plan/r/b', 'A routine'], ['/workout', 'Start'], ['/history', 'History'], ['/library', 'Exercises'], ['/settings', 'Settings'], ['/stats', 'Stats']]) {
+    const tops = {};
+    for (const [path, name] of [['/home', 'Home'], ['/plan', 'Plan'], ['/plan/r/b', 'A routine'], ['/workout', 'Start'], ['/history', 'History'], ['/library', 'Exercises'], ['/settings', 'Settings'], ['/stats', 'Stats']]) {
       await page.goto('/#' + path); await page.waitForTimeout(400); await check(name);
+      if (await page.locator('.appbar').count()) tops[name] = Math.round((await page.locator('h1').first().boundingBox()).y);
     }
+    ok(`the titles stand at one height at ${width}px`, 'Exercises' in tops && new Set(Object.values(tops)).size === 1, JSON.stringify(tops));
     await page.goto('/#/history'); await page.getByText('Upper body and core').first().click(); await page.waitForTimeout(500);
     await check('A finished workout');
     const [title, sets] = await page.evaluate(() => ['tt', 'ss'].map(c => { const s = getComputedStyle(document.querySelector('#modal-root .' + c)); return s.fontSize + s.color; }));

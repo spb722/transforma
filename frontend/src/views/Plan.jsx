@@ -40,7 +40,7 @@ export default function Plan() {
   return <div className="narrow">
     <ScreenHeader
       title={t('Plan')}
-      subtitle={coachPlanActive ? t('Given by your trainer') : t('Your weekly routine')}
+      subtitle={!coachPlanActive && t('Your weekly routine')}
       syncLabel={syncLabel}
       action={!coachPlanActive && <div className="row" style={{ gap: 14 }}>
         {coachOn && <button className="iconbtn" onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}

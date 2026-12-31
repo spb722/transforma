@@ -6,8 +6,6 @@ import { Button } from '../ui.jsx'
 import { useStore } from '../../store/useStore.js'
 import './contact-client.css'
 
-// Without a connection the browser has words of its own.
-
 // about: { date, occurrenceId } of the workout a message is about, today without one. onClose: when it is shown in a sheet.
 export default function ContactClient({ workspace, mode, about, onClose }) {
   const id = workspace.relationship.id

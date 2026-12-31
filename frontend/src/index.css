@@ -307,7 +307,7 @@ h4.sec{
 .rule2{height:var(--hair);background:var(--sep);margin:12px 0 18px;border:0}
 
 .appbar{
-  min-height:32px;   /* as tall as its buttons, so titles sit at one height on every tab */
+  min-height:44px;   /* as tall as its buttons, so titles sit at one height on every tab */
   display:flex;justify-content:space-between;align-items:center;
   font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
   color:var(--label-3);flex-wrap:wrap;
