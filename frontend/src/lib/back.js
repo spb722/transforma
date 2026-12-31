@@ -9,9 +9,11 @@ export function closeFirst(makeRouter, win = window) {
   let place = 0, byApp = false, returning = false, timer
   // The page that is only passed over keeps its place as well. The browser puts that place back, and writes it down again on
   // leaving. With something open the page behind is too short for that, so it is long enough until the browser has returned.
-  const pass = on => { returning = on; page.style.minHeight = on ? '1000000px' : '' }
+  const pass = on => { clearTimeout(timer); returning = on; page.style.minHeight = on ? '1000000px' : '' }
   // Chromium puts the place back when the page is next measured after the event, so that comes first.
-  const goBack = () => { page.getBoundingClientRect(); const away = place - history.state.idx; if (away) go(away) }
+  const goBack = () => { page.getBoundingClientRect(); const away = place - history.state.idx; if (away) { go(away); timer = setTimeout(giveUp, 1000) } }
+  // A page that opened in the very moment of the Back can leave nothing to return to. The shown page then takes this place.
+  const giveUp = () => { router.navigate(shown, { replace: true, state: shown.state }); useUI.getState().closeTop() }
   history.go = by => { byApp = true; go(by) }          // the app goes back itself, like nav(-1): nothing is held back then
   win.addEventListener('popstate', event => {
     // The router numbers the pages in the history. A page opened from outside, by a tapped message or a typed address,
@@ -20,7 +22,7 @@ export function closeFirst(makeRouter, win = window) {
     byApp = false
     if (isNew) history.replaceState({ idx: place + 1 }, '')
     const away = place - history.state.idx
-    if (away && !isNew && !asked && useUI.getState().sheets.length) { event.stopImmediatePropagation(); pass(true); clearTimeout(timer); timer = setTimeout(goBack) }
+    if (away && !isNew && !asked && useUI.getState().sheets.length) { event.stopImmediatePropagation(); pass(true); timer = setTimeout(goBack) }
     // After the browser has put its own scroll place back, which it does behind this event.
     else if (!away && returning) { event.stopImmediatePropagation(); pass(false); setTimeout(useUI.getState().closeTop) }
   }, true)

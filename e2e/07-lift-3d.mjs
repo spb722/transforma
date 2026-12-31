@@ -39,7 +39,7 @@ const sheet = async () => {
   await page.keyboard.press('Escape');
   await details(page, 'barbell bench press', 'barbell bench press');
   await ready(page);
-  ok('the bench press opens in 3D, in Learn', await on(page, 'Learn') && !await page.locator('#modal-root .exmedia').count());
+  ok('the bench press opens in 3D, in Learn', await on(page, 'Learn') && !await page.locator('[role=dialog] .exmedia').count());
   for (const [i, [name, cue]] of [['Touch', 'Touch your lower chest gently.'], ['Press', 'Push up and back toward your shoulders.'], ['Lock out', 'Straighten your arms above your shoulders.'], ['Lower', 'Lower with elbows about 60° out.']].entries()) {
     await button(page, new RegExp(name + '$')).click();
     ok(`tapping ${name} shows that step`, await on(page, new RegExp(name + '$')) && await page.getByText(cue).isVisible());
@@ -81,6 +81,11 @@ const workout = async () => {
   ok('Minimize goes back to the small animation', await page.locator('.exmedia.mini img').isVisible() && !await page.locator('.lift3d').count());
   await page.getByRole('button', { name: 'Expand' }).click(); await ready(page);
   ok('Expand brings the 3D back', await page.locator('.lift3d').count() === 1);
+  // As on a busy phone: React takes the page off at once, and cleans up a moment later.
+  await page.evaluate(() => { const { postMessage } = MessagePort.prototype; MessagePort.prototype.postMessage = function (...all) { setTimeout(() => postMessage.apply(this, all), 60); }; });
+  await page.locator('#tabbar').getByRole('button', { name: 'Stats', exact: true }).click();
+  const stats = page.getByRole('heading', { name: 'Stats', exact: true }); await stats.waitFor().catch(() => {}); await page.waitForTimeout(500);
+  ok('leaving the workout with the 3D on the screen opens the next page', await stats.isVisible());
   ok('no errors in the workout', !errors.length, errors[0]);
   await context.close();
 };
