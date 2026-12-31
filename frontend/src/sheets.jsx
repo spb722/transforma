@@ -8,6 +8,7 @@ import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRouti
 import { beep, vibrate } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
+import { oneTap } from './lib/one-tap.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
@@ -930,7 +931,7 @@ function FinishSummary({ w, total, records, close }) {
     <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name={complete ? 'trophy' : 'checkCircle'} /></div>
     <h3 style={{ margin: '8px 0 2px', fontSize: 28 }}>{complete ? t('Workout complete!') : done ? t('Workout saved') : t('Finished with no sets')}</h3>
     <p className="muted small" style={{ marginBottom: 14 }}>{w.name} · {fmtDate(w.d, true)}</p>
-    <div className="bgrid bgrid-2" style={{ textAlign: 'left' }}>
+    <div className="bgrid facts">
       {facts.map(([name, value]) => <div key={name} className="bcell"><div className="eyebrow">{name}</div><div className="big" style={{ fontSize: 22 }}>{value}</div></div>)}
     </div>
     {records.map(r => <div key={r.id} className="record">
@@ -944,7 +945,7 @@ function FinishSummary({ w, total, records, close }) {
       <BodyMap className="low" load={load} body={st.body} />
     </>}
     {w.assignedSessionId ? <SessionFeedback sessionId={w.assignedSessionId} /> : coachOn && <SessionRating w={w} />}
-    <div className="sheet-cta"><Button variant={w.assignedSessionId ? 'secondary' : 'primary'} onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button></div>
+    <div className="sheet-cta"><Button variant={w.assignedSessionId ? 'secondary' : 'primary'} onClick={() => { oneTap(); close(); nav('/home') }}>{t('Nice!')}</Button></div>
   </div>
 }
 export function finishWorkout() {

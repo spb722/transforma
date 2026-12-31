@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
@@ -8,6 +8,7 @@ import { fmtNum, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
 import { beep, vibrate } from '../lib/sound.js'
 import { t } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
+import { oneTap } from '../lib/one-tap.js'
 import Media from '../components/Media.jsx'
 import SetCard from '../components/SetCard.jsx'
 import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, confirmSheet } from '../sheets.jsx'
@@ -177,9 +178,7 @@ function ActiveWorkout() {
   const unitDone = unit.length > 0 && unit.every(idx => A.entries[idx].sets.every(set => set.done))
   const onward = unitDone ? nextOpenUnit(A.entries, cur) : units[unitIdx + 1]
   const allDone = unitDone && !onward
-  // The second of two quick taps would pass an exercise, or tick a set of the one that has just come up.
-  const moved = useRef(0), justMoved = () => Date.now() - moved.current < 400
-  const goTo = to => { if (justMoved()) return; moved.current = Date.now(); update(s => { s.active.cur = to[0] }) }
+  const goTo = to => { oneTap(); update(s => { s.active.cur = to[0] }) }
   useEffect(() => { window.scrollTo(0, 0) }, [unitIdx])
 
   const mutEntry = (idx, fn) => update(s => { const e = s.active?.entries[idx]; if (e) fn(e, s.active.entries) }, true)
@@ -191,7 +190,7 @@ function ActiveWorkout() {
     if (e.sets[i].done && findsWeight(e.target)) fillNext(e, i, A.unit || S.unit)
   })
   // How many more reps were possible: it logs the set, or corrects one that is logged.
-  const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) setField(idx, i, 'rir', left); else toggle(idx, i, { left }) }
+  const answer = (idx, i, left) => { if (A.entries[idx].sets[i].done) { oneTap(); setField(idx, i, 'rir', left) } else toggle(idx, i, { left }) }
   const modeAt = idx => modeOf({ ...(A.entries[idx].target || {}), id: A.entries[idx].id })
   const addSet = idx => mutEntry(idx, e => { e.sets.push(newSet(e)) })
   const removeSet = idx => {
@@ -213,13 +212,12 @@ function ActiveWorkout() {
     const e = A.entries[idx]
     useUI.getState().startWork(e.sets[i].sec || 45, exOr(e.id).n, elapsed => {
       mutEntry(idx, en => { en.sets[i].sec = elapsed })
-      if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i, { held: true })
+      if (!useStore.getState().S.active.entries[idx].sets[i].done) toggle(idx, i)
     })
   }
 
   useEffect(() => () => useUI.setState({ answering: null }), [])
-  const toggle = (idx, i, { zeroIsRight, left, held } = {}) => {
-    if (justMoved() && !held) return
+  const toggle = (idx, i, { zeroIsRight, left } = {}) => {
     useUI.setState({ answering: null })
     const m = modeAt(idx), auto = findsWeight(A.entries[idx].target)
     const ex = exOr(A.entries[idx].id)
@@ -228,10 +226,11 @@ function ActiveWorkout() {
         title: t('How much did you lift?'), message: t('The weight is still 0. Add it to see your progress later.'),
         // after the dialog has closed and handed focus back
         confirmText: t('Add the weight'), onConfirm: () => setTimeout(() => document.querySelector(`[data-set="${idx}-${i}"] input`)?.focus(), 50),
-        cancelText: t('Log it as 0 {0}', A.unit || S.unit), onCancel: () => toggle(idx, i, { zeroIsRight: true, left, held })
+        cancelText: t('Log it as 0 {0}', A.unit || S.unit), onCancel: () => toggle(idx, i, { zeroIsRight: true, left })
       })
       return
     }
+    oneTap()
     let exJustDone = false
     mutEntry(idx, (e, entries) => {
       e.sets[i].done = !e.sets[i].done
@@ -332,7 +331,7 @@ function ActiveWorkout() {
     </> : <EmptyState icon="dumbbell" description={t('Add your first exercise to begin.')} />}
 
     <div style={{ height: 12 }} />
-    <div className="wfoot">
+    <div className={A.entries.some(e => findsWeight(e.target)) ? 'wfoot asks' : 'wfoot'}>
       <Button variant="secondary" icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => goTo(units[unitIdx - 1])}>{t('Prev')}</Button>
       {allDone
         ? <Button variant="primary" icon="flag" onClick={finishWorkout}>{t('Finish workout')}</Button>

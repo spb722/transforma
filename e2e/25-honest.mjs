@@ -21,7 +21,7 @@ const part = async (label, state, run) => {
   const tools = {
     page, dialog, button, saved, at, go: path => page.goto('/#' + path), closed: () => dialog.waitFor({ state: 'detached' }),
     tick: (n, scope = page) => scope.getByRole('checkbox', { name: `Set ${n} done` }).click(),
-    move: async name => { const was = await at(); await button(name).click(); await page.waitForFunction(was => JSON.parse(localStorage.getItem('transforma_data_guest')).state.active.cur !== was, was); await page.waitForTimeout(450); }      // as fast as a person
+    move: async name => { const was = await at(); await button(name).click(); await page.waitForFunction(was => JSON.parse(localStorage.getItem('transforma_data_guest')).state.active.cur !== was, was); await page.waitForTimeout(550); }      // as fast as a person
   };
   try {
     await page.goto('/'); await button('Continue without account').click(); await page.getByText('What will you train?').waitFor();
@@ -59,10 +59,10 @@ await Promise.all([
   part('any order', { active: active([entry(BENCH, sets(1, 50)), timed(), entry(SQUAT, sets(1, 60), { sg: 'x' }), entry(PUSH_UP, sets(1, 0), { sg: 'x' })]) }, async ({ page, tick, button, move, at }) => {
     await move('Next'); await move('Next'); const pair = page.locator('.setcard'), end = button('Finish workout');
     ok('the last in the row leads nowhere yet', await button('Next').isDisabled());
-    await tick(1, pair.first()); ok('half a superset is not done', await button('Next').isDisabled()); await tick(1, pair.last()); ok('the last in the row is not the end', await green(button('Next')) && !await end.count());
+    await tick(1, pair.first()); ok('half a superset is not done', await button('Next').isDisabled()); await page.waitForTimeout(550); await tick(1, pair.last()); ok('the last in the row is not the end', await green(button('Next')) && !await end.count());
     await move('Next'); await page.getByText('Exercise 1 / 3').waitFor(); ok('it goes to the earlier open one', await at() === 0); ok('which starts at its top', await page.evaluate(() => scrollY) === 0);
     await tick(1); await move('Next'); ok('then to the next open one', await at() === 1, String(await at()));
-    await tick(1); await end.waitFor(); ok('with the last open set it is the end, here of a timed one', await green(end));
+    await tick(1); await end.waitFor(); ok('with the last open set it is the end, here of a timed one', await green(end)); await page.waitForTimeout(550);
     await tick(1); await button('Next').waitFor(); ok('not when a set is opened again', !await end.count() && !await green(button('Next')));
   }),
   part('two quick taps', { active: active([entry(BENCH, sets(3, 50)), entry(SQUAT, sets(3, 60)), entry(BENCH, sets(3, 50))]) }, async ({ page, button, at, saved }) => {
@@ -76,6 +76,20 @@ await Promise.all([
   part('a ready-made plan', { active: active([entry(BENCH, sets(1, 50), { target: { left: 3, autoWeight: true } }), entry(SQUAT, sets(1, 60), { target: { left: 3, autoWeight: true } })]) }, async ({ page, tick, move, dialog, button }) => {
     await move('Next'); await tick(1); ok('a ready-made plan goes on to the open one', await green(button('Next')) && !await dialog.count());
     await move('Next'); await tick(1); ok('and ends the same way', await green(button('Finish workout')) && !await dialog.count());
+  }),
+  part('a second tap in the same place', { active: active([entry(BENCH, sets(5, 50)), entry(SQUAT, sets(1, 60))]) }, async ({ page, tick, move, dialog, button, at, saved }) => {
+    const middle = async one => { const { x, y, width, height } = await one.boundingBox(); return [x + width / 2, y + height / 2]; }, twice = async one => { const spot = await middle(one); await page.mouse.click(...spot); await page.waitForTimeout(150); await page.mouse.click(...spot); await page.waitForTimeout(400); };
+    const set = n => page.getByRole('checkbox', { name: `Set ${n} done` }), last = set(5), next = button('Next'); await last.waitFor(); await page.waitForTimeout(500); await page.evaluate(() => scrollTo(0, 99999)); await page.waitForTimeout(100);
+    for (const spot of [await middle(set(1)), await middle(set(2)), await middle(set(3)), await middle(set(4))]) { await page.mouse.click(...spot); await page.waitForTimeout(120); } ok('set after set can be ticked quickly', (await saved()).active.entries[0].sets.filter(set => set.done).length === 4);
+    await page.locator('#timer').waitFor(); await page.waitForTimeout(600); await page.evaluate(() => scrollTo(0, 99999)); await page.waitForTimeout(100); const was = await middle(next);
+    await twice(last); ok('on the last set: no other set changes', (await saved()).active.entries[0].sets.every(set => set.done)); ok('and nothing slides when the rest bar goes', String(await middle(next)) === String(was), `${was} ${await middle(next)}`);
+    await twice(next); ok('on "Next": one exercise further, and nothing in it is touched', await at() === 1 && !(await saved()).active.entries[1].sets[0].done && !await dialog.count());
+    await page.waitForTimeout(550); await tick(1); await button('Finish workout').click(); await button('Nice!').waitFor(); await page.waitForTimeout(500);
+    await twice(button('Nice!')); ok('on "Nice!": Home, and nothing opened', /#\/home$/.test(page.url()) && !await dialog.count(), page.url());
+  }),
+  part('very large letters', { active: active([entry(BENCH, sets(6, 100, { done: true }))]) }, async ({ page, dialog, button }) => {
+    await page.setViewportSize({ width: 195, height: 422 }); await button('Finish workout').click(); await button('Nice!').waitFor();
+    ok('the numbers of the summary fit', await dialog.evaluate(one => one.scrollWidth <= one.clientWidth && [...one.querySelectorAll('.facts .big')].every(big => big.scrollWidth <= big.clientWidth && big.offsetHeight < 30)));
   }),
   part('a small phone and many records', { workouts: [{ ...old, entries: MANY.map(id => ({ id, topW: null, target: null, sets: [{ w: 40, r: 8, done: true }] })) }], active: active(MANY.map(id => entry(id, sets(1, 42.5, { done: true })))) }, async ({ page, dialog, button }) => {
     await page.setViewportSize({ width: 320, height: 568 }); await button('Finish workout').click(); const nice = button('Nice!'); await nice.waitFor(); await page.waitForTimeout(500);
