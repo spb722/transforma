@@ -3,6 +3,7 @@ import { answerText, findsWeight } from '../lib/auto-weight.js'
 import { EFFORT, modeOf, stepEffort, capEffort } from '../lib/history.js'
 import { shownWeight } from '../lib/units.js'
 import { t } from '../lib/i18n.js'
+import { tapOnce } from '../lib/tap-once.js'
 import Icon from './Icon.jsx'
 import RepsLeft from './RepsLeft.jsx'
 import { Button, Check, NumberField } from './ui.jsx'
@@ -11,8 +12,10 @@ import { Button, Check, NumberField } from './ui.jsx'
 // correcting a finished workout. (reps: weight×reps · time: a held duration · cardio: duration+speed)
 // `onAnswer` is there while training: where the app finds the weight, the next set asks how many more were
 // possible, and the answer logs it.
+// `next`: the set to do now. It has the wide button that logs it, or starts the clock of a timed one.
+// `onSwap` and `onRemove` are about the exercise itself.
 // `onStartTimed` adds the button that counts a hold down; without it the seconds are typed.
-export default function SetCard({ entry, label, unit, effort, rowKey, locked, timerBusy, onToggle, onField, onAddSet, onRemoveSet, onStartTimed, onAnswer }) {
+export default function SetCard({ entry, label, unit, effort, rowKey, locked, timerBusy, onToggle, onField, onAddSet, onRemoveSet, onStartTimed, onAnswer, next, onSwap, onRemove }) {
   // The logged set whose answer is being changed. The next set does not ask meanwhile.
   const answering = useUI(s => s.answering), again = answering?.idx === rowKey && entry.sets[answering.i]?.done ? answering.i : null
   const setAgain = i => useUI.setState({ answering: i === null ? null : { idx: rowKey, i } })
@@ -33,6 +36,11 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
   const eff = asks ? null : EFFORT[effort]
   const now = asks ? entry.sets.findIndex(set => !set.done) : -1
   const col3 = mode === 'reps' && eff ? { ...eff, eff: effort, dec: true, opt: true, hd: t(eff.hd) } : null
+  // The button goes on to the next set. The keyboard goes with it.
+  const log = i => event => tapOnce(() => {
+    onToggle(i)
+    if (!event.detail) setTimeout(() => { if (document.activeElement === document.body) document.querySelector('.logset')?.focus() })
+  })
   // The effort column walks its own scale — see stepEffort. Weight and reps step up from 0
   // with no ceiling, as they always did.
   const bump = (s, i, col, dir) => {
@@ -70,13 +78,17 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
         onClick={() => onStartTimed(i)}><Icon name="play" /></button>}
       <Check label={t('Set {0} done', i + 1)} checked={s.done} onChange={() => onToggle(i)} />
       {below && <div className="setsub"><span className="w">{below.hd}</span>{cell(s, i, below, timed ? 'w' : 'r')}</div>}
+      {i === next && !asks && !s.done && <Button variant="primary" className="logset" icon={go ? 'play' : 'check'} disabled={!!go && timerBusy}
+        aria-label={t('Set {0}: {1}', i + 1, go ? t('Start set') : t('Log set'))} onClick={go ? () => onStartTimed(i) : log(i)}>{go ? t('Start set') : t('Log set')}</Button>}
       {asks && i > now && now >= 0 && !s.done && !s.w && <div className="setnote">{t('Weight comes after set {0}', i)}</div>}
       {asks && s.done && s.rir != null && again !== i && <button type="button" className="setnote" aria-label={`${t('Set {0}', i + 1)}: ${t('{0} left', answerText(s.rir))}. ${t('Change “{0}”', answerText(s.rir))}`} onClick={() => setAgain(i)}>{t('{0} left', answerText(s.rir))}<Icon name="pencil" /></button>}
       {asks && (again === null ? i === now : i === again) && <RepsLeft no={i + 1} label={t('Set {0}', i + 1)} value={s.done ? s.rir : undefined} hint={i === 0 && !s.done} onAnswer={left => { setAgain(null); onAnswer(i, left) }} />}
     </div>)}
     {!locked && <div className="setacts">
-      <Button size="sm" icon="minus" disabled={entry.sets.length <= 1} onClick={onRemoveSet}>{t('Remove set')}</Button>
       <Button size="sm" icon="plus" onClick={onAddSet}>{t('Add set')}</Button>
+      <Button size="sm" icon="minus" disabled={entry.sets.length <= 1} onClick={onRemoveSet}>{t('Remove set')}</Button>
+      {onSwap && <Button size="sm" icon="shuffle" onClick={onSwap}>{t('Swap exercise')}</Button>}
+      {onRemove && <Button size="sm" icon="trash" onClick={onRemove}>{t('Remove exercise')}</Button>}
     </div>}
   </div>
 }
