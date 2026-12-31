@@ -2,10 +2,10 @@
    that place then does nothing, whatever has come up there. A tap somewhere else, on the next set for example, counts. */
 export function oneTap() {
   const tap = window.event
-  if (tap?.type !== 'click') return            // a clock did it, not a finger
+  if (tap?.type !== 'click' || !tap.detail) return     // a clock or a key did it, not a finger
   const again = e => {
-    // When it was tapped, not when a busy page gets to it.
-    if (e.timeStamp - tap.timeStamp > 500 || Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) > 40) return
+    // A key goes where the focus is. The time is when it was tapped, not when a busy page gets to it.
+    if (!e.detail || e.timeStamp - tap.timeStamp > 500 || Math.hypot(e.clientX - tap.clientX, e.clientY - tap.clientY) > 40) return
     e.preventDefault(); e.stopImmediatePropagation()
   }
   const all = ['mousedown', 'click']           // the first one alone would open the keyboard

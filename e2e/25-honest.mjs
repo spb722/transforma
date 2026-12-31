@@ -87,6 +87,12 @@ await Promise.all([
     await page.waitForTimeout(550); await tick(1); await button('Finish workout').click(); await button('Nice!').waitFor(); await page.waitForTimeout(500);
     await twice(button('Nice!')); ok('on "Nice!": Home, and nothing opened', /#\/home$/.test(page.url()) && !await dialog.count(), page.url());
   }),
+  part('quick keys', { active: active([entry(BENCH, sets(3, 50))]) }, async ({ page, saved }) => {
+    const set = n => page.getByRole('checkbox', { name: `Set ${n} done` }), done = async () => (await saved()).active.entries[0].sets.map(set => +set.done).join(''); await set(3).waitFor(); await page.waitForTimeout(500);
+    // click() gives what a key gives, a click without a place (detail 0). Real keys come too slowly from here.
+    const took = await page.evaluate(async () => { const began = performance.now(), ticks = document.querySelectorAll('.chk'); ticks[0].click(); await new Promise(done => setTimeout(done, 60)); const took = performance.now() - began; document.querySelectorAll('.chk')[1].click(); return Math.round(took); });
+    ok('a key counts on every set, however quick', took < 500 && await done() === '110', `${took} ms`); await set(3).focus(); await page.keyboard.press('Space'); await page.waitForTimeout(300); ok('a real key ticks', await done() === '111');
+  }),
   part('very large letters', { active: active([entry(BENCH, sets(6, 100, { done: true }))]) }, async ({ page, dialog, button }) => {
     await page.setViewportSize({ width: 195, height: 422 }); await button('Finish workout').click(); await button('Nice!').waitFor();
     ok('the numbers of the summary fit', await dialog.evaluate(one => one.scrollWidth <= one.clientWidth && [...one.querySelectorAll('.facts .big')].every(big => big.scrollWidth <= big.clientWidth && big.offsetHeight < 30)));
