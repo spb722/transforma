@@ -82,7 +82,7 @@ await Promise.all([
     await button('Cancel', page.locator('#timer')).click(); await button('Next').click(); await button('Swap exercise').scrollIntoViewIfNeeded(); await button('Swap exercise').click(); await pick('barbell full squat', /^barbell full squat/i); await page.waitForTimeout(550);
     const name = await page.locator('.exshow').boundingBox(); ok('after a swap the name is in view', name.y >= 0 && name.y < 400, String(name.y)); const count = (await now()).entries.length; await twice(button('Remove exercise')); ok('two taps on "Remove exercise" remove one', (await now()).entries.length === count - 1 && !await dialog.count());
   }),
-  part('a quick second tap answers no question', { active: active([entry(BENCH, sets(3, 50, { done: true })), entry(SQUAT, sets(3, 0))]) }, async ({ page, button, dialog, log, done, closed }) => {
+  part('a quick second tap answers no question', { active: active([entry(BENCH, sets(3, 50, { done: true })), entry(SQUAT, sets(3, 0), { target: { restSec: 90 } })]) }, async ({ page, button, dialog, log, done, closed, now }) => {
     // Each button is moved to where the answer comes up that loses something.
     const over = async (one, answer) => {
       await one.click(); const at = await button(answer, dialog).evaluate(async one => { await new Promise(done => setTimeout(done, 600)); const box = one.getBoundingClientRect(); return box.top + box.height / 2; });
@@ -93,6 +93,7 @@ await Promise.all([
     };
     await over(button('Remove exercise'), 'Remove exercise'); await button('Remove exercise', dialog).click(); await closed(); ok('which still counts', await done() === '000'); await page.waitForTimeout(550);
     await over(log, 'Log it as 0 kg'); await button('Log it as 0 kg', dialog).click(); await closed(); await page.waitForTimeout(550); ok('here too', await done() === '100', await done());
+    await page.locator('#timer.rest').waitFor(); await over(button('Discard workout'), 'Discard'); await button('Discard', dialog).click(); await closed(); await button('Start workout').or(page.getByText('What will you train?')).first().waitFor(); ok('and the workout is thrown away with an answer only', !await now());
   }),
   part('the same for a set', { active: active([entry(BENCH, sets(3, 50, { done: true }))]) }, async ({ page, button, dialog, done, closed }) => {
     const one = button('Remove set'); await one.click(); await page.waitForTimeout(600); const red = await button('Remove set', dialog).boundingBox(), at = red.y + red.height / 2; await page.keyboard.press('Escape'); await closed(); await page.waitForTimeout(550);

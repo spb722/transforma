@@ -228,10 +228,10 @@ function ActiveWorkout() {
     if (!A.entries[idx].sets.some(set => set.done)) return take()
     tapOnce(() => confirmSheet({ title: t('Remove exercise?'), message: t('The sets you logged for it will be lost.'), confirmText: t('Remove exercise'), cancelText: t('Keep going'), danger: true, onConfirm: take }))
   }
-  const discard = () => confirmSheet({
+  const discard = () => tapOnce(() => confirmSheet({
     title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), danger: true,
-    onConfirm: () => { update(s => { s.active = null }); stopRest(); stopWork(); nav('/home') }
-  })
+    onConfirm: () => tapOnce(() => { update(s => { s.active = null }); stopRest(); stopWork(); nav('/home') })
+  }))
 
   // A timed set is held, not typed. The work timer records what was actually held — an early
   // finish logs 0:38 of a 0:45 target rather than crediting the full prescription — and then
