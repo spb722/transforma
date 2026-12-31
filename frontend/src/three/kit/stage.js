@@ -77,6 +77,11 @@ export function createStage() {
     },
     triangles: () => renderer.info.render.triangles,
     // Browsers allow only a handful of live 3D canvases, so give this one back at once.
-    dispose() { renderer.dispose(); renderer.forceContextLoss(); canvas.remove() }
+    // A closed sheet is still seen while it slides away (components/Modals.jsx): a still picture stands in for that long.
+    dispose() {
+      const still = canvas.cloneNode()
+      this.render(); still.getContext('2d').drawImage(canvas, 0, 0); canvas.replaceWith(still); setTimeout(() => still.remove(), 250)
+      renderer.dispose(); renderer.forceContextLoss()
+    }
   }
 }

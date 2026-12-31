@@ -947,13 +947,18 @@ button.setnote{display:inline-flex;align-items:center;gap:6px;min-height:44px}
 }
 
 /* ---------------------------------------------------------------- modal -- */
-#modal-root{position:fixed;inset:0;z-index:100;display:none}
-#modal-root.open{display:block}
+/* a sheet that is leaving is inert: the page behind it can be used at once */
+#modal-root{position:fixed;inset:0;z-index:100;pointer-events:none}
+#modal-root:empty{display:none}
+#modal-root>:not([inert]){pointer-events:auto}
+#modal-root>[inert] *{animation:none!important}
 .mback{
   position:absolute;inset:0;background:rgba(0,0,0,.4);
   backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
   touch-action:none;overscroll-behavior:none;
+  animation:fadein .2s;
 }
+@keyframes fadein{from{opacity:0}}
 .sheet{
   position:absolute;left:0;right:0;bottom:0;background:var(--bg-el);
   border-radius:var(--r-xl) var(--r-xl) 0 0;

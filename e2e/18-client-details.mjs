@@ -58,7 +58,7 @@ try {
   const at = (one, on = page) => on.getByRole('spinbutton', { name: one }).getAttribute('aria-valuetext');
   const is = async (what, one, value, on = page) => { await on.waitForFunction(([one, value]) => document.querySelector(`[role=spinbutton][aria-label="${one}"]`)?.getAttribute('aria-valuetext') === value, [one, value], { timeout: 3000 }).catch(() => {}); ok(what, await at(one, on) === value, await at(one, on)); };
 
-  const asks = async on => { await on.getByText('Keep this change?').waitFor({ timeout: 1500 }).catch(() => {}); return on.getByText('Keep this change?').isVisible(); };
+  const asks = async on => { const question = on.getByRole('dialog').getByText('Keep this change?'); await question.waitFor({ timeout: 1500 }).catch(() => {}); return question.isVisible(); };
 
   console.log('\n== making a profile without an invitation ==');
   await profile(asha, 'Asha'); await title('A few questions about you'); await page.getByText('Your profile is ready').waitFor(); await look(page, '1-welcome');
@@ -100,7 +100,7 @@ try {
   await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); ok('the browser’s Back asks about a changed answer', await asks(page));
   await look(page, '23-keep'); await page.keyboard.press('Escape'); await title('What do you want most?'); ok('Escape stays on the page', await button('Build muscle').getAttribute('aria-pressed') === 'true');
   await button('Back').tap(); ok('and so does the Back button of the page', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?'); ok('"Don’t keep" leaves it as it was', await page.getByText('Lose fat').isVisible());
-  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await asks(page); await page.goBack().catch(() => {}); await page.waitForTimeout(300); ok('going back twice asks once', await page.getByText('Keep this change?').count() === 1); await button('Don’t keep').tap(); await title('Is this right?');
+  await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await asks(page); await page.goBack().catch(() => {}); await page.waitForTimeout(300); ok('going back again closes the question and stays', !await page.getByText('Keep this change?').count()); await title('What do you want most?'); await page.goBack(); ok('and Back asks anew', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?');
   await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Build muscle').tap(); await page.goBack(); await asks(page); await button('Keep').tap(); await title('Is this right?'); ok('"Keep" keeps it', await page.getByText('Build muscle').isVisible());
   await page.getByRole('button', { name: /^Goal/ }).tap(); await button('Lose fat').tap(); await button('Done').tap(); await title('Is this right?'); ok('Done asks nothing', !await asks(page));
   await page.getByRole('button', { name: /^Height and weight/ }).tap(); await page.getByRole('spinbutton', { name: 'Height' }).focus(); await page.keyboard.press('ArrowDown'); await is('a turned wheel', 'Height', '163 cm'); await button('Back').tap(); ok('counts as a change too', await asks(page)); await button('Don’t keep').tap(); await title('Is this right?'); ok('and goes back', await page.getByText('162 cm, 61 kg').isVisible());

@@ -19,6 +19,7 @@ let workDone = null
 
 export const useUI = create((set, get) => ({
   sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center', locked }
+  atOnce: false,       // the last closing was without a movement
   toastMsg: '',
   toastAction: null,   // { label, run }, a button on the message, for example Undo; or a list of them
   timer: null,         // rest countdown between sets — { left, total, endsAt }
@@ -30,8 +31,11 @@ export const useUI = create((set, get) => ({
     const close = () => get().closeSheet(id)
     return { id, close, lock: v => set(s => ({ sheets: s.sheets.map(x => x.id === id ? { ...x, locked: v } : x) })) }
   },
-  closeSheet(id) { set(s => ({ sheets: s.sheets.filter(x => x.id !== id) })) },
-  closeAll() { set({ sheets: [] }) },
+  closeSheet(id) { set(s => ({ sheets: s.sheets.filter(x => x.id !== id), atOnce: false })) },
+  // What Back does (lib/back.js): a locked one stays.
+  closeTop() { const top = get().sheets.at(-1); if (top && !top.locked) get().closeSheet(top.id) },
+  // Another person is here now, so nothing is shown while it leaves.
+  closeAll() { set({ sheets: [], atOnce: true }) },
 
   toast(msg, action = null) {
     set({ toastMsg: msg, toastAction: action })

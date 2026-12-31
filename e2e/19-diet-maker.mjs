@@ -13,7 +13,7 @@ const small = (page, area) => page.locator(area).locator('button:visible').evalu
   return Math.max(height, more) < 44 || width < 44;
 }).map(button => button.textContent.trim() || button.getAttribute('aria-label')));
 // 375 and 320 px, both themes, and all letters twice as large.
-async function look(page, name, area = '.dm') {
+async function look(page, name, area = '#app .dm') {
   ok(`${name}: every button fits a finger`, !(await small(page, area)).length, (await small(page, area)).join());
   for (const width of [375, 320]) {
     await page.setViewportSize({ width, height: 780 });

@@ -1,15 +1,35 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useUI } from '../store/useUI.js'
 import ClosingBanner from './ClosingBanner.jsx'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 const focusablesIn = el => Array.from(el.querySelectorAll(FOCUSABLE)).filter(x => x.getClientRects().length > 0)
 
+// A closed sheet is gone for the app at once. What it looked like is put back where it was, out of reach, and leaves the way it came.
+function leave(box) {
+  const parent = box.parentNode, below = box.previousSibling, [back, panel] = box.children, scrolled = panel.scrollTop
+  const { opacity } = getComputedStyle(back), from = getComputedStyle(panel), start = { transform: from.transform, opacity: from.opacity }
+  queueMicrotask(() => {
+    if (box.isConnected) return                        // StrictMode only tries the closing
+    box.inert = true; box.ariaHidden = 'true'; panel.removeAttribute('role'); panel.removeAttribute('aria-modal')
+    if (below?.parentNode === parent) below.after(box); else parent.prepend(box)
+    panel.scrollTop = scrolled
+    const move = { duration: 200, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' }
+    panel.animate([start, panel.className === 'center' ? { transform: 'translate(-50%,-50%) scale(.94)', opacity: 0 } : { transform: 'translateY(100%)' }], move)
+    back.animate([{ opacity }, { opacity: 0 }], move).onfinish = () => box.remove()
+  })
+}
+
 // One bottom sheet (or centered dialog) with swipe-to-dismiss.
 function Sheet({ sheet, isTop }) {
   const { closeSheet } = useUI()
   const ref = useRef(null)
+  const box = useRef(null)
   const drag = useRef({ startY: null, delta: 0 })
+
+  useLayoutEffect(() => () => {
+    if (!useUI.getState().atOnce && !matchMedia('(prefers-reduced-motion: reduce)').matches) leave(box.current)
+  }, [])
 
   // FR-020/T083: move focus into the dialog, trap Tab/Shift+Tab inside it while it's the
   // topmost sheet, and hand focus back to whatever triggered it once it closes — a sheet
@@ -85,14 +105,14 @@ function Sheet({ sheet, isTop }) {
   const close = () => closeSheet(sheet.id)
   if (sheet.kind === 'center') {
     return (
-      <div>
+      <div ref={box}>
         <div className="mback" onClick={() => { if (!sheet.locked) close() }} />
         <div className="center" ref={ref} role="dialog" aria-modal="true" tabIndex={-1}>{sheet.render(close)}</div>
       </div>
     )
   }
   return (
-    <div>
+    <div ref={box}>
       <div className="mback" onClick={() => { if (!sheet.locked) close() }} />
       <div className="sheet" ref={ref} role="dialog" aria-modal="true" tabIndex={-1} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="grab" style={{ visibility: sheet.locked ? 'hidden' : undefined }} />
@@ -118,9 +138,8 @@ export default function Modals() {
     }
   }, [sheets.length > 0])
 
-  if (!sheets.length) return null
   return (
-    <div id="modal-root" className="open">
+    <div id="modal-root">
       {sheets.map((s, i) => <Sheet key={s.id} sheet={s} isTop={i === sheets.length - 1} />)}
     </div>
   )

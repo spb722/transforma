@@ -31,7 +31,7 @@ export function useLeaveGuard(dirty, { title = 'Leave without saving?', message 
       if (state.sheets.some(item => item.id === sheet.id)) return
       queueMicrotask(() => { if (!leaving) { leaving = true; blocker.reset() } })
     })
-    return () => { stop(); sheet.close() }       // going back once more asks anew, never twice at a time
+    return () => { stop(); sheet.close() }       // another page opened meanwhile asks anew, never twice at a time
   }, [blocker.state, blocker.location])          // the place too: two in a row can look like one
 
   useEffect(() => {
