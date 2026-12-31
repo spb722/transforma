@@ -101,7 +101,7 @@ try {
   ok('every reason has its line, the most important first', (await lines('Needs attention')).join() === wanted.map(([name]) => name).join(), (await lines('Needs attention')).join()); await desk.getByText('You see the message before you send it').waitFor(); await look(desk, 'client');
   for (const [name, place] of wanted.slice(1)) { await section('Needs attention').getByRole('button', { name: new RegExp(`^${name}`) }).tap(); await desk.waitForURL(`**/${id}/${place}`); await button('Back').tap(); await heading('Needs attention').waitFor(); }
   await button(/^Missed 2 workouts/).tap(); const sheet = desk.getByRole('dialog'); await sheet.getByLabel('Workout date').waitFor();
-  ok('a missed workout opens the message about its day', await sheet.getByLabel('Workout date').inputValue() === day(-2)); if (SHOTS) await desk.screenshot({ path: `${SHOTS}/7-client-message.png` });
+  ok('a missed workout opens the message about its day', await sheet.getByLabel('Workout date').inputValue() === day(-2)); if (SHOTS) await desk.waitForTimeout(600).then(() => desk.screenshot({ path: `${SHOTS}/7-client-message.png` }));
   await sheet.getByRole('button', { name: 'Close', exact: true }).tap(); await sheet.waitFor({ state: 'detached' });
   await button(/^Add a workout for one date/).tap(); await desk.getByRole('heading', { name: 'Assign workout for a date' }).waitFor(); ok('a workout for one date opens where it can be seen', await desk.locator('.one-time-workout h2').evaluate(one => { const { top, bottom } = one.getBoundingClientRect(); return top >= 0 && bottom < innerHeight; }));
   await desk.locator('.one-time-workout').getByRole('button', { name: 'Close' }).tap();
