@@ -41,6 +41,7 @@ function StartChooser() {
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const others = S.routines.filter(r => r !== todayR)
   const todayDone = todayR && doneOn(S, todayISO(), todayR)
+  const starting = useUI(s => s.starting), wait = item => ({ loading: starting === item.id, disabled: !!starting && starting !== item.id })
   const begin = async occurrence => { setAssignedError(''); try { await beginAssignedWorkout(occurrence) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }
   if (coachPlanActive) return <div className="narrow">
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Follow your coach-assigned schedule')}</div></div></div>
@@ -49,7 +50,7 @@ function StartChooser() {
       <h2 className="accent">{assignedToday.state === 'started' ? t('Coach workout in progress') : t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       {swaps.line && <p className="muted small" style={{ marginBottom: 12 }}>{swaps.line}</p>}
-      <Button variant="primary" icon="play" onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
+      <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Resume coach workout') : t('Start coach assignment')}</Button>
       <SwapButton swaps={swaps} className="btn plain" style={{ marginTop: 8 }} />
     </div> : <div className="card">
       <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} description={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Your trainer has given you a day off today.') : t('No coach workout is scheduled for today.')} />
@@ -62,7 +63,7 @@ function StartChooser() {
       <h4 className="sec">{t('Missed workouts')}</h4>
       <div className="list">{catchUp.map(item => <div key={item.id} className="item" style={{ cursor: 'default' }}>
         <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtDate(item.scheduledDate, true)}</div></div>
-        <Button size="sm" variant="tinted" onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
+        <Button size="sm" variant="tinted" {...wait(item)} onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
       </div>)}</div>
       <p className="small dim" style={{ marginTop: 8 }}>{t('A missed workout counts for its own day.')}</p>
     </>}
@@ -72,7 +73,7 @@ function StartChooser() {
     {assignedToday && <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
       <h2 className="accent">{t("Today's coach assignment")}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {assignedToday.prescription.exercises.length} {t('exercises')} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
-      <Button variant="primary" icon="play" onClick={() => begin(assignedToday)}>{t('Start coach assignment')}</Button>
+      <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{t('Start coach assignment')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
     {todayR && <div className="card" style={{ borderColor: assignedToday ? undefined : 'var(--acc)' }}>

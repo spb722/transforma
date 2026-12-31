@@ -24,6 +24,23 @@ const currentCheckIn = (store, relationshipId) => {
   return { id:row.id,relationshipId:row.relationship_id,weekStart:row.week_start,adherence:row.adherence,weightValue:row.weight_value,weightUnit:row.weight_unit,notes:row.notes,version:row.version,updatedAt:row.updated_at,response:reply?{id:reply.id,text:reply.text,version:reply.version,reviewedCheckInVersion:reply.reviewed_check_in_version,updatedAt:reply.updated_at}:null,needsReview:!reply||reply.reviewed_check_in_version!==row.version };
 };
 
+// How this week goes and whether feedback waits: the same for the trainer's list and for the page of one client.
+function weekOf(store, row, today) {
+  const weekStart = mondayOf(today);
+  const weekEnd = addDays(weekStart, 6);
+  const weekly = store.db.prepare(`SELECT
+    sum(CASE WHEN state <> 'canceled' THEN 1 ELSE 0 END) AS scheduled,
+    sum(CASE WHEN state = 'completed' THEN 1 ELSE 0 END) AS completed
+    FROM workout_occurrences WHERE relationship_id=? AND scheduled_date BETWEEN ? AND ?`).get(row.id, weekStart, weekEnd);
+  const incompleteResults = store.db.prepare(`SELECT
+    count(DISTINCT CASE WHEN json_extract(summary_json, '$.classification') = 'partial' THEN occurrence_id END) AS partial,
+    count(DISTINCT CASE WHEN json_extract(summary_json, '$.classification') = 'zero' THEN occurrence_id END) AS zero
+    FROM assigned_sessions WHERE relationship_id=? AND scheduled_date BETWEEN ? AND ? AND state='finished'`).get(row.id, weekStart, weekEnd);
+  const finishedResults = store.db.prepare("SELECT occurrence_id,summary_json,actual_json FROM assigned_sessions WHERE relationship_id=? AND scheduled_date BETWEEN ? AND ? AND state='finished'").all(row.id, weekStart, weekEnd);
+  const feedbackNeedsAttention = store.db.prepare('SELECT * FROM assigned_sessions WHERE relationship_id=? AND feedback_version>0 AND feedback_reviewed_at IS NULL').all(row.id).some(session => sessionFeedback(session).needsAttention);
+  return { feedbackNeedsAttention, weekly: { weekStart, weekEnd, scheduled: weekly.scheduled || 0, completed: completedOccurrenceCount(finishedResults), partial: incompleteResults.partial, zero: incompleteResults.zero } };
+}
+
 export function workspaceService(store, { config, identities, readPersonalState = () => null, occurrences, now = () => new Date() } = {}) {
   const clientName = id => identities.findUser(id)?.name || 'Client';
   return {
@@ -44,24 +61,11 @@ export function workspaceService(store, { config, identities, readPersonalState 
       occurrences?.catchUpAll();
       const items = store.db.prepare("SELECT * FROM client_relationships WHERE trainer_id = ? AND status = 'active' ORDER BY started_at DESC").all(user.id)
           .map(row => {
-            const daily = relationshipDaySummary(store, row, now());
-            const today = daily.today.date;
-            const weekStart = mondayOf(today);
-            const weekEnd = addDays(weekStart, 6);
-            const weekly = store.db.prepare(`SELECT
-              sum(CASE WHEN state <> 'canceled' THEN 1 ELSE 0 END) AS scheduled,
-              sum(CASE WHEN state = 'completed' THEN 1 ELSE 0 END) AS completed
-              FROM workout_occurrences WHERE relationship_id=? AND scheduled_date BETWEEN ? AND ?`).get(row.id, weekStart, weekEnd);
-            const incompleteResults = store.db.prepare(`SELECT
-              count(DISTINCT CASE WHEN json_extract(summary_json, '$.classification') = 'partial' THEN occurrence_id END) AS partial,
-              count(DISTINCT CASE WHEN json_extract(summary_json, '$.classification') = 'zero' THEN occurrence_id END) AS zero
-              FROM assigned_sessions WHERE relationship_id=? AND scheduled_date BETWEEN ? AND ? AND state='finished'`).get(row.id, weekStart, weekEnd);
-            const finishedResults = store.db.prepare("SELECT occurrence_id,summary_json,actual_json FROM assigned_sessions WHERE relationship_id=? AND scheduled_date BETWEEN ? AND ? AND state='finished'").all(row.id, weekStart, weekEnd);
+            const daily = relationshipDaySummary(store, row, now()), { weekly, feedbackNeedsAttention } = weekOf(store, row, daily.today.date);
             const feeRows=store.db.prepare("SELECT amount_minor,currency,exponent,due_date,time_zone FROM fees WHERE relationship_id=? AND status='unpaid'").all(row.id);
             const checkIn = currentCheckIn(store,row.id);
-            const feedbackNeedsAttention = store.db.prepare('SELECT * FROM assigned_sessions WHERE relationship_id=? AND feedback_version>0 AND feedback_reviewed_at IS NULL').all(row.id).some(session => sessionFeedback(session).needsAttention);
             const feeTotals = [...feeRows.reduce((totals, fee) => { const current=totals.get(fee.currency)||{currency:fee.currency,exponent:fee.exponent,amountMinor:0};current.amountMinor+=fee.amount_minor;totals.set(fee.currency,current);return totals; },new Map()).values()];
-            return { relationship: rel(row), client: { id: row.client_id, name: clientName(row.client_id) }, detailsFilled: detailsFilled(store, row.id), today: daily.today, meals: mealsToday(store, row, now()), missedWorkouts: daily.missedWorkouts, feedbackNeedsAttention, weekly: { weekStart, weekEnd, scheduled: weekly.scheduled || 0, completed: completedOccurrenceCount(finishedResults), partial: incompleteResults.partial, zero: incompleteResults.zero }, checkIn, checkInMissing: !checkIn || checkIn.weekStart !== weekStart, fees: feeRows.map(f=>({amountMinor:f.amount_minor,currency:f.currency,exponent:f.exponent,overdue:dateInZone(now(),f.time_zone)>f.due_date})), feeTotals };
+            return { relationship: rel(row), client: { id: row.client_id, name: clientName(row.client_id) }, detailsFilled: detailsFilled(store, row.id), today: daily.today, meals: mealsToday(store, row, now()), missedWorkouts: daily.missedWorkouts, feedbackNeedsAttention, weekly, checkIn, checkInMissing: !checkIn || checkIn.weekStart !== weekly.weekStart, fees: feeRows.map(f=>({amountMinor:f.amount_minor,currency:f.currency,exponent:f.exponent,overdue:dateInZone(now(),f.time_zone)>f.due_date})), feeTotals };
           });
       const feeTotals = [...items.flatMap(item=>item.feeTotals).reduce((totals, fee) => { const current=totals.get(fee.currency)||{currency:fee.currency,exponent:fee.exponent,amountMinor:0};current.amountMinor+=fee.amountMinor;totals.set(fee.currency,current);return totals; },new Map()).values()];
       return {
@@ -98,6 +102,7 @@ export function workspaceService(store, { config, identities, readPersonalState 
       return {
         relationship: rel(row),
         today: daily.today, missedWorkouts: daily.missedWorkouts, occurrences: occurrenceRows,
+        ...(row.trainer_id === user.id && weekOf(store, row, daily.today.date)),
         client: { id: row.client_id, name: clientName(row.client_id) }, detailsFilled: detailsFilled(store, row.id),
         trainer,
         personalSummary: { workouts: (state.workouts || []).length, weighIns: (state.bodyweight || []).length },

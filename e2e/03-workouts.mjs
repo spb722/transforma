@@ -137,7 +137,8 @@ try {
   await trainer.page.locator('.plan-send-bar').getByRole('button', { name: /^Send to / }).click();
   // Sending a replacement recurring plan confirms first (FR-013); the dialog's button is the last "Send to …".
   await trainer.page.getByRole('button', { name: /^Send to / }).last().click();
-  await trainer.page.getByText(/^Sent to .*on their phone now\.$/).first().waitFor();
+  await trainer.page.getByRole('heading', { name: /^Sent to / }).waitFor();
+  await trainer.page.getByRole('button', { name: 'Done' }).click(); await trainer.page.getByRole('button', { name: /^Workout plan/ }).click(); await upcomingHeading.waitFor();
   // Today's finished workout stays; everything that can still change is from the new plan.
   const replacementText = (await days.filter({ has: trainer.page.getByRole('button', { name: /^Swap/ }) }).allTextContents()).join(' ');
   ok('publishing another plan replaces the old future schedule', !replacementText.includes('Coach Squat Day') && replacementText.includes('Push Day') && replacementText.includes('Pull Day') && replacementText.includes('Leg Day'));

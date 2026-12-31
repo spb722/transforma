@@ -9,7 +9,8 @@ import './contact-client.css'
 // Without a connection the browser has words of its own.
 const wordsOf = error => error instanceof TypeError ? loadProblem(error) : error.message
 
-export default function ContactClient({ workspace, mode }) {
+// about: { date, occurrenceId } of the workout a message is about, today without one. onClose: when it is shown in a sheet.
+export default function ContactClient({ workspace, mode, about, onClose }) {
   const id = workspace.relationship.id
   const userId = useStore(state => state.user?.id)
   const alive = useRef(false)
@@ -22,8 +23,8 @@ export default function ContactClient({ workspace, mode }) {
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [date, setDate] = useState(() => dateInZone(new Date(), workspace.relationship.timeZone))
-  const [occurrenceId, setOccurrenceId] = useState('')
+  const [date, setDate] = useState(() => about?.date || dateInZone(new Date(), workspace.relationship.timeZone))
+  const [occurrenceId, setOccurrenceId] = useState(about?.occurrenceId || '')
   const [opened, setOpened] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
   const confirmationRequest = useRef(null)
@@ -100,7 +101,7 @@ export default function ContactClient({ workspace, mode }) {
   }
   const last = data?.contacts.find(row => row.scheduledDate === date && row.occurrenceId === (occurrence?.id || null))
   return <section className="coaching-panel contact-client">
-    <h2>{mode === 'client' ? 'Share contact with trainer' : 'Contact client'}</h2>
+    <h2>{mode === 'client' ? 'Share contact with trainer' : 'Message on WhatsApp'}</h2>
     {error && <p role="alert" className="coaching-error">{error}</p>}
     {!data ? <><p>Contact preference unavailable or loading.</p><Button disabled={busy} onClick={reload}>Reload contact</Button></> : mode === 'client' ? <>
       <p>Choose whether this trainer may contact you on WhatsApp about your workouts. No messages or reminders are sent automatically. You can revoke sharing here.</p>
@@ -113,9 +114,10 @@ export default function ContactClient({ workspace, mode }) {
       <label className="contact-client-field">Workout date<input disabled={busy} type="date" value={date} onChange={e => { setDate(e.target.value); setOccurrenceId('') }} /></label>
       <label className="contact-client-field">Workout context<select disabled={busy} value={occurrenceId} onChange={e => setOccurrenceId(e.target.value)}><option value="">General workout follow-up</option>{rows.map(row => <option key={row.id} value={row.id}>{row.prescription?.dayName || 'Workout'}</option>)}</select></label>
       {last && <p role="status"><strong>{occurrence ? 'Already marked contacted for this context' : 'You already sent a general message'}:</strong> {niceTime(last.confirmedAt)}. Check before sending another message.</p>}
-      <Button disabled={busy || !date || !active} onClick={open}>Open WhatsApp draft</Button>
-      {opened && <><label className="contact-client-consent"><input disabled={busy} type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> I sent the message myself in WhatsApp.</label><Button disabled={busy || !confirmed} onClick={mark}>Mark contacted</Button></>}
+      <Button variant={opened ? 'plain' : 'primary'} disabled={busy || !date || !active} onClick={open}>Open WhatsApp draft</Button>
+      {opened && <><label className="contact-client-consent"><input disabled={busy} type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> I sent the message myself in WhatsApp.</label><Button variant="primary" disabled={busy || !confirmed} onClick={mark}>Mark contacted</Button></>}
     </>}
     {!!data?.contacts.length && <><h3>Contact history</h3><p className="coaching-muted">Manually confirmed by the trainer. Delivery is not verified.</p>{data.contacts.slice(0, 5).map(row => <p key={row.id}>{niceDay(row.scheduledDate)} · {row.workoutName || 'General message'} · Marked contacted {niceTime(row.confirmedAt)}</p>)}</>}
+    {onClose && <Button className="contact-client-close" onClick={onClose}>Close</Button>}
   </section>
 }

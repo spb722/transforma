@@ -54,7 +54,11 @@ body:has(.coaching-app) #modal-root{
 .coaching-account>.icn,.coaching-nav nav a>.icn{flex-shrink:0}
 .coaching-main{padding:40px clamp(22px,5vw,72px) 80px;min-width:0;container-type:inline-size;container-name:coaching-main}
 .coaching-header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px 20px;margin-bottom:30px}
-.coaching-header>div:first-child{flex:1 1 180px;min-width:0}
+.coaching-header>.coaching-title{flex:1 1 180px;min-width:0}
+/* Beside the first line of a title, also when a long name takes four. */
+.coaching-header>.iconbtn{align-self:flex-start;margin:14px -4px 0 -12px;background:none;font-size:24px}
+.coaching-header>.iconbtn:active{background:var(--surface-2)}
+.coaching-header>.iconbtn:focus-visible{outline:2px solid var(--trainer-text)}
 .coaching-header>.coaching-actions{flex:0 1 auto}
 .coaching-header p,.join-kicker{text-transform:uppercase;letter-spacing:.12em;font-size:11px;font-weight:700;color:var(--label-2);margin-bottom:7px}
 .coaching-header p,.coaching-header h1{overflow-wrap:anywhere}
@@ -191,6 +195,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
   .coaching-nav nav a .icn{font-size:20px}
   .coaching-main{padding:24px 16px 38px}
   .coaching-header{align-items:center;gap:16px 12px;margin-bottom:22px}
+  .coaching-header>.iconbtn{margin-top:6px}
   .coaching-header .btn{padding:11px 10px}
   .coaching-header h1{font-size:31px}
   .coaching-stat-grid{grid-template-columns:1fr 1fr}
