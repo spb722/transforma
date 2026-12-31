@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import file from './lib/ready-plans.json'
 import { startProgram } from './lib/ready-plans.js'
-import { beginWorkout, dayAssignSheet, dayOverrideSheet, finishWorkout, lowReps } from './sheets.jsx'
+import { beginWorkout, calendarSheet, dayAssignSheet, dayOverrideSheet, finishWorkout, lowReps } from './sheets.jsx'
 
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
@@ -95,4 +95,9 @@ it('an estimate is said as one, and never stands on the plate', () => {
 it('the next starting weight is the heaviest set lifted, not one confirmed before the update', () => {
   const [, { entries: [entry] }] = finish([['0025', [50, 8], [52.5, 6]]])
   expect(entry.topW).toBe(null); expect(state.S.exWeights['0025'].w).toBe(52.5)
+})
+it('the calendar opens in a month with a workout, and sums it up', () => {
+  state.S.workouts.push({ id: 'w', d: '2027-01-04', entries: [] }); Object.assign(state.S.workouts[0], { start: 0, end: 48 * 6e4, vol: 2868 })
+  calendarSheet('2027-01-04')
+  expect(renderToStaticMarkup(state.sheet(() => {}))).toContain('1 workout · 48 min')
 })
