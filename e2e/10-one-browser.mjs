@@ -104,7 +104,7 @@ await Promise.all([
       await page.context().request.post(BASE + '/test/expire');
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     };
-    const again = async () => { ok('then the page is locked', await shows(signInButton(page)) && await page.waitForTimeout(300).then(() => true) && !(await page.getByRole('dialog').isVisible())); await signIn(one); await page.waitForTimeout(1500); };
+    const again = async () => { ok('then the page is locked', await shows(page.getByRole('button', { name: /^(Get started|I am new here)$/ })) && await page.waitForTimeout(300).then(() => true) && !(await page.getByRole('dialog').isVisible())); await signIn(one); await page.waitForTimeout(1500); };
     const past = async weight => { await page.goto('/#/history/new'); await addBench(page, /^Add/); await setWeight(page, weight); await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); };
     // A past workout.
     await past(87.5); await expired();
