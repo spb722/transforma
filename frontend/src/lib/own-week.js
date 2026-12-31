@@ -66,6 +66,9 @@ export function setDay(s, day, id, now = new Date()) {
     else delete before[day]
   }
   if (program) delete s.dayPlan[iso]
+  // The first workout of a plan that runs can be next week. Then the same day of this week stays free.
+  const near = dateIn(day, today)
+  if (program?.state === 'on' && id && today <= near && near < iso) s.dayPlan[near] ??= 'rest'
 }
 /* The day of a workout of a ready-made plan stays in the week: the plan gives its days their workouts in order, so without
    it the days after it would get other ones. A day whose workout is gone is a rest day. With its last workout the plan ends. */

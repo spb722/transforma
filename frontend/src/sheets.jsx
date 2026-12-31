@@ -1,5 +1,5 @@
 import SessionFeedback from './components/coaching/SessionFeedback.jsx'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, allExercises } from './lib/exercises.js'
@@ -8,7 +8,6 @@ import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRouti
 import { beep, vibrate } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
-import { oneTap } from './lib/one-tap.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
@@ -726,7 +725,7 @@ function WorkoutDetail({ w, close }) {
   const vol = w.vol ?? workoutVolume(w), refused = refusedHere(w)
   return <>
     <h3>{w.name}</h3>
-    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), ...(vol > 0 ? [fmtVol(vol, displayUnit)] : []), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [refused ? t('Coach assigned') : w.assignedSync === 'synced' ? t('From your trainer · sent to them') : t('From your trainer · will send when online')] : [])].join(' · ')}</div>
+    <div className="muted small" style={{ marginBottom: 12 }}>{[fmtDate(w.d, true), ...durPart(w.end - w.start), ...(vol > 0 ? [fmtVol(vol, displayUnit)] : []), ...(w.bw ? [fmtNum(w.bw) + ' ' + displayUnit] : []), ...(w.assignedSessionId ? [refused ? t('From your trainer') : w.assignedSync === 'synced' ? t('From your trainer · sent to them') : t('From your trainer · will send when online')] : [])].join(' · ')}</div>
     {refused && <div className="card small" role="status">{t('The server did not accept this workout, so your trainer does not have it. It is safe on this device.')}</div>}
     {w.assignedReceivedAt && <p className="small muted">{t('Server received')}: {new Date(w.assignedReceivedAt).toLocaleString()}</p>}
     {worked.length > 0 && <>
@@ -815,7 +814,7 @@ export function WorkoutRow({ w, onClick }) {
   return <div className="item" onClick={onClick}>
     <span className="lrow-i"><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[w.assignedSessionId ? t('Coach assigned') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
+      <div className="ss">{[w.assignedSessionId ? t('From your trainer') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('Synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />
   </div>
@@ -962,7 +961,7 @@ function FinishSummary({ w, total, records, close }) {
       <BodyMap className="low" load={load} body={st.body} />
     </>}
     {w.assignedSessionId ? <SessionFeedback sessionId={w.assignedSessionId} /> : coachOn && <SessionRating w={w} />}
-    <div className="sheet-cta"><Button variant={w.assignedSessionId ? 'secondary' : 'primary'} onClick={() => { oneTap(); close(); nav('/home') }}>{t('Nice!')}</Button></div>
+    <div className="sheet-cta"><Button variant={w.assignedSessionId ? 'secondary' : 'primary'} onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button></div>
   </div>
 }
 export function finishWorkout() {
@@ -970,6 +969,8 @@ export function finishWorkout() {
   if (!A) return
   const done = setsDoneActive(A)
   const total = A.entries.reduce((n, e) => n + e.sets.length, 0)
+  // Coaching can have ended while the workout was open. It can still be sent, but the trainer does not see it.
+  const { status, id } = useCoachingStore.getState().ownWorkspace?.relationship || {}, reads = !!A.assignedSessionId && status === 'active' && id === A.relationshipId
   // Nothing was done, so there is nothing to save. A coach workout still can be sent in empty:
   // the trainer needs to know it was opened and not done.
   if (!done && !A.assignedSessionId) {
@@ -979,8 +980,8 @@ export function finishWorkout() {
     })
     return
   }
-  if (!done) { confirmSheet({ title: t('Nothing logged yet'), message: t('You haven’t checked off any sets. Finish the workout anyway?'), confirmText: t('Finish anyway'), onConfirm: doFinishWorkout }); return }
-  if (done < total) { confirmSheet({ title: t('Finish early?'), message: t(total - done === 1 ? '{0} set still unchecked. Finish the workout now?' : '{0} sets still unchecked. Finish the workout now?', total - done), confirmText: t('Finish workout'), onConfirm: doFinishWorkout }); return }
+  if (!done) { confirmSheet({ title: t('Nothing logged yet'), message: t('You haven’t checked off any sets. Finish the workout anyway?') + (reads ? ' ' + t('Your trainer will see that you opened this workout and did none of it.') : ''), confirmText: t('Finish anyway'), cancelText: t('Keep going'), onConfirm: doFinishWorkout }); return }
+  if (done < total) { confirmSheet({ title: t('Finish early?'), message: t(total - done === 1 ? '{0} set still unchecked. Finish the workout now?' : '{0} sets still unchecked. Finish the workout now?', total - done) + (reads ? ' ' + t('Your trainer will see {0} of {1} sets done.', done, total) : ''), confirmText: t('Finish workout'), cancelText: t('Keep going'), onConfirm: doFinishWorkout }); return }
   doFinishWorkout()
 }
 function doFinishWorkout() {

@@ -1,7 +1,7 @@
 /* Back closes what is open first, and a closed sheet leaves the way it came, in Chromium and in WebKit.
  * Stands alone, as a guest on a phone; nothing from the earlier phases is needed. */
 import { chromium, webkit } from 'playwright';
-import { BASE, ok, seedGuest } from './lib.mjs';
+import { BASE, launch, ok, seedGuest } from './lib.mjs';
 
 const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('sv');
 const seed = {
@@ -10,7 +10,7 @@ const seed = {
 };
 
 const run = async engine => {
-  const browser = await engine.launch(), name = engine.name();
+  const browser = await launch(engine), name = engine.name();
   const step = async (label, test, options) => {
     const context = await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 844 }, ...options });
     const page = await context.newPage(); page.setDefaultTimeout(8000);

@@ -8,6 +8,7 @@ import { ACCENTS } from './lib/format.js'
 import { setLang, t, useLang } from './lib/i18n.js'
 import { setNav, visited } from './lib/nav.js'
 import { closeFirst } from './lib/back.js'
+import { oneTap } from './lib/one-tap.js'
 import { useWakeLock } from './lib/wakelock.js'
 import { DEMO } from './lib/demo.js'
 import { MOBILE } from './lib/mobile.js'
@@ -245,6 +246,7 @@ function Shell() {
 
 // A data router, because only those can hold a navigation back (see lib/leave-guard.js).
 const router = closeFirst(() => createHashRouter([{ path: '*', element: <Shell /> }]))
+router.subscribe(oneTap)     // another page is coming up
 
 export default function App() {
   const boot = useStore(s => s.boot)

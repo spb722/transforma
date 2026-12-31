@@ -42,7 +42,7 @@ try {
   console.log('\n== the device of the owner ==');
   const first = await asClient(await device('first')), { page } = first;
   await page.route(RESULT, route => route.abort());
-  await page.goto('/#/workout'); await page.getByRole('button', { name: 'Start coach assignment' }).click();
+  await page.goto('/#/workout'); await page.getByRole('button', { name: 'Start workout' }).click();
   await page.getByRole('checkbox', { name: 'Set 1 done' }).first().click(); await page.waitForTimeout(500);
   const open = await exported(page, 'open.json');
   ok('a file with the open workout says whose it is', !!open.active?.assignedSessionId && open._backup?.owner === JSON.parse(await page.evaluate(() => localStorage.transforma_person)).user.id && open._backup?.results.length === 0);

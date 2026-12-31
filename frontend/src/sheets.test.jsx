@@ -8,7 +8,7 @@ import { beginWorkout, dayAssignSheet, dayOverrideSheet, finishWorkout, lowReps 
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
 vi.mock('./store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: state.S }), { getState: () => ({ S: state.S, update: change => change(state.S) }) }) }))
 vi.mock('./store/useUI.js', () => ({ useUI: Object.assign(() => null, { getState: () => ({ stopRest() {}, toast() {}, openSheet(render) { state.sheet = render } }) }) }))
-vi.mock('./store/useCoachingStore.js', () => ({ useCoachingStore: () => null }))
+vi.mock('./store/useCoachingStore.js', () => ({ useCoachingStore: Object.assign(() => null, { getState: () => ({}) }) }))
 
 const start = (id, days) => startProgram(state.S, file.plans.find(plan => plan.id === id), { days, start: '2027-01-04' })
 const did = (key, d, entries) => state.S.workouts.push({ id: d, d, routineId: state.S.program.routines[key], entries: entries || [{ id: '0043', sets: [{ done: true, w: 40, r: 8 }] }] })

@@ -1,7 +1,7 @@
 /* The trainer's pages: the list says who needs them, a client's page says why and leads there, and a plan that was sent ends with a card. The arrow is on the left everywhere.
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts. The reasons are filled into the server's answers, because missed days cannot be made on one day.
  *
- *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 26-trainer-pages.mjs */
+ *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 27-trainer-pages.mjs */
 import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
 
 const browser = await launch(), { SHOTS } = process.env;
@@ -58,11 +58,12 @@ try {
 
   console.log('\n== a workout plan is sent ==');
   let posts = 0, answer = 'fail', wait = 1500;
-  await desk.route('**/api/coaching/plans/publish', async route => { posts++; if (answer === 'fail') return route.abort(); const response = await route.fetch(); await new Promise(done => setTimeout(done, wait)); await route.fulfill({ response }).catch(() => {}); });
+  await desk.route('**/api/coaching/plans/publish', async route => { posts++; if (answer === 'fail') return route.abort(); const response = await route.fetch(); if (answer === 'lost') return route.abort(); await new Promise(done => setTimeout(done, wait)); await route.fulfill({ response }).catch(() => {}); });
   const send = async () => { await desk.locator('.plan-send-bar button').tap(); await desk.getByRole('dialog').getByRole('button', { name: 'Send to Asha' }).evaluate(one => { one.click(); one.click(); }); };
   await page(`${here}/workout`, '.plan-card'); await button(/^3-day starter plan/).tap(); await desk.getByLabel('Plan name', { exact: true }).fill('My own name'); await desk.evaluate(() => window.scrollTo(0, 2000));
   await send(); await desk.locator('.plan-send-bar').getByText('Could not connect. Check your internet, then try again.').waitFor();
   ok('without a connection the plan is still there and can be sent again', await desk.getByLabel('Plan name', { exact: true }).inputValue() === 'My own name' && await button('Send to Asha').isEnabled());
+  answer = 'lost'; await send(); await desk.locator('.plan-send-bar').getByText('Could not connect. Check your internet, then try again.').waitFor();       // the server has it, only the answer did not come
   answer = 'slow'; posts = 0; await send(); await button('Sending…').waitFor(); ok('while it is sent the button cannot be tapped', await button('Sending…').isDisabled() && await desk.locator('.coaching-composer .coaching-panel').first().evaluate(one => one.inert));
   if (SHOTS) await desk.screenshot({ path: `${SHOTS}/7-sending.png` });
   await heading('Sent to Asha').waitFor(); await desk.waitForTimeout(200);

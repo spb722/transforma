@@ -9,7 +9,7 @@ import PlanPicker, { daysLine, workoutsLine } from '../../components/coaching/Pl
 import { useCoachingStore } from '../../store/useCoachingStore.js'
 import { useUI } from '../../store/useUI.js'
 import { useStore } from '../../store/useStore.js'
-import { coachingApi, coachingMutation, retryableCoachingMutation } from '../../lib/coaching/api.js'
+import { coachingApi, coachingMutation, retryableCoachingMutation, sendOnce } from '../../lib/coaching/api.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
 import { planProblem } from '../../lib/coaching/plan-edit.js'
 import { normalizeWorkoutDraft, personalPlanSource, starterPlanSource } from '../../lib/coaching/plan-sources.js'
@@ -199,6 +199,7 @@ function ClientWorkoutPlans({ relationshipId }) {
       onConfirm: doPublish
     })
   }
+  const [send] = useState(sendOnce)
   const onItsWay = useRef(false)       // two quick taps in the question come before the button is off
   const doPublish = async () => {
     if (onItsWay.current) return
@@ -207,7 +208,7 @@ function ClientWorkoutPlans({ relationshipId }) {
     setStatus('')
     setPublishConflict(false)
     try {
-      const published = await save(() => retryableCoachingMutation('/plans/publish', { relationshipId, kind: 'workout', expectedVersion: trainerWorkspace?.workoutAssignmentVersion || 0, sourceTemplateId, content: draft }))
+      const published = await save(() => send('/plans/publish', { relationshipId, kind: 'workout', expectedVersion: trainerWorkspace?.workoutAssignmentVersion || 0, sourceTemplateId, content: draft }))
       setDirty(false)   // it is with the client now, whatever happens to the refresh below
       const workspace = await reload().catch(() => null)
       // Without a fresh schedule the plan is sent all the same; the card then names no first workout.

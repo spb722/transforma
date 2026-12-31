@@ -33,7 +33,7 @@ async function send(swap, today, undo = true) {
   } finally { sending = false; keepFocus('[data-swap]', '.trainer-block button') }
 }
 
-/* For the card of today: { today, row, back, line, open, toToday(row), send(swap) }. `line`: where today's workout has gone.
+/* For the card of today: { today, row, back, line, movedTo, open, toToday(row), send(swap) }. `line`: where today's workout has gone, `movedTo` its date.
    `open` shows the choices, or is null when there are none. */
 export function useSwaps(workspace) {
   const S = useStore(s => s.S), [busy, setBusy] = useState(false)
@@ -41,7 +41,7 @@ export function useSwaps(workspace) {
   const finished = current && S.workouts?.some(w => w.occurrenceId === current.id || (w.assignedSessionId && w.d === today))
   const locked = !!S.active || !!finished, { row, choices, back, moved } = todaySwaps(workspace, today, locked)
   return {
-    today, row, back, busy, line: moved && t('{0} is now on {1}', nameOf(moved), fmtDate(moved.scheduledDate, true)),
+    today, row, back, busy, movedTo: moved?.scheduledDate, line: moved && t('{0} is now on {1}', nameOf(moved), fmtDate(moved.scheduledDate, true)),
     toToday: other => bringToToday(workspace, other, today, locked),
     open: row && choices.length ? () => useUI.getState().openSheet(close => <Choices row={row} choices={choices} today={today} close={close} />) : null,
     send: async (swap, undo) => {

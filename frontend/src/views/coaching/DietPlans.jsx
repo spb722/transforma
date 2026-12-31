@@ -7,7 +7,7 @@ import { newDiet, normalizeDiet } from '../../lib/coaching/diet.js'
 import { fromContent } from '../../lib/coaching/diet-maker.js'
 import { dietDraft, dropDietDraft } from '../../lib/coaching/diet-draft.js'
 import { useCoachingStore } from '../../store/useCoachingStore.js'
-import { coachingMutation } from '../../lib/coaching/api.js'
+import { sendOnce } from '../../lib/coaching/api.js'
 import { dietProblem, useDraft } from '../../lib/coaching/check-in-form.js'
 import { loadProblem } from '../../lib/coaching/words.js'
 import { useLeaveGuard } from '../../lib/leave-guard.js'
@@ -64,11 +64,12 @@ function TypedDiet({ workspace, load, onMake }) {
   )
   useLeaveGuard(draft.dirty, { message: `This diet has not been sent to ${clientName}. Your changes will be lost.` })
 
+  const [publish] = useState(sendOnce)
   const send = async () => {
     const content = draft.value
     setSending(true); setStatus('Sending…')
     try {
-      await save(() => coachingMutation('/plans/publish', {
+      await save(() => publish('/plans/publish', {
         relationshipId, kind: 'diet', expectedVersion: workspace.diet?.version || 0, content: normalizeDiet(content)
       }))
       draft.sent(content)

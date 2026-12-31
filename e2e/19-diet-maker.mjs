@@ -8,9 +8,10 @@ import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
 const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+// Rounded: while a page slides in, 44 px can measure 43.99999.
 const small = (page, area) => page.locator(area).locator('button:visible').evaluateAll(all => all.filter(button => {
   const { height, width } = button.getBoundingClientRect(), more = parseFloat(getComputedStyle(button, '::after').height) || 0;
-  return Math.max(height, more) < 44 || width < 44;
+  return Math.round(Math.max(height, more)) < 44 || Math.round(width) < 44;
 }).map(button => button.textContent.trim() || button.getAttribute('aria-label')));
 // 375 and 320 px, both themes, and all letters twice as large.
 async function look(page, name, area = '#app .dm') {

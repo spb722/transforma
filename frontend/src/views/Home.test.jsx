@@ -6,9 +6,9 @@ import { startProgram, startToday } from '../lib/ready-plans.js'
 import Home from './Home.jsx'
 import Plan from './Plan.jsx'
 
-const state = vi.hoisted(() => ({ S: {}, workspace: null, bootstrap: null, starting: null }))
+const state = vi.hoisted(() => ({ S: {}, workspace: null, bootstrap: null, starting: null, error: null }))
 vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: state.S, user: { id: 'a', name: 'Asha' }, config: null, update: () => {} }), { getState: () => ({ S: state.S }) }) }))
-vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace, bootstrap: state.bootstrap }) }))
+vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: selector => selector({ ownWorkspace: state.workspace, bootstrap: state.bootstrap, error: state.error }) }))
 vi.mock('../store/useUI.js', () => ({ useUI: Object.assign(selector => selector({ starting: state.starting }), { getState: () => ({ toast() {} }) }) }))
 vi.mock('../lib/sync-badge.js', () => ({ useSyncBadge: () => '' }))
 vi.mock('../lib/plans-file.js', async () => { const { default: { plans } } = await import('../lib/ready-plans.json'); return { usePlans: () => ({ plans }), loadPlans: () => {} } })
@@ -27,7 +27,7 @@ const own = { id: 'mine', name: 'Swimming', ex: [] }
 beforeEach(() => {
   vi.useFakeTimers()
   on(2026, 12, 30)
-  state.workspace = state.bootstrap = state.starting = null
+  state.workspace = state.bootstrap = state.starting = state.error = null
   state.S = { unit: 'kg', routines: [], week: {}, dayPlan: {}, workouts: [], exWeights: {}, bodyweight: [], customEx: [], active: null, program: null, planAnswers: null }
 })
 
@@ -36,6 +36,11 @@ describe('Home without a plan', () => {
     const html = text(<Home />)
     for (const words of ['What will you train?', 'Find my plan', 'See all plans', 'I have a trainer', 'Train without a plan']) expect(html).toContain(words)
     for (const words of ['Rest day', 'This week', 'Week streak', 'Body weight']) expect(html).not.toContain(words)
+  })
+  it('offers no plan of its own while nobody knows whether there is a trainer', () => {
+    state.error = new TypeError('no connection')
+    expect(text(<Home />)).not.toMatch(/Find my plan|I have a trainer/); expect(text(<Home />)).toMatch(/Train without a plan.*Ready-made plans/)
+    state.error = { status: 404 }; expect(text(<Home />)).toContain('Find my plan')        // a server without coaching
   })
   it('shows a number, the weight and the week as soon as they say something', () => {
     state.S.bodyweight = [{ d: '2026-12-30', w: 80, t: 1 }]
@@ -126,6 +131,19 @@ describe('what comes next', () => {
     expect(text(<Home />)).toMatch(/Day off Next: Fri 1 Jan · Legs/); expect(block()).toContain('rest')
     state.workspace.workout.occurrences[3] = row('2026-12-30')
     expect(text(<Home />)).toContain('Today · given by your trainer Legs'); expect(text(<Home />)).not.toContain('Next:'); expect(block()).not.toContain('rest')
+  })
+  it('names the day once that today’s workout was moved to', () => {
+    const row = (d, extra) => ({ id: d, scheduledDate: d, state: 'scheduled', prescription: { dayName: 'Legs', exercises: [] }, ...extra })
+    const occurrences = [row('2027-01-01', { overrideDate: '2027-01-01', swap: { by: 'client', with: null, from: '2026-12-30' } })]
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences } }
+    expect(text(<Home />)).toContain('Rest day Legs is now on Fri 1 Jan'); expect(text(<Home />)).not.toContain('Next:')
+    occurrences.push(row('2026-12-31')); expect(text(<Home />)).toContain('Next: Thu 31 Dec · Legs')
+  })
+  it('today is the trainer’s, in the header, the card and the week', () => {
+    vi.setSystemTime(new Date(2026, 11, 30, 23))
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'Pacific/Kiritimati' }, workout: { content: { days: [] }, occurrences: [] } }
+    const html = renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>)
+    expect(html).toContain('Thursday 31 December · Pacific/Kiritimati'); expect(html).toMatch(/daycell today selected" aria-label="Thu 31 Dec/)
   })
 })
 

@@ -3,7 +3,6 @@ import { answerText, findsWeight } from '../lib/auto-weight.js'
 import { EFFORT, modeOf, stepEffort, capEffort } from '../lib/history.js'
 import { shownWeight } from '../lib/units.js'
 import { t } from '../lib/i18n.js'
-import { tapOnce } from '../lib/tap-once.js'
 import Icon from './Icon.jsx'
 import RepsLeft from './RepsLeft.jsx'
 import { Button, Check, NumberField } from './ui.jsx'
@@ -37,10 +36,10 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
   const now = asks ? entry.sets.findIndex(set => !set.done) : -1
   const col3 = mode === 'reps' && eff ? { ...eff, eff: effort, dec: true, opt: true, hd: t(eff.hd) } : null
   // The button goes on to the next set. The keyboard goes with it.
-  const log = i => event => tapOnce(() => {
+  const log = i => event => {
     onToggle(i)
     if (!event.detail) setTimeout(() => { if (document.activeElement === document.body) document.querySelector('.logset')?.focus() })
-  })
+  }
   // The effort column walks its own scale — see stepEffort. Weight and reps step up from 0
   // with no ceiling, as they always did.
   const bump = (s, i, col, dir) => {

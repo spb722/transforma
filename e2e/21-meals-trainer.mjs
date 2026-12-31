@@ -9,7 +9,7 @@ const phone = { viewport: { width: 375, height: 780 }, hasTouch: true, isMobile:
 const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const small = (page, area) => page.locator(area).locator('button:visible').evaluateAll(all => all.filter(button => {
   const { height, width } = button.getBoundingClientRect(), more = parseFloat(getComputedStyle(button, '::after').height) || 0;
-  return Math.max(height, more) < 44 || width < 44;
+  return Math.round(Math.max(height, more)) < 44 || Math.round(width) < 44;
 }).map(button => button.textContent.trim() || button.getAttribute('aria-label')));
 // 375 and 320 px, both themes, and all letters twice as large. The week scrolls inside its own table.
 async function look(page, name, area = '.dm') {

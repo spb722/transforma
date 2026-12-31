@@ -30,7 +30,11 @@ export async function request(path, { owner, leaving, ...options } = {}) {
   try {
     response = await fetch(path, open ? options : { ...options, headers: { ...options.headers, 'X-Transforma-Person': who } })
     data = await response.json().catch(() => null)
-  } catch (error) { check(); throw error }
+  } catch (error) {
+    check()
+    // The browser only says "Failed to fetch".
+    throw error instanceof TypeError ? new TypeError(t('Could not connect. Check your internet, then try again.')) : error
+  }
   check()
   const { ok, status, headers } = response
   // Not signed in when it was asked, but by now: the server has done nothing, so it is asked again.

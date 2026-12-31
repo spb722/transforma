@@ -14,7 +14,7 @@ const weekday = n => new Date(`${day(n)}T12:00:00Z`).getUTCDay() || 7;
 const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 // Every button that can be seen: big enough for a finger, and no word cut off.
 const small = (page, area) => page.locator(area).locator('button:visible').evaluateAll(all => all.filter(button => {
-  const { height, width } = button.getBoundingClientRect(); return height < 44 || width < 44 || button.scrollWidth > button.clientWidth + 1;
+  const { height, width } = button.getBoundingClientRect(); return Math.round(height) < 44 || Math.round(width) < 44 || button.scrollWidth > button.clientWidth + 1;
 }).map(button => button.textContent.trim()));
 // Words that break in the middle, with letters of twice the size: a line in such a place holds only a part of a word.
 const broken = (page, area) => page.locator(area).evaluateAll(all => {

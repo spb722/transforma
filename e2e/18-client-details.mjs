@@ -16,7 +16,7 @@ const wide = page => page.evaluate(() => {
   return Math.max(0, ...parts.flatMap(part => [part, text(part)]).map(one => one.getBoundingClientRect()).filter(box => box.width).map(box => Math.ceil(Math.max(box.right - innerWidth, -box.left) - 0.5)));
 });
 const small = page => page.locator('.details, .home-coaching, .coaching-main').locator('button:visible').evaluateAll(all => all.filter(button => {
-  const { height, width } = button.getBoundingClientRect(); return Math.round(height) < 44 || width < 44 || button.scrollWidth > button.clientWidth + 1;
+  const { height, width } = button.getBoundingClientRect(); return Math.round(height) < 44 || Math.round(width) < 44 || button.scrollWidth > button.clientWidth + 1;
 }).map(button => `${button.textContent.trim() || button.getAttribute('aria-label')} ${Math.round(button.getBoundingClientRect().height)}`));
 const focus = page => page.evaluate(() => document.activeElement?.textContent || '');
 

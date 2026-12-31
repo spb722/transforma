@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { retryableCoachingMutation } from './api.js'
+import { retryableCoachingMutation, sendOnce } from './api.js'
 import { bindPage } from '../request.js'
 
 bindPage({ whose: () => ({ id: 'trainer' }), lost: () => {} })
@@ -25,5 +25,17 @@ describe('retryable coaching mutations', () => {
     globalThis.fetch = vi.fn().mockResolvedValue(response(409, { error: { code: 'VERSION_CONFLICT', message: 'Reload' } }))
     await expect(retryableCoachingMutation('/plans/publish', {})).rejects.toMatchObject({ status: 409 })
     expect(globalThis.fetch).toHaveBeenCalledTimes(1)
+  })
+
+  it('sends the same content as the same change until an answer comes, and another content as a new one', async () => {
+    const lost = () => Promise.reject(new TypeError('Failed to fetch')), send = sendOnce(), sent = i => JSON.parse(globalThis.fetch.mock.calls[i][1].body)
+    globalThis.fetch = vi.fn().mockImplementationOnce(lost).mockImplementationOnce(lost).mockResolvedValue(response(200, { data: { version: 8 } }))
+    await expect(send('/plans/publish', { content: 'a', expectedVersion: 7 })).rejects.toThrow()
+    await expect(send('/plans/publish', { content: 'b', expectedVersion: 7 })).rejects.toThrow()
+    await send('/plans/publish', { content: 'b', expectedVersion: 8 })
+    await send('/plans/publish', { content: 'b', expectedVersion: 8 })
+    expect(sent(1).mutationId).not.toBe(sent(0).mutationId)
+    expect(sent(2)).toEqual(sent(1))
+    expect(sent(3).mutationId).not.toBe(sent(2).mutationId)
   })
 })

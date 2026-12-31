@@ -57,6 +57,12 @@ describe('the week with a ready-made plan', () => {
       }
     }
   })
+  it('of a plan that runs, whose first workout is next week, a free day changes there and not in this one', () => {
+    const s = begin('2026-12-30', { week: {}, days: [1, 2], id: 'beginner-gym-short-2' })
+    setDay(s, 5, 'p', WED)
+    expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2027-01-04', 'A B - - p - -'])
+    expect(['2027-01-01', '2027-01-08'].map(iso => effectiveRoutineId(s, iso, '2026-12-30'))).toEqual([null, 'p'])
+  })
   it('with nothing of one’s own this week it is the first week of the plan, and a free day changes there', () => {
     const s = begin('2027-01-04', { week: {}, days: [2, 4], id: 'beginner-gym-short-2' })
     expect([shownWeek(s, '2026-12-30'), ids(s, WED)]).toEqual(['2027-01-04', '- A - B - - -'])

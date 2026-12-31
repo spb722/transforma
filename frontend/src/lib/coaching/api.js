@@ -52,3 +52,21 @@ export async function retryableCoachingMutation(path, body, options = {}) {
     return coachingMutation(path, request, options)
   }
 }
+
+/* For one place that sends. When no answer came, the server may have the change already: the same content is then sent
+   again as the very same change, and gets the first answer. */
+export function sendOnce() {
+  let open
+  return async (path, { expectedVersion, ...body }, options) => {
+    const what = JSON.stringify([path, body])
+    if (open?.what !== what) open = { what, request: { ...body, expectedVersion, mutationId: mutationId() } }
+    try {
+      const saved = await retryableCoachingMutation(path, open.request, options)
+      open = null
+      return saved
+    } catch (error) {
+      if (error.status < 500) open = null
+      throw error
+    }
+  }
+}

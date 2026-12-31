@@ -203,7 +203,7 @@ export default function Stats() {
       title={t('Stats')}
       subtitle={t('Progress & history')}
       syncLabel={syncLabel}
-      action={<button className="iconbtn" style={{ width: 32, height: 32 }} onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button>}
+      action={<button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="history" /></button>}
     />
 
     <div className="bgrid bgrid-2" style={{ marginTop: 22 }}>

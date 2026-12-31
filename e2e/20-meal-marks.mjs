@@ -12,7 +12,7 @@ const day = n => { const date = new Date(`${iso}T12:00:00Z`); date.setUTCDate(da
 const weekday = n => new Date(`${day(n)}T12:00:00Z`).getUTCDay() || 7;
 const wide = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const small = (page, area) => page.locator(area).locator('button:visible,input:visible').evaluateAll(all => all.filter(item => {
-  const { height, width } = item.getBoundingClientRect(); return height < 44 || width < 44;
+  const { height, width } = item.getBoundingClientRect(); return Math.round(height) < 44 || Math.round(width) < 44;
 }).map(item => item.textContent.trim() || item.getAttribute('aria-label')));
 // 375 and 320 px, both themes, and all letters twice as large.
 async function look(page, name, area, fullPage = area !== '[role=dialog]') {

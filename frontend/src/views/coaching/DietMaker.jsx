@@ -5,7 +5,7 @@ import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import { doubtText } from '../../components/coaching/DietMisfit.jsx'
 import FoodSheet from '../../components/coaching/FoodSheet.jsx'
 import RestDays, { restDaysOf } from '../../components/coaching/RestDays.jsx'
-import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
+import { coachingApi, coachingMutation, sendOnce } from '../../lib/coaching/api.js'
 import { ACTIVITIES, ALLERGIES, blankAnswers, careOf, DIETS, listed, measure, missingForDiet } from '../../lib/coaching/details.js'
 import {
   addFood, allowedFood, canChangeTarget, canChooseDiet, capital, changeCount, changeTarget, checkDay, DIET_GOALS, DIET_MEALS, FOOD_GROUPS, fromContent, half, keepRestDay, limitsOf, lineOf, offersFor, OFTEN_FOODS, pickOffer, planOf, proteinHint,
@@ -113,6 +113,7 @@ export default function DietMaker({ workspace, load, onType }) {
       onConfirm: () => { dropDietDraft(userId, relationshipId); onType() } })
   }
 
+  const [publish] = useState(sendOnce)
   const send = async () => {
     setSending(true); setProblem('')
     try {
@@ -124,7 +125,7 @@ export default function DietMaker({ workspace, load, onType }) {
         return
       }
       const content = toContent(data.foods, data.answers, state, `Diet for ${name}`)
-      await save(() => coachingMutation('/plans/publish', { relationshipId, kind: 'diet', expectedVersion: version, content }))
+      await save(() => publish('/plans/publish', { relationshipId, kind: 'diet', expectedVersion: version, content }))
       dropDietDraft(userId, relationshipId)
       setKept(true); setDraftOf(null); setSent(true)
       await load()

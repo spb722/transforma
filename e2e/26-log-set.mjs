@@ -72,7 +72,7 @@ await Promise.all([
     await log.click(); await page.waitForTimeout(550); const back = await button('Back').boundingBox(); for (let i = 0; i < 2; i++) await page.touchscreen.tap(back.x + 20, back.y + 20);
     await page.getByRole('button', { name: 'Resume' }).waitFor(); await page.waitForTimeout(500); ok('Back leaves the workout open, on Home', await done() === '10' && new URL(page.url()).hash === '#/home', page.url());
     await page.getByRole('button', { name: 'Resume' }).click(); await log.waitFor(); const last = await page.locator('.narrow button').last().innerText(); ok('"Discard workout" is the last thing on the page', last === 'Discard workout', last);
-    await button('Discard workout').click(); await button('Cancel', dialog).click(); await closed(); ok('it asks', !!await now()); await button('Discard workout').click(); await button('Discard', dialog).click(); await closed(); await page.waitForTimeout(300); ok('and then it is gone', !await now());
+    await button('Discard workout').click(); await button('Keep going', dialog).click(); await closed(); ok('it asks', !!await now()); await button('Discard workout').click(); await button('Discard', dialog).click(); await closed(); await page.waitForTimeout(300); ok('and then it is gone', !await now());
   }),
   part('quick taps', { active: active([entry(BENCH, sets(3, 50), { sg: 'x' }), entry('2135', [{ sec: 30, w: 0, done: false }], { sg: 'x', target: { mode: 'time', sec: 30 } }), entry(FRONT, sets(6, 40)), entry(SQUAT, sets(3, 60)), entry(BENCH, sets(3, 50))]) }, async ({ page, button, dialog, log, done, pick, now }) => {
     const twice = async one => { const { x, y, width, height } = await one.boundingBox(); for (let i = 0; i < 2; i++) { await page.touchscreen.tap(x + width / 2, y + height / 2); await page.waitForTimeout(180); } await page.waitForTimeout(500); };
@@ -91,6 +91,7 @@ await Promise.all([
       ok(`"${answer}" comes up under the finger`, Math.abs(box.y + box.height / 2 - at) < 3 && x > 60, `${Math.round(box.y + box.height / 2)} ${Math.round(at)}`);
       for (const wait of [130, 700]) { await page.touchscreen.tap(x, at); await page.waitForTimeout(wait); } ok('and waits for an answer', await done() === was && await button(answer, dialog).isVisible(), await done());
     };
+    await over(page.getByRole('button', { name: /^Finish workout early/ }), 'Finish workout'); await button('Keep going', dialog).click(); await closed(); ok('the workout is still open', !!await now()); await page.waitForTimeout(550);
     await over(button('Remove exercise'), 'Remove exercise'); await button('Remove exercise', dialog).click(); await closed(); ok('which still counts', await done() === '000'); await page.waitForTimeout(550);
     await over(log, 'Log it as 0 kg'); await button('Log it as 0 kg', dialog).click(); await closed(); await page.waitForTimeout(550); ok('here too', await done() === '100', await done());
     await page.locator('#timer.rest').waitFor(); await over(button('Discard workout'), 'Discard'); await button('Discard', dialog).click(); await closed(); await button('Start workout').or(page.getByText('What will you train?')).first().waitFor(); ok('and the workout is thrown away with an answer only', !await now());

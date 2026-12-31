@@ -11,7 +11,11 @@ import PlanWeeks, { sendSwap } from './PlanWeeks.jsx'
 import { SwapButton, useSwaps } from './SwapDays.jsx'
 
 const asked = vi.hoisted(() => ({ bodies: [], answer: null, personal: { workouts: [], active: null } }))
-vi.mock('../../lib/coaching/api.js', async original => ({ ...await original(), retryableCoachingMutation: async (path, body) => { asked.bodies.push(body); return asked.answer(body) }, coachingApi: async () => { throw Object.assign(new Error('away'), { status: 0 }) } }))
+vi.mock('../../lib/request.js', async original => ({ ...await original(), request: async (path, { body }) => {
+  if (!path.endsWith('/occurrences/swap')) throw new TypeError('away')
+  asked.bodies.push(JSON.parse(body))
+  return { ok: true, status: 200, data: { data: asked.answer() } }
+} }))
 vi.mock('../../store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: asked.personal }), { getState: () => ({ S: asked.personal }) }) }))
 
 const today = dateInZone(new Date(), 'UTC'), later = shiftDay(today, 2)

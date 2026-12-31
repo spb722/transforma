@@ -114,6 +114,8 @@ const every = part => async () => {
     const steps = page.locator('.lift3d-steps button'), cues = new Set(), cut = [];
     for (let i = 0; i < await steps.count(); i++) {
       await steps.nth(i).click(); await page.waitForTimeout(350);
+      // A busy computer draws the step later. An advice that never changes is counted once, and fails below.
+      await page.waitForFunction(seen => !seen.includes(document.querySelector('.lift3d-cue').innerText), [...cues], { timeout: 5000 }).catch(() => {});
       cues.add(await page.locator('.lift3d-cue').innerText());
       cut.push(...await page.evaluate(() => [...document.querySelectorAll('.lift3d, .lift3d *')].filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map(e => e.innerText || e.className)));
       await shot(`${name}-${i}`);

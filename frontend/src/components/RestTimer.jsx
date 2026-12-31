@@ -1,10 +1,11 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { answerText, findsWeight } from '../lib/auto-weight.js'
 import { fmtNum } from '../lib/format.js'
 import { setsDoneActive, supersetUnits, unitOf } from '../lib/history.js'
 import { t } from '../lib/i18n.js'
+import { oneTap } from '../lib/one-tap.js'
 import { Button } from './ui.jsx'
 
 const clock = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0')
@@ -48,6 +49,7 @@ export default function RestTimer() {
     document.body.classList.toggle('resting', !!on)
     return () => document.body.classList.remove('resting')
   }, [!!on])
+  useLayoutEffect(oneTap, [!!timer, !!work])
   if (!on) return null
   const pct = (on.left / on.total) * 100
 

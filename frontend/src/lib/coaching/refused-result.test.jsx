@@ -35,7 +35,7 @@ describe('a refused result', () => {
     waits(refused('s1', 404)); expect(html(<History />)).toContain(RETRY)
   })
   it('is named by its day if the history does not have the workout', () => {
-    waits(refused('gone')); expect(html(<History />)).toMatch(/Coach assigned · [^<]*28/)
+    waits(refused('gone')); expect(html(<History />)).toMatch(/From your trainer · [^<]*28/)
   })
   it('says so in the list and in the workout, until the server has one', () => {
     waits(refused('s1'), { sessionId: 's2' }); const [push, pull] = state.S.workouts

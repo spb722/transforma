@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { coachingApi, coachingMutation, mutationId } from '../../lib/coaching/api.js'
 import { dateInZone } from '../../lib/coaching/dates.js'
-import { loadProblem, niceDay, niceTime } from '../../lib/coaching/words.js'
+import { niceDay, niceTime } from '../../lib/coaching/words.js'
 import { Button } from '../ui.jsx'
 import { useStore } from '../../store/useStore.js'
 import './contact-client.css'
 
 // Without a connection the browser has words of its own.
-const wordsOf = error => error instanceof TypeError ? loadProblem(error) : error.message
 
 // about: { date, occurrenceId } of the workout a message is about, today without one. onClose: when it is shown in a sheet.
 export default function ContactClient({ workspace, mode, about, onClose }) {
@@ -36,7 +35,7 @@ export default function ContactClient({ workspace, mode, about, onClose }) {
     let canceled = false
     alive.current = true
     setBusy(false); setOpened(false); setConfirmed(false); confirmationRequest.current = null
-    load().then(value => { if (!canceled && current()) { setData(value); setNumber(value.whatsAppNumber || ''); setConsent(value.enabled) } }).catch(e => { if (!canceled && current()) setError(wordsOf(e)) })
+    load().then(value => { if (!canceled && current()) { setData(value); setNumber(value.whatsAppNumber || ''); setConsent(value.enabled) } }).catch(e => { if (!canceled && current()) setError(e.message) })
     return () => { canceled = true; alive.current = false }
   }, [identity])
   useEffect(() => { setOpened(false); setConfirmed(false); confirmationRequest.current = null }, [date, occurrenceId])
@@ -47,7 +46,7 @@ export default function ContactClient({ workspace, mode, about, onClose }) {
       const value = await load()
       if (!current()) return
       setData(value); setNumber(value.whatsAppNumber || ''); setConsent(value.enabled); setError('')
-    } catch (e) { if (current()) setError(wordsOf(e)) }
+    } catch (e) { if (current()) setError(e.message) }
     finally { if (current()) setBusy(false) }
   }
   const save = async (enabled) => {
@@ -59,7 +58,7 @@ export default function ContactClient({ workspace, mode, about, onClose }) {
       setData(value); setConsent(value.enabled); setNumber(value.whatsAppNumber || '')
     } catch (e) {
       if (!current()) return
-      setError(wordsOf(e))
+      setError(e.message)
       try { const value = await load(); if (current()) setData(value) } catch {}
     }
     finally { if (current()) setBusy(false) }
@@ -79,7 +78,7 @@ export default function ContactClient({ workspace, mode, about, onClose }) {
       const message = `Hi ${workspace.client?.name || 'there'}, checking in about ${occurrence?.prescription?.dayName || 'your workout'} on ${date}. How did it go?`
       tab.location.href = `https://wa.me/${fresh.whatsAppNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
       setOpened(true)
-    } catch (e) { tab?.close(); if (current()) { setOpened(false); setError(wordsOf(e)) } }
+    } catch (e) { tab?.close(); if (current()) { setOpened(false); setError(e.message) } }
     finally { if (current()) setBusy(false) }
   }
   const mark = async () => {
@@ -94,7 +93,7 @@ export default function ContactClient({ workspace, mode, about, onClose }) {
     } catch (e) {
       if (!current()) return
       if (e.status && e.status < 500) confirmationRequest.current = null
-      setError(wordsOf(e))
+      setError(e.message)
       try { const value = await load(); if (current()) setData(value) } catch {}
     }
     finally { if (current()) setBusy(false) }

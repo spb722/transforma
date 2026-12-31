@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useUI } from '../store/useUI.js'
+import { oneTap } from '../lib/one-tap.js'
 import ClosingBanner from './ClosingBanner.jsx'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -27,9 +28,10 @@ function Sheet({ sheet, isTop }) {
   const box = useRef(null)
   const drag = useRef({ startY: null, delta: 0 })
 
-  useLayoutEffect(() => () => {
+  useLayoutEffect(() => { oneTap(); return () => {
+    oneTap()
     if (!useUI.getState().atOnce && !matchMedia('(prefers-reduced-motion: reduce)').matches) leave(box.current)
-  }, [])
+  } }, [])
 
   // FR-020/T083: move focus into the dialog, trap Tab/Shift+Tab inside it while it's the
   // topmost sheet, and hand focus back to whatever triggered it once it closes — a sheet
@@ -103,10 +105,7 @@ function Sheet({ sheet, isTop }) {
   }, [])
 
   const close = () => closeSheet(sheet.id)
-  // The second of two quick taps on what opened it lands here; that is not a tap beside the sheet.
-  const ready = useRef(false)
-  useEffect(() => { const timer = setTimeout(() => { ready.current = true }, 350); return () => clearTimeout(timer) }, [])
-  const beside = () => { if (ready.current && !sheet.locked) close() }
+  const beside = () => { if (!sheet.locked) close() }
   if (sheet.kind === 'center') {
     return (
       <div ref={box}>
