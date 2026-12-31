@@ -177,7 +177,13 @@ try {
 
   console.log('\n== a workout that has begun stays ==');
   await page.reload(); await page.goto('/#/home'); await card.getByRole('heading', { name: 'Legs' }).waitFor(); await swapDay.waitFor();
-  await card.getByRole('button', { name: 'Start workout' }).tap(); await page.getByText('Barbell squat').first().waitFor(); await page.goto('/#/home'); await card.getByRole('button', { name: 'Continue workout' }).waitFor();
+  const begin = card.getByRole('button', { name: 'Start workout' }), asked = []; page.on('request', request => request.url().endsWith('/sessions/start') && asked.push(request));
+  await page.route('**/sessions/start', route => route.abort(), { times: 1 }); await begin.tap(); await toast.getByText('Could not connect.').waitFor(); ok('without the internet the button works again', await begin.getAttribute('aria-busy') === null);
+  let answer; const waits = new Promise(done => { answer = done; }); await page.route('**/sessions/start', async route => { await waits; await route.continue(); }); asked.length = 0;
+  await begin.tap(); await card.locator('.trainer-cta[aria-busy=true]').waitFor({ timeout: 500 }); await shot(page, 'client-start-slow');
+  ok('while it opens the button keeps its colour and its words', await begin.evaluate(one => getComputedStyle(one).opacity === '1' && one.textContent === 'Start workout')); await begin.tap({ force: true });
+  await cell(1); ok('meanwhile no other workout can be started', await card.getByRole('button', { name: 'Do it today' }).isDisabled()); if (SHOTS) await page.screenshot({ path: `${SHOTS}/client-start-other-day.png` }); answer();
+  await page.getByText('Barbell squat').first().waitFor(); ok('two taps are one start', asked.length === 1, String(asked.length)); await page.goto('/#/home'); await card.getByRole('button', { name: 'Continue workout' }).waitFor();
   ok('the client is offered no swap', await card.getByRole('button', { name: /^Swap/ }).count() === 0);
   await desk.reload(); await at(0).getByText('In progress').waitFor();
   ok('and it is on the page only once', await desk.getByText('No past workouts yet.').count() === 1);

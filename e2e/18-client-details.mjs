@@ -10,12 +10,12 @@ const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const YEAR = new Date().getFullYear();
 // The page cuts off what is too wide and never scrolls sideways, so its own width says nothing: look where every part and its text end.
 const wide = page => page.evaluate(() => {
-  const parts = [...document.querySelectorAll('.details, .details *, .details-card, .details-card *, .coaching-panel, .coaching-panel *')];
+  const parts = [...document.querySelectorAll('.details, .details *, .details-card, .details-card *, .home-coaching, .home-coaching *, .coaching-panel, .coaching-panel *')];
   if (!parts.length) return NaN;
   const text = part => { const range = document.createRange(); range.selectNodeContents(part); return range; };
   return Math.max(0, ...parts.flatMap(part => [part, text(part)]).map(one => one.getBoundingClientRect()).filter(box => box.width).map(box => Math.ceil(Math.max(box.right - innerWidth, -box.left) - 0.5)));
 });
-const small = page => page.locator('.details, .coaching-main').locator('button:visible').evaluateAll(all => all.filter(button => {
+const small = page => page.locator('.details, .home-coaching, .coaching-main').locator('button:visible').evaluateAll(all => all.filter(button => {
   const { height, width } = button.getBoundingClientRect(); return Math.round(height) < 44 || width < 44 || button.scrollWidth > button.clientWidth + 1;
 }).map(button => `${button.textContent.trim() || button.getAttribute('aria-label')} ${Math.round(button.getBoundingClientRect().height)}`));
 const focus = page => page.evaluate(() => document.activeElement?.textContent || '');
@@ -129,7 +129,7 @@ try {
   await title('Not filled in yet', desk); await look(desk, '12-trainer-empty');
   ok('nothing says that there are answers already', !/before|already|own/.test(await desk.locator('.coaching-main').textContent()));
   await button('Ask Asha again', desk).tap(); await desk.getByText('Asha gets a message on the phone.').waitFor(); await desk.getByText(/You asked Asha on/).waitFor(); ok('asked once a day', await button('Ask Asha again', desk).isDisabled());
-  await page.getByRole('button', { name: /Rahul needs a few details/ }).tap(); await title('Share these with Rahul?'); await page.getByRole('button', { name: /^Health/ }).tap();
+  await button('Fill in my details').tap(); await title('Share these with Rahul?'); await page.getByRole('button', { name: /^Health/ }).tap();
   await page.getByText('Rahul sees your answer').waitFor(); await page.getByRole('checkbox', { name: 'Diabetes' }).tap(); await button('Done').tap(); await title('Share these with Rahul?');
   await button('Send to Rahul').tap(); await title('Rahul has your answers'); await look(page, '13-sent'); await button('Done').tap();
   await page.goto('/#/home'); await page.getByText('Body weight').first().waitFor(); ok('the card is gone', await page.getByText('Rahul needs a few details').count() === 0);

@@ -1197,6 +1197,8 @@ export default {
   'Keep the old one': '保留原来的',
   'My plan': '我的计划',
   'Workout plan': '训练计划',
+  'Next: {0}': '下一次：{0}',
+  'No plan yet': '还没有计划',
   'Choose this plan': '选择这个计划',
   'This plan is made for {0}. An easier one often brings you further.': '这个计划适合{0}。更简单的计划往往能让你走得更远。',
   'Your week': '你的一周',
