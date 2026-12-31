@@ -7,6 +7,7 @@ import { useUI } from '../../store/useUI.js'
 import { coachingApi, coachingMutation, mutationId, retryableCoachingMutation } from '../../lib/coaching/api.js'
 import { ACTIVITIES, ALLERGIES, DIETS, GOALS, HEALTH, MEALS, STEPS, STEP_NAMES, answered, blankAnswers, careOf, listed, missingForDiet, problemOf, startValue, summaryOf, wheel, withAnswer, without } from '../../lib/coaching/details.js'
 import { onTop, withOwn } from '../../lib/coaching/details-merge.js'
+import { coachingDoor } from '../../lib/coaching/doors.js'
 import { loadProblem, niceTime } from '../../lib/coaching/words.js'
 import { lastBW } from '../../lib/history.js'
 import { KG_PER_LB } from '../../lib/units.js'
@@ -152,7 +153,7 @@ export default function Details({ mode }) {
     if (trainer) return nav(pathname)
     if (!own) return go('?page=sent')
     useUI.getState().toast(t('Your details are saved. You find them in Settings.'))
-    nav(from?.welcome ? '/home' : '/settings')
+    nav('/settings')
   })
   const ask = async () => {
     setBusy(true); setError('')
@@ -173,7 +174,7 @@ export default function Details({ mode }) {
 
   if (page === 'card') {
     const justAsked = !!askedAt && Date.now() - new Date(askedAt) < DAY
-    return <CoachingShell mode="trainer" title={name ? `${name}’s details` : 'Details'} eyebrow="Client workspace" action={<Button icon="chevronLeft" onClick={() => nav(home)}>Back</Button>}>
+    return <CoachingShell mode="trainer" title={name ? `${name}’s details` : 'Details'} eyebrow="Client" back={() => nav(home)}>
       {failed && <section className="coaching-panel"><p className="coaching-error" role="alert">{loadProblem(failed)}</p><Button onClick={load}>Try again</Button></section>}
       {!saved ? !failed && <section className="coaching-panel" role="status" aria-label="Loading"><Skeleton style={{ height: 20, width: '55%' }} /></section>
         : <section className="coaching-panel">{details
@@ -195,7 +196,7 @@ export default function Details({ mode }) {
   const bar = step ? trainer ? `${name}’s details` : t('Your details') : page === 'check' ? trainer ? `${name}’s details` : t('Your answers') : own ? t('Your profile') : t('Coaching with {0}', name)
   const later = () => nav('/home')
   const has = !!step && !!answers && answered(step, answers), ready = has || (step === 'body' && !!known && answered(step, known))
-  const first = params.has('welcome') || params.has('joined')          // right after making a profile or joining: there is no page to go back to
+  const first = params.has('joined')          // right after joining: there is no page to go back to
 
   return <div className="narrow details" onKeyDown={event => event.key === 'Enter' && event.target.tagName === 'INPUT' && next()}>
     <div className="details-bar">
@@ -213,8 +214,7 @@ export default function Details({ mode }) {
     </> : <div role="status" aria-label={say('Loading…')}><Skeleton style={{ height: 28, width: '70%' }} /></div>
 
       : page === 'start' ? <>
-        {params.has('joined') && <div className="details-joined"><Icon name="checkCircle" /><span>{t('You joined {0}’s coaching', name)}</span></div>}
-        {params.has('welcome') && <div className="details-joined"><Icon name="checkCircle" /><span>{t('Your profile is ready')}</span></div>}
+        {first && <div className="details-joined"><Icon name="checkCircle" /><span>{t('You joined {0}’s coaching', name)}</span></div>}
         {heading(own ? t('A few questions about you') : t('Help {0} make a plan that fits you', name))}
         <p>{t('Seven short pages. You mostly tap, and you can skip any page.')}</p>
         <div className="sect-b">
@@ -223,7 +223,7 @@ export default function Details({ mode }) {
           <Row title={t('Changed your mind?')} subtitle={t('Change or delete an answer at any time.')} />
         </div>
         <div className="details-foot">
-          <Button variant="primary" onClick={() => nav({ pathname, search: '?page=goal' }, { state: { ...from, welcome: first } })}>{t('Start now')}</Button>
+          <Button variant="primary" onClick={() => nav({ pathname, search: '?page=goal' }, { state: from })}>{t('Start now')}</Button>
           <Button onClick={first ? later : () => nav(home)}>{t('Later')}</Button>
         </div>
       </>
@@ -253,7 +253,7 @@ export default function Details({ mode }) {
       </>
 
       : <>
-        <Question {...{ step, answers, change, known, turn, name, own, trainer, say, heading, problem }} />
+        <Question {...{ step, answers, change, known, turn, name, own, trainer, say, heading, problem }} coached={!own || coachingDoor(store.ownWorkspace, store.bootstrap).active} />
         <div className="details-foot">
           {step !== 'about' && problem}
           <Button variant={edit || ready ? 'primary' : 'secondary'} loading={busy === true} disabled={busy === 'drop'} onClick={next}>{edit ? say('Done') : ready ? say('Next') : say('Skip')}</Button>
@@ -264,7 +264,8 @@ export default function Details({ mode }) {
 }
 
 // `say` translates, except on a trainer's pages, which are English like the rest of the studio.
-function Question({ step, answers: a, change, known, turn, name, own, trainer, say, heading, problem }) {
+// `coached`: a trainer uses the answers. Without one nobody works out food or meals from them, so nothing says so.
+function Question({ step, answers: a, change, known, turn, name, own, trainer, coached, say, heading, problem }) {
   const one = (list, key) => <div className="sect-b details-list">{list.map(item => {
     const sub = trainer && item.theirSub || item.sub, on = a[key] === item.id
     return <button key={item.id} className="lrow tap" aria-pressed={on} onClick={() => change({ [key]: item.id })}>
@@ -278,14 +279,14 @@ function Question({ step, answers: a, change, known, turn, name, own, trainer, s
 
   if (step === 'goal') return <>{heading(trainer ? `What does ${name} want most?` : t('What do you want most?'))}{one(GOALS, 'goal')}</>
   if (step === 'about') return <>
-    <div>{heading(trainer ? `About ${name}` : t('About you'))}<p className="details-sub">{trainer ? `Used to work out how much food ${name} needs.` : t('Used to work out how much food you need.')}</p></div>
+    <div>{heading(trainer ? `About ${name}` : t('About you'))}{coached && <p className="details-sub">{trainer ? `Used to work out how much food ${name} needs.` : t('Used to work out how much food you need.')}</p>}</div>
     <div><label className="details-label" htmlFor="birth-year">{say('Year of birth')}</label>
       <input id="birth-year" className="input" inputMode="numeric" autoComplete="off" maxLength={4} placeholder={say('For example {0}', 1997)} value={a.birthYear ?? ''} aria-invalid={!!problem || undefined}
         onChange={event => change({ birthYear: Number(event.target.value.replace(/\D/g, '')) || null })} /></div>
     {problem}
     <div><p className="details-label">{say('Sex')}</p>
       {choice(say('Sex'), [{ value: 'f', label: say('Female') }, { value: 'm', label: say('Male') }], a.sex, sex => change({ sex }))}
-      <p className="details-sub" style={{ marginTop: 7 }}>{say('The formula only knows these two.')} {trainer ? `Ask ${name} if you are not sure.` : t('Pick what fits your body best, or leave it open.')}</p></div>
+      <p className="details-sub" style={{ marginTop: 7 }}>{coached && say('The formula only knows these two.') + ' '}{trainer ? `Ask ${name} if you are not sure.` : t('Pick what fits your body best, or leave it open.')}</p></div>
   </>
   if (step === 'body') return <>
     <div>{heading(say('Height and weight'))}<p className="details-sub">{trainer ? `Scroll to ${name}’s. A rough number is fine.` : t('Scroll to yours. A rough number is fine.')}</p></div>
@@ -303,15 +304,15 @@ function Question({ step, answers: a, change, known, turn, name, own, trainer, s
       <div><p className="details-label">{say('Food allergies')}</p>
         <div className="chips" role="group" aria-label={say('Food allergies')}>{chip('none', say('No allergy'), a.allergies?.length === 0)}{ALLERGIES.map(({ id, label }) => chip(id, say(label), !!a.allergies?.includes(id)))}</div></div>
       <input className="input" maxLength={60} autoComplete="off" placeholder={say('Another allergy')} aria-label={say('Another allergy')} value={a.otherAllergy} onChange={event => change({ otherAllergy: event.target.value })} />
-      <p className="details-sub">{!a.otherAllergy.trim() ? say('What you tick here never shows up in the suggested meals.')
-        : trainer ? 'You have to check the food you typed yourself. The app can’t do that.' : own ? t('The app can’t check the food you typed. Look out for it yourself.') : t('{0} has to check the food you typed. The app can’t do that by itself.', name)}</p>
+      {(coached || a.otherAllergy.trim()) && <p className="details-sub">{!a.otherAllergy.trim() ? say('What you tick here never shows up in the suggested meals.')
+        : trainer ? 'You have to check the food you typed yourself. The app can’t do that.' : own ? t('The app can’t check the food you typed. Look out for it yourself.') : t('{0} has to check the food you typed. The app can’t do that by itself.', name)}</p>}
     </>
   }
   if (step === 'meals') return <>{heading(trainer ? `When does ${name} usually eat?` : t('When do you usually eat?'))}
     <div className="sect-b details-list">{MEALS.map(meal => box(say(meal.label), !!a.meals?.includes(meal.id), { meals: meal.id }))}</div></>
   return <>
     <div>{heading(trainer ? `Does any of this fit ${name}?` : t('Does any of this fit you?'))}
-      <p className="details-sub">{trainer ? `Only write down what ${name} told you.` : own ? t('It keeps your plan safe. Nobody else sees your answer.') : t('It keeps your plan safe. {0} sees your answer.', name)}</p></div>
+      <p className="details-sub">{trainer ? `Only write down what ${name} told you.` : own ? coached ? t('It keeps your plan safe. Nobody else sees your answer.') : t('Nobody else sees your answer.') : t('It keeps your plan safe. {0} sees your answer.', name)}</p></div>
     <div className="sect-b details-list">{box(say('None of these'), a.health?.length === 0, { health: 'none' })}
       {HEALTH.filter(({ id }) => id !== 'preg' || a.sex !== 'm').map(({ id, label }) => box(say(label), !!a.health?.includes(id), { health: id }))}</div>
     {a.health?.includes('pain') && <input className="input" maxLength={60} autoComplete="off" placeholder={say('Where? For example left knee')} aria-label={say('Where is the injury or pain?')} value={a.injury} onChange={event => change({ injury: event.target.value })} />}

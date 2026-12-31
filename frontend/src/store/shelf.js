@@ -20,6 +20,8 @@ import { isResult } from '../lib/backup.js'
 export const GUEST = 'guest'
 // { user, traced, at } or { guest: true }; null: nobody. Not there: this browser has not used this version yet.
 export const PERSON = 'transforma_person'
+// '1': somebody has signed in on this device before. It does not say who, and stays after signing out.
+export const KNOWN = 'transforma_known'
 // Somebody signed out, and the server has not confirmed it. Until then nobody is signed in here.
 export const LEAVING = 'transforma_leaving'
 export const dataOf = who => 'transforma_data_' + who

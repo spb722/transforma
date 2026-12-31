@@ -144,7 +144,7 @@ try {
   ok('an open diet follows a narrower kind', await button('Veg', true).getAttribute('aria-pressed') === 'true' && await button('Veg + egg', true).isDisabled());
   const drafts = () => desk.evaluate(() => Object.keys(localStorage).filter(key => key.startsWith('transforma_diet_v1_')).length);
   await tell({ diet: 'egg', allergies: ['peanut', 'egg', 'milk', 'gluten'] });
-  await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText(/Asha’s details changed after this diet was sent\. Check the diet\. It holds /).waitFor(); ok('a sent diet that no longer fits is pointed out', true); if (SHOTS) await desk.screenshot({ path: `${SHOTS}/web-15-doubt.png`, fullPage: true });
+  await desk.goto(`/#/studio/clients/${relationshipId}`); await desk.getByText(/Asha’s details changed after this diet was sent\. It holds /).waitFor(); ok('a sent diet that no longer fits is pointed out', true); if (SHOTS) await desk.screenshot({ path: `${SHOTS}/web-15-doubt.png`, fullPage: true });
   await tell({ health: ['diabetes', 'med'] }); await open(); await desk.getByText(/Asha’s details say: Diabetes, medicine every day/).waitFor(); await look(desk, 'web-12-care');
   await button('Next: targets').tap(); await title('Daily targets');
   const typed = ['Calories (kcal)', 'Protein (g)', 'Fat (g)'].map(name => desk.getByLabel(name));
@@ -177,7 +177,7 @@ try {
 
   console.log('\n== a typed diet ==');
   await call(trainer, 'POST', '/api/coaching/plans/publish', { relationshipId, kind: 'diet', expectedVersion: (await sentDiet()).version, content: { name: 'Typed diet', notes: '', meals: [{ id: 'm1', name: 'Breakfast', notes: '', items: [{ name: 'Dosa', portion: '2', notes: '' }] }] } });
-  const check = desk.getByText('Asha’s details changed after this diet was sent. Check the diet.');
+  const check = desk.getByRole('button', { name: /^Check the diet/ });
   const visit = async () => { await desk.goto('/#/home'); const read = desk.waitForResponse(/client-details/); await desk.goto(`/#/studio/clients/${relationshipId}`); await read; await desk.waitForTimeout(150); return check.count(); };
   await tell({ health: ['diabetes', 'kidney'], weightKg: 70 }); ok('a new weight says nothing about a typed diet', await visit() === 0);
   await tell({ health: ['diabetes', 'kidney'], weightKg: 70, otherAllergy: 'kiwi' }); ok('a new allergy calls for a look at a typed diet', await visit() === 1);

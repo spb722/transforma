@@ -123,7 +123,7 @@ function CheckInView({ mode }) {
     confirmSheet({ title: 'Throw away your changes?', message: 'The check-in stays as you sent it.', confirmText: 'Throw away', cancelText: 'Go on writing', danger: true, onConfirm: showSent })
   }
   const history = archived ? reports : reports.filter(item => item.weekStart !== weekStart)
-  return <CoachingShell mode={mode} title="Weekly check-in" eyebrow={workspace?.client?.name || 'Coaching'} action={<Button icon="chevronLeft" onClick={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>Back</Button>}>
+  return <CoachingShell mode={mode} title="Weekly check-in" eyebrow={workspace?.client?.name || 'Coaching'} back={() => nav(mode === 'trainer' ? `/studio/clients/${relationshipId}` : `/coaching/${relationshipId}`)}>
     <section className="coaching-panel">
       {loadError && <div className="coaching-error" role="alert"><p>{loadError}</p><div className="coaching-actions"><Button disabled={loading} onClick={() => loadWorkspace().catch(() => {})}>Try again</Button></div></div>}
       {!workspace ? loading && <p role="status">Loading check-in…</p> : mode === 'trainer' ? <>

@@ -38,7 +38,7 @@ export default function ClientMeals() {
   const client = `/studio/clients/${relationshipId}`
   if (workspace && workspace.meals === undefined) return <Navigate to={client} replace />     // an older server
   const name = workspace?.client?.name?.split(' ')[0] || 'Client'
-  return <CoachingShell mode="trainer" title={`${name}’s meals`} eyebrow={`Last 7 days${zoneNote(workspace?.relationship.timeZone)}`} action={<Button icon="chevronLeft" onClick={() => nav(client)}>Back</Button>}>
+  return <CoachingShell mode="trainer" title={`${name}’s meals`} eyebrow={`Last 7 days${zoneNote(workspace?.relationship.timeZone)}`} back={() => nav(client)}>
     {problem && <div className="coaching-error" role="alert"><p>{problem}</p>{workspace && <p>Showing what was last loaded. It may be out of date.</p>}<div className="coaching-actions"><Button onClick={load}>Try again</Button></div></div>}
     {workspace ? <div className="mw">{workspace.meals ? <Week {...{ workspace, name }} diet={() => nav(`${client}/diet`)} />
       : <><h2>No diet yet</h2><p className="mw-sub">Send {name} a diet, then you see here what was eaten.</p><Button variant="primary" onClick={() => nav(`${client}/diet`)}>Make a diet</Button></>}</div>

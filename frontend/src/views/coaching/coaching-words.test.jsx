@@ -60,10 +60,11 @@ describe('coaching workspace', () => {
     for (const part of ['Followed most of it', 'Your trainer has not reviewed it yet', 'Updated Thu, 10 Dec', 'Mon, 21 Dec', 'Moved from Sun, 20 Dec', 'Pacific/Kiritimati time', '1 unpaid', 'your workout and weight history', '4 workouts and 2 weigh-ins']) expect(text).toContain(part)
     plain(text)
   })
-  it('keeps the trainer page titled by the client, with the plan first', () => {
+  it('titles the trainer page with the client and says first why they need the trainer', () => {
     const text = render(<ClientWorkspace mode="trainer" />)
-    inOrder(text, ['Asha Rao', 'Today card', 'Workout plan', 'Diet', 'Weekly check-in', 'Fees', 'Schedule', 'Progress', 'What you can see', 'Contact card', 'End coaching'])
+    inOrder(text, ['Asha Rao', 'Needs attention', 'Check-in to answer', 'Week of Mon, 21 Dec', 'Today card', 'Message on WhatsApp', 'Add a workout for one date', 'Details', 'Workout plan', 'Diet', 'Weekly check-in', 'Fees', 'Progress', 'What you can see', 'End coaching'])
     expect(text).toContain('needs your review')
+    expect(text).not.toContain('Schedule')
     plain(text)
   })
 })
