@@ -42,7 +42,7 @@ async function look(page, name) {
 
 const part = async (label, run, state, date = '2027-01-06') => {
   if (ONLY && !label.includes(ONLY)) return;
-  const context = await browser.newContext(phone), page = await context.newPage(); page.setDefaultTimeout(6000);
+  const context = await browser.newContext(phone), page = await context.newPage(); page.setDefaultTimeout(15000);  // 3D without a graphics card is slow
   page.on('pageerror', error => ok(`${label}: page error`, false, error.message));
   await page.clock.setFixedTime(noon(date));
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' }), dialog = page.getByRole('dialog').last();
@@ -246,7 +246,7 @@ await Promise.all([
       const change = async ({ page }, from, to) => { await page.goto('/#/plans/days'); const day = name => page.locator('.plans-days button', { hasText: name }); await day('Mon').waitFor(); for (const name of [...from, ...to]) await day(name).click(); await page.getByRole('button', { name: 'Save my days' }).click(); };
       const settle = async () => { for (const { page } of [one, two, one, two]) { await page.goto('/#/home'); await page.reload(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(400); } };
       const asked = async () => (await Promise.all([one, two].map(({ page }) => page.getByText('Two versions found').count()))).join();
-      for (const { page } of [one, two]) { page.setDefaultTimeout(8000); await page.getByText('Synced').first().waitFor(); }
+      for (const { page } of [one, two]) { page.setDefaultTimeout(15000); await page.getByText('Synced').first().waitFor(); }
       // Two plans at the same time: the later one, and no question.
       await two.context.setOffline(true); await start(one, 'beginner-gym-full-body-3'); await one.page.waitForTimeout(800); await start(two, 'new-gym-full-body-3'); await two.context.setOffline(false); await settle();
       let [a, b] = [await stored(one.page), await stored(two.page)];
@@ -259,7 +259,7 @@ await Promise.all([
 
   !ONLY || 'with a trainer'.includes(ONLY) ? (async () => {
     try {
-      const trainer = await newIdentity(browser, 'trainer', phone), client = await newIdentity(browser, 'client', phone), { page } = client; page.setDefaultTimeout(8000);
+      const trainer = await newIdentity(browser, 'trainer', phone), client = await newIdentity(browser, 'client', phone), { page } = client; page.setDefaultTimeout(15000);
       const { id } = await register(trainer, 'Tara Test'); await register(client, 'Asha Test');
       const call = async (who, method, path, body) => { const { status, payload } = await apiCall(who, path, { method, body: body && { mutationId: uuid(), ...body } }); if (status > 299) throw new Error(`${path}: ${status} ${JSON.stringify(payload)}`); return payload.data; };
       await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'This week' }).click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Week 1 of 12').first().waitFor(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(1500);

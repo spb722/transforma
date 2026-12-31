@@ -9,7 +9,7 @@ const browser = await launch();
 const shot = async (page, name) => process.env.SHOTS && await page.waitForTimeout(500) === undefined && page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
 async function join(name) {
   const one = await newIdentity(browser, name), { page } = one;
-  await page.setViewportSize({ width: 360, height: 780 }); page.setDefaultTimeout(6000);
+  await page.setViewportSize({ width: 360, height: 780 }); page.setDefaultTimeout(15000);  // 3D without a graphics card is slow
   await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
   await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);

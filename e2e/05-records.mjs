@@ -12,7 +12,7 @@ const seed = {
 };
 const step = async (label, run) => {
   const context = await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 844 } });
-  const page = await context.newPage(); page.setDefaultTimeout(6000);
+  const page = await context.newPage(); page.setDefaultTimeout(15000);  // 3D without a graphics card is slow
   page.on('pageerror', error => ok(`${label}: page error`, false, error.message));
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const saved = () => stored(page);
