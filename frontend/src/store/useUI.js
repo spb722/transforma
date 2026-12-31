@@ -22,6 +22,7 @@ export const useUI = create((set, get) => ({
   atOnce: false,       // the last closing was without a movement
   toastMsg: '',
   toastAction: null,   // { label, run }, a button on the message, for example Undo; or a list of them
+  starting: null,      // ID of the trainer's workout that is being opened
   timer: null,         // rest countdown between sets — { left, total, endsAt }
   work: null,          // work countdown DURING a timed set (issue #16) — { left, total, endsAt, label }
 

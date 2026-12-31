@@ -194,6 +194,9 @@ a{color:var(--acc-text);text-decoration:none}
 button,.chip,.tile,.item,.wday,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 {-webkit-user-select:none;user-select:none}
 
+@keyframes turning{to{transform:rotate(360deg)}}
+.turning{transform-box:view-box;transform-origin:center;animation:turning .8s linear infinite}
+
 /* icons inherit colour and optical size from their context */
 .icn{
   width:1em;height:1em;flex:none;display:block;
@@ -347,11 +350,16 @@ h4.sec{
 .trainer-block .eyebrow{color:var(--trainer-on-fill);opacity:.92;font-weight:800}
 .trainer-block h2{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;margin:10px 0 0}
 .trainer-block .meta{font-size:14px;margin-top:10px;opacity:.9}
+/* a day with nothing to do: an ordinary card */
+.trainer-block.rest{--trainer-fill:var(--surface);--trainer-on-fill:var(--label)}
+.trainer-block.rest h2{font-size:28px}
+.trainer-block.rest :is(.eyebrow,.meta){color:var(--label-2);opacity:1}
 .trainer-cta{
   margin-top:16px;background:var(--trainer-on-fill);color:var(--trainer-fill);
   font-weight:800;font-size:15px;padding:14px;min-height:48px;box-sizing:border-box;
   display:flex;align-items:center;justify-content:space-between;width:100%;border:0;
 }
+.trainer-cta:disabled{opacity:.5;pointer-events:none}
 /* the quiet buttons under it: next to each other while both fit */
 .trainer-quiet{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .trainer-quiet button{
@@ -359,6 +367,7 @@ h4.sec{
   background:color-mix(in srgb,var(--trainer-on-fill) 16%,transparent);color:var(--trainer-on-fill);font-size:15px;font-weight:600;line-height:1.2;
 }
 .trainer-quiet .icn{font-size:18px;flex:none}
+.trainer-block.rest .trainer-cta{background:var(--surface-2);color:var(--label)}
 
 /* --- choosing the day to swap with (components/coaching/SwapDays.jsx) --- */
 .swap-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -448,6 +457,7 @@ h4.sec{
   letter-spacing:-.012em;background:var(--surface-2);color:var(--label);
   transition:transform var(--fast) var(--ease),background var(--fast),opacity var(--fast);
 }
+.btn.spread{justify-content:space-between;text-align:left}
 .btn .icn{font-size:19px}
 .btn:active{transform:scale(.975)}
 .btn.primary{background:var(--acc);color:var(--on-acc)}
@@ -459,6 +469,7 @@ h4.sec{
 .btn.sm{padding:8px 14px;width:auto;font-size:15px;border-radius:var(--r-sm);gap:5px}
 .btn.sm .icn{font-size:16px}
 .btn.xs{padding:5px 10px;width:auto;font-size:13px;border-radius:var(--r-sm);gap:4px}
+.home-weight .btn{min-width:44px;min-height:44px}
 .btn:disabled{opacity:.32;pointer-events:none}
 
 /* rows and cells that open something: lighter at once, a small give, back in --fast. Not for a button inside one. */
@@ -508,6 +519,8 @@ h4.sec{
 }
 .home-coaching .bcell .icn{font-size:22px;color:var(--trainer-text)}
 .home-coaching .bcell.home-news{width:100%;min-height:52px;flex-direction:row;gap:10px;padding:12px;margin-bottom:2px;font-size:15px;text-align:left}
+.home-coaching .trainer-block{margin-bottom:2px}
+.home-coaching .trainer-cta{min-height:50px}
 .home-coaching .bcell.home-news .chev{margin-left:auto;font-size:16px;color:var(--label-3)}
 .home-alerts{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;text-align:left;color:var(--trainer-text)}
 

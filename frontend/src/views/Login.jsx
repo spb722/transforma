@@ -75,7 +75,7 @@ export function RegisterSheet({ close }) {
     </div>}
     {terms && <AgreeBox checked={agreed} onChange={v => { setAgreed(v); setError(null) }} error={error?.field === 'agree-box'} />}
     <div style={{ height: 12 }} />
-    <Button type="submit" variant="primary" disabled={busy}>{t('Create passkey')}</Button>
+    <Button type="submit" variant="primary" loading={busy}>{t('Create passkey')}</Button>
     {error && !error.field && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 10 }}>{error.text}</div>}
   </form>
 }
