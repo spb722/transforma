@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { DAYN, todayISO, uid, exCount } from '../lib/format.js'
+import { DAYN, todayISO, uid, exCount, fmtWeek } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { dayAssignSheet, planToolsSheet } from '../sheets.jsx'
@@ -11,11 +11,11 @@ import { coachAvailable } from '../lib/coach.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
-import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
+import { hasActiveCoachPlan, ownAssignmentSchedule, shiftDay } from '../lib/coaching/schedule.js'
 import { movedByTrainer } from '../lib/coaching/swap.js'
 import { useSeen } from '../lib/coaching/use-seen.js'
 import { zoneNote } from '../lib/coaching/words.js'
-import { weekRows } from '../lib/own-week.js'
+import { shownWeek, weekRows } from '../lib/own-week.js'
 import { programState } from '../lib/ready-plans.js'
 import { weekLine } from '../components/HomeProgram.jsx'
 import { PlanRow } from './ReadyPlans.jsx'
@@ -33,6 +33,7 @@ export default function Plan() {
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
 
   const program = coachPlanActive ? null : programState(S, todayISO())
+  const monday = shownWeek(S, todayISO())
   // Nothing is stored before something is entered there.
   const addRoutine = () => nav('/plan/r/' + uid(), { state: { fresh: true } })
 
@@ -50,7 +51,7 @@ export default function Plan() {
       <div style={{ marginTop: 18 }}>{program
         ? <PlanRow title={S.program.name} sub={program.state === 'soon' ? t('{0} weeks, {1} days a week', S.program.weeks, S.program.days) : program.state === 'done' ? t('Finished') : weekLine(program)} onClick={() => nav('/plans/mine')} />
         : <PlanRow title={t('Ready-made plans')} sub={t('Answer three short questions and get a plan that fits you.')} onClick={() => nav('/plans')} />}</div>
-      <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{t('Week schedule')}</h4>
+      <h4 className="eyebrow" style={{ margin: '22px 0 2px' }}>{monday > todayISO() ? fmtWeek(monday, shiftDay(monday, 6)) : t('Week schedule')}</h4>
       <div className="blocklist">
         {weekRows(S).map(({ day: d, routine: r, ofPlan }) => <button key={d} className="row between" style={{ width: '100%', textAlign: 'left', flexWrap: 'wrap' }} onClick={() => !ofPlan ? dayAssignSheet(d) : nav(program.state === 'done' ? '/plans/mine' : '/plans/days')}>
             <div className="grow" style={{ fontSize: 15, fontWeight: 600, flexBasis: 'auto', minWidth: 'auto' }}>{t(DAYN[d])}</div>

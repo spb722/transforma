@@ -109,7 +109,9 @@ async function check(name, page, relationshipId) {
   ok(`${name}: the button inside the row does not press the row`, !await page.locator('.exercise-list .row').nth(3).evaluate(one => getComputedStyle(one).transform.includes('0.975')));
   await page.mouse.move(2, 2); await page.mouse.up();
   await page.goto('/#/plan'); await press(page.locator('button.row').nth(2), 'a day of the plan');
-  await page.goto('/#/home'); await press(page.locator('.daycell:not(.today)').first(), 'a day'); await press(page.locator('.daycell.today'), 'today'); await press(page.locator('.trainer-cta').first(), 'the big button');
+  // The week is on Home once there is a plan. It opens on the first week of the plan, and today is one week back.
+  await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'Next Monday' }).click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Your plan is ready').waitFor();
+  await press(page.locator('.daycell').first(), 'a day'); await press(page.locator('.trainer-cta').first(), 'the big button'); await page.getByRole('button', { name: 'Previous week' }).click(); await press(page.locator('.daycell.today'), 'today');
 }
 
 try {
