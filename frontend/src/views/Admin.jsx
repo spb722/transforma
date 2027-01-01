@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { api } from '../lib/api.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur } from '../lib/format.js'
-import { workoutVolume, setsDone } from '../lib/history.js'
+import { workoutVolume, setsSaid } from '../lib/history.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, SearchField, Segmented, Switch, TextField } from '../components/ui.jsx'
@@ -103,7 +103,7 @@ function UserDetail({ id, onChanged, close }) {
     {d.workouts.length ? <div className="list" style={{ gap: 0 }}>
       {d.workouts.slice(0, 60).map(w => <div key={w.id} className="trow">
         <div><div className="small" style={{ fontWeight: 600 }}>{w.name}</div>
-          <div className="dim small">{fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsDone(w)} sets{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}</div></div>
+          <div className="dim small">{fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsSaid(w)}{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}</div></div>
         <span className="small muted">{fmtVol(w.vol ?? workoutVolume(w), d.unit)}</span>
       </div>)}
     </div> : <div className="empty small">No workouts logged.</div>}

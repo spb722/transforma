@@ -92,6 +92,11 @@ it('an estimate is said as one, and never stands on the plate', () => {
   finish([['0025', [60, 8]]])
   expect(finish([['0025', [60, 9]]])[0]).toMatch(/1 SET Workout complete! 78 kg Estimated 1RM · barbell bench press. Before: 76 kg/)
 })
+it('a workout keeps how many sets it had, also those of exercises left out', () => {
+  finish([['0025', [50, 8], [50, 8, true]], ['0027', [40, 8, true]]]); state.sheet(() => {}).props.onConfirm()
+  const kept = state.S.workouts.at(-1)
+  expect(kept.entries).toHaveLength(1); expect(kept.total).toBe(3)
+})
 it('the next starting weight is the heaviest set lifted, not one confirmed before the update', () => {
   const [, { entries: [entry] }] = finish([['0025', [50, 8], [52.5, 6]]])
   expect(entry.topW).toBe(null); expect(state.S.exWeights['0025'].w).toBe(52.5)

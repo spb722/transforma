@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { doneOn, effectiveRoutine, effectiveRoutineId, nextPlanned, streakWeeks, lastBW, setsDone, setsDoneActive } from '../lib/history.js'
+import { doneOn, effectiveRoutine, effectiveRoutineId, nextPlanned, streakWeeks, lastBW, setsDone, setsSaid, setsDoneActive } from '../lib/history.js'
 import { exCount, fmtNum, fmtDate, fmtWeek, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
 import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, bwDeltaColor, workoutDetailSheet } from '../sheets.jsx'
@@ -284,7 +284,7 @@ export default function Home() {
         <span className="eyebrow">{t('Today')}</span>
         <h2>{todayTitle}{todayMeta}</h2>
         {(openSets || aboutToday) && <p>{openSets || aboutToday}</p>}
-        {doneToday && <p>{doneToday.name} · {t(setsDone(doneToday) === 1 ? '{0} set' : '{0} sets', setsDone(doneToday))}</p>}
+        {doneToday && <p>{doneToday.name} · {setsSaid(doneToday)}</p>}
         {nextLine && <p>{nextLine}</p>}
         {canTrain ? <Button variant="primary" onClick={onPrimary}>{primaryLabel}</Button>
           : primaryLabel ? <span className="today-more">{primaryLabel}<Icon name="chevronRight" /></span> : <Icon name="plus" className="chev" />}
@@ -298,7 +298,7 @@ export default function Home() {
         <button onClick={() => moveWeek(-1)} aria-label="Previous week"><Icon name="chevronLeft" /></button>
         <h2>{wkLabel}</h2>
         <button onClick={() => moveWeek(1)} aria-label="Next week"><Icon name="chevronRight" /></button>
-        {weekOffset === 0 && (plannedPerWeek > 0 || wThisWeek > 0) && <span aria-label={`${wThisWeek}${plannedPerWeek ? ' / ' + plannedPerWeek : ''} ${t('this week')}`}>{plannedPerWeek ? t('{0} of {1}', wThisWeek, plannedPerWeek) : wThisWeek}</span>}
+        {weekOffset === 0 && (plannedPerWeek > 0 || wThisWeek > 0) && <span aria-label={`${wThisWeek}${plannedPerWeek ? ' / ' + Math.max(plannedPerWeek, wThisWeek) : ''} ${t('this week')}`}>{plannedPerWeek ? t('{0} of {1}', wThisWeek, Math.max(plannedPerWeek, wThisWeek)) : wThisWeek}</span>}
       </div>
       <div className="weekdays">{strip}</div>
     </section>}

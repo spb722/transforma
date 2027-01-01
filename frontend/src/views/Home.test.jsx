@@ -184,6 +184,10 @@ describe('Home with a plan', () => {
     const main = () => renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>).match(/btn primary.*?<\/button>/g).map(one => one.replace(/^[^>]*>|<[^>]*>/g, ''))
     expect(main()).toEqual(['Start workout']); state.S.program.before = {}; expect(main()).toEqual(['Start today instead'])
   })
+  it('never says more workouts than planned', () => {
+    start(FULL_BODY); for (const d of ['2027-01-04', '2027-01-05', '2027-01-06', '2027-01-07']) did('a', d)
+    on(2027, 1, 8); expect(text(<Home />)).toContain('This week 4 of 4')
+  })
   it('shows the workout of the right week, and which week it is', () => {
     start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)          // week 2 begins with the other workout
     const html = text(<Home />)
