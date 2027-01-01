@@ -376,7 +376,7 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 .swap-problem{color:var(--red-text);margin-bottom:12px}
 
 /* one choice of a few: the chosen one is a white pill in the track (black on light) */
-.seg-block{--track:var(--surface);display:flex;gap:0;padding:4px;border-radius:var(--r-btn);background:var(--track);touch-action:pan-y}
+.seg-block{--bed:var(--surface);display:flex;gap:0;padding:4px;border-radius:var(--r-btn);background:var(--bed);touch-action:pan-y}
 .seg-block>button{
   flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
   padding:6px 8px;border-radius:14px;font-size:15px;font-weight:600;line-height:1.2;color:var(--label-2);
@@ -384,10 +384,12 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 .seg-block>button>span{min-width:0;overflow-wrap:break-word}
 .seg-block>button .icn{font-size:18px}
 .seg-block>button.on{background:var(--label);color:var(--bg)}
-:is(.card,.sect-b,.bcell,.lift3d,.blocklist,.coaching-panel) .seg-block{--track:var(--surface-2)}
+:is(.card,.sect-b,.bcell,.lift3d,.blocklist,.coaching-panel) .seg-block{--bed:var(--surface-2)}
 /* in the drop (lib/drop.js) the white pill turns into the track, and its dark words into light ones */
 .seg-block.glides>button{background:none;color:var(--label-2)}
-.drop .seg-block{--pill:calc(100% - min(1,1.5*var(--lift))*100%);max-width:none;margin:0;background:color-mix(in srgb,var(--label) var(--pill),var(--track))}
+.seg-block .drop{--pill:calc(100% - min(1,1.5*var(--lift))*100%)}
+.seg-block .drop-in{background:color-mix(in srgb,var(--label) var(--pill),var(--bed))}
+.drop .seg-block{max-width:none;margin:0;background:none}
 .drop .seg-block>button{background:none;color:color-mix(in srgb,var(--bg) var(--pill),var(--label))}
 /* sitting in a list row: shrink to content instead of filling the row */
 .seg-inline{flex:none;min-width:120px}
@@ -507,7 +509,7 @@ h4.sect-t{margin-top:26px}
 .tabs-row .start.rec{color:var(--orange-text)}
 .tabs-row>:is(.on,.active),.drop .tabs-row>*{color:var(--label);font-weight:700}
 .tabs-row>:is(.on,.active){background:var(--glass-pill)}
-.drop .tabs-row{background:color-mix(in srgb,var(--glass-pill) calc(100% - 72%*var(--lift)),transparent)}
+.tabs-row+.drop>.drop-in{background:color-mix(in srgb,var(--glass-pill) calc(100% - 72%*var(--lift)),transparent)}
 :is(.tabs-row>:is(.on,.active),.drop .tabs-row>*) .icn{--icon-stroke:2.3}
 
 /* The drop (lib/drop.js), only while the choice moves. --lift goes from 0, the pill, to 1, glass in the air. */
@@ -954,7 +956,7 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
 
 /* --- rest timer --- */
 #timer{
-  position:fixed;left:12px;right:12px;bottom:calc(96px + var(--sab));z-index:60;
+  position:fixed;left:12px;right:12px;max-width:520px;margin-inline:auto;bottom:calc(96px + var(--sab));z-index:60;
   border-radius:24px;padding:14px;
   display:flex;align-items:center;gap:12px;
   box-shadow:var(--glass-edge),0 12px 34px -8px rgba(0,0,0,.55);
@@ -1237,7 +1239,6 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
   .cols .tiles{grid-template-columns:1fr 1fr}
   .sheet{left:50%;right:auto;margin-left:-320px;width:640px;border-radius:var(--r-xl) var(--r-xl) 0 0}
   .center{width:340px}
-  #timer{left:50%;right:auto;margin-left:-260px;width:520px}
   /* 520px fits the clock, the bar and all three controls on one line again */
   #timer.rest{flex-direction:row;align-items:center;gap:14px}
   #timer.rest .head{flex:1;min-width:0}

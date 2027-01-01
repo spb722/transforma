@@ -14,7 +14,7 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export const cellAt = (cells, x) => { const i = cells.findIndex(({ mid, w }) => x < mid + w / 2); return i < 0 ? cells.length - 1 : i }
 
 /* Which way, and how far, every point of a lens looks outwards: the colours red and green of a picture say it. One filter for each
-   size, kept for the next time. Under the signs lies a red and a blue print of them, bent a little less and more: the colours at the rim. What is nearly clear, the pill, leaves no print. */
+   size, kept for the next time. Under the signs lies a red and a blue print of them, bent a little less and more: the colours at the rim. */
 const filters = {}
 function bending(w, h, colour) {
   const id = `bend-${Math.round(w)}-${Math.round(h)}`
@@ -33,7 +33,7 @@ function bending(w, h, colour) {
   box.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" color-interpolation-filters="sRGB">
     <feImage href="${url}" x="0" y="0" preserveAspectRatio="none" result="map"/>
     ${['r', 'b', 'all'].map(one => `<feDisplacementMap in="SourceGraphic" in2="map" xChannelSelector="R" yChannelSelector="G" result="${one}"/>`).join('')}
-    <feColorMatrix in="r" values="0 0 0 0 1  0 0 0 0 .2  0 0 0 0 .1  0 0 0 ${colour} ${-colour / 5}" result="r"/><feColorMatrix in="b" values="0 0 0 0 .1  0 0 0 0 .5  0 0 0 0 1  0 0 0 ${colour} ${-colour / 5}" result="b"/>
+    <feColorMatrix in="r" values="0 0 0 0 1  0 0 0 0 .2  0 0 0 0 .1  0 0 0 ${colour} 0" result="r"/><feColorMatrix in="b" values="0 0 0 0 .1  0 0 0 0 .5  0 0 0 0 1  0 0 0 ${colour} 0" result="b"/>
     <feMerge><feMergeNode in="r"/><feMergeNode in="b"/><feMergeNode in="all"/></feMerge></filter></svg>`
   document.body.append(box.firstChild)
   const steps = document.getElementById(id).querySelectorAll('feDisplacementMap'), made = filters[id] = { css: '', steps, areas: [document.getElementById(id), document.querySelector(`#${id} feImage`)] }
