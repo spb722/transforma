@@ -15,7 +15,7 @@ import { exercisePicker, exConfigSheet } from '../sheets.jsx'
 import { Thumb } from '../components/Media.jsx'
 import SetCard from '../components/SetCard.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, NumberField, Row, Section } from '../components/ui.jsx'
+import { Button, NumberField, Row, Section, BackButton } from '../components/ui.jsx'
 
 const noon = iso => Date.parse(iso + 'T12:00:00')
 
@@ -72,7 +72,8 @@ function Editor({ original }) {
   }
 
   return <div className="narrow wedit">
-    <div className="hdr"><button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="chevronLeft" /></button>
+    <BackButton label={t('History')} onClick={() => nav('/history')} />
+    <div className="hdr">
       <div><h1>{original ? t('Edit workout') : t('Add past workout')}</h1><div className="sub">{form.name}</div></div></div>
 
     <Section>

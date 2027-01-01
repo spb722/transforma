@@ -1,12 +1,17 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { doneOn, effectiveRoutine } from '../lib/history.js'
 import { todayISO } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import Icon from './Icon.jsx'
+import { coachingNav } from './coaching/CoachingShell.jsx'
+import { useDrop } from '../lib/drop.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { coachingDoor } from '../lib/coaching/doors.js'
+
+// The glass bar. A row of its own, because its signs get a hole where the drop is.
+const Bar = ({ label, className, children }) => <nav id="tabbar" className={className} aria-label={label} ref={useDrop(useLocation().pathname)}><div className="tabs-row">{children}</div></nav>
 
 export default function TabBar({ onStart }) {
   const nav = useNavigate()
@@ -19,7 +24,15 @@ export default function TabBar({ onStart }) {
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   if (!user && !isGuest) return null
   const cur = loc.pathname.split('/')[1] || 'home'
-  if (cur === 'studio' || cur === 'coaching' || cur === 'join' || cur === 'details' || cur === 'plans') return null
+  if (cur === 'studio' || cur === 'coaching') {      // on a wide screen the same links stand at the side (CoachingShell.jsx)
+    const trainer = cur === 'studio' && 'trainer'
+    return <Bar key={cur} className="coach" label={trainer ? 'Trainer Studio' : t('Coaching')}>
+      {coachingNav(trainer).map(([to, icon, label]) => <NavLink key={to} to={to} end={to === '/studio' || to === '/coaching'} draggable={false}>
+        <Icon name={icon} /><span>{trainer ? label : t(label)}</span>
+      </NavLink>)}
+    </Bar>
+  }
+  if (cur === 'join' || cur === 'details' || cur === 'plans') return null
   const on = k => cur === k || (cur === 'history' && k === 'stats') || (cur === 'settings' && k === 'home')
 
   const startWorkout = () => {
@@ -29,22 +42,22 @@ export default function TabBar({ onStart }) {
     }
     nav('/workout')
   }
-  const Tab = ({ k, icon, to, label }) => (
-    <button className={on(k) ? 'on' : ''} onClick={() => nav(to)}>
+  const tab = (k, icon, to, label) => (
+    <button key={k} className={on(k) ? 'on' : ''} aria-current={on(k) ? 'page' : undefined} onClick={() => nav(to)}>
       <Icon name={icon} /><span>{label}</span>
     </button>
   )
 
   return (
-    <nav id="tabbar">
-      <Tab k="home" icon="house" to="/home" label={t('Home')} />
-      <Tab k="plan" icon="calendar" to="/plan" label={t('Plan')} />
-      <button className={'start' + (on('workout') ? ' on' : '') + (S.active ? ' rec' : '')} onClick={startWorkout}>
+    <Bar key="tabs">
+      {tab('home', 'house', '/home', t('Home'))}
+      {tab('plan', 'calendar', '/plan', t('Plan'))}
+      <button className={'start' + (on('workout') ? ' on' : '') + (S.active ? ' rec' : '')} aria-current={on('workout') ? 'page' : undefined} onClick={startWorkout}>
         <Icon name={S.active ? 'play' : 'dumbbell'} /><span>{S.active ? t('Resume') : t('Start')}</span>
       </button>
-      <Tab k="stats" icon="chart" to="/stats" label={t('Stats')} />
-      <Tab k="library" icon="list" to="/library" label={t('Exercises')} />
-      {coachingDoor(ownWorkspace, bootstrap).active && <Tab k="coaching" icon="clipboard" to="/coaching" label={t('Coaching')} />}
-    </nav>
+      {tab('stats', 'chart', '/stats', t('Stats'))}
+      {tab('library', 'list', '/library', t('Exercises'))}
+      {coachingDoor(ownWorkspace, bootstrap).active && tab('coaching', 'clipboard', '/coaching', t('Coaching'))}
+    </Bar>
   )
 }

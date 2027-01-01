@@ -17,7 +17,7 @@ import { useCoachStatus, resolvePending, refinePlan } from '../lib/coach-api.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import BodyMap from '../components/BodyMap.jsx'
-import { Button, Check, Switch, TextArea } from '../components/ui.jsx'
+import { Button, Check, Switch, TextArea, BackButton } from '../components/ui.jsx'
 
 /* Reviewing what the Coach came back with.
  *
@@ -216,11 +216,11 @@ function ChangeSet({ p, S, update, toast, nav }) {
 }
 
 function Header({ title, sub, nav }) {
-  return <div className="hdr">
-    <button className="iconbtn" onClick={() => nav('/coach')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-    <div>
+  return <>
+    <BackButton label={t('Back')} onClick={() => nav('/coach')} />
+    <div className="hdr"><div>
       <h1>{title}</h1>
       {sub && <div className="sub">{sub}</div>}
-    </div>
-  </div>
+    </div></div>
+  </>
 }

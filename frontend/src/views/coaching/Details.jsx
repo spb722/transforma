@@ -17,7 +17,7 @@ import { useLeaveGuard } from '../../lib/leave-guard.js'
 import CoachingShell from '../../components/coaching/CoachingShell.jsx'
 import Icon from '../../components/Icon.jsx'
 import Wheel from '../../components/Wheel.jsx'
-import { Button, ConflictBanner, Row, Segmented, Skeleton } from '../../components/ui.jsx'
+import { BackButton, Button, ConflictBanner, Row, Segmented, Skeleton } from '../../components/ui.jsx'
 
 const YEAR = new Date().getFullYear()
 const DAY = 24 * 60 * 60 * 1000
@@ -199,9 +199,9 @@ export default function Details({ mode }) {
   const first = params.has('joined')          // right after joining: there is no page to go back to
 
   return <div className="narrow details" onKeyDown={event => event.key === 'Enter' && event.target.tagName === 'INPUT' && next()}>
+    {page !== 'sent' && !(first && page === 'start') &&
+      <BackButton label={say('Back')} onClick={() => params.has('page') || edit ? onward() : first ? later() : nav(home)} />}
     <div className="details-bar">
-      {page !== 'sent' && !(first && page === 'start') &&
-        <button className="iconbtn" aria-label={say('Back')} onClick={() => params.has('page') || edit ? onward() : first ? later() : nav(home)}><Icon name="chevronLeft" /></button>}
       <p>{saved ? bar : say('Your details')}{step && !edit && <small>{say('Step {0} of {1}', at + 1, STEPS.length)}</small>}</p>
     </div>
     {at >= 0 && !edit && !asking && saved && <div className="details-steps" aria-hidden="true">{[...STEPS, 'check'].map((one, i) => <i key={one} className={i <= at ? 'on' : undefined} />)}</div>}

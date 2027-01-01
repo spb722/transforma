@@ -15,7 +15,7 @@ import {
 } from '../lib/coach-api.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
-import { Section, Row, Button, TextArea, Switch, SelectRow } from '../components/ui.jsx'
+import { Section, Row, Button, TextArea, Switch, SelectRow, BackButton } from '../components/ui.jsx'
 
 /* The Coach's home: what it's doing, what it's proposing, what it has done before, and every
    switch that turns it off. Deliberately one screen — a feature that edits your training plan
@@ -87,8 +87,8 @@ export default function Coach() {
   })
 
   return <div className="narrow">
+    <BackButton label={t('Back')} onClick={() => nav('/plan')} />
     <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/plan')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
       <div>
         <h1>{t('Coach')}</h1>
         <div className="sub">{t('Plan design and reviews, from your own training')}</div>

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { Button } from '../components/ui.jsx'
-import Icon from '../components/Icon.jsx'
+import { Button, BackButton } from '../components/ui.jsx'
 import { deleteAccount } from '../lib/account.js'
 import { VAULT, webauthnOK } from '../lib/api.js'
 import { exportFile } from '../lib/export-file.js'
@@ -38,8 +37,8 @@ export default function DeleteAccount() {
   </div>
 
   return <div className="narrow delete-account">
+    {user && <BackButton label={t('Settings')} onClick={() => nav('/settings')} />}
     <div className="hdr">
-      {user && <button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="chevronLeft" /></button>}
       <div><h1>{t('Delete my account')}</h1>{user && <div className="sub">{user.name}</div>}</div>
     </div>
     <p style={{ lineHeight: 1.5 }}>{t('This deletes your profile, workouts, plans, weights and coaching records right away. It cannot be undone.')}</p>

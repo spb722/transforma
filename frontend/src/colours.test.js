@@ -11,6 +11,8 @@ const rgb = (theme, value) => {
   if (name) return rgb(theme, theme[name])
   const mix = value.match(/^color-mix\(in srgb,\s*(\S+)\s+(\d+)%,\s*(\S+)\)$/)
   if (mix) { const [a, b] = [rgb(theme, mix[1]), rgb(theme, mix[3])]; return a.map((v, i) => v * mix[2] / 100 + b[i] * (1 - mix[2] / 100)) }
+  const glass = value.match(/^rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/)
+  if (glass) return glass.slice(1, 4).map((v, i) => v * glass[4] + theme.behind[i] * (1 - glass[4]))      // a tint over what is behind it
   const hex = value.replace('#', '').replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3')
   return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16))
 }
@@ -30,6 +32,17 @@ for (const [name, theme] of Object.entries(themes)) {
   test(`${name}: the main button reads in all eight colours, and what comes from the trainer`, () => {
     for (const accent of ACCENTS) expect(contrast(theme, 'var(--on-acc)', `var(${accent})`), accent).toBeGreaterThanOrEqual(4.5)
     expect(contrast(theme, 'var(--trainer-on-fill)', 'var(--trainer-fill)')).toBeGreaterThanOrEqual(4.5)
+  })
+  // The worst that can be behind glass: white pictures under light words, black under dark ones.
+  test(`${name}: every word on glass reads, whatever is behind it, in all eight colours`, () => {
+    const on = (ground, ...more) => more.reduce((behind, tint) => rgb({ ...theme, behind }, `var(${tint})`), ground), weak = []
+    const tell = (text, grounds, t = theme) => { for (const [where, ground] of Object.entries(grounds)) { const [x, y] = [light(rgb(t, text)), light(ground)].sort((m, n) => n - m), is = (x + .05) / (y + .05); if (is < 4.5) weak.push(`${text} on ${where}: ${is.toFixed(2)}`) } }
+    for (const worst of [[255, 255, 255], [0, 0, 0]]) for (const base of ['--glass', '--glass-solid']) {
+      const bar = on(worst, base), pill = on(worst, base, '--glass-pill'), button = on(worst, base, '--glass-btn'), next = on(worst, base, '--glass-pill', '--glass-btn')
+      tell('var(--label)', { bar, pill, button, next }); tell('var(--glass-2)', { bar, pill }); tell('var(--glass-orange)', { bar, pill })
+      for (const accent of ACCENTS) { tell('var(--glass-acc)', { bar }, { ...theme, '--acc': `var(${accent})` }) }
+    }
+    expect(weak).toEqual([])
   })
   test(`${name}: a muscle that worked hard stands out from one that did not`, () => {
     const gold = css.match(/data-accent="gold"\]\[data-theme="light"\]\{ --shade:([^;}]*\))/)[1]

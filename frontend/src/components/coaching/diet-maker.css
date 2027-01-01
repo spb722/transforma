@@ -94,10 +94,10 @@
 /* Above the bar at the bottom of a phone, also when the page is short. */
 .dm-foot{position:sticky;bottom:0;max-width:640px;margin-top:16px;background:var(--bg);padding:10px 0;z-index:2}
 @media(max-width:760px){
-  .coaching-app:has(.dm-foot){padding-bottom:calc(64px + var(--sab))}
-  .coaching-main:has(.dm-foot){display:flex;flex-direction:column;min-height:calc(100vh - 64px - var(--sab));padding-bottom:0}
+  .coaching-app:has(.dm-foot){padding-bottom:0}
+  .coaching-main:has(.dm-foot){display:flex;flex-direction:column;min-height:100vh;padding-bottom:0}
   .dm:has(+.dm-foot){width:100%;margin-bottom:16px}
-  .dm-foot{width:100%;margin-top:auto;bottom:calc(64px + var(--sab))}
+  .dm-foot{width:100%;margin-top:auto;padding-bottom:calc(92px + var(--sab))}
 }
 
 .dm-calc>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:var(--hair) solid var(--sep);font-size:15px}

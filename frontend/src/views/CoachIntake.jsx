@@ -15,7 +15,7 @@ import { useHold } from '../lib/hold.js'
 import { mayAsk } from '../lib/request.js'
 import { PRIVATE } from '../components/ClosingBanner.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, TextArea, Segmented } from '../components/ui.jsx'
+import { Button, TextArea, Segmented, BackButton } from '../components/ui.jsx'
 
 /* The intake: one topic per screen, because a single form with eleven fields is a form people
    abandon. Only the first two questions are required — everything after them improves the
@@ -107,8 +107,8 @@ export default function CoachIntake() {
   })
 
   return <div className="narrow">
+    <BackButton label={t('Back')} onClick={() => step ? setStep(step - 1) : nav('/coach')} />
     <div className="hdr">
-      <button className="iconbtn" onClick={() => step ? setStep(step - 1) : nav('/coach')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
       <div>
         <h1>{editing ? t('Coach profile') : t('Your plan')}</h1>
         <div className="sub">{t('Step {0} of {1}', step + 1, STEPS.length)}</div>
