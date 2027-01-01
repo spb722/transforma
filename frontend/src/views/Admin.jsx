@@ -76,7 +76,7 @@ function UserDetail({ id, onChanged, close }) {
       .catch(e => toast(e.message))
   }
   return <>
-    <h3 className="capitalize">{u.name}</h3>
+    <h3>{u.name}</h3>
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0 12px' }}>
       {u.admin && <span className="tag acc">Admin</span>}
       {u.trainer && <span className="tag acc">Trainer · {clientCount(u.clients)}</span>}

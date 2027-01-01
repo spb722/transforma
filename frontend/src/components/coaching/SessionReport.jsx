@@ -1,3 +1,4 @@
+import { capital } from '../../lib/format.js'
 import { useState } from 'react'
 import SessionFeedback from './SessionFeedback.jsx'
 import { answerText, findsWeight } from '../../lib/auto-weight.js'
@@ -34,7 +35,7 @@ export default function SessionReport({ session, mode = 'client' }) {
       {session.state === 'started' && <p className="session-report-notice">No finished result has reached the server yet. Training may still be going on, or the phone has not synced. Sets show up after the result arrives.</p>}
       {session.skippedSets > 0 && <p className="session-report-notice">{session.skippedSets} planned {session.skippedSets === 1 ? 'set was' : 'sets were'} not done.</p>}
       {(session.exercises || []).map((exercise, index) => <section key={`${exercise.entryId}-${index}`} className="session-report-exercise">
-        <h3>{index + 1}. {exercise.name}{exercise.additional && <small>Additional exercise</small>}</h3>
+        <h3>{index + 1}. {capital(exercise.name)}{exercise.additional && <small>Additional exercise</small>}</h3>
         {(exercise.restSec != null || exercise.notes) && <p>{exercise.restSec != null ? `Rest: ${exercise.restSec} sec` : ''}{exercise.notes ? `${exercise.restSec != null ? ' · ' : ''}${exercise.notes}` : ''}</p>}
         <table><caption className="sr-only">{exercise.name}: planned sets and sets done</caption><thead><tr><th scope="col">Set</th><th scope="col">Planned</th><th scope="col">Done</th></tr></thead><tbody>
           {exercise.sets.map(set => <tr key={set.number}><th scope="row">{set.number}</th><td>{set.prescribed ? reportSetLabel(set.prescribed, exercise.mode, session.unit, false, findsWeight(exercise)) : 'Additional set'}</td><td className={set.status === 'skipped' ? 'session-report-skipped' : ''}>{set.actual ? reportSetLabel(set.actual, exercise.mode, session.actualUnit, true, findsWeight(exercise)) : set.status === 'pending' ? 'Awaiting result' : 'Skipped'}</td></tr>)}

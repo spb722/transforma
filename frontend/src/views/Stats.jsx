@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { EXIDX } from '../lib/exercises.js'
 import { lastBW, streakWeeks, setLabel, modeOf, effortOf } from '../lib/history.js'
-import { fmtNum, fmtDate, fmtVol, todayISO, weekKey } from '../lib/format.js'
+import { capital, fmtNum, fmtDate, fmtVol, todayISO, weekKey } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { bwSheet, goalSheet, calendarSheet, workoutDetailSheet, WorkoutRow, bwDeltaColor } from '../sheets.jsx'
@@ -240,7 +240,7 @@ export default function Stats() {
         <h2 className="eyebrow" style={{ marginBottom: 8 }}>{t('Exercise progress')}</h2>
         {exHist.length ? <>
           <div className="bare-row"><SelectRow title={t('Exercise')} sheetTitle={t('Exercise progress')} value={curEx} onChange={setExId}
-            options={exHist.map(id => ({ value: id, label: EXIDX[id].n }))} /></div>
+            options={exHist.map(id => ({ value: id, label: capital(EXIDX[id].n) }))} /></div>
           {exOpts.length > 1 && <Segmented className="seg-range" value={onEff ? 'effort' : onE1 ? 'e1rm' : 'top'} onChange={setExMetric} options={exOpts} />}
           <div className="chart">
             {onEff

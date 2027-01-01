@@ -210,7 +210,11 @@ export default function Home() {
   // Only the button starts or continues a workout, so that a tap beside it does nothing. A finished day and a rest day open as a whole.
   const canTrain = S.active || (routine && !doneToday), Card = canTrain ? 'div' : 'button'
   // The plate beside today's workout: one part for every set, lit as far as they are done.
-  const setsToday = S.active ? S.active.entries.reduce((n, e) => n + e.sets.length, 0) : canTrain ? exercisesFor(S, routine, todayISO()).reduce((n, ex) => n + (+ex.sets || 0), 0) : 0
+  const coachToDo = toToday || selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state))
+  const setsToday = S.active ? S.active.entries.reduce((n, e) => n + e.sets.length, 0)
+    : coachPlanActive ? coachToDo ? (selectedOccurrence?.prescription?.exercises || []).reduce((n, ex) => n + (ex.sets?.length || 0), 0) : 0
+      : canTrain ? exercisesFor(S, routine, todayISO()).reduce((n, ex) => n + (+ex.sets || 0), 0) : 0
+  const plate = setsToday > 0 && <Plate size={212} parts={setsToday} lit={S.active ? setsDoneActive(S.active) : 0} />
   const todayTitle = S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done.') : routine ? routine.name : t('Rest day')
   const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine && !planIds.includes(routine.id) ? ' · ' + t('rescheduled') : ''
   const openSets = S.active && setsToday > 0 && t('{0} of {1} sets', setsDoneActive(S.active), setsToday)
@@ -261,6 +265,7 @@ export default function Home() {
 
     {coachPlanActive ? (
       <div className={'trainer-block' + (coachRest ? ' rest' : '')}>
+        {plate}
         <div className="eyebrow">{selectedIsToday ? selectedOccurrence ? t('Today · given by your trainer') : t('Today') : fmtDate(coachDate, true)}</div>
         <h2>{todayTitle}</h2>
         {coachMeta && <div className="meta">{coachMeta}</div>}
@@ -280,7 +285,7 @@ export default function Home() {
       </div>
     ) : (S.active || routine || doneToday || (program ? program.state === 'on' && !first : !nothingPlanned)) && (
       <Card className={'now-card' + (canTrain ? '' : ' tap')} onClick={canTrain ? undefined : onPrimary}>
-        {setsToday > 0 && <Plate size={212} parts={setsToday} lit={S.active ? setsDoneActive(S.active) : 0} />}
+        {plate}
         <span className="eyebrow">{t('Today')}</span>
         <h2>{todayTitle}{todayMeta}</h2>
         {(openSets || aboutToday) && <p>{openSets || aboutToday}</p>}

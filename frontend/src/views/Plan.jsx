@@ -96,7 +96,7 @@ function CoachAssignedPlan({ workspace, assigned }) {
         </div>
         <div className="blocklist">{day.exercises.map(exercise => <div className="row between" key={exercise.entryId || exercise.id}>
           <div className="grow" style={{ fontSize: 16, fontWeight: 600 }}>
-            {exercise.name}
+            <span className="capitalize">{exercise.name}</span>
             {exercise.notes && <div style={{ fontSize: 14, color: 'var(--label-2)', marginTop: 2, fontWeight: 400 }}>{exercise.notes}</div>}
           </div>
           <div style={{ fontSize: 14, fontWeight: 700, fontVariantNumeric: 'tabular-nums', textAlign: 'right', flexShrink: 0 }}>

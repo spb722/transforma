@@ -98,7 +98,7 @@ export const exercisesSheet = row => useUI.getState().openSheet(close => <>
   <Head title={nameOf(row)} close={close} />
   <p className="small muted">{fmtDate(row.scheduledDate, true)}</p>
   <div className="swap-list">{(row.prescription?.exercises || []).map((exercise, i) => <div key={exercise.entryId || i} className="swap-exercise">
-    <strong>{exercise.name}</strong>
+    <strong className="capitalize">{exercise.name}</strong>
     <div className="small muted">{(exercise.sets || []).map((set, n) => <div key={n}>{t('Set')} {n + 1}: {assignedTargetLabel(exercise, set, row.prescription.unit)}</div>)}</div>
     {exercise.notes && <div className="small muted">{exercise.notes}</div>}
   </div>)}</div>

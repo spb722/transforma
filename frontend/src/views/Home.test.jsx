@@ -123,6 +123,11 @@ describe('what comes next', () => {
     state.S.week = {}; state.S.workouts = []
     expect(text(<Home />)).toContain('Rest day'); expect(text(<Home />)).not.toContain('Next:')
   })
+  it('the card of a workout from the trainer has the plate too, with one part for each set', () => {
+    const exercises = [{ sets: [{}, {}] }, { sets: [{}] }], row = (d, state) => ({ id: d, scheduledDate: d, state, prescription: { dayName: 'Legs', exercises } })
+    const parts = now => { state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences: [row('2026-12-30', now)] } }; return (renderToStaticMarkup(<MemoryRouter><Home /></MemoryRouter>).match(/<div class="trainer-block.*?<\/h2>/s)[0].match(/<circle/g) || []).length }
+    expect([parts('scheduled'), parts('completed')]).toEqual([3, 0])
+  })
   it('with a trainer it is an ordinary card', () => {
     const row = (d, extra) => ({ id: d, scheduledDate: d, state: 'scheduled', prescription: { dayName: 'Legs', exercises: [] }, ...extra })
     state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences: [row('2027-01-04'), row('2026-12-28'), row('2027-01-01')] } }

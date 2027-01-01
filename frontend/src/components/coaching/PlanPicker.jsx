@@ -17,7 +17,7 @@ function Preview({ content }) {
     <summary>See exercises</summary>
     {(content?.days || []).map(day => <div key={day.id || day.name}>
       <strong>{day.name}{day.weekdays?.length ? ` · ${day.weekdays.map(d => WEEKDAY[d]).join(', ')}` : ''}</strong>
-      <ul>{day.exercises.map((exercise, index) => <li key={index}>{exercise.name} <small>{exercise.sets.length} set{exercise.sets.length === 1 ? '' : 's'}</small></li>)}</ul>
+      <ul>{day.exercises.map((exercise, index) => <li key={index} className="capitalize">{exercise.name} <small>{exercise.sets.length} set{exercise.sets.length === 1 ? '' : 's'}</small></li>)}</ul>
     </div>)}
   </details>
 }

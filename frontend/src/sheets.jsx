@@ -747,7 +747,7 @@ function WorkoutDetail({ w, close }) {
     {w.assignedPrescription && <div className="card small">
       <strong>{t('Original prescribed workout')}</strong>
       {w.assignedPrescription.exercises.map(exercise => <div key={exercise.entryId || exercise.id} style={{ marginTop: 10 }}>
-        <b>{exercise.name}</b>
+        <b className="capitalize">{exercise.name}</b>
         {exercise.sets.map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(exercise, set, displayUnit)}</div>)}
         <div className="muted">{exercise.restSec || 0}s {t('rest')}{exercise.notes ? ` · ${exercise.notes}` : ''}</div>
       </div>)}

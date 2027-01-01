@@ -196,7 +196,8 @@ button,.chip,.tile,.item,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 
 .muted{color:var(--label-2)} .dim{color:var(--label-3)}
 .small{font-size:13px;line-height:1.38}
-.capitalize{text-transform:capitalize}
+.capitalize::first-letter{text-transform:uppercase}   /* names of exercises are written small */
+:is(b,span,strong).capitalize{display:inline-block}
 /* exercise names and body-part/equipment terms arrive lowercase from the dataset,
    so tags and chips capitalise by default. Anything that is a unit or a sentence opts
    back out — blanket-capitalising turned "60 kg" into "60 Kg" and a whole hint into
@@ -305,15 +306,15 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 .own-exercise small{color:var(--label-2);font-size:13px}
 
 /* what comes from the trainer: a card in the deep green */
-.trainer-block{background:var(--trainer-fill);color:var(--trainer-on-fill);border-radius:var(--r-card);padding:22px;--sep:rgba(255,255,255,.22)}
+.trainer-block{background:var(--trainer-fill);color:var(--trainer-on-fill);border-radius:var(--r-card);padding:22px;overflow:hidden;--sep:rgba(255,255,255,.22)}
 .trainer-block .eyebrow{color:var(--trainer-on-fill)}
-.trainer-block h2{font-size:31px;margin:8px 0 0}
+.trainer-block h2{font-size:min(31px,6.9vw);margin:8px 0 0}
 .trainer-block .meta{font-size:16px;margin-top:10px}
 /* the person's own workout, or a day with nothing to do: an ordinary card */
 .trainer-block.rest{--trainer-fill:var(--surface);--trainer-on-fill:var(--label)}
 .trainer-block.rest :is(.eyebrow,.meta){color:var(--label-2)}
 .trainer-cta{
-  margin-top:20px;background:var(--trainer-on-fill);color:var(--trainer-fill);border-radius:var(--r-btn);
+  clear:both;margin-top:20px;background:var(--trainer-on-fill);color:var(--trainer-fill);border-radius:var(--r-btn);
   font-weight:700;font-size:18px;padding:10px 18px;min-height:58px;line-height:1.2;
   display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
 }
@@ -472,7 +473,7 @@ h4.sect-t{margin-top:26px}
 .now-card p:not(.eyebrow){margin-top:10px;font-size:17px;line-height:1.35;color:var(--label-2)}
 .now-card h2+p~p{margin-top:2px}
 .now-card .btn{clear:both;margin-top:20px}
-.now-card .plate{float:right;width:min(var(--size),54vw);margin:-76px -92px 0 0}
+:is(.now-card,.trainer-block) .plate{float:right;width:min(var(--size),54vw);margin:-76px -92px 0 0}
 .today-more{display:flex;align-items:center;gap:6px;margin-top:14px;font-weight:600}
 .today-more .icn{font-size:16px}
 .now-card>.chev{display:block;margin-top:14px;font-size:20px}
@@ -911,9 +912,10 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
 #timer.working{border:2px solid var(--acc)}
 #timer.working .t{color:var(--acc-text)}
 #timer.working .lbl{
-  font-size:13px;color:var(--label-2);margin-bottom:5px;text-transform:capitalize;
+  font-size:13px;color:var(--label-2);margin-bottom:5px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+#timer.working .lbl::first-letter{text-transform:uppercase}
 
 /* ---------------------------------------------------------------- modal -- */
 /* a sheet that is leaving is inert: the page behind it can be used at once */
@@ -951,7 +953,7 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(330px + var(--sab)
   animation:pop .28s var(--ease);
 }
 /* a whole page over the page: its foot is always in view */
-.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);scroll-padding-bottom:calc(100px + var(--sab));animation:fadein .2s}
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--bg);scroll-padding-bottom:calc(100px + var(--sab))}
 .page:focus{outline:none}
 .page-in{display:flex;flex-direction:column;min-height:100%;max-width:480px;margin:0 auto;padding:calc(var(--sat) + 16px) var(--pad) 0}
 .page-foot{position:sticky;bottom:0;z-index:1;margin-top:auto;padding:10px 0 calc(16px + var(--sab));background:var(--bg)}
