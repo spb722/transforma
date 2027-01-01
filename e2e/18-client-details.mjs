@@ -22,6 +22,7 @@ const focus = page => page.evaluate(() => document.activeElement?.textContent ||
 
 // At 375 and 320 px, light and dark, and with letters of twice the size.
 async function look(page, name) {
+  await page.locator('.drop').waitFor({ state: 'detached' });       // while it flies it shows a cut-out of a hidden copy
   const before = page.viewportSize(), tight = await small(page);
   ok(`${name}: every button fits a finger`, !tight.length, tight.join(', '));
   for (const theme of SHOTS ? ['dark', 'light'] : []) {

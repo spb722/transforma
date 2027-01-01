@@ -15,6 +15,7 @@
 
 import { useRef, useState, useEffect, useCallback, forwardRef } from 'react'
 import Icon from './Icon.jsx'
+import { useDrop } from '../lib/drop.js'
 
 /* ============================ text ============================ */
 
@@ -91,12 +92,15 @@ export function Switch({ checked, onChange, disabled, label }) {
   )
 }
 
+// The round way back at the top of a page, in front of its header. It stays there while the page scrolls.
+export const BackButton = ({ label, onClick }) => <button className="iconbtn back" aria-label={label} onClick={onClick}><Icon name="chevronLeft" /></button>
+
 /* ============================ segmented ============================ */
 
 // One choice of a few. options: [{ value, label, icon? }]
 export function Segmented({ options, value, onChange, className = '' }) {
   return (
-    <div className={'seg-block ' + className}>
+    <div className={'seg-block ' + className} ref={useDrop(value)} data-nodrag>
       {options.map(o => (
         <button
           key={o.value}

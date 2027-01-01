@@ -8,7 +8,7 @@ import { MOBILE } from '../lib/mobile.js'
 import { useState, useRef, useEffect } from 'react'
 import { Navigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button, BackButton } from '../components/ui.jsx'
 import { AgreeBox, LegalLinks } from '../components/Agreement.jsx'
 import { guestSheet } from '../sheets.jsx'
 import { joinIntent } from '../lib/coaching/join.js'
@@ -107,7 +107,7 @@ export function KeepSafe() {
   useEffect(() => { top.current?.focus({ preventScroll: true }) }, [])
   if (user || !S.program) return <Navigate to="/home" replace />
   return <div className="narrow keep-safe rise">
-    <button className="iconbtn" aria-label={t('Back')} onClick={home}><Icon name="chevronLeft" /></button>
+    <BackButton label={t('Back')} onClick={home} />
     <h1 ref={top} tabIndex={-1} className="headline">{t('Keep your plan safe')}</h1>
     <p className="muted">{t('With a profile, your plan and workouts come back on a new phone.')}</p>
     <ProfileForm label={t('Your name')} button={t('Create my profile')}>

@@ -14,7 +14,7 @@ import { usePlans } from '../lib/plans-file.js'
 import { FILTERS, GOALS, LEVELS, PLACES, changeDays, differences, programState, rank, startProgram, stopProgram, swapExercise, swapsFor } from '../lib/ready-plans.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, Skeleton } from '../components/ui.jsx'
+import { Button, Skeleton, Segmented, BackButton } from '../components/ui.jsx'
 import Plate, { Ring, plateWord } from '../components/Plate.jsx'
 import { vibrate } from '../lib/sound.js'
 import { askToKeep } from './Login.jsx'
@@ -60,8 +60,8 @@ function Page({ title, sub, heading, note, side, above, atEnd, foot, className =
   useEffect(() => { top.current?.focus({ preventScroll: true }) }, [heading])
   const Title = heading ? 'p' : 'h1'
   return <div className={'narrow details plans ' + className}>
+    <BackButton label={t('Back')} onClick={() => window.history.state?.idx > 0 ? nav(-1) : nav('/home', { replace: true })} />
     <header className="details-bar">
-      <button className="iconbtn" aria-label={t('Back')} onClick={() => window.history.state?.idx > 0 ? nav(-1) : nav('/home', { replace: true })}><Icon name="chevronLeft" /></button>
       {title && <Title {...(!heading && { ref: top, tabIndex: -1 })}>{title}{sub && <small>{sub}</small>}</Title>}
       {side}
     </header>
@@ -297,8 +297,8 @@ export function StartPlan({ plans, edit }) {
     <p className="details-sub" role="status">{ready ? listed(days.map(dayName)) : t('{0} of {1} days chosen', days.length, plan.days)}</p>
     {ready && tight && <Warn>{t('Two of these days follow each other. That works too, but a free day between them is better.')}</Warn>}
     {!edit && <>
-      <Part title={t('When do you start?')}><div className="seg-block" role="group" aria-label={t('When do you start?')}>
-        {[!late && [true, 'This week'], [false, 'Next Monday']].filter(Boolean).map(([value, label]) => <button key={label} className={now === value ? 'on' : ''} aria-pressed={now === value} onClick={() => setWeek(value)}>{t(label)}</button>)}
+      <Part title={t('When do you start?')}><div role="group" aria-label={t('When do you start?')}>
+        <Segmented value={now} onChange={setWeek} options={[!late && [true, 'This week'], [false, 'Next Monday']].filter(Boolean).map(([value, label]) => ({ value, label: t(label) }))} />
       </div></Part>
       <Warn id="doctor">{t('Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.')}</Warn>
     </>}

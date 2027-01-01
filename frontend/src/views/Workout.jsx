@@ -17,7 +17,7 @@ import SetCard from '../components/SetCard.jsx'
 import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, confirmSheet } from '../sheets.jsx'
 import { Parts } from '../components/Plate.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, EmptyState } from '../components/ui.jsx'
+import { Button, EmptyState, BackButton } from '../components/ui.jsx'
 import { fillNext, findsWeight } from '../lib/auto-weight.js'
 import { missingWeight, fillWeight } from '../lib/set-weight.js'
 import { glyphOf } from '../lib/glyphs.js'
@@ -336,8 +336,8 @@ function ActiveWorkout() {
   }, [])
 
   return <div className="narrow">
+    <BackButton label={t('Back')} onClick={() => backTo('/home')} />
     <div className="wtop">
-      <button className="iconbtn" aria-label={t('Back')} onClick={() => backTo('/home')}><Icon name="chevronLeft" /></button>
       <div className="wname"><h1>{A.name}</h1>{assignedSession && <div className="eyebrow eyebrow-trainer"><Icon name="dot" />{t('From your trainer')}</div>}</div>
       <Button size="sm" variant="secondary" icon="flag" onClick={finishWorkout}>{t('Finish')}</Button>
     </div>

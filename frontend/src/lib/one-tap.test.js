@@ -1,7 +1,7 @@
 import { afterAll, expect, it, vi } from 'vitest'
 
 const page = new EventTarget(); vi.stubGlobal('window', page)
-const { oneTap } = await import('./one-tap.js')
+const { oneTap, tapped } = await import('./one-tap.js')
 afterAll(() => vi.unstubAllGlobals())
 // Whether a tap reaches the page.
 const tap = (at, x, y, detail = 1) => {
@@ -23,4 +23,11 @@ it('a tap somewhere else counts, and so do quick ones on what stays', () => {
 it('a window that comes late is not answered by an impatient tap', () => {
   tap(5000, 200, 700); tap(5900, 200, 700); oneTap()
   expect(tap(6100, 200, 700)).toBe(false)
+})
+it('the same for what acts when the finger is lifted (the glass bar), and the click behind it is the same tap', () => {
+  const up = at => tapped({ timeStamp: at, clientX: 200, clientY: 800 })
+  expect(up(9000)).toBe(true); oneTap()
+  expect(tap(9002, 200, 800)).toBe(false)
+  expect(up(9150)).toBe(false)
+  expect(up(9450)).toBe(true)
 })

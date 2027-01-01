@@ -20,7 +20,7 @@ import { partFor } from '../lib/backup.js'
 import { isBackup } from '../store/shape.js'
 import Icon from '../components/Icon.jsx'
 import { LegalLinks } from '../components/Agreement.jsx'
-import { Section, Row, SelectRow, Switch, Segmented, Button } from '../components/ui.jsx'
+import { Section, Row, SelectRow, Switch, Segmented, Button, BackButton } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { coachingDoor, detailsPath } from '../lib/coaching/doors.js'
@@ -109,8 +109,8 @@ export default function Settings() {
   }
 
   return <div className="narrow">
+    <BackButton label={t('Home')} onClick={() => nav('/home')} />
     <div className="hdr">
-      <button className="iconbtn" onClick={() => nav('/home')} aria-label={t('Home')}><Icon name="chevronLeft" /></button>
       <div><h1>{t('Settings')}</h1><div className="sub">{user ? user.name + ' · ' + t('account') : DEMO ? t('demo account') : t('guest')}</div></div>
     </div>
 

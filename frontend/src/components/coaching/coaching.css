@@ -25,6 +25,8 @@
   background:var(--trainer-fill);color:var(--trainer-on-fill);font-size:23px;
 }
 .coaching-nav nav{display:grid;gap:6px}
+@media(min-width:761px){#tabbar.coach{display:none}}
+body:not(:has(.coaching-app)) #tabbar.coach{display:none}
 .coaching-nav nav a{
   min-height:46px;display:flex;align-items:center;gap:12px;padding:0 13px;border-radius:var(--r);
   color:var(--label-2);font-size:14px;font-weight:600;
@@ -37,9 +39,6 @@
 .coaching-main{padding:40px clamp(22px,5vw,72px) 80px;min-width:0;container-type:inline-size;container-name:coaching-main}
 .coaching-header{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px 20px;margin-bottom:20px}
 .coaching-header>.coaching-title{flex:1 1 180px;min-width:0}
-/* Beside the first line of a title, also when a long name takes four. */
-.coaching-header>.iconbtn{align-self:flex-start;margin:0}
-.coaching-header>.iconbtn:active{background:var(--surface-2)}
 .coaching-header>.coaching-actions{flex:0 1 auto}
 .coaching-header p,.join-kicker{font-size:14px;font-weight:600;color:var(--label-2);margin-bottom:4px}
 .coaching-header p,.coaching-header h1{overflow-wrap:anywhere}
@@ -160,17 +159,8 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 }
 
 @media(max-width:760px){
-  .coaching-app{display:block;padding-bottom:76px}
-  .coaching-nav{
-    position:fixed;inset:auto 0 0 0;height:auto;min-height:calc(64px + var(--sab));padding:6px 10px var(--sab);
-    display:block;background:var(--bg);
-  }
-  .coaching-brand,.coaching-account{display:none}
-  .coaching-nav nav{min-height:58px;display:flex;justify-content:space-around;gap:4px}
-  .coaching-nav nav a{flex:1 1 auto;min-width:0;text-align:center;overflow-wrap:anywhere;min-height:54px;padding:5px 2px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:clamp(10px,3vw,12px);letter-spacing:-.02em}
-  .coaching-nav nav a:is(.active,:hover){background:none}
-  .coaching-nav nav a .icn{font-size:24px}
-  .coaching-nav nav a.active .icn{--icon-stroke:2.3}
+  .coaching-app{display:block;padding-bottom:calc(90px + var(--sab))}
+  .coaching-nav{display:none}   /* there it is the bar at the bottom (TabBar.jsx) */
   .coaching-main{padding:20px 20px 38px}
   .coaching-header{align-items:center;gap:12px}
   .coaching-stat-grid{grid-template-columns:1fr 1fr}

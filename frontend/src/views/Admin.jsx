@@ -7,7 +7,7 @@ import { fmtDate, fmtNum, fmtVol, fmtDur } from '../lib/format.js'
 import { workoutVolume, setsSaid } from '../lib/history.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
-import { Button, SearchField, Segmented, Switch, TextField } from '../components/ui.jsx'
+import { Button, SearchField, Segmented, Switch, TextField, BackButton } from '../components/ui.jsx'
 import { filterUsers } from '../lib/admin-users.js'
 import AdminCoach from './AdminCoach.jsx'
 
@@ -201,8 +201,8 @@ function Dashboard({ onSignedOut }) {
   const disabledCount = (users || []).filter(u => u.disabled).length
 
   return <div className="narrow">
+    <BackButton label="Back" onClick={() => nav(user ? '/settings' : '/home')} />
     <div className="hdr">
-      <button className="iconbtn" onClick={() => nav(user ? '/settings' : '/home')} aria-label="Back"><Icon name="chevronLeft" /></button>
       <div><h1 className="headline" style={{ margin: 0, fontSize: 28 }}>Admin</h1>
         <div className="sub">{users ? users.length + ' users · ' + activeCount + ' active this week' : 'Loading…'}</div></div>
       <button className="iconbtn" onClick={() => { loadUsers(); loadInvites() }} aria-label="refresh">↻</button>
