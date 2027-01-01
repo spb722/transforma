@@ -100,16 +100,19 @@ async function coached() {
     await call(client, 'POST', '/api/coaching/invitations/accept', { token, consentVersion, confirmSharing: true });
 
     const hers = client.page, bar = hers.locator('#tabbar'); await hers.goto('/#/home'); await hers.reload(); await bar.getByText('Coaching').waitFor();
-    await hers.evaluate(() => import('/src/store/useStore.js').then(({ useStore }) => useStore.getState().update(state => { state.active = { id: 'x', d: '2026-01-01', start: Date.now(), name: 'Legs', routineId: null, entries: [], cur: 0 }; })));
+    // As it stands on the device, without asking the server for it again.
+    await hers.route('**/api/data*', route => route.abort());
+    const put = async (lang, active) => { await hers.evaluate(([id, lang, active]) => { const key = 'transforma_data_' + id, all = JSON.parse(localStorage.getItem(key)); Object.assign(all.state, { lang, active }); localStorage.setItem(key, JSON.stringify(all)); }, [client.id, lang, active]); await hers.reload(); await bar.locator('button').nth(5).waitFor(); await hers.waitForTimeout(300); };
+    const running = { id: 'x', d: '2026-01-01', start: Date.now(), name: 'Legs', routineId: null, entries: [], cur: 0 };
     const tight = () => bar.evaluate(bar => {
       const box = bar.getBoundingClientRect(), words = [...bar.querySelectorAll('span')].map(one => { const range = document.createRange(); range.selectNodeContents(one); return { word: one.textContent, ...range.getBoundingClientRect().toJSON() }; });
       return words.filter((one, i) => one.left < box.left + 6 || one.right > box.right - 6 || (words[i + 1] && one.right > words[i + 1].left - 1)).map(one => `${one.word} ${Math.round(one.left - box.left)} to ${Math.round(one.right - box.left)} of ${box.width}`);
     });
-    for (const lang of ['en', 'de', 'es', 'fr', 'hi', 'it', 'ko', 'pl', 'pt', 'ru', 'tr', 'zh']) for (const width of [320, 390]) {
-      await hers.setViewportSize({ width, height: 700 }); await hers.evaluate(lang => import('/src/store/useStore.js').then(({ useStore }) => useStore.getState().update(state => { state.lang = lang; })), lang); await hers.waitForTimeout(400);
-      const out = await tight(); ok(`${lang}: six words fit at ${width} px`, !out.length, out.join() || undefined); if (['de', 'ru', 'pl'].includes(lang)) await shot(hers, `glass-six-${lang}-${width}`);
+    for (const lang of ['en', 'de', 'es', 'fr', 'hi', 'it', 'ko', 'pl', 'pt', 'ru', 'tr', 'zh']) {
+      await put(lang, running);
+      for (const width of [320, 390]) { await hers.setViewportSize({ width, height: 700 }); await hers.waitForTimeout(150); const out = await tight(); ok(`${lang}: six words fit at ${width} px`, !out.length, out.join()); await shot(hers, `glass-six-${lang}-${width}`); }
     }
-    await hers.evaluate(() => import('/src/store/useStore.js').then(({ useStore }) => useStore.getState().update(state => { state.lang = 'en'; state.active = null; }))); await hers.setViewportSize(phone.viewport); await hers.waitForTimeout(400);
+    await put('en', null); await hers.setViewportSize(phone.viewport);
     await drag(hers, bar, [.08, .92]); ok('the sixth tab opens coaching', /coaching/.test(await at(hers)) && await bar.getByRole('link').count() === 3, await at(hers));
     await drag(hers, bar, [.16, .5]); ok('and from there "My workouts" leads home', /home/.test(await at(hers)));
 

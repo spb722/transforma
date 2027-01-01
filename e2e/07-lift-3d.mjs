@@ -55,6 +55,7 @@ const sheet = async () => {
   ok('tapping the picture plays it again', await button(page, 'Pause').isVisible());
   await button(page, 'Watch').click(); await page.waitForTimeout(400);
   ok('Watch explains the red', await page.getByText('Stronger red means more work. Drag to turn.').isVisible()); await shot('sheet-watch');
+  await page.locator('.drop').waitFor({ state: 'detached' });       // while it flies it shows a cut-out of a hidden copy
   const wide = await page.evaluate(() => [...document.querySelectorAll('.lift3d, .lift3d *')].filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline').map(e => e.className || e.tagName));
   ok('nothing is cut off at 360px', !wide.length, wide.join());
   // A finger moving up over the picture has to scroll the sheet, not get stuck on the model.
