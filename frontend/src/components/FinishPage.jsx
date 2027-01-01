@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { EXIDX } from '../lib/exercises.js'
@@ -44,8 +44,9 @@ function SessionRating({ w }) {
   </section>
 }
 
-// After "Finish": what was done, and what was better than ever. It is saved already, so "Nice!" works from the first moment.
-export default function FinishPage({ w, total, records, close }) {
+// After "Finish": what was done, and what was better than ever. It is saved already, so "Nice!" works from the first moment,
+// and Back does the same.
+export default function FinishPage({ w, total, records, close, ref }) {
   const st = useStore(s => s.S), coach = useStore(s => s.config)?.coach?.enabled && st.coach?.consent?.agreedAt
   const relationship = useCoachingStore(s => s.ownWorkspace)?.relationship
   const [unit] = useState(w.assignedPrescription?.unit || st.unit), [{ done, big, more, complete, volume, minutes }] = useState(() => endOf(w, total, records))
@@ -56,7 +57,9 @@ export default function FinishPage({ w, total, records, close }) {
   const says = read ? t('{0} of {1} sets done. Your trainer will see this.', done, total)
     : done > 0 && !complete && t(done === 1 ? '{0} of {1} sets is done and counts for next time.' : '{0} of {1} sets are done and count for next time.', done, total)
   useEffect(() => { if (done) vibrate(30) }, [])
-  const nice = () => { if (left.current) return; left.current = true; toHome({ plate: done ? plate.current?.firstChild : null, day: w.d, close }) }
+  // A note that is still being typed is saved when its field is left.
+  const nice = () => { if (left.current) return; left.current = true; document.activeElement?.blur(); toHome({ plate: done ? plate.current?.firstChild : null, day: w.d, close }) }
+  useImperativeHandle(ref, () => ({ nice }))
   return <>
     <div ref={plate} className="finish-plate"><Plate size={236} parts={total} lit={done} light={complete} land
       word={big?.w ? plateWord(fmtNum(big.w), unit) : done ? plateWord(done, t(done === 1 ? 'Set' : 'sets')) : ''} /></div>

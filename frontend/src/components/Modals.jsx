@@ -53,7 +53,7 @@ function Sheet({ sheet, isTop }) {
     // Not a text field in a dialog: that would scroll past its title and open the phone keyboard. A locked sheet is read from its top.
     ;((sheet.kind === 'center' && items[0]?.matches('textarea, input')) || (sheet.kind !== 'center' && sheet.locked) ? el : items[0] || el).focus()
     const onKeyDown = e => {
-      if (e.key === 'Escape') { if (!sheet.locked) closeSheet(sheet.id); return }
+      if (e.key === 'Escape') { useUI.getState().closeTop(); return }
       if (e.key !== 'Tab') return
       const cur = focusablesIn(el)
       if (!cur.length) { e.preventDefault(); return }

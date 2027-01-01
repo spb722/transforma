@@ -445,7 +445,7 @@ h4.sect-t{margin-top:26px}
   /* five tabs, six with a trainer: equal widths, but a long word (Russian) may take more */
   display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
   padding:0 6px var(--sab);color:var(--label-2);
-  background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  background:var(--bg);
 }
 #tabbar button{
   display:flex;flex-direction:column;align-items:center;gap:5px;min-height:68px;padding:11px 2px 8px;

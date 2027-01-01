@@ -18,7 +18,7 @@ let workTick = null
 let workDone = null
 
 export const useUI = create((set, get) => ({
-  sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center'|'page', locked }
+  sheets: [],          // { id, render:(close)=>JSX, kind:'sheet'|'center'|'page', locked, onBack }
   atOnce: false,       // the last closing was without a movement
   toastMsg: '',
   toastAction: null,   // { label, run }, a button on the message, for example Undo; or a list of them
@@ -26,15 +26,15 @@ export const useUI = create((set, get) => ({
   timer: null,         // rest countdown between sets — { left, total, endsAt }
   work: null,          // work countdown DURING a timed set (issue #16) — { left, total, endsAt, label }
 
-  openSheet(render, { kind = 'sheet', locked = false } = {}) {
+  openSheet(render, { kind = 'sheet', locked = false, onBack } = {}) {
     const id = uid()
-    set(s => ({ sheets: [...s.sheets, { id, render, kind, locked }] }))
+    set(s => ({ sheets: [...s.sheets, { id, render, kind, locked, onBack }] }))
     const close = () => get().closeSheet(id)
     return { id, close, lock: v => set(s => ({ sheets: s.sheets.map(x => x.id === id ? { ...x, locked: v } : x) })) }
   },
   closeSheet(id) { set(s => ({ sheets: s.sheets.filter(x => x.id !== id), atOnce: false })) },
-  // What Back does (lib/back.js): a locked one stays.
-  closeTop() { const top = get().sheets.at(-1); if (top && !top.locked) get().closeSheet(top.id) },
+  // What Back (lib/back.js) and Escape do: a locked one stays, or does what it says itself.
+  closeTop() { const top = get().sheets.at(-1); if (top?.locked) top.onBack?.(); else if (top) get().closeSheet(top.id) },
   // Another person is here now, so nothing is shown while it leaves.
   closeAll() { set({ sheets: [], atOnce: true }) },
 

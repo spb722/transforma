@@ -1,6 +1,6 @@
 import SessionFeedback from './components/coaching/SessionFeedback.jsx'
 import FinishPage from './components/FinishPage.jsx'
-import { useRef, useState } from 'react'
+import { createRef, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, allExercises } from './lib/exercises.js'
@@ -987,5 +987,6 @@ function doFinishWorkout() {
     })
     .catch(() => {})
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishPage w={w} total={total} records={[...won.values()]} close={close} />, { kind: 'page', locked: true })
+  const page = createRef()
+  ui().openSheet(close => <FinishPage ref={page} w={w} total={total} records={[...won.values()]} close={close} />, { kind: 'page', locked: true, onBack: () => page.current?.nice() })
 }

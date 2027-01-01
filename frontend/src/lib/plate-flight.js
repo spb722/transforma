@@ -1,4 +1,4 @@
-import { nav } from './nav.js'
+import { backTo } from './nav.js'
 import { vibrate } from './sound.js'
 
 const frame = () => new Promise(requestAnimationFrame)
@@ -14,7 +14,7 @@ export async function toHome({ plate, day, close }) {
     Object.assign(copy.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px' })
     document.body.append(copy)
   }
-  nav('/home')
+  backTo('/home', { replace: true })                                                // the finished workout is no page to come back to
   for (let i = 0; i < 30 && !document.querySelector('#app .home'); i++) await frame()
   close(); await frame(); window.scrollTo(0, 0); await frame()                      // closing puts the page back where the workout was
   const title = document.querySelector('#app h1')
