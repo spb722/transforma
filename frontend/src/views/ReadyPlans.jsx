@@ -7,7 +7,7 @@ import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { coachingApi } from '../lib/coaching/api.js'
 import { EXIDX, exOr } from '../lib/exercises.js'
 import { LIFTS } from '../lib/lifts3d.js'
-import { exCount, isoOf, todayISO } from '../lib/format.js'
+import { exCount, isoOf, todayISO, unitWord } from '../lib/format.js'
 import { effectiveRoutineId } from '../lib/history.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { usePlans } from '../lib/plans-file.js'
@@ -15,9 +15,16 @@ import { FILTERS, GOALS, LEVELS, PLACES, changeDays, differences, programState, 
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, Skeleton } from '../components/ui.jsx'
+import Plate, { Ring, plateWord } from '../components/Plate.jsx'
+import { vibrate } from '../lib/sound.js'
+import { askToKeep } from './Login.jsx'
+import { FirstDays, findsWeights } from '../components/HomeProgram.jsx'
 import './ready-plans.css'
 
 const DAY_COUNTS = [[2, 'Enough to get stronger'], [3, 'Fits most people'], [4, 'If you already train every week'], [5, 'For people who love it'], [6, 'Only with a lot of experience']]
+// The answers inside the sentence "It fits you: ...".
+const MINE = { gym: 'in a gym', dumbbells: 'at home with dumbbells', none: 'at home without weights',
+  new: 'new to training', beginner: 'less than 6 months of training', intermediate: '6 months to 2 years of training', advanced: 'more than 2 years of training' }
 const MADE_FOR = { beginner: 'people who know the main exercises', intermediate: 'people who have trained for at least 6 months', advanced: 'people who have trained for more than 2 years' }
 const WEEK = [1, 2, 3, 4, 5, 6, 7]
 const find = (list, id) => list.find(item => item.id === id)
@@ -27,6 +34,8 @@ const toast = words => useUI.getState().toast(words)
 export const listed = parts => new Intl.ListFormat(dateLocale(), { type: 'conjunction' }).format(parts)
 // 1 is Monday, 7 is Sunday; the first of January 2024 was a Monday.
 const dayName = day => new Date(2024, 0, day, 12).toLocaleDateString(dateLocale(), { weekday: 'short' })
+// In a circle there is no room for a whole word, which is what Portuguese gives.
+const roundDay = day => dayName(day).replace(/^(\p{Script=Latin}{3})\p{Script=Latin}{2,}$/u, '$1')
 const many = (n, one, more) => t(n === 1 ? one : more, n)
 const dayCount = n => many(n, '{0} day', '{0} days')
 
@@ -46,20 +55,20 @@ export const letterOf = (ids, id) => ids.length < 2 ? '•' : String.fromCharCod
 
 /* ---- parts ---- */
 // `title` is the heading of the page unless the page has a bigger one, which it then gives as `heading`.
-function Page({ title, sub, lead, heading, note, steps, foot, children }) {
+function Page({ title, sub, heading, note, side, above, atEnd, foot, className = '', children }) {
   const nav = useNavigate(), top = useRef(null)
   useEffect(() => { top.current?.focus({ preventScroll: true }) }, [heading])
   const Title = heading ? 'p' : 'h1'
-  return <div className="narrow details plans">
+  return <div className={'narrow details plans ' + className}>
     <header className="details-bar">
       <button className="iconbtn" aria-label={t('Back')} onClick={() => window.history.state?.idx > 0 ? nav(-1) : nav('/home', { replace: true })}><Icon name="chevronLeft" /></button>
-      <Title {...(!heading && { ref: top, tabIndex: -1 })}>{title}{sub && <small>{sub}</small>}</Title>
+      {title && <Title {...(!heading && { ref: top, tabIndex: -1 })}>{title}{sub && <small>{sub}</small>}</Title>}
+      {side}
     </header>
-    {steps && <div className="details-steps" aria-hidden="true">{[1, 2, 3].map(n => <i key={n} className={n <= steps ? 'on' : ''} />)}</div>}
-    {lead}
+    {above}
     {heading && <div><h1 ref={top} tabIndex={-1}>{heading}</h1>{note && <p className="details-sub">{note}</p>}</div>}
     {children}
-    {foot && <footer className={'details-foot' + (lead ? ' at-end' : '')}>{foot}</footer>}
+    {foot && <footer className={'details-foot' + (atEnd ? ' at-end' : '')}>{foot}</footer>}
   </div>
 }
 export const PlanRow = ({ title, sub, icon = 'chevronRight', tag, children, ...rest }) => <button className="plans-row" {...rest}>
@@ -68,7 +77,7 @@ export const PlanRow = ({ title, sub, icon = 'chevronRight', tag, children, ...r
 const Part = ({ title, children }) => <section className="plans-part"><h2>{title}</h2>{children}</section>
 const Warn = ({ id, children }) => <p id={id} className="plans-warn"><Icon name="warning" /><span>{children}</span></p>
 const Facts = ({ plan }) => <div className="plans-facts">
-  <div><b>{plan.weeks}</b>{t('weeks')}</div><div><b>{plan.days}</b>{t('days a week')}</div><div><b>{plan.minutes}</b>{t('minutes')}</div>
+  <div><b>{plan.weeks}</b>{unitWord(plan.weeks, 'week')}</div><div><b>{plan.days}</b>{t('days a week')}</div><div><b>{plan.minutes}</b>{unitWord(plan.minutes, 'minute')}</div>
 </div>
 const needsOf = plan => plan.place !== 'gym' && plan.needs?.length ? t('You need: {0}.', listed(plan.needs)) : null
 const differs = (plan, answers) => differences(plan, answers).map(part => t(...part))
@@ -81,27 +90,32 @@ export function PlanCard({ plan, note }) {
 
 /* ---- three questions ---- */
 export function Questions() {
-  const nav = useNavigate(), [params] = useSearchParams(), S = useStore(s => s.S)
-  const [answers, setAnswers] = useState(() => answersOf(S))
+  const nav = useNavigate(), [params] = useSearchParams(), S = useStore(s => s.S), someone = useStore(s => !!s.user || s.isGuest()), answers = answersOf(S), late = useRef(0)
   const pages = [
-    ['level', 'How long have you trained?', LEVELS.map(({ id, label, sub, name }) => [id, t(label), t(sub), t(name)])],
+    ['level', 'How long have you trained?', LEVELS.map(({ id, label, sub }) => [id, t(label), t(sub)])],
     ['place', 'Where do you train?', PLACES.map(({ id, label, sub }) => [id, t(label), t(sub)])],
-    ['days', 'How many days a week?', DAY_COUNTS.map(([n, sub]) => [n, dayCount(n), t(sub)])]
+    ['days', 'How many days a week?', DAY_COUNTS.map(([n, sub]) => [n, unitWord(n, 'day'), t(sub)])]
   ]
   const open = pages.findIndex(([key]) => answers[key] === null) + 1 || 3                    // no question before the ones ahead of it have an answer
   const step = Math.min(Math.max(1, Math.trunc(params.get('q')) || 1), open), [key, question, choices] = pages[step - 1]
+  // The answer is kept at once and seen for a moment before the next question comes. Leaving the page in that moment is stronger.
+  useEffect(() => () => clearTimeout(late.current), [step])
   const choose = value => {
-    const next = { ...answers, [key]: value }
-    setAnswers(next)
-    if (step < 3) return nav(`/plans?q=${step + 1}`)
-    change(s => { s.planAnswers = next })
-    nav('/plans/match')
+    vibrate(10)
+    change(s => { s.planAnswers = { ...Object.fromEntries(Object.entries(answers).filter(([, given]) => given !== null)), [key]: value } })
+    clearTimeout(late.current)
+    late.current = setTimeout(() => nav(step < 3 ? `/plans?q=${step + 1}` : '/plans/match'), 350)
   }
-  return <Page title={t('Find my plan')} sub={t('{0} of 3', step)} steps={step} heading={t(question)} note={step === 1 && t('Not sure? Take the lower one. You can move up at any time.')}>
-    <div className="plans-list">{choices.map(([value, title, sub, tag]) => {
-      const now = answers[key] === value
-      return <PlanRow key={value} title={title} sub={sub} tag={tag} icon={now ? 'check' : 'chevronRight'} aria-current={now || undefined} onClick={() => choose(value)} />
+  const skip = () => { useStore.getState().setGuest(true); nav('/home', { replace: true }) }
+  return <Page key={step} className="quiz rise" heading={t(question)} note={step === 1 && t('Not sure? Take the lower one.')}
+    side={<div className="quiz-steps">{t('{0} of 3', step)}<Ring parts={3} lit={step - (answers[key] === null ? 1 : 0)} /></div>}>
+    <div className="answers">{choices.map(([value, title, sub]) => {
+      const now = answers[key] === value, number = key === 'days'
+      return <button key={value} className={'answer' + (now ? ' on' : '')} aria-pressed={now} aria-label={number ? `${dayCount(value)}. ${sub}` : undefined} onClick={() => choose(value)}>
+        {number && <span className="headline">{value}</span>}<span><b>{title}</b><small>{sub}</small></span>{now && <Icon name="check" />}
+      </button>
     })}</div>
+    {step === 1 && !someone && <Button variant="ghost" className="dim" onClick={skip}>{t('Skip the questions')}</Button>}
   </Page>
 }
 
@@ -118,28 +132,48 @@ function askGoal(user) {
   return asked.goal
 }
 
+// Goes on to the days of a plan. Another one that runs is only replaced after a question.
+function useChoose(plan) {
+  const nav = useNavigate(), S = useStore(s => s.S)
+  return () => {
+    const now = programState(S, todayISO()), start = () => nav(`/plans/start?id=${plan.id}`)
+    if (!now || now.state === 'done') return start()
+    if (S.program.id === plan.id) return nav('/plans/days')
+    confirmSheet({ title: t('Change to {0}?', plan.name), message: t('It takes the place of {0}. Your workouts and weights are kept.', S.program.name),
+      confirmText: t('Change my plan'), cancelText: t('Keep the old one'), onConfirm: start })
+  }
+}
+
 // `own` is the goal from "Your details", if there is one.
 export function Match({ plans, goal, own }) {
   const nav = useNavigate(), S = useStore(s => s.S), answers = { ...answersOf(S), goal }
+  const best = answers.level && answers.place && answers.days && rank(plans, answers)[0], choose = useChoose(best)
+  if (!best) return <Navigate to="/plans" replace />
+  const missing = differs(best, answers)
+  return <Page className="match rise" heading={best.name} foot={<Button variant="primary" onClick={choose}>{t('Choose my days')}</Button>}
+    above={<><Plate size={272} parts={best.weeks} lit={1} light land word={plateWord(best.weeks, unitWord(best.weeks, 'week'))} /><p className="match-over">{missing.length ? t('The closest plan we have') : t('Your plan')}</p></>}>
+    <p className="details-sub">{missing.length ? t('Different from your answers: {0}.', listed(missing))
+      : t('It fits you: {0}.', listed([t(MINE[answers.place]), t('{0} days a week', answers.days), t(MINE[answers.level])]))}{needsOf(best) && ' ' + needsOf(best)}</p>
+    <Facts plan={best} />
+    <div className="plans-list">
+      <PlanRow title={t('See every exercise')} onClick={() => nav(`/plans/${best.id}`)} />
+      <PlanRow title={t('Other plans and goals')} onClick={() => nav(`/plans/other?goal=${goal}`)} />
+    </div>
+  </Page>
+}
+
+export function Other({ plans, goal, own }) {
+  const nav = useNavigate(), S = useStore(s => s.S), answers = { ...answersOf(S), goal }
   if (!answers.level || !answers.place || !answers.days) return <Navigate to="/plans" replace />
-  const [best, ...others] = rank(plans, answers), missing = differs(best, answers)
   const goals = () => useUI.getState().openSheet(close => <>
     <h3>{t('What is your goal?')}</h3>
     <div className="plans-list">{GOALS.map(({ id, label }) => <PlanRow key={id} title={t(label)} icon={goal === id ? 'check' : null} aria-current={goal === id || undefined}
-      onClick={() => { close(); nav(`/plans/match?goal=${id}`, { replace: true }) }} />)}</div>
+      onClick={() => { close(); nav(`/plans/match?goal=${id}`) }} />)}</div>
     <div style={{ height: 12 }} /><Button onClick={close}>{t('Close')}</Button>
   </>)
-  return <Page title={t('Your plan')}>
+  return <Page title={t('Other plans and goals')}>
     <p className="details-sub">{[t(find(LEVELS, answers.level).name), t(find(PLACES, answers.place).name), dayCount(answers.days), t(find(GOALS, goal).label)].join(' · ')}</p>
-    <div className="trainer-block plans-best">
-      <div><p className="plans-text">{missing.length ? t('The closest plan we have') : t('Fits you best')}</p><h2>{best.name}</h2></div>
-      <p className="plans-text">{best.short}</p>
-      <Facts plan={best} />
-      {needsOf(best) && <p className="plans-text">{needsOf(best)}</p>}
-      {missing.length > 0 && <p className="plans-text">{t('Different from your answers: {0}.', listed(missing))}</p>}
-      <button className="trainer-cta" onClick={() => nav(`/plans/${best.id}`)}><span>{t('Look at the plan')}</span><Icon name="arrowRight" /></button>
-    </div>
-    <Part title={t('These could fit too')}><div className="plans-list">{others.slice(0, 2).map(plan => {
+    <Part title={t('These could fit too')}><div className="plans-list">{rank(plans, answers).slice(1, 3).map(plan => {
       const not = differs(plan, answers)
       return <PlanCard key={plan.id} plan={plan} note={not.length > 0 && t('Different: {0}', listed(not))} />
     })}</div></Part>
@@ -150,12 +184,12 @@ export function Match({ plans, goal, own }) {
     </div>
   </Page>
 }
-function MatchPage({ plans }) {
+function MatchPage({ plans, Shown = Match }) {
   const user = useStore(s => s.user), [params] = useSearchParams(), [own, setOwn] = useState()
   useEffect(() => { let here = true; askGoal(user).then(goal => here && setOwn(goal)); return () => { here = false } }, [user?.id])
   const chosen = find(GOALS, params.get('goal'))?.id
   if (!chosen && own === undefined) return <Loading />
-  return <Match plans={plans} goal={chosen || own || 'fit'} own={own} />
+  return <Shown plans={plans} goal={chosen || own || 'fit'} own={own} />
 }
 
 /* ---- all plans ---- */
@@ -198,7 +232,7 @@ function Fold({ title, sub, open, children }) {
   const [shown, setShown] = useState(!!open)
   return <><PlanRow title={title} sub={sub} icon={shown ? 'chevronUp' : 'chevronDown'} aria-expanded={shown} onClick={() => setShown(!shown)} />{shown && children}</>
 }
-const Days = ({ of }) => <div className="plans-days">{WEEK.map(day => <span key={day} className={of(day) ? 'on' : ''}>{dayName(day)}<span>{of(day) || '–'}</span></span>)}</div>
+const Days = ({ of }) => <div className="plans-days">{WEEK.map(day => <span key={day} className={of(day) ? 'on' : ''}>{roundDay(day)}<span>{of(day) || '–'}</span></span>)}</div>
 
 /* `mine` is there for the plan that runs: { keys, day, swap, below }. `keys` are its workouts, also a deleted one, so that the letters stay; `day` gives the workout of a day of this week, `swap` gives what opens the
    exercises to swap for, if there are any, `below` are the ways to change it. Some parts are missing when the plan is not in the file any more. */
@@ -206,16 +240,12 @@ export function OnePlan({ plan, mine }) {
   const nav = useNavigate(), S = useStore(s => s.S), user = answersOf(S).level
   const rank = level => LEVELS.findIndex(item => item.id === level), hard = user && rank(plan.level) > rank(user)
   const keys = mine?.keys || plan.routines.map(routine => routine.id), letter = key => key ? letterOf(keys, key) : null
-  const choose = () => {
-    const now = programState(S, todayISO()), start = () => nav(`/plans/start?id=${plan.id}`)
-    if (!now || now.state === 'done') return start()
-    confirmSheet({ title: t('Change to {0}?', plan.name), message: t('It takes the place of {0}. Your workouts and weights are kept.', S.program.name),
-      confirmText: t('Change my plan'), cancelText: t('Keep the old one'), onConfirm: start })
-  }
+  const choose = useChoose(plan)
   return <Page title={mine ? t('My plan') : t('Workout plan')} heading={plan.name}
     note={plan.level && [t(find(LEVELS, plan.level).name), t(find(PLACES, plan.place).name), plan.goals.map(goal => t(find(GOALS, goal).label)).join(', ')].join(' · ')}
     foot={!mine && <Button variant="primary" onClick={choose}>{t('Choose this plan')}</Button>}>
     {plan.short && <p className="plans-text">{plan.short}</p>}
+    {mine?.above}
     <Facts plan={plan} />
     {hard && !mine && <Warn>{t('This plan is made for {0}. An easier one often brings you further.', t(MADE_FOR[plan.level]))}</Warn>}
     {needsOf(plan) && <p className="plans-warn">{needsOf(plan)}</p>}
@@ -253,15 +283,16 @@ export function StartPlan({ plans, edit }) {
   const ready = days.length === plan.days, late = ready && !days.some(day => day >= (weekdayOf(today) || 7)), now = week && !late, tight = plan.days < 4 && days.some(day => days.includes(day % 7 + 1))
   const start = () => {
     change(s => startProgram(s, plan, { days, start: now ? today : later(mondayOf(today), 7) }))
-    nav('/home', { replace: true })
+    useStore.getState().setGuest(true)                       // nothing for somebody with a profile
+    nav(askToKeep() ? '/plans/safe' : '/home', { replace: true })
   }
   const keep = () => { change(s => changeDays(s, days)); toast(t('Saved')); nav(-1) }
-  return <Page title={edit ? t('Change my days') : t('Start the plan')} sub={plan.name} lead={!edit && <Warn id="doctor">{t('Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.')}</Warn>}
+  return <Page title={edit ? t('Change my days') : t('Start the plan')} sub={plan.name} atEnd={!edit}
     heading={t('Which days suit you?')} note={t('Choose {0} days. A free day between two hard ones helps you.', plan.days)}
     foot={<Button variant="primary" disabled={!ready} aria-describedby={edit ? undefined : 'doctor'} onClick={edit ? keep : start}>{edit ? t('Save my days') : t('Start plan')}</Button>}>
     <div className="plans-days tap" role="group" aria-label={t('Training days')}>{WEEK.map(day => {
       const on = days.includes(day)
-      return <button key={day} className={on ? 'on' : ''} aria-pressed={on} onClick={() => setDays(on ? days.filter(one => one !== day) : [...days, day].sort((a, b) => a - b))}>{dayName(day)}</button>
+      return <button key={day} className={on ? 'on' : ''} aria-pressed={on} aria-label={dayName(day)} onClick={() => setDays(on ? days.filter(one => one !== day) : [...days, day].sort((a, b) => a - b))}>{roundDay(day)}</button>
     })}</div>
     <p className="details-sub" role="status">{ready ? listed(days.map(dayName)) : t('{0} of {1} days chosen', days.length, plan.days)}</p>
     {ready && tight && <Warn>{t('Two of these days follow each other. That works too, but a free day between them is better.')}</Warn>}
@@ -269,6 +300,7 @@ export function StartPlan({ plans, edit }) {
       <Part title={t('When do you start?')}><div className="seg-block" role="group" aria-label={t('When do you start?')}>
         {[!late && [true, 'This week'], [false, 'Next Monday']].filter(Boolean).map(([value, label]) => <button key={label} className={now === value ? 'on' : ''} aria-pressed={now === value} onClick={() => setWeek(value)}>{t(label)}</button>)}
       </div></Part>
+      <Warn id="doctor">{t('Ask your doctor first if you have a heart problem, high blood pressure, diabetes or another long illness, if you have pain, if you are pregnant or if you had an operation not long ago.')}</Warn>
     </>}
   </Page>
 }
@@ -302,6 +334,7 @@ export function MyPlan({ plans }) {
   }
   return <OnePlan plan={plan} mine={{
     keys, day, swap,
+    above: (now.state === 'soon' || now.week === 1) && findsWeights(S) && <FirstDays />,
     below: <div className="plans-list">
       <PlanRow title={t('Change my days')} sub={listed(daysOf(S).map(dayName))} onClick={() => nav('/plans/days')} />
       <PlanRow title={t('Choose another plan')} sub={t('Your workouts and weights are kept')} onClick={() => nav('/plans/all')} />
@@ -312,7 +345,7 @@ export function MyPlan({ plans }) {
 
 /* ---- the way in ---- */
 const Loading = () => <div className="narrow" role="status" aria-label={t('Loading…')} style={{ display: 'grid', gap: 12, paddingTop: 60 }}><Skeleton style={{ height: 28, width: '60%' }} /><Skeleton style={{ height: 160 }} /><Skeleton style={{ height: 60 }} /></div>
-const PAGES = { match: MatchPage, all: AllPlans, start: StartPlan, days: StartPlan, mine: MyPlan }
+const PAGES = { match: MatchPage, other: props => <MatchPage {...props} Shown={Other} />, all: AllPlans, start: StartPlan, days: StartPlan, mine: MyPlan }
 
 export default function ReadyPlans() {
   const { id } = useParams(), user = useStore(s => s.user), trained = useCoachingStore(s => hasActiveCoachPlan(s.ownWorkspace)), { plans, failed } = usePlans()

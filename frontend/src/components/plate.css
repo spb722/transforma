@@ -1,0 +1,18 @@
+.plate{position:relative;flex:none;width:var(--size);max-width:100%;aspect-ratio:1;border-radius:50%}
+.plate :is(img,svg){position:absolute;inset:0;width:100%;height:100%;display:block}
+.plate svg{overflow:visible}
+.plate circle{stroke:#4a4e4b}
+.ring circle{stroke:var(--label-4);transition:stroke .3s}
+.plate .lit,.ring .lit{stroke:var(--acc)}
+.plate .lit{filter:drop-shadow(0 0 1.6px color-mix(in srgb,var(--acc) 75%,transparent))}
+/* engraved in the picture, which is dark in both themes */
+.plate text{font:800 8px var(--font-wide);letter-spacing:.7px;fill:#c9c5b8}
+:root:is(:lang(hi),:lang(ko),:lang(zh)) .plate text{letter-spacing:0}
+.plate.land{animation:plate-land .62s cubic-bezier(.2,.9,.25,1) both}
+.plate.land .lit{animation:part-lit .3s calc(.42s + var(--i)) both}
+@keyframes plate-land{from{opacity:0;transform:translateY(-46px) scale(1.16) rotate(-24deg)}}
+@keyframes part-lit{from{stroke:#4a4e4b}40%{stroke:#fff}}
+/* what stands under a plate that lands comes up one after the other; all of it can be used from the first moment */
+.rise>*{animation:rise .42s calc(var(--k,0)*55ms) cubic-bezier(.22,.8,.2,1) both}
+.rise>:nth-child(2){--k:1}.rise>:nth-child(3){--k:2}.rise>:nth-child(4){--k:3}.rise>:nth-child(5){--k:4}.rise>:nth-child(n+6){--k:5}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}

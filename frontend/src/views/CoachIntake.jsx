@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { DAYN } from '../lib/format.js'
+import { capital, DAYN } from '../lib/format.js'
 import { EXDB } from '../lib/exercises.js'
 import { emptyCoach, coachAvailable } from '../lib/coach.js'
 import { requestPlan } from '../lib/coach-api.js'
@@ -109,7 +109,7 @@ export default function CoachIntake() {
   return <div className="narrow">
     <div className="hdr">
       <button className="iconbtn" onClick={() => step ? setStep(step - 1) : nav('/coach')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginLeft: 10 }}>
+      <div>
         <h1>{editing ? t('Coach profile') : t('Your plan')}</h1>
         <div className="sub">{t('Step {0} of {1}', step + 1, STEPS.length)}</div>
       </div>
@@ -146,12 +146,9 @@ export default function CoachIntake() {
         <Segmented options={[2, 3, 4, 5, 6].map(n => ({ value: n, label: String(n) }))}
           value={p.daysPerWeek} onChange={v => set({ daysPerWeek: v })} />
         <div className="muted small" style={{ margin: '14px 0 8px' }}>{t('Which days suit you? (optional)')}</div>
-        <div className="week">
-          {[1, 2, 3, 4, 5, 6, 0].map(d => <div key={d} className={'wday' + (p.preferredDays.includes(d) ? ' today' : '')}
-            onClick={() => toggleDay(d)} style={{ cursor: 'pointer' }}>
-            <div className="lbl">{t(DAYN[d]).slice(0, 2)}</div>
-            <div className={'dot' + (p.preferredDays.includes(d) ? ' plan' : '')} />
-          </div>)}
+        <div className="plans-days tap" role="group" aria-label={t('Which days suit you? (optional)')}>
+          {[1, 2, 3, 4, 5, 6, 0].map(d => { const on = p.preferredDays.includes(d)
+            return <button key={d} className={on ? 'on' : ''} aria-pressed={on} onClick={() => toggleDay(d)}>{t(DAYN[d]).slice(0, 2)}</button> })}
         </div>
       </>}
 
@@ -167,7 +164,7 @@ export default function CoachIntake() {
         <div className="muted small" style={{ marginBottom: 10 }}>{t('Pick everything you have access to. Leave it empty and the Coach will use the whole library.')}</div>
         <div className="row" style={{ flexWrap: 'wrap', gap: 7 }}>
           {EQUIPMENT.map(e => <button key={e} className={'chip' + (p.equipment.includes(e) ? ' on' : '')}
-            onClick={() => toggleEq(e)} style={{ textTransform: 'capitalize' }}>{e}</button>)}
+            onClick={() => toggleEq(e)}>{capital(e)}</button>)}
         </div>
       </>}
 

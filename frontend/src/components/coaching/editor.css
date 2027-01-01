@@ -1,155 +1,124 @@
-/* Workout plan editor (templates, recurring editor, schedule manager) —
-   migrated onto the shared tokens; see coaching.css's header comment for why. */
-.coaching-schedule{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
-.coaching-schedule>div{padding:14px;border-radius:var(--r);background:var(--surface-2)}
-.coaching-schedule span,.coaching-schedule small{display:block;color:var(--label-2);font-size:11px;text-transform:capitalize}
-.coaching-schedule strong{display:block;font-size:14px;margin:5px 0}
+/* The editor of a workout plan, its days and its dates. */
+.coaching-schedule{margin-top:12px}
+.coaching-schedule>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(auto,45%);align-items:center;column-gap:12px;padding:4px 0 12px;border-top:var(--hair) solid var(--coach-border)}
+.coaching-schedule-name{grid-area:1/1}
+.coaching-schedule small{grid-area:1/2/3/3;text-align:right}
+.coaching-schedule span,.coaching-schedule small{display:block;color:var(--label-2);font-size:14px}
 
 .coaching-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .coaching-editor>label,.coaching-editor-heading>label{display:grid;gap:5px;min-width:0}
 .coaching-editor input,.coaching-editor select,.coaching-editor textarea{width:100%;min-width:0}
-.coaching-editor label>span,.coaching-occurrence-controls label>span{font-size:11px;font-weight:700;color:var(--label-2)}
-.coaching-editor input,.coaching-editor select,.coaching-editor textarea,
-.coaching-template-bar input,.coaching-template-bar select,.coaching-occurrence-list input{
-  min-height:42px;border:var(--hair) solid var(--coach-border);border-radius:var(--r);padding:8px 11px;
-  background:var(--surface-2);color:var(--label);
-}
-.coaching-editor-day{padding:18px;border-radius:var(--r-lg);background:var(--surface-2);display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.coaching-editor label>span,.coaching-occurrence-controls label>span{font-size:14px;font-weight:600;color:var(--label-2)}
+.coaching-editor-day{padding:18px 0;border-top:var(--hair) solid var(--coach-border);display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
 .coaching-editor-heading{display:flex;align-items:end;gap:10px}
 .coaching-editor-heading>label{flex:1;min-width:0}
-.coaching-editor-heading>.btn{width:auto;flex:none;min-height:44px;padding:6px 12px;font-size:14px}
+.coaching-editor-heading>.btn{width:auto;flex:none;min-height:44px;padding:6px 14px;font-size:15px}
 
-.coaching-weekdays{display:flex;gap:5px;flex-wrap:wrap}
-.coaching-weekdays button{width:38px;height:38px;border-radius:var(--r-sm);background:var(--surface);border:var(--hair) solid var(--coach-border);font-size:11px}
-/* "on" = this weekday is part of the recurring plan being authored — trainer-fill,
-   same fill used for the publish action, so the two read as one family (FR-011). */
-.coaching-weekdays button.on{background:var(--trainer-fill);color:var(--trainer-on-fill);border-color:var(--trainer-fill)}
+.coaching-weekdays{display:flex;gap:5px}
+.coaching-weekdays button{position:relative;flex:1 1 0;min-width:0;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--surface-2);font-size:13px;font-weight:600}
+.coaching-weekdays button::before{content:'';position:absolute;inset:-4px -2px}
+.coaching-weekdays button.on{background:var(--label);color:var(--bg)}
 .coaching-weekdays button:disabled{opacity:.35}
 
 /* An exercise is one summary line until it is opened. Classes start with plan- because the
    diet editor shares .coaching-editor and must not pick these up. */
-.plan-exercise{background:var(--surface);border-radius:var(--r);min-width:0}
-.plan-exercise-row{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:9px 12px;border-radius:var(--r);text-align:left;color:var(--label)}
+.plan-exercise{background:var(--surface-2);border-radius:var(--r);min-width:0}
+.plan-exercise-row{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 14px;border-radius:var(--r);text-align:left;color:var(--label)}
 .plan-exercise-row>span{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
-.plan-exercise-row small{color:var(--label-2);font-size:13px}
+.plan-exercise-row small{color:var(--label-2);font-size:14px}
 .plan-exercise-row .plan-exercise-problem{color:var(--coach-danger-text);font-weight:600}
 .plan-exercise-row>.icn{flex:none;color:var(--label-2)}
-.plan-exercise-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 12px 12px}
+.plan-exercise-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:4px 14px 14px}
+.plan-exercise-fields :is(input,textarea,select){background-color:var(--surface)}
 .plan-exercise-fields label{display:grid;gap:5px;min-width:0;align-content:end}
 .plan-exercise-fields>.wide{grid-column:1/-1}
 .plan-exercise-fields textarea{min-height:64px}
-.plan-exercise-fields [aria-invalid=true]{border-color:var(--red)}
 .plan-sets{display:grid;gap:6px;max-width:460px}
 .plan-sets-count{display:flex;align-items:center;gap:4px}
-.plan-sets-count>span{flex:1;font-size:14px;font-weight:700}
+.plan-sets-count>span{flex:1;font-size:15px;font-weight:600}
 .plan-sets-count>strong{min-width:36px;text-align:center;font-size:17px}
-.plan-sets-count button,.plan-exercise-tools button{display:grid;place-items:center;min-width:44px;min-height:44px;border:var(--hair) solid var(--coach-border);border-radius:var(--r-sm);background:var(--surface-3);color:var(--label)}
+.plan-sets-count button,.plan-exercise-tools button{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:14px;background:var(--surface-3)}
 .plan-sets-count button:disabled,.plan-exercise-tools button:disabled{opacity:.35}
 .plan-set{display:grid;grid-template-columns:46px repeat(2,minmax(0,1fr));align-items:center;gap:8px}
-.plan-set>strong{font-size:13px;color:var(--label-2)}
-.plan-set-titles{font-size:11px;font-weight:700;color:var(--label-2)}
+.plan-set>strong{font-size:14px;color:var(--label-2)}
+.plan-set-titles{font-size:14px;font-weight:600;color:var(--label-2)}
 .plan-amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:6px}
 .plan-amount{display:grid;gap:6px;align-content:start;max-width:460px}
-.plan-amount>span,.plan-sets-differ>span{font-size:14px;font-weight:700}
-.plan-amount .stp{border:var(--hair) solid var(--coach-border)}
+.plan-amount>span,.plan-sets-differ>span{font-size:15px;font-weight:600}
+.plan-amount .stp{background:var(--surface-3)}
 .plan-amount .stp button{width:48px;height:48px}
 .plan-amount .stp button:disabled{opacity:.35}
 .plan-amount .stp .num{flex:1;min-height:44px}
 .plan-quick{display:flex;gap:6px}
-.plan-quick button{flex:1 1 0;min-width:0;min-height:44px;border:var(--hair) solid var(--coach-border);border-radius:var(--r-sm);background:var(--surface-3);color:var(--label);font-size:15px}
-.plan-quick button.on{background:var(--trainer-fill);color:var(--trainer-on-fill);border-color:var(--trainer-fill);font-weight:700}
+.plan-quick button{flex:1 1 0;min-width:0;min-height:44px;border-radius:14px;background:var(--surface-3);font-size:15px;font-weight:600}
+.plan-quick button.on{background:var(--label);color:var(--bg)}
 .plan-sets-differ small{display:block;font-weight:400;color:var(--label-2)}
 .plan-sets-differ{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:6px}
 .plan-exercise-tools{display:flex;gap:6px}
-.plan-exercise-tools button:last-child{margin-left:auto;padding:0 12px;font-size:14px;white-space:nowrap;color:var(--coach-danger-text)}
+.plan-exercise-tools button:last-child{margin-left:auto;padding:0 12px;font-size:14px;text-align:right;color:var(--coach-danger-text)}
 .coaching-publish{margin-top:24px}
 .coaching-composer{scroll-margin-top:16px}
-.coaching-template-bar{display:grid;grid-template-columns:minmax(180px,1fr) minmax(260px,2fr);align-items:center;gap:16px 20px}
-.coaching-template-bar>.coaching-actions:last-child{grid-column:1/-1}
-.coaching-template-bar select,.coaching-template-bar input{max-width:260px}
 .coaching-current-plan{display:flex;align-items:center;justify-content:space-between;gap:20px}
-.coaching-kicker{display:block;margin-bottom:6px;color:var(--label-2);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.coaching-kicker{display:block;margin-bottom:6px;color:var(--label-2);font-size:14px;font-weight:600}
 .coaching-save-status{margin:10px 4px;color:var(--label-2)}
 .coaching-occurrence-editor-panel{scroll-margin-top:20px}
 .coaching-occurrence-list{display:grid;gap:8px;margin-top:8px}
 .coaching-occurrence-list>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 0;border-top:var(--hair) solid var(--coach-border)}
-/* a occurrence pulled out for one-off editing (rescheduled/day-off/customized/
-   restored) gets its own bordered panel so it visually separates from the
-   recurring-plan list above it — never the same shared tokens as .plan-exercise
-   so "this diverges from the recurring plan" stays legible at a glance (FR-011). */
-.coaching-occurrence-list>div.managed{padding:14px;border:var(--hair) solid var(--trainer-text);border-radius:var(--r);background:var(--surface-2)}
+/* a date that was changed on its own stands out of the list above it */
+.coaching-occurrence-list>div.managed{padding:14px 16px;border-top:0;border-radius:var(--r);background:var(--surface-2)}
 .coaching-occurrence-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:240px;flex:1}
 .coaching-occurrence-summary>span:first-child{min-width:0}
 .coaching-occurrence-list span small{display:block;color:var(--label-2);margin-top:3px}
 .coaching-occurrence-controls{width:100%;display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:var(--hair) solid var(--coach-border)}
 .coaching-occurrence-controls label{display:grid;gap:5px}
 .coaching-occurrence-controls .coaching-error{width:100%;margin:4px 0 0}
-.coaching-lock-note{font-size:12px;color:var(--label-2)}
+.coaching-lock-note{font-size:14px;color:var(--label-2)}
 .coaching-schedule-group{margin-top:22px}
-.coaching-schedule-group h3{font-size:14px}
+.coaching-schedule-group h3{font-size:17px;font-weight:600}
 .coaching-empty-inline{padding:10px 0}
-.coaching-catalog{padding:14px;border-radius:var(--r);background:var(--surface)}
+.coaching-catalog{padding:4px 0}
 .coaching-catalog-picker{display:grid;gap:10px}
-.coaching-catalog-picker .search{display:flex;align-items:center;gap:8px;border:var(--hair) solid var(--coach-border);border-radius:var(--r);padding:0 10px}
-.coaching-catalog-picker .search input{border:0;background:transparent}
-.coaching-catalog-picker .chips{display:flex;gap:5px;overflow:auto}
-.coaching-catalog-picker .chip{flex:none;padding:7px 10px;border:var(--hair) solid var(--coach-border);border-radius:var(--r-sm);background:var(--surface);color:var(--label)}
-.coaching-catalog-picker .chip.on{background:var(--trainer-fill);color:var(--trainer-on-fill)}
+.coaching-catalog-picker .search input{width:100%;padding-left:44px}
+.coaching-catalog-picker .chip{background:var(--surface-2)}
 /* Keep wrapped results at natural height in both the list and desktop grid. */
-.coaching-catalog-results{max-height:420px;overflow:auto;grid-auto-rows:max-content;align-content:start}
+.coaching-catalog-results.coaching-catalog-results{max-height:420px;overflow:auto;background:var(--surface-2);grid-auto-rows:max-content;align-content:start}
+.sheet .coaching-catalog-picker .chip:not(.on),.sheet .coaching-catalog-results.coaching-catalog-results{background:var(--surface)}
 .coaching-catalog-results .item{width:100%;flex-shrink:0;text-align:left;color:var(--label)}
 .coaching-catalog-results .tt,.coaching-catalog-results .ss{display:block}
 
-@media(max-width:1024px),(any-pointer:coarse){
-  .coaching-weekdays button{width:44px;height:44px;flex:0 0 44px;font-size:12px}
-  .coaching-catalog-picker .chip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
-  .coaching-editor input,.coaching-editor select,.coaching-editor textarea,
-  .coaching-template-bar input,.coaching-template-bar select,.coaching-occurrence-list input{min-height:44px}
-}
-
 @media(max-width:900px){
-  .coaching-template-bar{display:block}
-  .coaching-template-bar .coaching-actions{margin-top:14px}
   .coaching-current-plan{align-items:flex-start;flex-direction:column}
   .coaching-occurrence-summary{width:100%}
 }
 @media(max-width:480px){
-  .workout-editor .coaching-editor-day{padding:12px}
-  .coaching-template-bar select,.coaching-template-bar input{max-width:none;width:100%}
   .coaching-occurrence-summary{align-items:flex-start;flex-direction:column}
   .coaching-occurrence-controls{display:grid;grid-template-columns:1fr}
   .coaching-occurrence-controls .btn,.coaching-occurrence-controls label,.coaching-occurrence-controls input{width:100%}
 }
 
-/* Desktop: let the template bar use the extra width (FR-016). */
-@media(min-width:1440px){
-  .coaching-template-bar{grid-template-columns:minmax(220px,1fr) minmax(320px,2fr)}
-}
-
 /* Plan import from ChatGPT/Claude (PlanImport.jsx) */
 .coaching-import-steps{display:flex;gap:6px;flex-wrap:wrap;list-style:none;padding:0;margin:0 0 16px}
-.coaching-import-steps li{padding:6px 12px;border-radius:999px;background:var(--surface-2);color:var(--label-2);font-size:12px;font-weight:700}
-.coaching-import-steps li.on{background:var(--trainer-fill);color:var(--trainer-on-fill)}
+.coaching-import-steps li{padding:6px 12px;border-radius:var(--r-sm);background:var(--surface-2);color:var(--label-2);font-size:14px;font-weight:600}
+.coaching-import-steps li.on{background:var(--label);color:var(--bg)}
 .coaching-import-body{display:grid;gap:14px}
 .coaching-import-body p{margin:0}
 .coaching-import-inline{display:flex;align-items:center;gap:10px}
-.coaching-import-inline>span{font-size:11px;font-weight:700;color:var(--label-2)}
-.coaching-import-text,.coaching-import-inline select{width:100%;border:var(--hair) solid var(--coach-border);border-radius:var(--r);padding:10px 12px;background:var(--surface-2);color:var(--label);font:12px/1.5 ui-monospace,monospace}
-.coaching-import-inline select{width:auto;min-height:42px;font:inherit}
-.coaching-import-ok,.coaching-import-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.coaching-import-inline>span{font-size:14px;font-weight:600;color:var(--label-2)}
+textarea.coaching-import-text{width:100%;font:14px/1.5 ui-monospace,monospace}
+.coaching-import-ok{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .coaching-import-errors{padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb, var(--red) 10%, var(--surface));display:grid;gap:10px;justify-items:start}
 .coaching-import-errors ul,.coaching-import-unmapped ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .coaching-import-tabs{display:flex;gap:6px;flex-wrap:wrap}
-.coaching-import-tabs button{min-height:38px;padding:0 14px;border-radius:var(--r-sm);border:var(--hair) solid var(--coach-border);background:var(--surface);font-weight:700}
-.coaching-import-tabs button.on{background:var(--trainer-fill);color:var(--trainer-on-fill);border-color:var(--trainer-fill)}
-.coaching-import-check{display:flex;align-items:center;gap:8px;font-size:13px}
+.coaching-import-tabs button{min-height:44px;padding:0 16px;border-radius:14px;background:var(--surface-2);font-weight:600}
+.coaching-import-tabs button.on{background:var(--label);color:var(--bg)}
+.coaching-import-check{display:flex;align-items:center;gap:8px;font-size:15px}
 .coaching-import-day{display:grid;gap:8px}
-.coaching-import-day h3{font-size:13px;margin:6px 0 0;color:var(--label-2);text-transform:uppercase;letter-spacing:.08em}
-.coaching-import-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:var(--r);background:var(--surface-2)}
+.coaching-import-day h3{font-size:17px;font-weight:600;margin:6px 0 0}
+.coaching-import-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:var(--r);background:var(--surface-2)}
 .coaching-import-row-main{display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1 1 260px}
 .coaching-import-row-main small{display:block;color:var(--label-2);margin-top:3px;overflow-wrap:anywhere}
 .coaching-import-picker{width:100%;display:grid;gap:8px;padding-top:10px;border-top:var(--hair) solid var(--coach-border)}
-.coaching-import-candidate{display:flex;justify-content:space-between;gap:10px;text-align:left;min-height:44px;padding:8px 12px;border-radius:var(--r);border:var(--hair) solid var(--coach-border);background:var(--surface);color:var(--label)}
+.coaching-import-candidate{display:flex;justify-content:space-between;gap:10px;text-align:left;min-height:44px;padding:10px 14px;border-radius:14px;background:var(--surface-3)}
 .coaching-import-candidate small{color:var(--label-2)}
 .coaching-import-unmapped{padding:14px 16px;border-radius:var(--r);background:var(--surface-2);display:grid;gap:8px}
 .coaching-import-unmapped h3{font-size:14px;margin:0}
@@ -159,24 +128,22 @@
 .plan-step{margin:0 0 16px;color:var(--label-2);max-width:62ch}
 .plan-picker{display:grid;gap:22px}
 .plan-group{display:grid;gap:10px}
-.plan-group h3{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--label-2);margin:0}
+.plan-group h3{font-size:19px;font-weight:600;margin:0}
 .plan-empty,.plan-status{margin:0;color:var(--label-2);font-size:14px}
-.plan-card{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:14px 16px;text-align:left;
-  background:var(--surface);border:var(--hair, 1px) solid var(--coach-border);color:var(--label);font:inherit;cursor:pointer}
+.plan-card{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:16px 18px;border-radius:var(--r-card);text-align:left;background:var(--surface)}
 button.plan-card:active{background:var(--surface-2)}
 .plan-card>.icn:last-child{flex:none;color:var(--label-2)}
 .plan-card-text{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .plan-card-text strong{font-size:16px;line-height:1.3}
-.plan-card-text small{color:var(--label-2);font-size:13px;line-height:1.4}
-.plan-card-icon{flex:none;width:40px;height:40px;display:grid;place-items:center;background:var(--trainer-fill);color:var(--trainer-on-fill);font-size:20px}
-.plan-card-ai{border-color:var(--trainer-fill)}
+.plan-card-text small{color:var(--label-2);font-size:14px;line-height:1.4}
+.plan-card-icon{flex:none;width:44px;height:44px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--trainer-fill);color:var(--trainer-on-fill);font-size:20px}
 .plan-card-saved{flex-wrap:wrap;cursor:default}
 .plan-card-saved .plan-card-text{flex-basis:100%}
 .plan-weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;flex-basis:100%}
-.plan-weeks>span{grid-column:1/-1;font-size:13px;color:var(--label-2)}
+.plan-weeks>span{grid-column:1/-1;font-size:14px;color:var(--label-2)}
 .plan-weeks .btn{justify-content:center;min-height:48px}
 .plan-card-saved>.btn{flex:1;justify-content:center;min-height:48px}
-.plan-delete{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;color:var(--red-text);font:inherit;font-size:14px;cursor:pointer}
+.plan-delete{margin-left:auto;display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:8px 4px;color:var(--red-text);font-size:15px;min-height:44px}
 .plan-overview-actions{display:grid;gap:10px;margin-top:16px}
 .plan-overview-actions .btn{justify-content:center;min-height:48px}
 @media(max-width:480px){.plan-overview-actions{width:100%;margin-top:0}}
@@ -184,41 +151,39 @@ button.plan-card:active{background:var(--surface-2)}
 .plan-save-copy[open] summary{margin-bottom:12px}
 .plan-save-copy label{display:grid;gap:6px;margin-bottom:12px}
 .plan-send-bar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom, 0px));z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:12px 16px;background:var(--surface);border:var(--hair, 1px) solid var(--coach-border);box-shadow:0 -8px 24px rgba(0,0,0,.25)}
-.plan-send-bar>span{color:var(--label-2);font-size:14px;flex:1;min-width:0}
+  padding:12px;border-radius:var(--r-card);background:var(--surface);box-shadow:0 0 24px rgba(0,0,0,.3)}
+.plan-send-bar>span{color:var(--label-2);font-size:14px;flex:1;min-width:0;padding-left:6px}
 .plan-send-bar .btn{min-height:48px}
 @media(min-width:900px){.plan-send-bar{bottom:16px}.plan-overview-actions{display:flex;flex-wrap:wrap}}
-.plan-sent{margin:0 0 18px;padding:12px 16px;background:var(--surface);border-left:3px solid var(--trainer-fill);color:var(--label)}
-.coaching-weekdays-hint{font-size:12px;color:var(--label-2);margin-bottom:-6px}
+.plan-sent{margin:0 0 10px;padding:16px 18px;border-radius:var(--r-card);background:var(--trainer-fill);color:var(--trainer-on-fill)}
+.coaching-weekdays-hint{font-size:14px;color:var(--label-2);margin-bottom:-6px}
 .coaching-import-fallback{display:grid;gap:8px}
-.coaching-import-errors details summary{cursor:pointer;color:var(--label-2);font-size:13px;margin-top:6px}
-.plan-search{width:100%;min-height:44px;padding:8px 12px;background:var(--surface-2);border:var(--hair, 1px) solid var(--coach-border);color:var(--label)}
-.plan-link{background:none;border:0;padding:0;color:var(--trainer-text);text-decoration:underline;font:inherit;cursor:pointer}
+.coaching-import-errors details summary{cursor:pointer;color:var(--label-2);font-size:14px;margin-top:6px}
+.plan-search{width:100%}
+.plan-link{text-decoration:underline}
 .plan-live{color:var(--trainer-text)!important;font-weight:600}
-.plan-missing{color:var(--orange, #f0a030)!important}
+.plan-missing{color:var(--orange-text)!important}
 .plan-preview{flex-basis:100%;font-size:14px}
-.plan-preview summary{cursor:pointer;color:var(--trainer-text);padding:4px 0}
+.plan-preview summary{cursor:pointer;font-weight:600;padding:10px 0}
 .plan-preview>div{margin-top:8px}
 .plan-preview ul{margin:4px 0 0;padding-left:18px;color:var(--label-2)}
 .plan-preview small{color:var(--label-2)}
 .plan-card-saved .plan-status{flex-basis:100%}
 .plan-delete:disabled{opacity:.4}
-.coaching-weekdays{flex-wrap:nowrap}
-.coaching-weekdays button{flex:1 1 0;min-width:0;width:auto;max-width:48px}
 /* Import: clear progress, rows that turn green when done, a save bar that stays on screen */
 .coaching-import-progress{margin:0;font-size:15px;line-height:1.45}
-.coaching-import-bar{height:8px;background:var(--surface-2);margin:8px 0 14px;overflow:hidden}
+.coaching-import-bar{height:8px;border-radius:4px;background:var(--label-4);margin:8px 0 14px;overflow:hidden}
 .coaching-import-bar span{display:block;height:100%;background:var(--trainer-fill);transition:width .25s}
-.coaching-import-row.done{border-left:3px solid var(--trainer-fill);padding-left:10px;opacity:.85}
-.coaching-import-row.needs{border-left:3px solid var(--orange, #f0a030);padding-left:10px}
+.coaching-import-row.done{background:color-mix(in srgb,var(--trainer-text) 14%,var(--surface))}
+.coaching-import-row.needs{background:color-mix(in srgb,var(--orange) 16%,var(--surface))}
 .coaching-import-weekdone{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--trainer-text);font-weight:600}
 .coaching-import-save{flex-direction:column;align-items:stretch}
 .coaching-import-save .btn{width:100%;justify-content:center}
 .coaching-import-duplicate{display:grid;gap:8px}
 .coaching-import-duplicate p{margin:0}
-.plan-card-new{border-color:var(--trainer-fill);box-shadow:0 0 0 2px var(--trainer-fill) inset}
-.plan-new-tag{flex-basis:100%;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--trainer-text)}
-.coaching-import-remembered{display:grid;gap:8px;padding:12px 14px;background:var(--surface-2);margin:10px 0}
+.plan-card-new{box-shadow:inset 0 0 0 2px var(--trainer-text)}
+.plan-new-tag{flex-basis:100%;font-size:14px;font-weight:600;color:var(--trainer-text)}
+.coaching-import-remembered{display:grid;gap:8px;padding:14px 16px;border-radius:var(--r);background:var(--surface-2);margin:10px 0}
 .coaching-import-remembered p{margin:0}
 .coaching-import-row-main{flex-wrap:wrap}
 .coaching-import-row-main>.badge{flex:none;white-space:nowrap}
@@ -226,32 +191,36 @@ button.plan-card:active{background:var(--surface-2)}
 
 /* The coming days, by week (PlanWeeks.jsx). While a day is being chosen, the whole row is its button. */
 .day-weeks{margin-top:14px}
-.day-weeks h3{font-size:14px;margin:18px 0 8px}
+.day-weeks h3{font-size:15px;line-height:1.3;font-weight:600;margin:20px 0 8px}
 .day-weeks section:first-of-type h3{margin-top:0}
 .day-weeks>.btn{margin-top:14px}
-.day-list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.day-list{list-style:none}
+.coaching-panel :is(.day-list,.coaching-client-list){background-color:transparent}
 /* With large letters the button goes below the name, so that no word is broken. Only one wider than the whole row is. */
-.day-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:60px;padding:6px 8px 6px 12px;background:var(--surface-2)}
+.day-row{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:60px;padding:8px 0}
+.coaching-panel .day-list{border-radius:0}
+.coaching-panel .day-list>*+*{background-size:100% 1px!important;background-position:0 0!important}
 .day-name{flex:1;min-width:min-content;max-width:100%;overflow-wrap:break-word}
 .day-name button{display:block;width:100%;min-height:44px;text-align:left;overflow-wrap:inherit}
 .day-name strong{font-size:16px;font-weight:600}
-.day-name small{display:block;margin-top:2px;font-size:13px;color:var(--label-2)}
+.day-name small{display:block;margin-top:2px;font-size:14px;color:var(--label-2)}
 .day-row.rest strong{font-weight:400;color:var(--label-2)}
-.day-row.hit{background:color-mix(in srgb,var(--trainer-text) 16%,var(--surface))}
-.day-act{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;margin-left:auto;padding:4px 12px;font-size:15px;font-weight:600;background:var(--surface-3);color:var(--label)}
+.day-row:is(.hit,.from){padding-inline:14px;border-radius:var(--r)}
+.day-row.hit{background-color:color-mix(in srgb,var(--trainer-text) 16%,var(--surface))}
+.day-act{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;max-width:100%;margin-left:auto;padding:4px 14px;border-radius:14px;font-size:15px;font-weight:600;background:var(--surface-2);color:var(--label)}
 .day-act .icn{font-size:16px}
 .day-act.go{background:var(--trainer-fill);color:var(--trainer-on-fill)}
 .choosing .day-act::after{content:'';position:absolute;inset:0}
-.choosing .day-row:focus-within{outline:2px solid var(--trainer-text);outline-offset:-2px}
-.day-row.from{background:var(--trainer-fill);color:var(--trainer-on-fill)}
+.choosing .day-row:focus-within{outline:3px solid var(--label);outline-offset:-3px}
+.day-row.from{background-color:var(--trainer-fill);color:var(--trainer-on-fill)}
 .day-row.from small,.day-row.from .swap-date,.day-row.from .swap-date b{color:var(--trainer-on-fill)}
 .day-row.from .day-act{background:color-mix(in srgb,var(--trainer-on-fill) 18%,transparent);color:var(--trainer-on-fill)}
-.coaching-panel .day-hint{margin:0;font-size:15px;line-height:1.2;font-weight:700;color:var(--trainer-text)}
+.coaching-panel .day-hint{margin:0;font-size:15px;line-height:1.3;font-weight:600;color:var(--trainer-text)}
 /* it takes the place of "This week", so the list stays where it is */
 .choosing .day-hint{position:sticky;top:0;z-index:2;padding-bottom:8px;background:var(--surface)}
 .choosing section:first-of-type h3{display:none}
-.day-back{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px;padding:6px 6px 6px 14px;min-height:56px;background:var(--label);color:var(--bg);font-size:15px;font-weight:500}
+.day-back{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin-top:8px;padding:6px 6px 6px 18px;min-height:56px;border-radius:var(--r);background:var(--label);color:var(--bg);font-size:15px;font-weight:600}
 .day-back span{flex:1;min-width:min-content;max-width:100%;overflow-wrap:break-word}
-.day-back button{flex:none;margin-left:auto;min-height:44px;padding:0 14px;font-weight:700;background:var(--bg);color:var(--label)}
+.day-back button{flex:none;margin-left:auto;min-height:44px;padding:0 16px;border-radius:12px;font-weight:700;background:var(--bg);color:var(--label)}
 .workout-changes{margin:0 0 20px;padding-top:14px}
 .workout-changes p{width:100%;margin:0}

@@ -57,10 +57,10 @@ function Plate({ my, date, meal, mark, back, unsaved }) {
       <input value={text} maxLength={60} autoComplete="off" aria-label={t(foods ? 'Search a food' : 'Write a note')} placeholder={t(!foods ? 'Write a note' : plate.length ? 'Add another food' : 'Search a food')}
         onChange={event => setText(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') event.target.blur() }} />
       {!typed && hits.length > 0 && <h2 className="dm-label">{t('Eaten often')}</h2>}
-      {hits.map(food => <button key={food.foodId} type="button" onClick={() => add(food.foodId)}>
+      <div className="meal-list">{hits.map(food => <button key={food.foodId} type="button" onClick={() => add(food.foodId)}>
         <span className="n">{food.name}<small>{[food.serving, showCalories && food.calories != null && kcal(food.calories)].filter(Boolean).join(' · ')}</small></span><Icon name="plus" /></button>)}
       {typed && <button type="button" className="own" onClick={() => put(addNoteTo(plate, text))}>
-        <span className="n">{t('Add “{0}” as a note', typed)}{foods && <small>{t(hits.length ? 'If none of these is right' : 'It is not in our food list yet')}</small>}</span><Icon name="pencil" /></button>}
+        <span className="n">{t('Add “{0}” as a note', typed)}{foods && <small>{t(hits.length ? 'If none of these is right' : 'It is not in our food list yet')}</small>}</span><Icon name="pencil" /></button>}</div>
     </div>}
     <div className="dm-foot">
       {plate.length > 0 && showCalories && <div className="meal-line"><span>{calories == null ? t('A note, without calories') : <b>{t(open ? 'About {0} kcal, without your note' : 'About {0} kcal', number(calories))}</b>}</span>{planned != null && <span className="dm-sub">{t('planned {0}', number(planned))}</span>}</div>}

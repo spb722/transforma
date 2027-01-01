@@ -60,7 +60,7 @@ try {
   await client.page.getByRole('button', { name: 'Previous week' }).click();
   await client.page.goto('/#/plan');
   await client.page.getByText('From your trainer', { exact: true }).waitFor({ timeout: 15000 });
-  ok('Personal Plan shows only the detailed read-only coach plan', await client.page.getByText('Your trainer plans this. You can swap days.', { exact: true }).isVisible() && await client.page.getByRole('heading', { name: 'Exercises', exact: true }).isVisible() && await client.page.getByRole('button', { name: 'New' }).count() === 0 && await client.page.getByText('Week schedule', { exact: true }).count() === 0);
+  ok('Personal Plan shows only the detailed read-only coach plan', await client.page.getByText('Your trainer plans this. You can swap days.', { exact: true }).isVisible() && await client.page.getByRole('heading', { name: 'Coach Squat Day', exact: true }).isVisible() && await client.page.getByRole('button', { name: 'New' }).count() === 0 && await client.page.getByText('Week schedule', { exact: true }).count() === 0);
   await client.page.goto('/#/workout');
   await client.page.getByText('Today · given by your trainer', { exact: true }).waitFor({ timeout: 15000 });
   ok('Start shows only the coach assignment', await client.page.getByText('Start without a plan', { exact: false }).count() === 0 && await client.page.getByText("Today's plan", { exact: false }).count() === 0);

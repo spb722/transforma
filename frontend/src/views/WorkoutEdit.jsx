@@ -73,7 +73,7 @@ function Editor({ original }) {
 
   return <div className="narrow wedit">
     <div className="hdr"><button className="iconbtn" onClick={() => nav('/history')} aria-label={t('History')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginLeft: 12 }}><h1>{original ? t('Edit workout') : t('Add past workout')}</h1><div className="sub">{form.name}</div></div></div>
+      <div><h1>{original ? t('Edit workout') : t('Add past workout')}</h1><div className="sub">{form.name}</div></div></div>
 
     <Section>
       <Row title={t('Date')}><input type="date" className="timef" aria-label={t('Date')} max={todayISO()} value={form.d} onChange={e => { const d = e.target.value; change(f => { f.d = d }) }} /></Row>
@@ -82,7 +82,7 @@ function Editor({ original }) {
 
     {!form.entries.length && S.routines.length > 0 && <>
       <h4 className="sec">{t('Fill in from a routine')}</h4>
-      <div className="chips wedit-routines">{S.routines.filter(r => r.ex.length).map(r => <button key={r.id} className="chip nocap" onClick={() => fillFrom(r)}>{r.name}</button>)}</div>
+      <div className="chips wedit-routines">{S.routines.filter(r => r.ex.length).map(r => <button key={r.id} className="chip" onClick={() => fillFrom(r)}>{r.name}</button>)}</div>
     </>}
     {form.entries.length > 0 && <p className="muted small">{t('Tick the sets you did. Only ticked sets are saved.')}</p>}
 

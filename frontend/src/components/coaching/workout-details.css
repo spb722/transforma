@@ -1,6 +1,6 @@
 .workout-details { scroll-margin-top: 24px; }
 .workout-details-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.workout-details-heading h2 { margin: 6px 0; }
+.workout-details-heading h2 { font-size: 25px; margin: 6px 0; }
 .workout-details-heading h2:focus { outline: none; }
 .workout-details-heading p { margin-top: 8px; color: var(--label-2); }
 .workout-details-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px 0 20px; color: var(--label-2); }
@@ -8,8 +8,8 @@
 .workout-details-exercises > li { padding: 18px 0; border-top: 1px solid var(--coach-border, var(--sep)); }
 .workout-details-exercises h3 { margin: 0 0 8px; }
 .workout-details-rest { color: var(--label-2); margin: 0 0 12px; }
-.workout-details-sets { list-style: none; padding: 0; display: grid; gap: 4px; }
-.workout-details-sets li { display: flex; justify-content: space-between; gap: 20px; background: var(--surface-2); padding: 10px 12px; border-radius:var(--r); }
+.workout-details-sets { list-style: none; padding: 0; margin: 0; }
+.workout-details-sets li { display: flex; justify-content: space-between; gap: 20px; padding: 8px 0; }
 .workout-details-sets li > span { flex-shrink: 0; color: var(--label-2); }
 .workout-details-sets strong { text-align: right; overflow-wrap: anywhere; }
 .workout-details-notes { white-space: pre-wrap; line-height: 1.5; margin: 12px 0 0; }

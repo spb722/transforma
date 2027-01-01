@@ -45,6 +45,11 @@ describe('set controls', () => {
     for (const text of ['Add set', 'Remove set', 'Add exercise', 'Swap exercise', 'Remove exercise', 'Discard workout']) expect(html).not.toContain(text)
     expect(html).toContain('Set 1: Log set')
   })
+  it('says how far it is: the time, one part for every set, and the number', () => {
+    const of = (done, open) => { state.S.active = active('reps', [...Array(done).fill({ w: 50, r: 8, done: true }), ...Array(open).fill({ w: 50, r: 8, done: false })]); return render().match(/class="wprog">.*?<\/div>/)[0] }
+    const html = of(3, 6)
+    expect([html.match(/<i/g).length, html.match(/<i class="on"/g).length]).toEqual([9, 3]); expect(html).toContain('0:00'); expect(html).toContain('3 of 9 sets')
+  })
   const wide = html => [...html.matchAll(/logset[^>]*aria-label="([^"]*)"/g)].map(match => match[1])
   it('gives the wide button to the next open set alone', () => {
     const [open, done] = [{ w: 50, r: 8, done: false }, { w: 50, r: 8, done: true }], entry = (sets, sg = 'x') => ({ id: '0025', sg, target: { mode: 'reps' }, sets })

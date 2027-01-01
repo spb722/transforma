@@ -5,7 +5,7 @@
 
 /* ---------- choosing ---------- */
 export const LEVELS = [
-  { id: 'new', label: 'Not yet', sub: 'Or I don’t know the exercises', name: 'New' },
+  { id: 'new', label: 'Not yet', sub: 'Or I don’t know the exercises', name: 'No experience' },
   { id: 'beginner', label: 'Less than 6 months', sub: 'Or I’m coming back after a long break', name: 'Beginner' },
   { id: 'intermediate', label: '6 months to 2 years', sub: 'About twice a week or more', name: 'Intermediate' },
   { id: 'advanced', label: 'More than 2 years', sub: 'Without long breaks', name: 'Advanced' }

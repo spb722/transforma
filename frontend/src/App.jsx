@@ -6,7 +6,7 @@ import { useUI } from './store/useUI.js'
 import { bindUI, Button, OfflineBanner } from './components/ui.jsx'
 import { ACCENTS } from './lib/format.js'
 import { setLang, t, useLang } from './lib/i18n.js'
-import { setNav, visited } from './lib/nav.js'
+import { looksAround, lookAround, setNav, visited } from './lib/nav.js'
 import { closeFirst } from './lib/back.js'
 import { oneTap } from './lib/one-tap.js'
 import { useWakeLock } from './lib/wakelock.js'
@@ -14,7 +14,6 @@ import { DEMO } from './lib/demo.js'
 import { MOBILE } from './lib/mobile.js'
 import { changedSheet, clashSheet, startFlow } from './sheets.jsx'
 import { exportFile } from './lib/export-file.js'
-import { signInAgain } from './views/Login.jsx'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
@@ -22,7 +21,7 @@ import Modals from './components/Modals.jsx'
 import ClosingBanner from './components/ClosingBanner.jsx'
 import Toast from './components/Toast.jsx'
 import RestTimer from './components/RestTimer.jsx'
-import Login from './views/Login.jsx'
+import Welcome, { KeepSafe, signInAgain } from './views/Login.jsx'
 import Home from './views/Home.jsx'
 import Plan from './views/Plan.jsx'
 import ReadyPlans from './views/ReadyPlans.jsx'
@@ -70,11 +69,9 @@ function applyPrefs(theme, accent) {
   const de = document.documentElement
   de.dataset.theme = theme === 'light' ? 'light' : 'dark'
   de.dataset.accent = ACCENTS[accent] ? accent : 'lime'
-  // Kept in sync with --bg's actual values in index.css (T007/T008) — this was still
-  // the pre-redesign #f2f2f7/#000000 pair, found while updating the static icon/splash
-  // assets for the same palette (T073).
+  // the page colours (--bg) of index.css
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.content = de.dataset.theme === 'light' ? '#f3f2f2' : '#201e1d'
+  if (meta) meta.content = de.dataset.theme === 'light' ? '#f1f1ee' : '#131413'
 }
 
 // Why what is here is not saved everywhere, and what the person can do about it.
@@ -146,7 +143,7 @@ function Shell() {
   const last = useRef({ id: null, times: 0 })
   if (last.current.id !== (user?.id || null)) last.current = { id: user?.id || null, times: last.current.times + (last.current.id ? 1 : 0) }
   const { times } = last.current
-  useEffect(() => { if (times) { const ui = useUI.getState(); ui.closeAll(); ui.stopRest(); ui.stopWork() } }, [times])
+  useEffect(() => { if (times) { const ui = useUI.getState(); ui.closeAll(); ui.stopRest(); ui.stopWork(); lookAround(false) } }, [times])
   useEffect(() => { if (clash) return clashSheet(clash).close }, [clash])
   useEffect(() => { if (asking) return changedSheet(asking, keepsCopies).close }, [asking, keepsCopies])
   useEffect(() => { applyPrefs(S.theme, S.accent) }, [S.theme, S.accent])
@@ -160,6 +157,7 @@ function Shell() {
 
   const authed = user || isGuest
   const joinRoute = loc.pathname.startsWith('/join/')
+  const looking = /^\/plans(\/|$)/.test(loc.pathname) && looksAround()      // the questions and the plans, before there is anybody
   const adminRoute = loc.pathname === '/admin' && !DEMO && !MOBILE   // has its own sign-in
   const deleteRoute = /^\/delete-account(\/done)?$/.test(loc.pathname) && !DEMO && !MOBILE   // the same
   // Asked once, on whatever page they are, but not in the middle of a workout.
@@ -185,7 +183,7 @@ function Shell() {
         <SavingBanner />
         <ClosingBanner />
         <ErrorBoundary>
-          {!authed && !joinRoute && !adminRoute && !deleteRoute ? <Login /> : coachingBindingPending ? (
+          {!authed && !joinRoute && !adminRoute && !deleteRoute && !looking ? <Welcome /> : coachingBindingPending ? (
             <div role="status" aria-live="polite" style={{ padding: 24 }}>Loading coaching workspace…</div>
           ) : (
             <Routes>
@@ -193,6 +191,7 @@ function Shell() {
               <Route path="/home" element={<Home />} />
               <Route path="/plan" element={<Plan />} />
               <Route path="/plan/r/:id" element={coachPlanActive ? <Navigate to="/plan" replace /> : <RoutineEdit />} />
+              <Route path="/plans/safe" element={<KeepSafe />} />
               <Route path="/plans/:id?" element={<ReadyPlans />} />
               <Route path="/workout" element={<Workout />} />
               <Route path="/stats" element={<Stats />} />

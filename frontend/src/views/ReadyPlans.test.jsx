@@ -4,10 +4,10 @@ import { MemoryRouter } from 'react-router-dom'
 import file from '../lib/ready-plans.json'
 import { deleteRoutine } from '../lib/own-week.js'
 import { startProgram, startToday } from '../lib/ready-plans.js'
-import { AllPlans, Match, MyPlan, OnePlan, Questions, StartPlan } from './ReadyPlans.jsx'
+import { AllPlans, Match, MyPlan, OnePlan, Other, Questions, StartPlan } from './ReadyPlans.jsx'
 
-const state = vi.hoisted(() => ({ S: {} }))
-vi.mock('../store/useStore.js', () => ({ useStore: selector => selector({ S: state.S, user: null, update: () => {} }) }))
+const state = vi.hoisted(() => ({ S: {}, guest: true }))
+vi.mock('../store/useStore.js', () => ({ useStore: selector => selector({ S: state.S, user: null, isGuest: () => state.guest, update: () => {} }) }))
 vi.mock('../sheets.jsx', () => ({ confirmSheet: () => {} }))
 
 const { plans } = file, planOf = id => plans.find(plan => plan.id === id)
@@ -17,7 +17,7 @@ const at = (address, page) => renderToStaticMarkup(<MemoryRouter initialEntries=
 const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
 const withPlan = (id, days = [1, 3, 5], start = '2027-01-04') => startProgram(state.S, planOf(id), { days, start })
 
-beforeEach(() => { state.S = base(); vi.useFakeTimers({ now: new Date(2027, 0, 6, 12) }) })
+beforeEach(() => { state.S = base(); state.guest = true; vi.useFakeTimers({ now: new Date(2027, 0, 6, 12) }) })
 
 describe('the questions', () => {
   it('starts with a fact, not with a grade, and helps who is not sure', () => {
@@ -31,8 +31,13 @@ describe('the questions', () => {
     state.S.planAnswers = { level: 'new', place: 'none', days: 3 }
     const html = at('/plans?q=2', <Questions />)
     expect(text(html)).toContain('You need a bar or rail to pull on')
-    expect(html.match(/aria-current="true"/g)).toHaveLength(1)
-    expect(text(html.slice(html.indexOf('aria-current')))).toMatch(/^[^>]*> Without weights/)
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
+    expect(text(html.slice(html.indexOf('aria-pressed="true"')))).toMatch(/^[^>]*> Without weights/); expect(html.match(/class="lit"/g)).toHaveLength(2)
+  })
+  it('can be skipped on the first one, by somebody who is not here yet', () => {
+    expect(text(at('/plans', <Questions />))).not.toContain('Skip the questions')
+    state.guest = false; expect(text(at('/plans', <Questions />))).toContain('Skip the questions')
+    state.S.planAnswers = { level: 'new' }; expect(text(at('/plans?q=2', <Questions />))).not.toContain('Skip the questions')
   })
   it('is not stopped by answers from broken data', () => {
     for (const planAnswers of ['x', 7, [], { level: 'boss', place: {}, days: 99 }]) {
@@ -43,20 +48,22 @@ describe('the questions', () => {
 })
 
 describe('the result', () => {
-  it('shows one plan that fits, and two others', () => {
+  it('shows one plan that fits, and why; two others are behind it', () => {
     state.S.planAnswers = { level: 'new', place: 'gym', days: 3 }
     const html = text(at('/plans/match', <Match plans={plans} goal="fit" />))
-    expect(html).toContain('Fits you best'); expect(html).toContain('Learn the gym, 3 days'); expect(html).toContain('These could fit too')
+    for (const words of ['Your plan Learn the gym, 3 days', 'It fits you: in a gym, 3 days a week and new to training.', 'See every exercise', 'Other plans and goals', 'Choose my days']) expect(html).toContain(words)
+    const others = text(at('/plans/other', <Other plans={plans} goal="fit" />))
+    for (const words of ['These could fit too', 'Goal: Get stronger and fitter', 'Change my answers', `See all ${plans.length} plans`]) expect(others).toContain(words)
   })
   it('says that the goal is from the details only when it is', () => {
     state.S.planAnswers = { level: 'new', place: 'gym', days: 3 }
-    const said = (goal, own) => text(at('/plans/match', <Match plans={plans} goal={goal} own={own} />)).includes('From your details')
+    const said = (goal, own) => text(at('/plans/other', <Other plans={plans} goal={goal} own={own} />)).includes('From your details')
     expect([said('fit', null), said('lose', 'lose'), said('fit', 'lose')]).toEqual([false, true, false])
   })
   it('says what is different when nothing fits exactly, and what is needed at home', () => {
     state.S.planAnswers = { level: 'advanced', place: 'none', days: 6 }
     const html = text(at('/plans/match', <Match plans={plans} goal="fit" />))
-    expect(html).toContain('The closest plan we have'); expect(html).toMatch(/Different from your answers: .*4 days, not 6/); expect(html).toContain('You need: pull-up bar, dip bars')
+    expect(html).toContain('The closest plan we have'); expect(html).not.toContain('It fits you'); expect(html).toMatch(/Different from your answers: .*4 days, not 6/); expect(html).toContain('You need: pull-up bar, dip bars')
   })
 })
 
@@ -95,9 +102,10 @@ describe('days and start', () => {
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(4)             // three days and Next Monday
     expect(button(html, 'Start plan')).not.toContain('disabled')
   })
-  it('says the sentence about the doctor before anything else', () => {
-    const html = text(at('/plans/start?id=beginner-gym-full-body-3', <StartPlan plans={plans} />))
-    expect(html.indexOf('Ask your doctor first')).toBeLessThan(html.indexOf('Which days suit you?'))
+  it('says the sentence about the doctor right before the button, and the button says it too', () => {
+    const page = at('/plans/start?id=beginner-gym-full-body-3', <StartPlan plans={plans} />), html = text(page)
+    expect(html.indexOf('Ask your doctor first')).toBeLessThan(html.indexOf('Start plan')); expect(html.indexOf('Ask your doctor first')).toBeGreaterThan(html.indexOf('Next Monday'))
+    expect(button(page, 'Start plan')).toContain('aria-describedby="doctor"')
   })
   it('offers only next Monday when none of the days is left this week', () => {
     vi.setSystemTime(new Date(2027, 0, 9, 12))

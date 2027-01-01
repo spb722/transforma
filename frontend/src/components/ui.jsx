@@ -93,10 +93,7 @@ export function Switch({ checked, onChange, disabled, label }) {
 
 /* ============================ segmented ============================ */
 
-// options: [{ value, label, icon? }]  — the selected pill slides between cells.
-// Abutting equal-width blocks with an inverted-fill selection, per the 2a
-// direction — every range/filter picker in that design uses this same pattern
-// (Stats' window picker, Library's body-part filter, Settings' theme picker).
+// One choice of a few. options: [{ value, label, icon? }]
 export function Segmented({ options, value, onChange, className = '' }) {
   return (
     <div className={'seg-block ' + className}>
@@ -215,33 +212,17 @@ export function Check({ checked, onChange, className = '', size, label }) {
 
 /* ============================ grouped list ============================ */
 
-// The inset-grouped list is the app's main structural primitive: a titled
-// section holding rows separated by hairlines that stop short of the leading
-// edge, so the icon column reads as a continuous rail.
-// The brand row + sync badge + rule + big title that opens every
-// top-level screen in the 2a Blackprint Green direction (Home, Plan, Stats,
-// Exercises, ...). `syncLabel` is passed already-translated so this stays
-// a plain layout component like the others here.
-export function ScreenHeader({ title, subtitle, syncLabel, brand = 'transforma', action, className = '' }) {
+// The title of a page on a tab, with its buttons beside it. `above` is a line over it, `below` one under it.
+export function ScreenHeader({ title, above, below, action }) {
   return (
-    <div className={className}>
-      <div className="appbar">
-        <div>{brand}</div>
-        <div className="row" style={{ gap: 14 }}>
-          {/* sentence case, or the longer languages push the buttons off a 360px screen */}
-          {syncLabel && <div className="ondevice" style={{ textTransform: 'none', letterSpacing: 0 }}><Icon name="shieldCheck" />{syncLabel}</div>}
-          {action}
-        </div>
-      </div>
-      <hr className="rule2" />
-      <div className="screen-h">
-        <h1>{title}</h1>
-        {subtitle && <p>{subtitle}</p>}
-      </div>
-    </div>
+    <header className="screen-h">
+      <div><div className="grow">{above && <p>{above}</p>}<h1>{title}</h1></div>{action}</div>
+      {below && <p>{below}</p>}
+    </header>
   )
 }
 
+// Rows in one card, a hairline between them.
 export function Section({ title, footer, children, className = '' }) {
   return (
     <section className={'sect ' + className}>
@@ -252,12 +233,13 @@ export function Section({ title, footer, children, className = '' }) {
   )
 }
 
+// `attention`: an orange icon, for what needs a look.
 // `disabled` keeps the row a real <button> (when onClick is given) rather than
 // swapping to a <div> — a native disabled button is still reachable by screen
 // readers and correctly skipped by tab order, which a div with no role isn't.
 // `disabledReason` renders as the row's subtitle so the "why" is never hidden
 // behind a bare greyed-out control.
-export function Row({ icon, iconTint, title, subtitle, value, accessory = 'none', onClick, danger, disabled, disabledReason, children, className = '' }) {
+export function Row({ icon, attention, title, subtitle, value, accessory = 'none', onClick, danger, disabled, disabledReason, children, className = '' }) {
   const Tag = onClick ? 'button' : 'div'
   return (
     <Tag
@@ -266,7 +248,7 @@ export function Row({ icon, iconTint, title, subtitle, value, accessory = 'none'
       disabled={Tag === 'button' ? disabled : undefined}
       aria-disabled={disabled || undefined}
     >
-      {icon && <span className="lrow-i" style={iconTint ? { '--tint': iconTint } : null}><Icon name={icon} /></span>}
+      {icon && <span className="lrow-i" style={attention ? { '--tint': 'var(--orange)', '--on-tint': '#000' } : null}><Icon name={icon} /></span>}
       <span className="lrow-m">
         <span className="lrow-t">{title}</span>
         {disabled && disabledReason ? <span className="lrow-s">{disabledReason}</span> : subtitle && <span className="lrow-s">{subtitle}</span>}
@@ -281,12 +263,7 @@ export function Row({ icon, iconTint, title, subtitle, value, accessory = 'none'
 
 /* ============================ status badge ============================ */
 
-// Status vocabulary from specs/002-responsive-ui-redesign/data-model.md's Key
-// Entities (workout-occurrence and plan/save-flow states). Every entry pairs
-// an icon with a colour tone — FR-025 requires state is never colour alone.
-// `tone: 'trainer'` uses the dedicated trainer-authority tokens (contracts/
-// ui-component-contract.md), not the client's personal accent, so "this is
-// coach-assigned" reads the same regardless of accent choice.
+// Every state has an icon and a word beside its colour. 'trainer' is what the trainer did, whatever the accent.
 const STATUS_META = {
   scheduled: { icon: 'calendar', tone: 'neutral' },
   customized: { icon: 'pencil', tone: 'trainer' },
@@ -386,7 +363,7 @@ export function OfflineBanner({ message, className = '' }) {
 // theme entirely — on dark mode it flashes a white sheet — and can't show more
 // than a bare label per option. This opens our own sheet with a checkmark on the
 // current value, which is also how iOS itself handles a long option list.
-export function SelectRow({ icon, iconTint, title, value, options, onChange, sheetTitle }) {
+export function SelectRow({ icon, title, value, options, onChange, sheetTitle }) {
   const cur = options.find(o => o.value === value)
   const open = () => {
     const { openSheet } = require_ui()
@@ -408,7 +385,7 @@ export function SelectRow({ icon, iconTint, title, value, options, onChange, she
     return h
   }
   return (
-    <Row icon={icon} iconTint={iconTint} title={title} value={cur ? cur.label : value} accessory="chevron" onClick={open} />
+    <Row icon={icon} title={title} value={cur ? cur.label : value} accessory="chevron" onClick={open} />
   )
 }
 

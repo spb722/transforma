@@ -4,7 +4,7 @@ import { useStore } from '../../store/useStore.js'
 import { useUI } from '../../store/useUI.js'
 import { coachingApi, coachingMutation } from '../../lib/coaching/api.js'
 import { buildAcceptance, clearJoinIntent, rememberJoinIntent } from '../../lib/coaching/join.js'
-import Login from '../Login.jsx'
+import { SignIn } from '../Login.jsx'
 import Icon from '../../components/Icon.jsx'
 import { Button, Check } from '../../components/ui.jsx'
 
@@ -54,7 +54,7 @@ export default function Join() {
       {error && <div className="coaching-error">{error.message}</div>}
       {error && !user && <div className="join-login">
         <p>If you already used this invitation, sign in with the same passkey to open your coaching.</p>
-        <Login embedded allowGuest={false} />
+        <SignIn />
       </div>}
       {preview && <>
         <div className="join-consent">
@@ -64,7 +64,7 @@ export default function Join() {
         </div>
         {!user ? <div className="join-login">
           <p>Sign in or create a passkey profile to continue. This invitation stays here while you do it.</p>
-          <Login embedded allowGuest={false} />
+          <SignIn />
         </div> : <>
           <label className="join-check"><Check checked={accepted} onChange={setAccepted} /><span>I understand and agree to share this information with {preview.trainer.displayName}.</span></label>
           <Button variant="primary" disabled={!accepted || busy} onClick={join}>{busy ? 'Joining…' : 'Join coaching'}</Button>

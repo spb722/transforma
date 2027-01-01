@@ -6,7 +6,7 @@
  *   E2E_API=../api E2E_DATA=/tmp/a-test-data-folder node 11-old-page-copies.mjs */
 import { execFile } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { launch, newIdentity, register, signIn, ok, passkeys, exportCredentials, importCredentials } from './lib.mjs';
+import { launch, newIdentity, register, signIn, ok, passkeys, exportCredentials, importCredentials, signInButton } from './lib.mjs';
 import { logPast, onServer, saved, shows, signOut, through, until, weights } from './workouts.mjs';
 
 const NEW = process.env.E2E_APP, OLD = process.env.E2E_OLD.split(' ').filter(Boolean).map(one => one.split('='));
@@ -53,7 +53,7 @@ async function flow([name, old], title, scenario) {
   } finally { await Promise.all(opened.map(one => one.context.close())); }
 }
 const nowhere = page => page.evaluate(() => !/72\.5|"w":111/.test(JSON.stringify({ ...localStorage })));
-const isSignedOut = page => shows(page.getByRole('button', { name: 'Sign in with passkey' }));
+const isSignedOut = page => shows(signInButton(page));
 
 async function signedOut({ is, leave, site, person, phone, laptop }) {
   await logPast(phone.page, 72.5);

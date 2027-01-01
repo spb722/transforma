@@ -1,10 +1,20 @@
 import { describe, it, expect } from 'vitest'
-import { asksWeight, modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, effortOf, stepEffort, capEffort, nextOpenUnit } from './history.js'
+import { asksWeight, modeOf, isTimed, fmtSec, setLabel, defaultConfig, buildSets, exLine, workoutVolume, setsSaid, effortOf, stepEffort, capEffort, nextOpenUnit } from './history.js'
 import { EXDB } from './exercises.js'
 
 // Real ids out of the shipped catalogue, so the body-part fallback is exercised for real.
 const CARDIO = EXDB.find(e => e.bp === 'cardio').id
 const LIFT = EXDB.find(e => e.bp !== 'cardio').id
+
+describe('setsSaid', () => {
+  const entries = [{ id: LIFT, sets: [{ done: true }, { done: false }] }]
+  it('says one number for a workout everywhere', () => {
+    expect(setsSaid({ entries, total: 14 })).toBe('1 of 14 sets')
+    expect(setsSaid({ entries, total: 1 })).toBe('1 set')
+    expect(setsSaid({ entries, assignedPrescription: { exercises: [{ sets: [{}, {}] }, { sets: [{}] }] } })).toBe('1 of 3 sets')
+  })
+  it('names no plan where an older workout does not know it', () => expect(setsSaid({ entries })).toBe('1 set'))
+})
 
 describe('modeOf', () => {
   it('falls back to the body part when a plan has no mode — every existing plan keeps working', () => {

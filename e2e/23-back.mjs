@@ -1,7 +1,7 @@
 /* Back closes what is open first, and a closed sheet leaves the way it came, in Chromium and in WebKit.
  * Stands alone, as a guest on a phone; nothing from the earlier phases is needed. */
 import { chromium, webkit } from 'playwright';
-import { BASE, launch, ok, seedGuest } from './lib.mjs';
+import { BASE, launch, ok, seedGuest, asGuest, stored } from './lib.mjs';
 
 const yesterday = new Date(Date.now() - 86400000).toLocaleDateString('sv');
 const seed = {
@@ -21,7 +21,7 @@ const run = async engine => {
     const at = () => page.evaluate(() => location.hash), top = () => page.evaluate(() => scrollY), gone = () => page.waitForFunction(() => !document.querySelector('#modal-root > *'));
     const says = (what, right, detail) => ok(`${name}: ${what}`, right, right ? '' : detail);
     try {
-      await page.goto('/'); await button('Continue without account').click();
+      await page.goto('/'); await asGuest(page);
       await seedGuest(page, seed); await page.reload(); await page.getByText('Week streak').waitFor();
       // From page to page the way a person goes: two entries in the history.
       await page.goto('/#/stats'); await page.waitForTimeout(300); await page.evaluate(() => scrollTo(0, 240)); await page.waitForTimeout(100);
@@ -71,12 +71,23 @@ const run = async engine => {
       await back(); await button('Leave', sheets).click(); await session(page, 0).waitFor(); await gone(); says('"Leave" leaves', await at() === '#/history', await at());
       await back(); says('and Back goes on from there', await at() === '#/stats', await at());
     }),
-    step('locked', async ({ page, button, sheets, back, at, says }) => {
-      await page.goto('/#/workout'); await button('Start Push Day').click();
-      await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); await button('Finish workout').click(); await button('Nice!').waitFor();
-      const here = await at(); await back(); await back();
-      says('a locked one stays, and the page too', await button('Nice!').isVisible() && await at() === here, await at());
-      await button('Nice!').click(); await page.getByText('Week streak').waitFor(); says('and its button works', await at() === '#/home', await at());
+    step('the end of a workout', async ({ page, button, back, at, says }) => {
+      // With the Coach on, the page has a field to type in.
+      await page.route('**/api/config', async route => { const answer = await route.fetch(); await route.fulfill({ response: answer, json: { ...await answer.json(), coach: { enabled: true } } }); });
+      await seedGuest(page, { ...seed, coach: { consent: { agreedAt: Date.now() } } });
+      await page.goto('/#/home'); await page.reload(); await page.getByText('Week streak').waitFor();
+      const finish = async () => {
+        await page.goto('/#/workout'); await page.getByRole('button', { name: /^(Start Push Day|Do it again)/ }).first().click();
+        await page.getByRole('checkbox', { name: 'Set 1 done' }).click(); await button('Finish workout').click(); await button('Nice!').waitFor();
+      };
+      const last = async () => (await stored(page)).workouts.at(-1);
+      await finish(); await button('About right').click(); await page.getByRole('textbox').fill('Knee was fine'); await back();
+      await page.getByText('Week streak').waitFor(); await page.waitForTimeout(600); says('Back at the end of a workout goes Home, like "Nice!"', await at() === '#/home' && !await button('Nice!').count(), await at());
+      says('and keeps the note that was being typed', (await last()).note === 'Knee was fine', JSON.stringify(await last()));
+      await finish(); await page.keyboard.press('Escape');
+      await page.getByText('Week streak').waitFor(); await page.waitForTimeout(600); says('Escape does the same', await at() === '#/home' && !await button('Nice!').count(), await at());
+      await finish(); await button('Nice!').click(); await page.getByText('Week streak').waitFor(); await page.waitForTimeout(600);
+      await back(); says('and no finished workout is behind Home', await at() !== '#/workout', await at());
     }),
     step('less movement', async ({ page, sheets, back, at, says }) => {
       await session(page, 2).click(); await sheets.waitFor(); await back();

@@ -17,7 +17,7 @@ function Preview({ content }) {
     <summary>See exercises</summary>
     {(content?.days || []).map(day => <div key={day.id || day.name}>
       <strong>{day.name}{day.weekdays?.length ? ` · ${day.weekdays.map(d => WEEKDAY[d]).join(', ')}` : ''}</strong>
-      <ul>{day.exercises.map((exercise, index) => <li key={index}>{exercise.name} <small>{exercise.sets.length} set{exercise.sets.length === 1 ? '' : 's'}</small></li>)}</ul>
+      <ul>{day.exercises.map((exercise, index) => <li key={index} className="capitalize">{exercise.name} <small>{exercise.sets.length} set{exercise.sets.length === 1 ? '' : 's'}</small></li>)}</ul>
     </div>)}
   </details>
 }
@@ -28,7 +28,7 @@ export default function PlanPicker({ clientName, savedPlans, readyMade, otherCli
   const [search, setSearch] = useState('')
   const shown = search.trim() ? savedPlans.filter(group => group.title.toLowerCase().includes(search.trim().toLowerCase())) : savedPlans
   return <div className="plan-picker">
-    <button className="plan-card plan-card-ai" onClick={onImport}>
+    <button className="plan-card" onClick={onImport}>
       <span className="plan-card-icon"><Icon name="sparkles" /></span>
       <span className="plan-card-text"><strong>Get a plan from ChatGPT or Claude</strong><small>Paste the plan the AI made for you. We turn it into workouts for {clientName}.</small></span>
       <Icon name="chevronRight" />

@@ -78,22 +78,39 @@ export const seedGuest = (page, state) => page.evaluate(state => localStorage.se
   state: { workouts: [], routines: [], bodyweight: [], customEx: [], week: {}, dayPlan: {}, exWeights: {}, ...state }
 })), state);
 
-/** Drive the real "Create new profile" sheet: name -> Create passkey. */
+/* The first page. A page from before the new look has other words on it, and some tests open one. */
+export const signInButton = page => page.getByRole('button', { name: /^(I have a profile|Sign in|Sign in with passkey)$/ }).first();
+/** In without a profile, past the three questions. */
+export async function asGuest(page) {
+  const old = page.getByRole('button', { name: 'Continue without account' }), start = page.getByRole('button', { name: /^(Get started|I am new here)$/ });
+  await old.or(start).first().waitFor();
+  if (await old.isVisible()) return old.click();
+  await start.click(); await page.getByRole('button', { name: 'Skip the questions' }).click(); await page.locator('#tabbar').waitFor();
+}
+/** The sheet for a new profile. */
+export async function openProfile(page) {
+  const old = page.getByRole('button', { name: 'Create new profile' }), start = page.getByRole('button', { name: /^(Get started|I am new here)$/ });
+  await old.or(start).first().waitFor();
+  if (await old.isVisible()) return old.click();
+  await asGuest(page); await page.evaluate(() => { location.hash = '#/settings'; }); await page.getByRole('button', { name: /^Create passkey profile/ }).click();
+}
+
+/** Drive the real sheet: name -> Create passkey. */
 export async function register(identity, name, { old } = {}) {
   const { page } = identity;
   await page.goto('/');
-  await page.getByRole('button', { name: 'Create new profile' }).click();
+  await openProfile(page);
   await page.getByPlaceholder('Your name').fill(name);
   if (!old) await page.getByLabel(/I am 18 or older/).check();                     // a page from before the terms has no such box
-  await page.getByRole('button', { name: 'Create passkey' }).click();
+  await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   return signedIn(page);
 }
 
-/** Drive the real "Sign in with passkey" button (discoverable credential, no allowCredentials). */
+/** Drive the real sign-in button (discoverable credential, no allowCredentials). */
 export async function signIn(identity) {
   const { page } = identity;
   await page.goto('/');
-  await page.getByRole('button', { name: 'Sign in with passkey' }).click();
+  await signInButton(page).click();
   return signedIn(page);
 }
 

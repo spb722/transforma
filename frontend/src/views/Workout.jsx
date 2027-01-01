@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
 import { effectiveRoutine, lastEntryFor, bestWeightFor, setsDoneActive, nextOpenUnit, supersetUnits, unitOf, setLabel, modeOf, effortOf, newSet, doneOn } from '../lib/history.js'
-import { fmtNum, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
+import { fmtNum, fmtDate, todayISO, exCount, DAYN, capital } from '../lib/format.js'
 import { beep, vibrate } from '../lib/sound.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
@@ -15,6 +15,7 @@ import { oneTap } from '../lib/one-tap.js'
 import Media, { Thumb } from '../components/Media.jsx'
 import SetCard from '../components/SetCard.jsx'
 import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, confirmSheet } from '../sheets.jsx'
+import { Parts } from '../components/Plate.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, EmptyState } from '../components/ui.jsx'
 import { fillNext, findsWeight } from '../lib/auto-weight.js'
@@ -48,8 +49,8 @@ function StartChooser() {
   if (coachPlanActive) return <div className="narrow">
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Given by your trainer')}</div></div></div>
     {ownWorkspace.cachedAt && <p className="small dim" style={{ marginBottom: 10 }}>{t('Last loaded: {0}', new Date(ownWorkspace.cachedAt).toLocaleString(dateLocale()))}</p>}
-    {assignedToday ? <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
-      <h2 className="accent">{t('Today · given by your trainer')}</h2>
+    {assignedToday ? <div className="card">
+      <h2 className="eyebrow eyebrow-trainer">{t('Today · given by your trainer')}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       {swaps.line && <p className="muted small" style={{ marginBottom: 12 }}>{swaps.line}</p>}
       <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Continue workout') : t('Start workout')}</Button>
@@ -65,24 +66,24 @@ function StartChooser() {
       <h4 className="sec">{t('Missed')}</h4>
       <div className="list">{catchUp.map(item => <div key={item.id} className="item" style={{ cursor: 'default' }}>
         <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtDate(item.scheduledDate, true)}</div></div>
-        <Button size="sm" variant="tinted" style={{ minHeight: 44 }} {...wait(item)} onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
+        <Button size="sm"  {...wait(item)} onClick={() => begin(item)}>{item.state === 'started' ? t('Continue workout') : t('Do it today')}</Button>
       </div>)}</div>
       <p className="small dim" style={{ marginTop: 8 }}>{t('A missed workout counts for its own day.')}</p>
     </>}
   </div>
   return <div className="narrow">
     <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} — {todayR ? t('today is {0}', todayR.name) : t('rest day, but no one’s stopping you')}</div></div></div>
-    {assignedToday && <div className="card" style={{ borderColor: 'var(--trainer-text)' }}>
-      <h2 className="accent">{t('Today · given by your trainer')}</h2>
+    {assignedToday && <div className="card">
+      <h2 className="eyebrow eyebrow-trainer">{t('Today · given by your trainer')}</h2>
       <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
       <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{t('Start workout')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
-    {todayR && <div className="card" style={{ borderColor: assignedToday ? undefined : 'var(--acc)' }}>
-      <h2 className="accent">{todayDone ? t('Done today') : t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
+    {todayR && <div className="card">
+      <h2>{todayDone ? t('Done today') : t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
       <div className="row between" style={{ marginBottom: 12 }}>
         <div><div className="big">{todayR.name}</div><div className="muted small">{exCount(todayR.ex.length)}</div></div>
-        <span className="lrow-i" style={{ width: 38, height: 38, borderRadius: 9, fontSize: 22 }}><Icon name={glyphOf(todayR.emoji)} /></span>
+        <span className="lrow-i"><Icon name={glyphOf(todayR.emoji)} /></span>
       </div>
       <Button variant={todayDone ? 'plain' : 'primary'} icon={todayDone ? 'reset' : 'play'} onClick={() => startFlow(todayR.id)}>{todayDone ? t('Do it again') : t('Start {0}', todayR.name)}</Button>
     </div>}
@@ -136,16 +137,16 @@ function ExerciseBlock({ entryIdx, next, compact, locked, onToggle, onAnswer, on
     <div className="row between exrow" data-entry={entryIdx}>
       <Show className="exshow" {...(ex.gif && { 'aria-expanded': big, onClick: () => update(s => { s.gifSize = big ? 'mini' : 'big' }) })}>
         <Thumb ex={ex} key={entry.id} />
-        <span className="grow"><b>{locked ? entry.name || ex.n : ex.n}</b>{ex.gif && <span className="tag acc nocap"><Icon name={big ? 'minimize' : 'play'} />{big ? t('Minimize') : watch}</span>}</span>
+        <span className="grow"><b>{locked ? entry.name || ex.n : ex.n}</b>{ex.gif && <span className="tag acc"><Icon name={big ? 'minimize' : 'play'} />{big ? t('Minimize') : watch}</span>}</span>
       </Show>
       <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
     </div>
     {big && <Media ex={ex} key={entry.id} compact={compact} brief />}
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {cardio && <span className="tag acc"><Icon name="figureRun" />{t('Cardio')}</span>}
-      {(ex.tg || ex.bp) && <span className="tag">{t(ex.tg || ex.bp)}</span>}
-      {ex.eq && <span className="tag">{t(ex.eq)}</span>}
-      {!locked && best > 0 && <span className="tag nocap">{t('Best:')} {fmtNum(best)} {displayUnit}</span>}
+      {(ex.tg || ex.bp) && <span className="tag">{capital(t(ex.tg || ex.bp))}</span>}
+      {ex.eq && <span className="tag">{capital(t(ex.eq))}</span>}
+      {!locked && best > 0 && <span className="tag">{t('Best:')} {fmtNum(best)} {displayUnit}</span>}
     </div>
     {!locked && last && <div className="small dim" style={{ marginBottom: 4 }}>{t('Last time')} ({fmtDate(last.d)}): {last.sets.map(s => setLabel(entry.id, s, last.target)).join(', ')}</div>}
     {plan && plan.why && plan.kind !== 'off' && !(auto && entry.sets.some(set => set.done)) && <div className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}>
@@ -340,11 +341,7 @@ function ActiveWorkout() {
       <div className="wname"><h1>{A.name}</h1>{assignedSession && <div className="eyebrow eyebrow-trainer"><Icon name="dot" />{t('From your trainer')}</div>}</div>
       <Button size="sm" variant="secondary" icon="flag" onClick={finishWorkout}>{t('Finish')}</Button>
     </div>
-    <div className="row between" style={{ marginBottom: 6 }}>
-      <div className="eyebrow"><Elapsed start={A.start} /></div>
-      <div className="eyebrow">{t('{0} sets', done + '/' + total)}</div>
-    </div>
-    <div className="wprog"><i style={{ width: (total ? done / total * 100 : 0) + '%' }} /></div>
+    <div className="wprog"><Elapsed start={A.start} /><Parts parts={total} lit={done} /><span>{t('{0} of {1} sets', done, total)}</span></div>
 
     {A.entries.length ? <>
       <div className="muted small" style={{ marginBottom: 6 }}>{isSuperset ? t('Superset {0} / {1}', unitIdx + 1, units.length) : t('Exercise {0} / {1}', unitIdx + 1, units.length)}</div>
@@ -364,7 +361,7 @@ function ActiveWorkout() {
 
     <div style={{ height: 12 }} />
     <div className={A.entries.some(e => findsWeight(e.target)) ? 'wfoot asks' : 'wfoot'}>
-      <Button variant="secondary" icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => goTo(units[unitIdx - 1])}>{t('Prev')}</Button>
+      <Button variant="secondary" icon="chevronLeft" disabled={unitIdx <= 0} onClick={() => goTo(units[unitIdx - 1])}>{t('Previous')}</Button>
       {allDone
         ? <Button variant="primary" icon="flag" onClick={finishWorkout}>{t('Finish workout')}</Button>
         : <Button variant={unitDone ? 'primary' : 'secondary'} trailingIcon="chevronRight" disabled={!onward} onClick={() => goTo(onward)}>{t('Next')}</Button>}

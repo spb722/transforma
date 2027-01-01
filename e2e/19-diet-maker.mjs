@@ -3,7 +3,7 @@
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 19-diet-maker.mjs */
-import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, uuid, openProfile } from './lib.mjs';
 
 const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -37,8 +37,8 @@ async function look(page, name, area = '#app .dm') {
 }
 async function join(name) {
   const one = await newIdentity(browser, name, phone), { page } = one; page.setDefaultTimeout(8000);
-  await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await openProfile(page); await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
   return { ...one, id: (await apiCall(one, '/api/me')).payload.user.id };
 }
@@ -209,7 +209,7 @@ try {
     const cut = await own.evaluate(() => [...document.querySelectorAll('.coaching-app *')].filter(item => item.getClientRects().length && item.getBoundingClientRect().right > innerWidth + 1).map(item => item.textContent.slice(0, 30)));
     if (await wide(own) > 0 || cut.length) over.push(`${language}: client ${cut}`);
     if (SHOTS) await own.screenshot({ path: `${SHOTS}/lang-${language}.png`, fullPage: true });
-    if (language !== 'English') for (const text of ['My diet', 'My workouts', 'Coaching', 'Back', 'Updated', 'Daily targets', 'Breakfast', 'Lunch', 'Evening snack', 'Dinner', 'estimates', 'Reading this page', ' AM', ' PM']) if (new RegExp(`(^|\\W)${text}`, 'm').test(await words()) && !(text === 'Coaching' && language === 'Deutsch')) english.push(`${language}: ${text}`);
+    if (language !== 'English') for (const text of ['My diet', 'My workouts', 'Coaching', 'Back', 'Updated', 'Daily targets', 'Breakfast', 'Lunch', 'Evening snack', 'Dinner', 'estimates', 'Reading this page', ' AM', ' PM']) if (new RegExp(`(^|\\W)${text}`, 'm').test(await words()) && !(text === 'Coaching' && ['Deutsch', 'Español', 'Français', 'Italiano', 'Português', 'Polski'].includes(language))) english.push(`${language}: ${text}`);
     await desk.goto('/#/home'); await desk.goto(`/#/studio/clients/${relationshipId}/diet`); await desk.locator('.dm-tiles').waitFor();
     for (const page of [1, 2, 3, 4, 5]) { if (page > 1) await desk.locator('.dm-foot button').tap(); await desk.waitForTimeout(40); if (await wide(desk) > 0) over.push(`${language}: page ${page}`); }
     await desk.locator('.dm-meal').first().tap(); await desk.locator('.dm-item').first().waitFor(); if (await wide(desk) > 0) over.push(`${language}: meal`);

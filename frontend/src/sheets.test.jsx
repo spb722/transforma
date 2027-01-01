@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import file from './lib/ready-plans.json'
 import { startProgram } from './lib/ready-plans.js'
-import { beginWorkout, dayAssignSheet, dayOverrideSheet, finishWorkout, lowReps } from './sheets.jsx'
+import { beginWorkout, calendarSheet, dayAssignSheet, dayOverrideSheet, finishWorkout, lowReps } from './sheets.jsx'
 
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
@@ -80,15 +80,29 @@ it('adds no lower number of reps to an exercise of a plan that has none', () => 
 const finish = (lists, more) => {
   state.S.active = { id: 'w' + state.S.workouts.length, d: '2027-01-04', start: Date.now(), name: 'Push', cur: 0, entries: lists.map(([id, ...sets]) => ({ id, topW: 500, asked: true, sets: sets.map(([w, r, open]) => ({ w, r, done: !open })), ...more })) }
   finishWorkout(); if (state.S.active) renderToStaticMarkup(state.sheet(() => {}))
-  return state.S.active ? null : [renderToStaticMarkup(state.sheet(() => {})).replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), state.S.workouts.at(-1)]
+  return state.S.active ? null : [renderToStaticMarkup(state.sheet(() => {})).replace(/<svg.*?<\/svg>/g, svg => /<textPath[^>]*>(.*?)</.exec(svg)?.[1] || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '), state.S.workouts.at(-1)]
 }
 it('a record in the summary beat something, and an exercise has one line, not two', () => {
   const [first, kept] = finish([['0025', [57.5, 8]], ['0027', [40, 8]], ['0043', [60, 15]]])
-  expect(first).toMatch(/Workout complete! .*Sets 3 of 3 .*PRs — What you/); expect(first).not.toContain('Previous best'); expect(kept.prs).toEqual(['0025', '0027', '0043'])
+  expect(first).toMatch(/3 SETS Workout complete! .*3 of 3 sets .*What you/); expect(first).not.toContain('Before:'); expect(kept.prs).toEqual(['0025', '0027', '0043'])
   const [next, then] = finish([['0025', [57.5, 9]], ['0025', [62.5, 8]], ['0025', [60, 8]], ['0027', [40, 10]], ['0043', [60, 8]]])
-  expect(next).toMatch(/PRs 1 barbell bench press Previous best: 57.5 kg 62.5 kg barbell bent over row Estimated 1RM · Previous best: 50.7 kg 53.3 kg What you/i); expect(then.prs).toEqual(['0025', '0025'])
+  expect(next).toMatch(/62.5 KG Workout complete! 62.5 kg Your best barbell bench press. Before: 57.5 kg .*barbell bent over row Estimated 1RM · Before: 50.7 kg 53.3 kg What you/); expect(then.prs).toEqual(['0025', '0025'])
+})
+it('an estimate is said as one, and never stands on the plate', () => {
+  finish([['0025', [60, 8]]])
+  expect(finish([['0025', [60, 9]]])[0]).toMatch(/1 SET Workout complete! 78 kg Estimated 1RM · barbell bench press. Before: 76 kg/)
+})
+it('a workout keeps how many sets it had, also those of exercises left out', () => {
+  finish([['0025', [50, 8], [50, 8, true]], ['0027', [40, 8, true]]]); state.sheet(() => {}).props.onConfirm()
+  const kept = state.S.workouts.at(-1)
+  expect(kept.entries).toHaveLength(1); expect(kept.total).toBe(3)
 })
 it('the next starting weight is the heaviest set lifted, not one confirmed before the update', () => {
   const [, { entries: [entry] }] = finish([['0025', [50, 8], [52.5, 6]]])
   expect(entry.topW).toBe(null); expect(state.S.exWeights['0025'].w).toBe(52.5)
+})
+it('the calendar opens in a month with a workout, and sums it up', () => {
+  state.S.workouts.push({ id: 'w', d: '2027-01-04', entries: [] }); Object.assign(state.S.workouts[0], { start: 0, end: 48 * 6e4, vol: 2868 })
+  calendarSheet('2027-01-04')
+  expect(renderToStaticMarkup(state.sheet(() => {}))).toContain('1 workout · 48 min')
 })

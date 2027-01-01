@@ -45,6 +45,11 @@ it('keeps a locked one, and the page', async () => {
   await back(); expect([left(), at]).toEqual([2, 2])
 })
 
+it('lets a locked one say itself what Back does', async () => {
+  const onBack = vi.fn(); open({ locked: true, onBack })
+  await back(); expect([left(), at, onBack.mock.calls.length]).toEqual([1, 2, 1])
+})
+
 it('holds nothing back that the app itself does: going back, or a page opened by an address', async () => {
   open()
   win.history.go(-1); await settle(); expect([left(), at]).toEqual([1, 1])

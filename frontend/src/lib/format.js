@@ -36,6 +36,8 @@ export const fmtNum = n => (Math.round(n * 10) / 10).toLocaleString(dateLocale()
 // "7'535 kg" — two numbers you can't compare at a glance.
 export const fmtVol = (v, unit) => fmtNum(v) + ' ' + unit
 // Plural forms are not automatic when the English string is the key.
+// The word beside a big number, in the form the number asks for: 1 day, 2 days; 2 дня, 5 дней. `unit` is 'day', 'week' or 'minute'.
+export const unitWord = (n, unit) => new Intl.NumberFormat(dateLocale(), { style: 'unit', unit, unitDisplay: 'long' }).formatToParts(n).filter(part => part.type === 'unit').map(part => part.value).join('')
 export const exCount = n => t(n === 1 ? '{0} exercise' : '{0} exercises', n)
 
 export function weekKey(d) {
@@ -50,6 +52,8 @@ export function weekKey(d) {
 export const localTZ = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } catch { return 'UTC' } }
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
+// Names of muscles and equipment are written small; standing alone they begin with a capital.
+export const capital = text => text.charAt(0).toLocaleUpperCase(dateLocale()) + text.slice(1)
 export const ACCENTS = { lime: '#30d158', sky: '#0a84ff', orange: '#ff9f0a', violet: '#bf5af2', pink: '#ff375f', red: '#ff453a', teal: '#40c8e0', gold: '#ffd60a' }
 // Two 32-bit hashes of a text, as 16 hex digits: the same text gives the same name everywhere.
 export function fingerprint(text) {

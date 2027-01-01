@@ -1,17 +1,18 @@
 import SessionFeedback from './components/coaching/SessionFeedback.jsx'
-import { useRef, useState } from 'react'
+import FinishPage from './components/FinishPage.jsx'
+import { createRef, useRef, useState } from 'react'
 import { useStore } from './store/useStore.js'
 import { useUI } from './store/useUI.js'
 import { EXIDX, BODYPARTS, isCardio, allExercises } from './lib/exercises.js'
-import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, ACCENTS } from './lib/format.js'
-import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsDone, setsDoneActive, lastBW, asksWeight, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
-import { beep, vibrate } from './lib/sound.js'
+import { fmtDate, fmtNum, fmtVol, fmtDur, durPart, todayISO, uid, exCount, DAYN, MONTHS_LONG, capital } from './lib/format.js'
+import { lastEntryFor, bestWeightFor, buildSets, effectiveRoutineId, weeklyRoutineId, workoutVolume, setsSaid, setsDoneActive, lastBW, asksWeight, setLabel, defaultConfig, cleanupSg, modeOf, effortOf } from './lib/history.js'
+import { beep } from './lib/sound.js'
 import { t, instrFor, getLang, INSTR_LANGS } from './lib/i18n.js'
 import { nav } from './lib/nav.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
-import { Button, NumberField, Slider, Switch, Segmented, SelectRow, TextArea } from './components/ui.jsx'
+import { Button, NumberField, Slider, Switch, Segmented, SelectRow } from './components/ui.jsx'
 import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
 import BodyMap, { BodyMapLegend } from './components/BodyMap.jsx'
 import { loadOfWorkouts, rankOf, MUSCLE_NAME } from './lib/muscles.js'
@@ -170,10 +171,10 @@ function BwSheet({ required, onDone, close }) {
     {!required && recent.length > 0 && <>
       <h4 className="sec">{t('Recent weigh-ins')}</h4>
       <div className="list" style={{ gap: 0 }}>
-        {recent.map(b => <div key={b.d} className="row between" style={{ padding: '9px 2px', borderBottom: '1px solid var(--sep)' }}>
+        {recent.map(b => <div key={b.d} className="trow">
           <span className="small muted">{fmtDate(b.d, true)}</span>
           <span className="row" style={{ gap: 12 }}><b>{fmtNum(b.w)} {unit}</b>
-            <button className="iconbtn" style={{ width: 32, height: 30, borderRadius: 8, fontSize: 15, color: 'var(--red-text)' }} onClick={() => delEntry(b.d)} aria-label="delete"><Icon name="trash" /></button></span>
+            <button className="iconbtn" style={{ color: 'var(--red-text)' }} onClick={() => delEntry(b.d)} aria-label="delete"><Icon name="trash" /></button></span>
         </div>)}
       </div>
     </>}
@@ -315,7 +316,7 @@ function OneRM({ ex }) {
   return <>
     <h4 className="sec">{t('Estimated 1RM')}</h4>
     {best && <div className="small" style={{ marginBottom: 8 }}>
-      {t('From your log:')} <b className="accent">{fmtNum(best.est)} {st.unit}</b>
+      {t('From your log:')} <b>{fmtNum(best.est)} {st.unit}</b>
       <span className="dim"> · {t('{0} × {1} on {2}', fmtNum(best.w) + ' ' + st.unit, best.r, fmtDate(best.d, true))}</span>
     </div>}
     <div className="row cfgrow" style={{ marginBottom: 10 }}>
@@ -324,7 +325,7 @@ function OneRM({ ex }) {
     </div>
     <div className="row between" style={{ marginBottom: 4 }}>
       <span className="muted small">{t('Estimate')}</span>
-      <b className="accent" style={{ fontSize: 20 }}>{est === null ? '—' : fmtNum(est) + ' ' + st.unit}</b>
+      <b style={{ fontSize: 20 }}>{est === null ? '—' : fmtNum(est) + ' ' + st.unit}</b>
     </div>
     <div className="small dim">{est === null
       ? t('Enter a weight and 1–{0} reps — beyond that an estimate is guesswork.', REP_CAP)
@@ -340,13 +341,13 @@ function ExerciseDetail({ ex, close }) {
     <h3 className="capitalize">{ex.n}</h3>
     <Media ex={ex} />
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0' }}>
-      <span className="tag acc">{t(ex.bp)}</span>
-      {ex.tg && <span className="tag"><Icon name="target" />{t(ex.tg)}</span>}
-      <span className="tag"><Icon name="dumbbell" />{t(ex.eq)}</span>
-      {(ex.sm || []).slice(0, 3).map((s, i) => <span key={i} className="tag">{t(s)}</span>)}
+      <span className="tag acc">{capital(t(ex.bp))}</span>
+      {ex.tg && <span className="tag"><Icon name="target" />{capital(t(ex.tg))}</span>}
+      <span className="tag"><Icon name="dumbbell" />{capital(t(ex.eq))}</span>
+      {(ex.sm || []).slice(0, 3).map((s, i) => <span key={i} className="tag">{capital(t(s))}</span>)}
     </div>
     {ex.desc && <div className="exnote">{ex.desc}</div>}
-    {best > 0 && <div className="small row" style={{ marginBottom: 6, gap: 6, alignItems: 'flex-start' }}><Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow-text)', flex: 'none', marginTop: 2 }} /><div className="grow">{t('Best:')} <b className="accent">{fmtNum(best)} {st.unit}</b>{last ? ` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target)).join(', ')}` : ''}</div></div>}
+    {best > 0 && <div className="small row" style={{ marginBottom: 6, gap: 6, alignItems: 'flex-start' }}><Icon name="trophy" style={{ fontSize: 14, color: 'var(--yellow-text)', flex: 'none', marginTop: 2 }} /><div className="grow">{t('Best:')} <b>{fmtNum(best)} {st.unit}</b>{last ? ` · ${t('last')} ${fmtDate(last.d)}: ${last.sets.map(s => setLabel(ex.id, s, last.target)).join(', ')}` : ''}</div></div>}
     <Button variant="primary" icon="plus" style={{ margin: '10px 0 4px' }} onClick={() => addToRoutineSheet(ex)}>{t('Add to my plan')}</Button>
     {ex.custom && <div className="row" style={{ gap: 8, marginTop: 8 }}>
       <Button icon="pencil" style={{ flex: 1 }} onClick={() => { close(); customExSheet(ex) }}>{t('Edit')}</Button>
@@ -382,9 +383,9 @@ function AddToRoutine({ ex, close }) {
       {st.routines.map(r => <div key={r.id} className="item" onClick={() => pick(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        {r.ex.some(e => e.id === ex.id) && <span className="tag">{t('already in')}</span>}<Icon name="plus" className="chev" />
+        {r.ex.some(e => e.id === ex.id) && <span className="tag">{capital(t('already in'))}</span>}<Icon name="plus" className="chev" />
       </div>)}
-      <div className="item" onClick={() => pick('_new')}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="sparkles" /></span>
+      <div className="item" onClick={() => pick('_new')}><span className="lrow-i"><Icon name="sparkles" /></span>
         <div className="grow"><div className="tt">{t('New routine')}</div><div className="ss">{t('Create one and start with this exercise')}</div></div><Icon name="plus" className="chev" /></div>
     </div>
   </>
@@ -421,7 +422,7 @@ function CustomExForm({ existing, prefill, onDone, close }) {
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Name it and pick a body part — it behaves like any other exercise, just without an animation.')}</div>
     <input className="input" placeholder={t('Exercise name')} value={n} onChange={e => setN(e.target.value)} />
     <div className="chips" style={{ margin: '12px 0' }}>
-      {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on' : '')} onClick={() => setBp(b)}>{t(b)}</button>)}
+      {BODYPARTS.map(b => <button key={b} className={'chip' + (bp === b ? ' on' : '')} onClick={() => setBp(b)}>{capital(t(b))}</button>)}
     </div>
     {bp === 'cardio' && <div className="small dim row" style={{ marginBottom: 10, gap: 5 }}><Icon name="figureRun" style={{ fontSize: 13 }} />{t('Cardio exercises log time + speed instead of weight × reps.')}</div>}
     <textarea className="input" rows={4} maxLength={1000} placeholder={t('Description (optional) — setup, cues, anything you want to remember')}
@@ -524,7 +525,7 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
     <Media ex={ex} />
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0 14px' }}>
       {cardio && <span className="tag acc"><Icon name="figureRun" />{t('Cardio')}</span>}
-      <span className="tag">{t(ex.tg || ex.bp)}</span><span className="tag">{t(ex.eq)}</span>
+      <span className="tag">{capital(t(ex.tg || ex.bp))}</span><span className="tag">{capital(t(ex.eq))}</span>
     </div>
     {ex.desc && <div className="exnote">{ex.desc}</div>}
     {!cardio && <div style={{ marginBottom: 14 }}>
@@ -616,7 +617,7 @@ function PlanTools({ close }) {
     <div className="dim small" style={{ margin: '7px 2px 0', lineHeight: 1.4 }}>{t('A small file a friend imports into their own transforma — routines only, none of your workouts or weigh-ins.')}</div>
     {!MOBILE && <>
       <div style={{ height: 12 }} />
-      <Button variant="tinted" icon="download" onClick={() => { close(); printPlan(st, user?.name || '') }} disabled={!hasRoutines}>{t('Print / Save as PDF')}</Button>
+      <Button variant="secondary" icon="download" onClick={() => { close(); printPlan(st, user?.name || '') }} disabled={!hasRoutines}>{t('Print / Save as PDF')}</Button>
       <div className="dim small" style={{ margin: '7px 2px 0', lineHeight: 1.4 }}>{t('A clean one-page-per-plan printout — no exercise ever splits across a page.')}</div>
     </>}
     {!hasRoutines && <div className="dim small" style={{ margin: '12px 2px 0' }}>{t('Add an exercise to a routine first — an empty plan has nothing to share.')}</div>}
@@ -651,7 +652,7 @@ function PlanImport({ bundle, close }) {
         ? '{0} exercise in the file isn’t in your library and was left out.'
         : '{0} exercises in the file aren’t in your library and were left out.', bundle.dropped)}
     </div>}
-    {bundle.scheduledDays > 0 && <div className="row between" style={{ padding: '10px 2px', borderTop: '1px solid var(--sep)', borderBottom: '1px solid var(--sep)', marginBottom: 16, gap: 12 }}>
+    {bundle.scheduledDays > 0 && <div className="card row between" style={{ gap: 12 }}>
       <div><div className="tt" style={{ fontSize: 15 }}>{t('Use this weekly schedule')}</div><div className="small dim">{t('Replaces your current Mon–Sun assignments.')}</div></div>
       <Switch checked={schedule} onChange={setSchedule} />
     </div>}
@@ -682,9 +683,9 @@ function DayOverride({ iso, close }) {
       {st.routines.map(r => <div key={r.id} className="item" onClick={() => set(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        {effId === r.id && <Icon name="check" className="accent" />}</div>)}
-      <div className="item" onClick={() => set('rest')}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effId === null && <Icon name="check" className="accent" />}</div>
-      {hasOvr && <div className="item" onClick={() => set('')}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="reset" /></span><div className="grow"><div className="tt">{t('Back to weekly plan')}</div></div></div>}
+        {effId === r.id && <Icon name="check" />}</div>)}
+      <div className="item" onClick={() => set('rest')}><span className="lrow-i"><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effId === null && <Icon name="check" />}</div>
+      {hasOvr && <div className="item" onClick={() => set('')}><span className="lrow-i"><Icon name="reset" /></span><div className="grow"><div className="tt">{t('Back to weekly plan')}</div></div></div>}
     </div>
   </>
 }
@@ -696,11 +697,11 @@ function DayAssign({ day, close }) {
   return <>
     <h3>{t(DAYN[day])}</h3>
     <div className="list">
-      <div className="item" onClick={() => set('')}><span className="lrow-i" style={{ background: 'var(--surface-3)' }}><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div>{!planned && <Icon name="check" className="accent" />}</div>
+      <div className="item" onClick={() => set('')}><span className="lrow-i"><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div>{!planned && <Icon name="check" />}</div>
       {choicesFor(st).map(r => <div key={r.id} className="item" onClick={() => set(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        {planned === r.id && <Icon name="check" className="accent" />}</div>)}
+        {planned === r.id && <Icon name="check" />}</div>)}
       {program && program.state !== 'done' && <button className="item" style={{ width: '100%', textAlign: 'left' }} onClick={() => { close(); nav('/plans/days') }}>
         <span className="lrow-i"><Icon name="calendar" /></span>
         <div className="grow"><div className="tt">{t('Change my days')}</div><div className="ss">{st.program.name}</div></div><Icon name="chevronRight" className="chev" /></button>}
@@ -746,7 +747,7 @@ function WorkoutDetail({ w, close }) {
     {w.assignedPrescription && <div className="card small">
       <strong>{t('Original prescribed workout')}</strong>
       {w.assignedPrescription.exercises.map(exercise => <div key={exercise.entryId || exercise.id} style={{ marginTop: 10 }}>
-        <b>{exercise.name}</b>
+        <b className="capitalize">{exercise.name}</b>
         {exercise.sets.map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(exercise, set, displayUnit)}</div>)}
         <div className="muted">{exercise.restSec || 0}s {t('rest')}{exercise.notes ? ` · ${exercise.notes}` : ''}</div>
       </div>)}
@@ -814,7 +815,7 @@ export function WorkoutRow({ w, onClick }) {
   return <div className="item" onClick={onClick}>
     <span className="lrow-i"><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
-      <div className="ss">{[w.assignedSessionId ? t('From your trainer') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), t('{0} sets', setsDone(w)), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('Synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
+      <div className="ss">{[w.assignedSessionId ? t('From your trainer') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), setsSaid(w), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('Synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />
   </div>
@@ -907,63 +908,6 @@ async function openAssigned(occurrence) {
   useUI.getState().stopRest()
   nav('/workout')
 }
-// How the session felt, in one tap (F9). Optional forever — the Coach reads it when it is
-// there and never asks twice. Stored on the finished workout itself, so a rating stays tied
-// to the session it describes rather than living in a log nothing else can see.
-function SessionRating({ w }) {
-  const update = useStore(s => s.update)
-  const [rating, setRating] = useState(w.rating || null)
-  const [note, setNote] = useState('')
-  const onWorkout = (s, fn) => { const rec = (s.workouts || []).find(x => x.id === w.id); if (rec) fn(rec) }
-  const pick = v => {
-    const next = v === rating ? null : v
-    setRating(next)
-    update(s => onWorkout(s, rec => { if (next) rec.rating = next; else delete rec.rating }))
-  }
-  const saveNote = () => update(s => onWorkout(s, rec => {
-    const v = note.trim()
-    if (v) rec.note = v.slice(0, 300); else delete rec.note
-  }))
-  return <div style={{ textAlign: 'left', marginTop: 16 }}>
-    <h4 className="sec">{t('How did that feel?')}</h4>
-    <Segmented
-      options={[{ value: 'easy', label: t('Too easy') }, { value: 'right', label: t('About right') }, { value: 'hard', label: t('Brutal') }]}
-      value={rating} onChange={pick} />
-    {!!rating && <>
-      <div style={{ height: 8 }} />
-      <TextArea rows={2} maxLength={300} value={note} onChange={e => setNote(e.target.value)} onBlur={saveNote}
-        placeholder={t('Anything worth remembering? (optional)')} />
-    </>}
-  </div>
-}
-
-function FinishSummary({ w, total, records, close }) {
-  const st = useStore(s => s.S)
-  const displayUnit = w.assignedPrescription?.unit || st.unit
-  const coachOn = !!useStore(s => s.config)?.coach?.enabled && !!st.coach?.consent?.agreedAt
-  const done = setsDone(w), complete = done === total, load = loadOfWorkouts([w])
-  const facts = [[t('Duration'), fmtDur(w.end - w.start)], [t('Sets'), t('{0} of {1}', done, total)], [t('Volume'), fmtVol(w.vol ?? workoutVolume(w), displayUnit)], [t('PRs'), records.filter(r => r.w).length || '—']]
-  return <div style={{ textAlign: 'center', background: 'inherit' }}>
-    <div style={{ fontSize: 44, display: 'flex', justifyContent: 'center', color: 'var(--acc-text)' }}><Icon name={complete ? 'trophy' : 'checkCircle'} /></div>
-    <h3 style={{ margin: '8px 0 2px', fontSize: 28 }}>{complete ? t('Workout complete!') : done ? t('Workout saved') : t('Finished with no sets')}</h3>
-    <p className="muted small" style={{ marginBottom: 14 }}>{w.name} · {fmtDate(w.d, true)}</p>
-    <div className="bgrid facts">
-      {facts.map(([name, value]) => <div key={name} className="bcell"><div className="eyebrow">{name}</div><div className="big" style={{ fontSize: 22 }}>{value}</div></div>)}
-    </div>
-    {records.map(r => <div key={r.id} className="record">
-      <Icon name={r.w ? 'medal' : 'chartLine'} />
-      <div className="grow"><b className="capitalize">{(EXIDX[r.id] || {}).n || r.id}</b>
-        <div className="small">{!r.w && <>{t('Estimated 1RM')} · </>}{t('Previous best:')} {fmtNum(r.prev)} {displayUnit}</div></div>
-      <strong>{fmtNum(r.w || r.est)} {displayUnit}</strong>
-    </div>)}
-    {Object.keys(load).length > 0 && <>
-      <h4 className="sec" style={{ textAlign: 'left' }}>{t('What you just trained')}</h4>
-      <BodyMap className="low" load={load} body={st.body} />
-    </>}
-    {w.assignedSessionId ? <SessionFeedback sessionId={w.assignedSessionId} /> : coachOn && <SessionRating w={w} />}
-    <div className="sheet-cta"><Button variant={w.assignedSessionId ? 'secondary' : 'primary'} onClick={() => { close(); nav('/home') }}>{t('Nice!')}</Button></div>
-  </div>
-}
 export function finishWorkout() {
   const A = S().active
   if (!A) return
@@ -1008,7 +952,8 @@ function doFinishWorkout() {
     // finished workout cannot say whether it hit its reps, and a timed session reads back
     // as "0 reps". It is what the progression engine works from.
     entries: A.entries.map(e => ({ id: e.id, sets: e.sets, topW: null, target: e.target || null })).filter(e => e.sets.some(s => s.done)),
-    prs
+    prs,
+    ...(!A.assignedSessionId && { total })
   }
   w.vol = workoutVolume(w)
   if (A.assignedSessionId) {
@@ -1042,5 +987,6 @@ function doFinishWorkout() {
     })
     .catch(() => {})
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
-  ui().openSheet(close => <FinishSummary w={w} total={total} records={[...won.values()]} close={close} />, { locked: true })
+  const page = createRef()
+  ui().openSheet(close => <FinishPage ref={page} w={w} total={total} records={[...won.values()]} close={close} />, { kind: 'page', locked: true, onBack: () => page.current?.nice() })
 }

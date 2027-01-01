@@ -2,7 +2,7 @@
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 21-meals-trainer.mjs */
-import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, uuid, openProfile } from './lib.mjs';
 
 const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
@@ -35,8 +35,8 @@ async function look(page, name, area = '.dm') {
 }
 async function join(name) {
   const one = await newIdentity(browser, name, phone), { page } = one; page.setDefaultTimeout(8000);
-  await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await openProfile(page); await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
   return { ...one, id: (await apiCall(one, '/api/me')).payload.user.id };
 }
@@ -136,7 +136,7 @@ try {
   const sign = { id: 'dinner', type: 'missed', name: 'Dinner', count: 3, skipped: false }, of = (date, mealId, kind, extra) => ({ date, mealId, kind, note: '', items: [], calories: kind === 'skip' ? 0 : 400, open: false, planned: { name: mealId === 'dinner' ? 'Dinner' : 'Lunch', time: '8:30 PM', foods: ['Chapati', 'Chicken curry'], calories: 470 }, at: `${date}T20:00:00Z`, ...extra });
   filled(data => ({ ...data, meals: { ...data.meals, days: data.meals.days.map((day, i) => i === 4 ? { ...day, kind: 'workout', workout: 'Shoulders, arms and mobility' } : day), signs: seen.length > 1 ? [] : seen.length ? [second] : [sign], marks: [...data.meals.marks, of(day(-1), 'dinner', 'skip', { note: 'Came home late, went straight to bed' }), of(day(-2), 'lunch', 'ate'),
     of(day(-3), 'dinner', 'other', { items: [{ foodId: 'masala-dosa', name: 'Masala dosa', count: 1.5, unit: 'dosa', grams: 225, calories: 390 }, { note: 'maggi' }], calories: 390, open: true }), of(day(-5), 'dinner', 'skip')] } }));
-  await page('', '.trainer-today-row'); await desk.getByText('Everyone else').waitFor(); ok('the list names it first', /Dinner not as planned 3 times/.test(await desk.locator('.trainer-today-row').first().textContent())); await look(desk, 'meals-10-attention', '.coaching-client-list');
+  await page('', '.trainer-today-row'); await desk.getByText('Everyone else').waitFor(); ok('the list names it first', /Dinner not as planned 3 times/.test(await desk.locator('.trainer-today-row').first().textContent())); await look(desk, 'meals-10-attention', '.coaching-client-list >> nth=0');
   await page(`/clients/${relationshipId}/meals`, '.mw-alert'); await title('Dinner not as planned 3 times'); await look(desk, 'meals-11-sign', '.mw');
   ok('what was different is written down', await desk.getByText('Masala dosa ×1½, maggi').isVisible() && await desk.getByText('“Came home late, went straight to bed”').isVisible());
   // Nothing leaves this test: the tab is a stand-in. The client shares a number for workout follow-up, so it is not used here.

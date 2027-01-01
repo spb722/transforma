@@ -551,7 +551,7 @@ function WorkoutChanges({ workspace, row, today, busy, error, conflict, onEdit, 
     {target?.other && <p className="workout-details-notice">{target.other.prescription.dayName} moves to {niceDay(row.scheduledDate)}.</p>}
     {home && <Button disabled={off} onClick={() => swap(home)}>Put back on {niceDay(row.originalDate)}{home.other ? ` (${home.other.prescription.dayName} moves to ${niceDay(row.scheduledDate)})` : ''}</Button>}
     {row.customized && !row.oneTime && <Button disabled={off} onClick={() => confirmSheet({ title: 'Return to the weekly plan?', message: 'This one-day change is removed and the workout from the weekly plan is used.', confirmText: 'Return to plan', onConfirm: () => onAction(row, 'customize') })}>Return workout to plan</Button>}
-    <Button variant="danger" icon="moon" disabled={off} onClick={() => confirmSheet({ title: 'Give this client a day off?', message: `${name} on ${niceDay(row.scheduledDate)} will become a day off. You can bring it back later.`, confirmText: 'Give day off', danger: true, onConfirm: () => onAction(row, 'cancel') })}>Give day off</Button>
+    <Button icon="moon" disabled={off} onClick={() => confirmSheet({ title: 'Give this client a day off?', message: `${name} on ${niceDay(row.scheduledDate)} will become a day off. You can bring it back later.`, confirmText: 'Give day off', onConfirm: () => onAction(row, 'cancel') })}>Give day off</Button>
     {error && (conflict ? <ConflictBanner message={error} /> : <p className="coaching-error" role="alert">{error}</p>)}
   </div>
 }

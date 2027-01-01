@@ -99,7 +99,7 @@ export default function OneTimeWorkout({ workspace, initialDate, onPublished, on
           <div className="one-time-actions"><Button type="button" onClick={() => setStage('source')}>Change source</Button><Button type="button" variant="primary" disabled={!!conflict} onClick={review}>Review workout</Button></div>
         </>}
         {stage === 'review' && <>
-          <div className="one-time-review"><p><strong>{draft.days[0].name}</strong><br />{date} · {workspace.relationship.timeZone}</p><ol>{draft.days[0].exercises.map(exercise => <li key={exercise.entryId}><strong>{exercise.name}</strong><ul>{exercise.sets.map((set, index) => <li key={index}>Set {index + 1}: {assignedTargetLabel(exercise, set, draft.unit)}</li>)}</ul><span>Rest: {exercise.restSec || 0} seconds</span>{exercise.notes && <p>{exercise.notes}</p>}</li>)}</ol></div>
+          <div className="one-time-review"><p><strong>{draft.days[0].name}</strong><br />{date} · {workspace.relationship.timeZone}</p><ol>{draft.days[0].exercises.map(exercise => <li key={exercise.entryId}><strong className="capitalize">{exercise.name}</strong><ul>{exercise.sets.map((set, index) => <li key={index}>Set {index + 1}: {assignedTargetLabel(exercise, set, draft.unit)}</li>)}</ul><span>Rest: {exercise.restSec || 0} seconds</span>{exercise.notes && <p>{exercise.notes}</p>}</li>)}</ol></div>
           <div className="one-time-actions"><Button type="button" onClick={() => setStage('edit')}>Back to edit</Button><Button type="button" variant="primary" onClick={publish}>{busy ? 'Publishing…' : 'Publish one-time workout'}</Button></div>
         </>}
       </fieldset>

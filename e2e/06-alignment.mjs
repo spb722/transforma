@@ -1,6 +1,6 @@
 /* Rows of a list line up: the same part of every row shares a left edge, right edge or centre.
  * Stands alone, as a guest; nothing from the earlier phases is needed. */
-import { launch, BASE, ok, seedGuest } from './lib.mjs';
+import { launch, BASE, ok, seedGuest, asGuest } from './lib.mjs';
 
 const browser = await launch();
 const day = back => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -42,13 +42,13 @@ const look = async width => {
   const page = await context.newPage(); page.setDefaultTimeout(6000);
   const check = async name => { const found = await page.evaluate(drifting); ok(`${name} lines up at ${width}px`, !found.length, found.join('; ')); };
   try {
-    await page.goto('/'); await page.getByRole('button', { name: 'Continue without account', exact: true }).click();
+    await page.goto('/'); await asGuest(page);
     await seedGuest(page, seed);
     await page.reload(); await page.getByText('Week streak').waitFor();
     const tops = {};
     for (const [path, name] of [['/home', 'Home'], ['/plan', 'Plan'], ['/plan/r/b', 'A routine'], ['/workout', 'Start'], ['/history', 'History'], ['/library', 'Exercises'], ['/settings', 'Settings'], ['/stats', 'Stats']]) {
       await page.goto('/#' + path); await page.waitForTimeout(400); await check(name);
-      if (await page.locator('.appbar').count()) tops[name] = Math.round((await page.locator('h1').first().boundingBox()).y);
+      if (await page.locator('#app h1').count()) tops[name] = Math.round((await page.locator('#app h1').first().boundingBox()).y);
     }
     ok(`the titles stand at one height at ${width}px`, 'Exercises' in tops && new Set(Object.values(tops)).size === 1, JSON.stringify(tops));
     await page.goto('/#/history'); await page.getByText('Upper body and core').first().click(); await page.waitForTimeout(500);

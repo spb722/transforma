@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore, DEF } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { fmtDate } from '../lib/format.js'
+import { capital, fmtDate } from '../lib/format.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import {
@@ -89,7 +89,7 @@ export default function Coach() {
   return <div className="narrow">
     <div className="hdr">
       <button className="iconbtn" onClick={() => nav('/plan')} aria-label={t('Back')}><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginLeft: 10 }}>
+      <div>
         <h1>{t('Coach')}</h1>
         <div className="sub">{t('Plan design and reviews, from your own training')}</div>
       </div>
@@ -108,7 +108,7 @@ export default function Coach() {
           <TextArea rows={2} value={note} maxLength={1000} onChange={e => setNote(e.target.value)}
             placeholder={t('Anything it should know? (optional) — e.g. “right shoulder pinches on overhead work”')} />
           <div style={{ height: 10 }} />
-          <Button variant="primary" icon="sparkles" disabled={busy} onClick={askReview}>{t('Ask for a review')}</Button>
+          <Button variant={S.routines.length ? 'primary' : 'secondary'} icon="sparkles" disabled={busy} onClick={askReview}>{t('Ask for a review')}</Button>
           {cap?.limit > 0 && <div className="dim small" style={{ marginTop: 8, textAlign: 'center' }}>
             {t('{0} of {1} Coach runs used today', cap.used, cap.limit)}
           </div>}
@@ -122,7 +122,7 @@ export default function Coach() {
         <CadenceCard coach={coach} update={update} />
 
         <Section title={t('Coach profile')} footer={t('Used by every proposal — keep limitations here up to date.')}>
-          <Row icon="clipboard" iconTint="var(--indigo)" title={t('Your answers')}
+          <Row icon="clipboard" title={t('Your answers')}
             subtitle={coach.profile ? summarise(coach.profile) : t('Not set yet')}
             accessory="chevron" onClick={() => nav('/coach/intake?edit=1')} />
         </Section>
@@ -130,8 +130,8 @@ export default function Coach() {
         <LogCard coach={coach} />
 
         <Section title={t('Controls')}>
-          {canRevert(S) && <Row icon="reset" iconTint="var(--blue)" title={t('Undo the last Coach changes')} accessory="chevron" onClick={doRevert} />}
-          <Row icon="signOut" iconTint="var(--red)" title={t('Turn the Coach off')} danger onClick={turnOff} />
+          {canRevert(S) && <Row icon="reset" title={t('Undo the last Coach changes')} accessory="chevron" onClick={doRevert} />}
+          <Row icon="signOut" title={t('Turn the Coach off')} danger onClick={turnOff} />
         </Section>
       </>}
   </div>
@@ -169,7 +169,7 @@ function ConsentCard({ onDone }) {
       {(info?.categories || Object.keys(CATEGORY_TEXT)).map(k => {
         const [title, ...sub] = CATEGORY_TEXT[k] || [k]
         return <div key={k} className="lrow">
-          <span className="lrow-i" style={{ '--tint': 'var(--acc)' }}><Icon name="check" /></span>
+          <span className="lrow-i"><Icon name="check" /></span>
           <span className="lrow-m"><span className="lrow-t">{t(title)}</span><span className="lrow-s">{sub.map(line => t(line)).join(' ')}</span></span>
         </div>
       })}
@@ -188,7 +188,7 @@ function ConsentCard({ onDone }) {
 
   return <div className="card">
     <div className="row" style={{ gap: 10, marginBottom: 6 }}>
-      <span className="lrow-i" style={{ '--tint': 'var(--acc)' }}><Icon name="sparkles" /></span>
+      <span className="lrow-i"><Icon name="sparkles" /></span>
       <div className="big" style={{ fontSize: 20 }}>{t('Meet the Coach')}</div>
     </div>
     <div className="muted small" style={{ marginBottom: 12, lineHeight: 1.5 }}>
@@ -203,7 +203,7 @@ function ConsentCard({ onDone }) {
 function StatusCard({ job, pending, nav }) {
   if (job) return <div className="card">
     <div className="row" style={{ gap: 10 }}>
-      <span className="lrow-i" style={{ background: 'var(--orange)' }}><Icon name="sparkles" /></span>
+      <span className="lrow-i"><Icon name="sparkles" /></span>
       <div>
         <div style={{ fontWeight: 600 }}>{t('The Coach is thinking…')}</div>
         <div className="muted small">{t('This takes a minute or two. You can leave this screen — it keeps going.')}</div>
@@ -211,19 +211,19 @@ function StatusCard({ job, pending, nav }) {
     </div>
   </div>
 
-  if (pending) return <div className="card" style={{ borderColor: 'var(--acc)' }}>
-    <div className="today-row" onClick={() => nav('/coach/proposal')}>
+  if (pending) return <div className="card">
+    <button className="row between" style={{ width: '100%', minHeight: 44, textAlign: 'left' }} onClick={() => nav('/coach/proposal')}>
       <div className="row" style={{ gap: 9, minWidth: 0 }}>
-        <span className="lrow-i" style={{ background: 'var(--acc)' }}><Icon name="clipboard" /></span>
+        <span className="lrow-i"><Icon name="clipboard" /></span>
         <div style={{ minWidth: 0 }}>
-          <div className="lbl2">{pending.kind === 'create' ? t('Your plan is ready') : t('Suggestions ready')}</div>
-          <div className="ttl">{pending.kind === 'create'
+          <div className="ss">{pending.kind === 'create' ? t('Your plan is ready') : t('Suggestions ready')}</div>
+          <div className="tt" style={{ fontWeight: 600 }}>{pending.kind === 'create'
             ? t('{0} routines to look over', pending.bundle?.routines?.length || 0)
             : t(pending.changes?.length === 1 ? '{0} suggestion' : '{0} suggestions', pending.changes?.length || 0)}</div>
         </div>
       </div>
       <span className="tag acc">{t('Review')}</span>
-    </div>
+    </button>
   </div>
 
   return null
@@ -244,7 +244,7 @@ function CadenceCard({ coach, update }) {
     footer={mode === 'off'
       ? t('Off — the Coach only looks when you ask it to.')
       : t('You are only notified when the Coach actually has something to suggest.')}>
-    <SelectRow icon="clock" iconTint="var(--purple)" title={t('When')}
+    <SelectRow icon="clock" title={t('When')}
       value={mode} onChange={setMode}
       options={[
         { value: 'off', label: t('Off') },
@@ -252,16 +252,16 @@ function CadenceCard({ coach, update }) {
         { value: 'every', label: t('After every few workouts'), subtitle: t('As soon as you have logged enough') }
       ]} />
     {mode === 'weekly' && <>
-      <SelectRow icon="calendar" iconTint="var(--orange)" title={t('Day')}
+      <SelectRow icon="calendar" title={t('Day')}
         value={cadence.weekly.day}
         onChange={v => patch(c => { c.cadence = { weekly: { ...c.cadence.weekly, day: v } } })}
         options={['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((d, i) => ({ value: i, label: t(d) }))} />
-      <Row icon="clock" iconTint="var(--purple)" title={t('Time')}>
+      <Row icon="clock" title={t('Time')}>
         <input type="time" className="timef" value={cadence.weekly.time || '18:00'}
           onChange={e => patch(c => { c.cadence = { weekly: { ...c.cadence.weekly, time: e.target.value } } })} />
       </Row>
     </>}
-    {mode === 'every' && <SelectRow icon="dumbbell" iconTint="var(--teal)" title={t('After how many workouts')}
+    {mode === 'every' && <SelectRow icon="dumbbell" title={t('After how many workouts')}
       value={cadence.everyWorkouts || 4}
       onChange={v => patch(c => { c.cadence = { everyWorkouts: v } })}
       options={[3, 4, 5, 6, 8, 10].map(n => ({ value: n, label: t('{0} workouts', n) }))} />}
@@ -282,13 +282,13 @@ function LogCard({ coach }) {
     {!!e.evidence?.sessions && <div className="dim small" style={{ marginBottom: 10 }}>
       {t('Based on {0} sessions', e.evidence.sessions)}{e.evidence.from ? ' · ' + fmtDate(e.evidence.from) + ' – ' + fmtDate(e.evidence.to) : ''}
     </div>}
-    {(e.decisions || []).map(d => <div key={d.id} className="row between" style={{ padding: '8px 2px', borderBottom: '1px solid var(--sep)', gap: 10 }}>
+    {(e.decisions || []).map(d => <div key={d.id} className="trow">
       <div style={{ minWidth: 0 }}>
         <div className="small" style={{ fontWeight: 600 }}>{changeTitle(d)}</div>
-        {d.why && <div className="dim" style={{ fontSize: '.72rem', lineHeight: 1.4 }}>{d.why}</div>}
+        {d.why && <div className="dim small">{d.why}</div>}
       </div>
       <span className="tag" style={d.status === 'accepted' ? { color: 'var(--acc-text)' } : { color: 'var(--label-3)' }}>
-        {d.status === 'accepted' ? t('applied') : t('declined')}
+        {capital(d.status === 'accepted' ? t('applied') : t('declined'))}
       </span>
     </div>)}
     {(e.notes || []).map((n, i) => <div key={i} className="muted small" style={{ marginTop: 10, lineHeight: 1.5 }}>💬 {n}</div>)}

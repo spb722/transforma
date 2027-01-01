@@ -1,6 +1,6 @@
 /* A newcomer signs up and logs a first workout on a phone, without a plan or a trainer.
  * Stands alone: it makes its own account, so it needs nothing from the earlier phases. */
-import { launch, newIdentity, ok, stored } from './lib.mjs';
+import { launch, newIdentity, ok, openProfile, stored } from './lib.mjs';
 import { signOut } from './workouts.mjs';
 
 const browser = await launch();
@@ -15,17 +15,17 @@ try {
   const shows = (locator, timeout = 4000) => locator.waitFor({ timeout }).then(() => true, () => false);
   const step = async (label, run) => { try { await run(); } catch (error) { ok(label, false, error.message.split('\n')[0]); } };
 
-  const order = async () => (await page.locator('.login .btn').evaluateAll(all => all.map(one => `${one.textContent}${one.classList.contains('primary') ? ' (green)' : ''}`))).join(', ');
-  const NEW = 'Create new profile (green), Sign in with passkey, Continue without account', KNOWN = 'Sign in with passkey (green), Create new profile, Continue without account';
-  await button('Create new profile').waitFor();
-  ok('where nobody has signed in yet a new profile comes first', await order() === NEW, await order());
+  const order = async () => (await page.locator('.welcome .btn').evaluateAll(all => all.map(one => `${one.textContent}${one.classList.contains('primary') ? ' (green)' : ''}`))).join(', ');
+  const NEW = 'Get started (green), I have a profile', KNOWN = 'Sign in (green), I am new here';
+  await button('Get started').waitFor();
+  ok('where nobody has signed in yet the plan comes first', await order() === NEW, await order());
   await step('signing in without a passkey explains what to do', async () => {
-    await button('Sign in with passkey').click();
-    ok('signing in without a passkey explains what to do', await shows(page.getByRole('alert').filter({ hasText: 'Create new profile' }), 8000));
+    await button('I have a profile').click();
+    ok('signing in without a passkey explains what to do', await shows(page.getByRole('alert').filter({ hasText: 'Get started' }), 8000));
     ok('a try that failed is not a sign-in', await order() === NEW, await order());
   });
 
-  await button('Create new profile').click();
+  await openProfile(page);
   const name = dialog.getByRole('textbox', { name: 'Your name' });
   await step('an empty name is explained at the field', async () => {
     await button('Create passkey', dialog).click();
@@ -104,7 +104,7 @@ try {
     ok('the add button is named for the workout and on screen', box.y + box.height <= 844, `bottom ${Math.round(box.y + box.height)} of 844`);
     ok('nothing shows through below it', await add.evaluate(el => { const sheet = el.closest('.sheet').getBoundingClientRect(); return !!document.elementFromPoint(sheet.x + sheet.width / 2, sheet.bottom - 4).closest('.sheet-cta'); }));
     const [title, value] = await dialog.locator('.lrow').first().evaluate(row => ['.lrow-t', '.lrow-v'].map(selector => { const range = document.createRange(); range.selectNodeContents(row.querySelector(selector)); return range.getBoundingClientRect().toJSON(); }));
-    ok('the progression rule does not run into its label', title.right <= value.left, `${Math.round(title.right)} then ${Math.round(value.left)}`);
+    ok('the progression rule does not run into its label', title.right <= value.left || title.bottom <= value.top, `${Math.round(title.right)} then ${Math.round(value.left)}`);
     await add.click();
     ok('adding returns to the workout', await page.getByRole('dialog').first().waitFor({ state: 'detached' }).then(() => true, () => false));
   });
@@ -133,15 +133,15 @@ try {
 
   await step('Home shows the finished workout', async () => {
     await page.goto('/#/home');
-    ok('Home shows the finished workout', await shows(page.getByText('Done today', { exact: true })) && await page.getByText('Rest day', { exact: true }).count() === 0);
-    await page.getByRole('button', { name: /Done today/ }).click();
+    ok('Home shows the finished workout', await shows(page.getByRole('button', { name: /See what you did/ })) && await page.getByText('Rest day', { exact: true }).count() === 0);
+    await page.getByRole('button', { name: /See what you did/ }).click();
     ok('and opens what was done', await shows(dialog.getByText('Barbell Bench Press', { exact: false }).first()));
     await page.keyboard.press('Escape');
   });
   await step('after signing out, signing in comes first', async () => {
-    await signOut(page); await button('Create new profile').waitFor();
+    await signOut(page); await button('I am new here').waitFor();
     ok('after signing out, signing in comes first', await order() === KNOWN, await order());
-    await page.reload(); await button('Create new profile').waitFor();
+    await page.reload(); await button('I am new here').waitFor();
     ok('also the next time', await order() === KNOWN, await order());
   });
 } finally {

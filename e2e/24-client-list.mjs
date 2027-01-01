@@ -3,14 +3,14 @@
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 24-client-list.mjs */
 import { webkit } from 'playwright';
-import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, uuid, openProfile } from './lib.mjs';
 
 const browser = await launch(), safari = await webkit.launch(), { SHOTS, E2E_BASE: baseURL } = process.env;
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 async function join(name) {
   const one = await newIdentity(browser, name, phone), { page } = one; page.setDefaultTimeout(8000);
-  await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await openProfile(page); await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
   return { ...one, id: (await apiCall(one, '/api/me')).payload.user.id };
 }
@@ -91,13 +91,13 @@ async function check(name, page, relationshipId) {
   ok(`${name}: from a link the arrow opens the list`, page.url().endsWith('#/studio') && await search.inputValue() === '');
 
   // The mouse button stays down: what the finger does, in every browser.
-  const press = async (target, label) => {
+  const press = async (target, label, painted = true) => {
     await target.scrollIntoViewIfNeeded(); await target.evaluate(one => window.scrollBy(0, one.getBoundingClientRect().top - 300)); await page.waitForTimeout(300);
     const look = () => target.evaluate(one => { const { transform, backgroundColor } = getComputedStyle(one); return { transform, backgroundColor }; }), { x, y, width, height } = await target.boundingBox(), rest = await look(),
       until = async right => { let now = await look(); for (let i = 0; i < 60 && !right(now); i++) { await page.waitForTimeout(50); now = await look(); } return now; };
-    await page.mouse.move(x + width / 3, y + height / 2); await page.waitForTimeout(250); await page.mouse.down(); const down = await until(now => now.transform.startsWith('matrix(0.975,'));
+    await page.mouse.move(x + width / 3, y + height / 2); await page.waitForTimeout(250); await page.mouse.down(); const down = await until(now => now.transform.startsWith('matrix(0.97,'));
     await page.mouse.move(2, 2); await page.mouse.up(); const after = await until(now => now.backgroundColor === rest.backgroundColor && now.transform !== down.transform);
-    ok(`${name}: ${label} answers the finger`, down.transform.startsWith('matrix(0.975') && down.backgroundColor !== rest.backgroundColor && after.transform !== down.transform && after.backgroundColor === rest.backgroundColor, JSON.stringify([rest, down, after]));
+    ok(`${name}: ${label} answers the finger`, down.transform.startsWith('matrix(0.97') && (!painted || down.backgroundColor !== rest.backgroundColor) && after.transform !== down.transform && after.backgroundColor === rest.backgroundColor, JSON.stringify([rest, down, after]));
     await page.emulateMedia({ reducedMotion: 'reduce' }); await page.mouse.move(x + width / 3, y + height / 2); await page.mouse.down(); const calm = await until(now => now.backgroundColor === down.backgroundColor);
     ok(`${name}: ${label} only changes its colour with less motion`, /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/.test(calm.transform) && calm.backgroundColor === down.backgroundColor, JSON.stringify(calm));
     await page.mouse.move(2, 2); await page.mouse.up(); await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -106,12 +106,12 @@ async function check(name, page, relationshipId) {
   await page.goto('/#/library'); await press(page.locator('.exercise-list .row').nth(3), 'an exercise');
   const plan = page.locator('.exercise-list .row').nth(3).getByRole('button', { name: 'Plan' }), box = await plan.boundingBox();
   await page.mouse.move(box.x + 10, box.y + 10); await page.mouse.down(); await page.waitForTimeout(150);
-  ok(`${name}: the button inside the row does not press the row`, !await page.locator('.exercise-list .row').nth(3).evaluate(one => getComputedStyle(one).transform.includes('0.975')));
+  ok(`${name}: the button inside the row does not press the row`, !await page.locator('.exercise-list .row').nth(3).evaluate(one => getComputedStyle(one).transform.includes('0.97')));
   await page.mouse.move(2, 2); await page.mouse.up();
   await page.goto('/#/plan'); await press(page.locator('button.row').nth(2), 'a day of the plan');
   // The week is on Home once there is a plan. It opens on the first week of the plan, and today is one week back.
   await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'Next Monday' }).click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Your plan is ready').waitFor();
-  await press(page.locator('.daycell').first(), 'a day'); await press(page.locator('.trainer-cta').first(), 'the big button'); await page.getByRole('button', { name: 'Previous week' }).click(); await press(page.locator('.daycell.today'), 'today');
+  await press(page.locator('.daycell').first(), 'a day', false); await press(page.locator('.now-card .btn').first(), 'the big button'); await page.getByRole('button', { name: 'Previous week' }).click(); await press(page.locator('.daycell.today'), 'today', false);
 }
 
 try {

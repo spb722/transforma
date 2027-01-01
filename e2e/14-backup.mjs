@@ -5,7 +5,7 @@
  *   E2E_BASE=http://localhost:3197 E2E_APP=http://localhost:5197 node 14-backup.mjs */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { launch, newIdentity, register, apiCall, ok } from './lib.mjs';
+import { launch, newIdentity, register, apiCall, ok, asGuest } from './lib.mjs';
 import { saved, shot, shows, signOut, through, until, weights } from './workouts.mjs';
 
 const browser = await launch(), app = through(browser, () => process.env.E2E_APP), dir = mkdtempSync(`${tmpdir()}/transforma-backup-`);
@@ -56,7 +56,7 @@ try {
   for (const who of ['somebody else', 'a guest']) {
     console.log(`\n== ${who} ==`);
     const other = await device(who), theirs = async () => (who === 'a guest' ? saved(other.page) : onServer(other));
-    if (who === 'a guest') await other.page.getByRole('button', { name: 'Continue without account' }).click(); else await register(other, 'Somebody');
+    if (who === 'a guest') await asGuest(other.page); else await register(other, 'Somebody');
     for (const name of ['open.json', 'nameless.json', 'waiting.json']) {
       ok(`${who}, ${name}: the question says that something is left out`, await imported(other.page, name, name === 'open.json' && who === 'a guest' && 'backup-left-out'));
       ok(`${who}, ${name}: no workout is open, and nothing waits`, !(await saved(other.page)).active && await waiting(other.page) === 0);

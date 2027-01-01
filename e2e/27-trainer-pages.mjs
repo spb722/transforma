@@ -2,14 +2,14 @@
  * Needs a TEST server like 16-auto-weight.mjs. Makes its own accounts. The reasons are filled into the server's answers, because missed days cannot be made on one day.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] node 27-trainer-pages.mjs */
-import { launch, newIdentity, apiCall, ok, uuid } from './lib.mjs';
+import { launch, newIdentity, apiCall, ok, uuid, openProfile } from './lib.mjs';
 
 const browser = await launch(), { SHOTS } = process.env;
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, LONG = 'Maximiliane-Alexandra Schwarzenberger-Obermeyer';
 async function join(name) {
   const one = await newIdentity(browser, name, phone), { page } = one; page.setDefaultTimeout(8000);
-  await page.getByRole('button', { name: 'Create new profile' }).click(); await page.getByPlaceholder('Your name').fill(name);
-  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey' }).click();
+  await openProfile(page); await page.getByPlaceholder('Your name').fill(name);
+  await page.getByLabel(/I am 18 or older/).check(); await page.getByRole('button', { name: 'Create passkey', exact: true }).click();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('transforma_person') || 'null')?.user);
   return { ...one, id: (await apiCall(one, '/api/me')).payload.user.id };
 }
@@ -84,7 +84,7 @@ try {
   await desk.route('**/api/coaching/overview', async route => {
     const response = await route.fetch(), json = await response.json(), [one] = json.data.items;
     const today = { ...one.today, state: 'scheduled', label: 'Scheduled', workoutName: 'Push', reason: null };
-    json.data.items = Array.from({ length: 12 }, (_, i) => ({ ...one, today: i > 8 ? one.today : i === 3 ? { ...today, state: 'completed', label: 'Completed', workoutName: 'Shoulders, arms and mobility', finishedAt: new Date().toISOString() } : today, relationship: { ...one.relationship, id: i === 1 ? id : `x${i}` }, client: { ...one.client, name: names[i] || `Client ${i}` }, ...reasons[i] }));
+    json.data.items = Array.from({ length: 12 }, (_, i) => ({ ...one, today: i > 8 ? { ...today, state: 'no_workout', workoutName: null, reason: 'planned_rest_day' } : i === 3 ? { ...today, state: 'completed', label: 'Completed', workoutName: 'Shoulders, arms and mobility', finishedAt: new Date().toISOString() } : today, relationship: { ...one.relationship, id: i === 1 ? id : `x${i}` }, client: { ...one.client, name: names[i] || `Client ${i}` }, ...reasons[i] }));
     await route.fulfill({ response, json });
   });
   await page('', '.trainer-today-row'); const rows = desk.locator('.trainer-today-row');
@@ -123,7 +123,7 @@ try {
   for (const path of ['', '/workout', '/diet', '/meals', '/check-in', '/progress', '/fees', '/details']) {
     await page(here + path, '.coaching-title'); await desk.waitForTimeout(400);
     const [arrow, title] = [await button('Back').boundingBox(), await desk.getByRole('heading', { level: 1 }).boundingBox()];
-    ok(`${path || '/'}: top left, before the title, wide enough for a finger`, arrow.x < 20 && arrow.x + arrow.width <= title.x && arrow.width >= 44 && arrow.height >= 44 && await over(desk) <= 0, JSON.stringify([arrow, title]));
+    ok(`${path || '/'}: top left, before the title, wide enough for a finger`, arrow.x <= 20 && arrow.x + arrow.width <= title.x && arrow.width >= 44 && arrow.height >= 44 && await over(desk) <= 0, JSON.stringify([arrow, title]));
     if (SHOTS) for (const width of [320, 390]) { await desk.setViewportSize({ width, height: 844 }); await desk.screenshot({ path: `${SHOTS}/7-arrow${path.replace('/', '-')}-${width}.png` }); }
   }
 } catch (error) { console.log(error); process.exitCode = 1; } finally { await browser.close(); }

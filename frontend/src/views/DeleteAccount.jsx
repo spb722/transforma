@@ -32,14 +32,16 @@ export default function DeleteAccount() {
   const problem = error && <p className="small" role="alert" style={{ color: 'var(--red-text)', lineHeight: 1.5 }}>{error}</p>
 
   if (done && !user) return <div className="narrow delete-account" role="status">
-    <div className="screen-h"><h1>{t('Your account is deleted')}</h1></div>
+    <h1 className="headline" style={{ fontSize: 28 }}>{t('Your account is deleted')}</h1>
     <p className="muted" style={{ lineHeight: 1.5 }}>{t('Your passkey stays in {0} until you remove it there. On your other devices, sign out or remove the app.', VAULT)}</p>
     <Button variant="primary" onClick={() => nav('/', { replace: true })}>{t('Close')}</Button>
   </div>
 
   return <div className="narrow delete-account">
-    {user && <button className="eyebrow" style={{ minHeight: 44 }} onClick={() => nav('/settings')}><Icon name="chevronLeft" />{t('Settings')}</button>}
-    <div className="screen-h"><h1>{t('Delete my account')}</h1>{user && <p>{user.name}</p>}</div>
+    <div className="hdr">
+      {user && <button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="chevronLeft" /></button>}
+      <div><h1>{t('Delete my account')}</h1>{user && <div className="sub">{user.name}</div>}</div>
+    </div>
     <p style={{ lineHeight: 1.5 }}>{t('This deletes your profile, workouts, plans, weights and coaching records right away. It cannot be undone.')}</p>
     {user?.capabilities?.trainer && <p style={{ lineHeight: 1.5 }}>{t('Coaching ends for all your clients. They keep their own workouts and the plans you gave them.')}</p>}
     {more}

@@ -1,5 +1,6 @@
 // Pure helpers over the state object S (ported 1:1 from the vanilla app).
 import { todayISO, isoOf, weekKey, fmtNum } from './format.js'
+import { t } from './i18n.js'
 import { isCardio } from './exercises.js'
 import { loadable } from './units.js'
 import { programRoutineId } from './ready-plans.js'
@@ -198,6 +199,14 @@ export function setsDone(w) {
   let n = 0
   w.entries.forEach(e => e.sets.forEach(s => { if (s.done) n++ }))
   return n
+}
+// How many sets were planned for a finished workout. It keeps only the exercises that were done, so the number is saved
+// beside them (`total`); a trainer's is in what was asked. Older ones do not know it.
+const setsPlanned = w => w.total ?? w.assignedPrescription?.exercises?.reduce((n, exercise) => n + (exercise.sets?.length || 0), 0) ?? 0
+// "1 of 14 sets", the same wherever a finished workout is shown, or only "1 set".
+export function setsSaid(w) {
+  const done = setsDone(w), planned = setsPlanned(w)
+  return planned > done ? t('{0} of {1} sets', done, planned) : t(done === 1 ? '{0} set' : '{0} sets', done)
 }
 export function setsDoneActive(A) {
   let n = 0

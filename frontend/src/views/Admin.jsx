@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { api } from '../lib/api.js'
 import { fmtDate, fmtNum, fmtVol, fmtDur } from '../lib/format.js'
-import { workoutVolume, setsDone } from '../lib/history.js'
+import { workoutVolume, setsSaid } from '../lib/history.js'
 import { confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, SearchField, Segmented, Switch, TextField } from '../components/ui.jsx'
@@ -76,15 +76,15 @@ function UserDetail({ id, onChanged, close }) {
       .catch(e => toast(e.message))
   }
   return <>
-    <h3 className="capitalize">{u.name}</h3>
+    <h3>{u.name}</h3>
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0 12px' }}>
-      {u.admin && <span className="tag acc">admin</span>}
-      {u.trainer && <span className="tag acc">trainer · {clientCount(u.clients)}</span>}
-      {u.disabled && <span className="tag" style={{ color: 'var(--red-text)' }}>disabled</span>}
-      {u.invitedBy && <span className="tag">invite {u.invitedBy}</span>}
-      <span className="tag">joined {u.created ? fmtDate(u.created.slice(0, 10)) : '—'}</span>
+      {u.admin && <span className="tag acc">Admin</span>}
+      {u.trainer && <span className="tag acc">Trainer · {clientCount(u.clients)}</span>}
+      {u.disabled && <span className="tag" style={{ color: 'var(--red-text)' }}>Disabled</span>}
+      {u.invitedBy && <span className="tag">Invite {u.invitedBy}</span>}
+      <span className="tag">Joined {u.created ? fmtDate(u.created.slice(0, 10)) : '—'}</span>
     </div>
-    <div className="dim small nocap" style={{ margin: '0 0 12px', overflowWrap: 'anywhere' }}>ID: {u.id}</div>
+    <div className="dim small" style={{ margin: '0 0 12px', overflowWrap: 'anywhere' }}>ID: {u.id}</div>
     <div className="tiles" style={{ textAlign: 'left' }}>
       <div className="tile"><div className="l">Workouts</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.workouts.length}</div></div>
       <div className="tile"><div className="l">Weigh-ins</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.bodyweight.length}</div></div>
@@ -101,9 +101,9 @@ function UserDetail({ id, onChanged, close }) {
     {!u.admin && <button className="btn ghost dim" onClick={() => deleteSheet(u, () => { onChanged(); close() })}>Delete account…</button>}
     <h4 className="sec">Workout history</h4>
     {d.workouts.length ? <div className="list" style={{ gap: 0 }}>
-      {d.workouts.slice(0, 60).map(w => <div key={w.id} className="row between" style={{ padding: '9px 2px', borderBottom: '1px solid var(--sep)' }}>
+      {d.workouts.slice(0, 60).map(w => <div key={w.id} className="trow">
         <div><div className="small" style={{ fontWeight: 600 }}>{w.name}</div>
-          <div className="dim" style={{ fontSize: '.72rem' }}>{fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsDone(w)} sets{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}</div></div>
+          <div className="dim small">{fmtDate(w.d, true)} · {fmtDur((w.end || w.start) - w.start)} · {setsSaid(w)}{w.prs?.length ? ' · ' + w.prs.length + ' PR' : ''}</div></div>
         <span className="small muted">{fmtVol(w.vol ?? workoutVolume(w), d.unit)}</span>
       </div>)}
     </div> : <div className="empty small">No workouts logged.</div>}
@@ -123,12 +123,12 @@ function InvitesCard({ invites, reload }) {
     <div className="row between"><h2 style={{ margin: 0 }}>Invite codes</h2>
       <Button variant="primary" size="sm" onClick={gen} icon="plus">Generate</Button></div>
     <div className="small muted" style={{ margin: '6px 0 10px' }}>{open.length} unused · {used.length} redeemed</div>
-    {open.map(i => <div key={i.code} className="row between" style={{ padding: '7px 2px', borderBottom: '1px solid var(--sep)' }}>
+    {open.map(i => <div key={i.code} className="trow">
       <span style={{ fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontWeight: 500, letterSpacing: '.06em' }}
         onClick={() => { navigator.clipboard?.writeText(i.code).catch(() => {}); toast('Copied ' + i.code) }}>{i.code}</span>
-      <button className="iconbtn" style={{ width: 32, height: 30, borderRadius: 8, fontSize: 15, color: 'var(--red-text)' }} onClick={() => revoke(i.code)} aria-label="revoke"><Icon name="trash" /></button>
+      <button className="iconbtn" style={{ color: 'var(--red-text)' }} onClick={() => revoke(i.code)} aria-label="revoke"><Icon name="trash" /></button>
     </div>)}
-    {used.map(i => <div key={i.code} className="row between dim" style={{ padding: '7px 2px', fontSize: '.8rem' }}>
+    {used.map(i => <div key={i.code} className="row between dim small" style={{ padding: '7px 2px' }}>
       <span style={{ fontFamily: 'monospace' }}>{i.code}</span><span>→ {i.usedByName || 'used'}</span>
     </div>)}
     {!open.length && !used.length && <div className="dim small">No codes yet — generate one to invite someone.</div>}
@@ -148,7 +148,7 @@ function AdminLogin({ passwordLogin, onDone }) {
     catch (err) { setError(err.message || 'Sign-in failed'); setBusy(false) }
   }
   return <div className="narrow" style={{ paddingTop: '12vh' }}>
-    <h1 style={{ margin: '0 0 6px' }}>Admin</h1>
+    <h1 className="headline" style={{ margin: '0 0 6px', fontSize: 28 }}>Admin</h1>
     {passwordLogin ? <form onSubmit={submit}>
       <div className="muted" style={{ marginBottom: 20 }}>Sign in to manage members and trainers.</div>
       <label className="small muted" htmlFor="admin-username">Username</label>
@@ -203,7 +203,7 @@ function Dashboard({ onSignedOut }) {
   return <div className="narrow">
     <div className="hdr">
       <button className="iconbtn" onClick={() => nav(user ? '/settings' : '/home')} aria-label="Back"><Icon name="chevronLeft" /></button>
-      <div style={{ flex: 1, marginLeft: 8 }}><h1 style={{ margin: 0 }}>Admin</h1>
+      <div><h1 className="headline" style={{ margin: 0, fontSize: 28 }}>Admin</h1>
         <div className="sub">{users ? users.length + ' users · ' + activeCount + ' active this week' : 'Loading…'}</div></div>
       <button className="iconbtn" onClick={() => { loadUsers(); loadInvites() }} aria-label="refresh">↻</button>
       {!user?.admin && <Button size="sm" onClick={signOut}>Sign out</Button>}
@@ -216,11 +216,11 @@ function Dashboard({ onSignedOut }) {
       <div className="tile"><div className="l">Disabled</div><div className="v">{users ? disabledCount : '—'}</div></div>
     </div>
 
-    {liveUsers.length > 0 && <div className="card" style={{ borderColor: 'var(--acc)' }}>
+    {liveUsers.length > 0 && <div className="card">
       <h2 className="row" style={{ margin: '0 0 8px', gap: 6 }}><Icon name="dot" style={{ fontSize: 10, color: 'var(--green-text)' }} />Training now</h2>
-      {liveUsers.map(u => <div key={u.id} className="row between" style={{ padding: '8px 2px', borderBottom: '1px solid var(--sep)' }} onClick={() => openUser(u.id)}>
+      {liveUsers.map(u => <div key={u.id} className="trow" onClick={() => openUser(u.id)}>
         <div><div className="small" style={{ fontWeight: 600 }}>{u.name}</div>
-          <div className="dim" style={{ fontSize: '.72rem' }}>{u.live.name} · ex {u.live.exIdx}/{u.live.exTotal} · {u.live.setsDone}/{u.live.setsTotal} sets</div></div>
+          <div className="dim small">{u.live.name} · ex {u.live.exIdx}/{u.live.exTotal} · {u.live.setsDone}/{u.live.setsTotal} sets</div></div>
         <span className="tag acc">{dur(Date.now() - u.live.startedAt)}</span>
       </div>)}
     </div>}
@@ -236,10 +236,10 @@ function Dashboard({ onSignedOut }) {
       {shown.map(u => <div key={u.id} className="item" onClick={() => openUser(u.id)} style={u.disabled ? { opacity: .55 } : null}>
         <div className="grow"><div className="tt">{u.live && <Icon name="dot" style={{ fontSize: 9, color: 'var(--green-text)', display: 'inline-block', marginRight: 5 }} />}{u.name} {u.admin && <span className="tag acc" style={{ marginLeft: 4 }}>admin</span>}{u.disabled && <span className="tag" style={{ marginLeft: 4, color: 'var(--red-text)' }}>off</span>}</div>
           <div className="ss">{u.live ? 'training now · ' + u.live.name : u.workouts + ' workouts' + (u.lastWorkout ? ' · last ' + fmtDate(u.lastWorkout) : '') + ' · synced ' + rel(u.lastSync)}</div>
-          <div className="ss nocap" style={{ overflowWrap: 'anywhere' }}>{u.created ? 'joined ' + fmtDate(u.created.slice(0, 10), true) + ' · ' : ''}ID: {u.id}</div></div>
+          <div className="ss" style={{ overflowWrap: 'anywhere' }}>{u.created ? 'joined ' + fmtDate(u.created.slice(0, 10), true) + ' · ' : ''}ID: {u.id}</div></div>
         {u.hasPush && <Icon name="bell" title="push enabled" style={{ fontSize: 15, color: 'var(--label-3)' }} />}<div style={{ textAlign: 'center' }} onClick={e => e.stopPropagation()}>
           <Switch checked={u.trainer} label={'Trainer: ' + u.name} onChange={on => changeTrainer(u, on, loadUsers)} />
-          <div className="dim" style={{ fontSize: '.72rem' }}>Trainer</div></div>
+          <div className="dim small">Trainer</div></div>
         <Icon name="chevronRight" className="chev" />
       </div>)}
       {users && !shown.length && <div className="empty">{users.length ? 'No one matches. Try another part of the name, or the ID.' : 'No users yet.'}</div>}

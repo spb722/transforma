@@ -3,16 +3,16 @@
  * Needs a TEST server like 16-auto-weight.mjs. The clock of the pages stands on Wednesday 6 January 2027.
  *
  *   E2E_BASE=http://localhost:5190 [SHOTS=folder] [ONLY=words of a part] node 22-ready-plans.mjs */
-import { launch, BASE, newIdentity, register, signIn, exportCredentials, importCredentials, apiCall, ok, seedGuest, stored, uuid } from './lib.mjs';
+import { launch, BASE, newIdentity, register, signIn, exportCredentials, importCredentials, apiCall, ok, seedGuest, stored, uuid, asGuest } from './lib.mjs';
 
 const browser = await launch(), { SHOTS, ONLY } = process.env;
 const phone = { baseURL: BASE, viewport: { width: 375, height: 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, timezoneId: 'Europe/Berlin' };
 const noon = date => new Date(`${date}T12:00:00+01:00`);
 // How far the page, or a part of these screens, sticks out on the right; the rows of filters slide on purpose.
 const wide = page => page.evaluate(() => Math.round(Math.max(document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  ...[...document.querySelectorAll('.plans *, .home-plan *, [role=dialog] *')].filter(one => !one.closest('.chips, .sr-only')).map(one => one.getBoundingClientRect().right - document.documentElement.clientWidth))));
-// Buttons that are too small for a finger, or that cut a word off.
-const small = page => page.locator('.plans, .home-plan, [role=dialog]').locator('button:visible, a:visible').evaluateAll(all => all.filter(one => {
+  ...[...document.querySelectorAll('.plans *, .home *, .keep-safe *, [role=dialog] *')].filter(one => !one.closest('.chips, .sr-only, .plate')).map(one => one.getBoundingClientRect().right - document.documentElement.clientWidth))));
+// Buttons that are too small for a finger, or that cut a word off. The two links inside the sentence of the terms are as high as its lines.
+const small = page => page.locator('.plans, .home, .keep-safe, [role=dialog]').locator('button:visible, a:visible:not(.agree a)').evaluateAll(all => all.filter(one => {
   const { height, width } = one.getBoundingClientRect(); return height < 43.5 || width < 43.5 || one.scrollWidth > one.clientWidth + 1;
 }).map(one => `${one.textContent.trim() || one.getAttribute('aria-label')} ${Math.round(one.getBoundingClientRect().width)}x${Math.round(one.getBoundingClientRect().height)}`));
 const setText = (page, scale) => page.evaluate(scale => {
@@ -47,32 +47,34 @@ const part = async (label, run, state, date = '2027-01-06') => {
   await page.clock.setFixedTime(noon(date));
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: typeof name === 'string' }), dialog = page.getByRole('dialog').last();
   const tools = { page, context, button, dialog, saved: () => stored(page), go: path => page.goto('/#' + path), heading: name => page.getByRole('heading', { name, exact: true }).waitFor(),
-    row: words => page.locator('.plans-row', { hasText: words }).first(), on: async date => { await page.clock.setFixedTime(noon(date)); await page.reload(); } };
+    answer: words => page.locator('.answer', { has: page.getByText(words, { exact: false }) }).or(page.getByRole('button', { name: words })).first(), row: words => page.locator('.plans-row', { hasText: words }).first(), on: async date => { await page.clock.setFixedTime(noon(date)); await page.reload(); } };
   try {
-    await page.goto('/'); await button('Continue without account').click(); await page.getByText('What will you train?').waitFor();
+    await page.goto('/'); await asGuest(page); await page.getByText('What will you train?').waitFor();
     if (state) { await seedGuest(page, state); await page.reload(); await page.getByRole('button', { name: 'Next week' }).waitFor(); }
     await run(tools);
   } catch (error) { ok(label, false, error.message.split('\n').slice(0, 4).join(' ')); if (SHOTS) await page.screenshot({ path: `${SHOTS}/broken-${label.replace(/\W+/g, '-')}.png` }).catch(() => {}); }
   await context.close();
 };
 const mine = { unit: 'kg', bodyweight: [{ d: '2027-01-01', w: 80, t: 1 }], routines: [{ id: 'own', name: 'My own day', ex: [{ id: '0025', sets: 3, reps: 8, weight: 60, mode: 'reps' }] }], week: { 2: 'own', 0: 'own' }, dayPlan: { '2027-01-09': 'own' } };
+// After the first plan a guest is asked once about a profile.
+const started = async button => { const page = button('Start plan').page(); await button('Start plan').click(); if (!asked.has(page)) { await button('Later, keep it on this phone').click(); asked.add(page); } }, asked = new WeakSet();
 // Choosing a plan by its id, on its usual days.
-const begin = async ({ button, go, heading }, id, when = 'This week') => { await go(`/plans/start?id=${id}`); await heading('Which days suit you?'); await button(when).click(); await button('Start plan').click(); };
+const begin = async ({ button, go, heading }, id, when = 'This week') => { await go(`/plans/start?id=${id}`); await heading('Which days suit you?'); await button(when).click(); await started(button); };
 
 await Promise.all([
-  part('from the questions to the first workout', async ({ page, button, dialog, saved, heading, row, on }) => {
+  part('from the questions to the first workout', async ({ page, button, dialog, saved, heading, row, answer, on }) => {
     await look(page, '1-home-new');
     const focus = () => page.evaluate(() => document.activeElement === document.body ? '' : document.activeElement.textContent), press = async words => { for (let i = 0; i < 30 && !(await focus())?.includes(words); i++) await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); };
     await press('Find my plan'); await heading('How long have you trained?');
     await page.waitForFunction(() => document.activeElement.textContent === 'How long have you trained?', null, { timeout: 2000 }).catch(() => {}); ok('the keyboard opens the questions, and the question has the focus', await focus() === 'How long have you trained?', await focus());
-    await look(page, '2-question-1'); await press('6 months to 2 years'); await heading('Where do you train?');
+    await look(page, '2-question-1'); await press('6 months to 2 years'); ok('the answer is marked before the next question comes', await answer('6 months to 2 years').getAttribute('aria-pressed') === 'true'); await heading('Where do you train?');
     await page.waitForFunction(() => document.activeElement.textContent === 'Where do you train?', null, { timeout: 2000 }).catch(() => {}); ok('each question gets the focus', await focus() === 'Where do you train?', await focus());
     await look(page, '3-question-2'); await press('In a gym'); await heading('How many days a week?'); await look(page, '4-question-3');
-    await button('Back').click(); await heading('Where do you train?'); ok('Back shows the answer that was given', await row('In a gym').getAttribute('aria-current') === 'true'); await row('In a gym').click();
-    await row('4 days').click(); await page.getByText('Fits you best').waitFor(); await look(page, '5-result');
-    ok('it fits all answers', await page.getByRole('heading', { name: 'Strength, 4 days' }).isVisible()); ok('and the goal is not said to be from the details of a guest', await page.getByText('From your details', { exact: false }).count() === 0);
+    await button('Back').click(); await heading('Where do you train?'); ok('Back shows the answer that was given', await answer('In a gym').getAttribute('aria-pressed') === 'true'); await answer('In a gym').click();
+    await answer(/^4 days/).click(); await page.getByText('It fits you: in a gym, 4 days a week and 6 months to 2 years of training.').waitFor(); await page.waitForTimeout(1200); await look(page, '5-result');
+    ok('it fits all answers', await page.getByRole('heading', { name: 'Strength, 4 days' }).isVisible()); ok('and the goal is not said to be from the details of a guest', (await row('Other plans and goals').click(), await row('See all').waitFor(), await look(page, '5-other'), await page.getByText('From your details', { exact: false }).count() === 0));
     await row('Goal: Get stronger and fitter').click(); await dialog.getByText('Lose fat').waitFor(); await look(page, '6-goal'); await dialog.getByText('Lose fat').click();
-    await row('Goal: Lose fat').waitFor(); ok('another goal gives another plan', await page.getByRole('heading', { name: 'Lose fat, 4 days' }).isVisible());
+    await heading('Lose fat, 4 days'); ok('another goal gives another plan', true); await row('Other plans and goals').click(); await row('Goal: Lose fat').waitFor();
     await row('See all').click(); await heading('All plans'); await button('All levels').click(); await page.getByText(/^\d\d plans$/).waitFor(); await look(page, '7-all');
     await button('Advanced').click(); await button('50 and older').click(); await page.getByText('No plan like this yet').waitFor(); await look(page, '8-none'); await button('Show all plans').click(); await page.getByText(/^\d\d plans$/).waitFor();
     await row('Barbell basics, 3 days').click(); await heading('Barbell basics, 3 days'); await look(page, '9-plan');
@@ -81,7 +83,7 @@ await Promise.all([
     const day = name => page.locator('.plans-days button', { hasText: name });
     await day('Fri').click(); ok('too few days do not start', await button('Start plan').isDisabled() && await page.getByText('2 of 3 days chosen').isVisible());
     await day('Thu').click(); await page.getByText('Two of these days follow each other.', { exact: false }).waitFor(); await day('Thu').click(); await day('Sun').click();
-    await button('Next Monday').click(); await button('Start plan').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
+    await button('Next Monday').click(); await button('Start plan').click(); await heading('Keep your plan safe'); await page.waitForTimeout(700); await look(page, '11-safe'); await button('Later, keep it on this phone').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
     ok('the week is the first one of the plan, under the plan that is ready', await page.getByText('Your plan is ready').isVisible() && await page.getByText('11 – 17 January').isVisible() && await page.getByText('Mon 11 Jan · Full body A').isVisible());
     ok('and nothing counts to zero', await page.getByText('Week streak').count() === 0 && await page.getByText('Body weight').count() === 0);
     await button('Previous week').click(); ok('back is this week', await page.getByText('This week', { exact: true }).isVisible()); await page.goto('/#/plan'); await page.getByText('11 – 17 January').waitFor(); await page.goto('/#/home');
@@ -98,7 +100,7 @@ await Promise.all([
     const second = await page.getByRole('textbox', { name: /^Set 2: Weight/ }).inputValue(); ok('after "4 or more" the next set is heavier', +second > 40, `${second} kg`);
     await button('Set 2: 1 left').click(); await page.waitForFunction(() => +document.querySelector('[aria-label^="Set 3: Weight"]').value > 0);
     const third = await page.getByRole('textbox', { name: /^Set 3: Weight/ }).inputValue(); ok('1 left where the plan asks for 3 makes the next set lighter', +third < +second, `${third} kg`);
-    await page.waitForTimeout(550); await button('Finish').click(); await button('Finish workout', dialog).click(); await button('Nice!').click(); await page.goto('/#/home'); await page.getByText('Done today').first().waitFor(); await look(page, '15-home-done');
+    await page.waitForTimeout(550); await button('Finish').click(); await button('Finish workout', dialog).click(); await button('Nice!').click(); await page.goto('/#/home'); await page.getByRole('heading', { name: 'Done.' }).first().waitFor(); await look(page, '15-home-done');
     await on('2027-01-10'); await page.getByText('Full body B').first().waitFor(); ok('on Sunday it is the other workout', true);
     await page.goto('/#/plan'); await page.getByText('Week schedule').waitFor(); await look(page, '16-plan-tab');
   }),
@@ -109,14 +111,14 @@ await Promise.all([
     await go('/plan'); await row('Ready-made plans').click(); await heading('How long have you trained?');
     await begin(tools, 'beginner-gym-full-body-3'); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '21-home-running');
     let s = await saved(); ok('the plan takes the week, the own workout stays', !Object.values(s.week).includes('own') && s.routines.some(one => one.id === 'own'));
-    await row('Barbell basics').click(); await heading('Barbell basics, 3 days'); await look(page, '22-my-plan');
+    await page.locator('.home-program').click(); await heading('Barbell basics, 3 days'); await look(page, '22-my-plan');
     const first = page.locator('.plans-ex').first(), name = await first.innerText(); await first.click(); await dialog.getByText('These train the same muscle.').waitFor(); await look(page, '23-swap');
     const other = await dialog.locator('.plans-ex').first().innerText(); await dialog.locator('.plans-ex').first().click(); await page.getByText('Swapped').waitFor();
     ok('an exercise can be swapped', (await first.innerText()).startsWith(other.trim()) && !name.startsWith(other.trim()), `${name.split('\n')[0]} became ${other}`);
     await row('Change my days').click(); await heading('Which days suit you?'); await page.locator('.plans-days button', { hasText: 'Fri' }).click(); await page.locator('.plans-days button', { hasText: 'Sat' }).click(); await look(page, '24-other-days');
     await button('Save my days').click(); await heading('Barbell basics, 3 days'); s = await saved(); ok('the days change, the swap stays', Object.keys(s.week).join() === '1,3,6' && s.routines.find(one => one.name === 'Full body A').ex[0].id !== before.routines[0].id, Object.keys(s.week).join());
     await row('Choose another plan').click(); await heading('All plans'); await button('All levels').click(); await row('Start at home').click(); await button('Choose this plan').click(); await dialog.getByText('Change to Start at home?').waitFor(); await look(page, '25-change');
-    await button('Keep the old one', dialog).click(); await button('Choose this plan').click(); await button('Change my plan', dialog).click(); await heading('Which days suit you?'); await button('Start plan').click(); await page.getByText('Your plan is ready').waitFor();
+    await button('Keep the old one', dialog).click(); await button('Choose this plan').click(); await button('Change my plan', dialog).click(); await heading('Which days suit you?'); await started(button); await page.getByText('Your plan is ready').waitFor();
     s = await saved(); ok('another plan takes its place', s.program.name === 'Start at home' && s.routines.length === 3, s.routines.map(one => one.name).join());
     await go('/plans/mine'); await row('Stop this plan').click(); await dialog.getByText('Stop this plan?').waitFor(); await look(page, '26-stop'); await button('Keep the plan', dialog).click(); await row('Stop this plan').click(); await button('Stop the plan', dialog).click();
     await page.getByRole('button', { name: 'Next week' }).waitFor(); s = await saved(); ok('after stopping everything of their own is as it was', !s.program && s.routines.length === 1 && own(s) === own(before), own(s)); ok('and Home is open', page.url().endsWith('/home'), page.url());
@@ -185,14 +187,14 @@ await Promise.all([
 
   part('the doctor sentence and the last days of a week', async tools => {
     const { page, button, go, heading, on } = tools, wrong = [];
-    // How far the sentence is above the button, and whether the button waits behind it at the end of the page.
-    const place = () => page.evaluate(() => { const at = one => one.getBoundingClientRect(), text = at(document.querySelector('#doctor')), start = at(document.querySelector('.details-foot')); return { top: text.top, end: text.bottom, start: start.top }; });
+    // The button waits right behind the sentence at the end of the page, so nobody sees it without the sentence.
+    const place = () => page.evaluate(() => { const at = one => one.getBoundingClientRect(), text = at(document.querySelector('#doctor')), start = at(document.querySelector('.details-foot')); return { top: text.top, end: text.bottom, start: start.top, last: start.bottom }; });
     for (const lang of ['en', 'de', 'ru']) for (const [width, height] of [[320, 568], [375, 667], [390, 844]]) for (const scale of [1, 2]) {
       await page.setViewportSize({ width, height }); if (scale === 1) { await seedGuest(page, { lang }); await page.reload(); await page.waitForFunction(lang => document.documentElement.lang === lang, lang); }
       await go('/home'); await go('/plans/start?id=beginner-gym-full-body-3'); await page.locator('#doctor').waitFor(); if (scale === 2) await setText(page, 2);
-      const { top, end, start } = await place(); if (top < 0 || top > height / 2 || start < end) wrong.push(`${lang} ${width}x${height} x${scale}: ${Math.round(top)}-${Math.round(end)}, button ${Math.round(start)}`);
+      const { top, end, start, last } = await place(); if (start < end || (scale === 1 && last - top > height)) wrong.push(`${lang} ${width}x${height} x${scale}: ${Math.round(top)}-${Math.round(end)}, button ${Math.round(start)}`);
     }
-    ok('the sentence about the doctor comes first, and the button after it', !wrong.length, wrong.join(' | '));
+    ok('the sentence about the doctor stands before the button, and both are seen together', !wrong.length, wrong.join(' | '));
     await seedGuest(page, {}); await page.setViewportSize(phone.viewport); await on('2027-01-09'); await go('/plans/start?id=beginner-gym-full-body-3'); await heading('Which days suit you?'); await button('Next Monday').waitFor();
     ok('on Saturday a plan for Monday to Friday starts next Monday only', await button('This week').count() === 0);
     await page.locator('.plans-days button', { hasText: 'Fri' }).click(); await page.locator('.plans-days button', { hasText: 'Sun' }).click(); await button('This week').waitFor(); ok('with Sunday it can start this week', true);
@@ -209,22 +211,22 @@ await Promise.all([
   part('start today instead', async tools => {
     const { page, button, saved, on, go } = tools, days = () => page.locator('.daycell').allInnerTexts().then(all => all.map(text => text.split('\n').at(-1).trim()).join(' '));
     await on('2027-01-07'); await begin(tools, 'beginner-gym-full-body-3', 'Next Monday'); await button('Start today instead').click(); await page.getByText('Week 1 of 12').first().waitFor();
-    ok('on Thursday: A today, and not again on Friday', await days() === '— — — A OFF — —', await days()); ok('nothing is called rescheduled', await page.getByText('rescheduled').count() === 0); await look(page, '45-start-today');
+    ok('on Thursday: A today, and not again on Friday', await days() === '4 5 6 A Off 9 10', await days()); ok('nothing is called rescheduled', await page.getByText('rescheduled').count() === 0); await look(page, '45-start-today');
   }),
 
-  part('without the internet, with own workouts', async ({ page, context, button, go, heading, row }) => {
+  part('without the internet, with own workouts', async ({ page, context, row, answer }) => {
     await page.waitForLoadState('networkidle'); await context.setOffline(true); await page.locator('.tabbar, nav').getByRole('button', { name: 'Plan' }).or(page.locator('nav a', { hasText: 'Plan' })).first().click();
-    await row('Ready-made plans').click(); await row('Not yet').click(); await row('In a gym').click(); await row('3 days').click();
-    ok('somebody with own workouts finds a plan without the internet', await page.getByText('Fits you best').waitFor().then(() => true, () => false));
+    await row('Ready-made plans').click(); await answer('Not yet').click(); await answer('In a gym').click(); await answer(/^3 days/).click();
+    ok('somebody with own workouts finds a plan without the internet', await page.getByText('It fits you: in a gym, 3 days a week and new to training.').waitFor().then(() => true, () => false));
   }, mine),
 
   part('without the internet', async tools => {
-    const { page, context, button, go, heading, row } = tools;
+    const { page, context, button, go, heading, row, answer } = tools;
     await page.waitForLoadState('networkidle'); await context.setOffline(true);
-    await button('Find my plan').click(); await row('Not yet').click(); await row('In a gym').click(); await row('3 days').click();
-    ok('somebody who has seen Home finds a plan without the internet', await page.getByText('Fits you best').waitFor().then(() => true, () => false)); await context.setOffline(false); await page.reload();
+    await button('Find my plan').click(); await answer('Not yet').click(); await answer('In a gym').click(); await answer(/^3 days/).click();
+    ok('somebody who has seen Home finds a plan without the internet', await page.getByText('It fits you: in a gym, 3 days a week and new to training.').waitFor().then(() => true, () => false)); await context.setOffline(false); await page.reload();
     await begin(tools, 'beginner-gym-full-body-3'); await page.getByText('Week 1 of 12').first().waitFor(); await context.setOffline(true);
-    await row('Barbell basics').click(); await heading('Barbell basics, 3 days'); await row('Change my days').click(); await heading('Which days suit you?'); await button('Save my days').click(); await heading('Barbell basics, 3 days');
+    await page.locator('.home-program').click(); await heading('Barbell basics, 3 days'); await row('Change my days').click(); await heading('Which days suit you?'); await button('Save my days').click(); await heading('Barbell basics, 3 days');
     await go('/plans?q=1'); await heading('How long have you trained?'); ok('the plan and the questions open without the internet', true);
   }),
 
@@ -234,9 +236,9 @@ await Promise.all([
     for (const lang of ['de', 'es', 'fr', 'hi', 'it', 'ko', 'pl', 'pt', 'ru', 'tr', 'zh']) {
       await seedGuest(page, { ...await saved(), lang, planAnswers: { level: 'advanced', place: 'none', days: 3 } });
       await page.reload(); await page.waitForFunction(lang => document.documentElement.lang === lang, lang); await page.waitForTimeout(300);
-      for (const path of ['/home', '/plans', '/plans?q=2', '/plans?q=3', '/plans/match', '/plans/all', '/plans/new-dumbbells-gentle-3', '/plans/start?id=new-dumbbells-gentle-3']) {
-        await go(path); await page.locator('.plans, .home-plan').first().waitFor(); await page.waitForTimeout(120);
-        if (path === '/plans/match') await page.locator('.plans-best').waitFor();
+      for (const path of ['/home', '/plans', '/plans?q=2', '/plans?q=3', '/plans/match', '/plans/other', '/plans/all', '/plans/new-dumbbells-gentle-3', '/plans/start?id=new-dumbbells-gentle-3']) {
+        await go(path); await page.locator('.plans, .home').first().waitFor(); await page.waitForTimeout(120);
+        if (path === '/plans/match') await page.locator('.match .plate').waitFor();
         if (await wide(page) > 0) wrong.push(`${lang} ${path} ${await wide(page)} px too wide`); const tight = await small(page); if (tight.length) wrong.push(`${lang} ${path} ${tight.join('; ')}`);
         if (SHOTS && ['/plans/match', '/plans/start?id=new-dumbbells-gentle-3', '/home'].includes(path)) await page.screenshot({ path: `${SHOTS}/lang-${lang}-${path.replace(/\W+/g, '-')}.png`, fullPage: true });
       }

@@ -1,6 +1,6 @@
 /* Someone with a history: corrects it, adds to it, switches units and finds exercises.
  * Stands alone, as a guest on a phone; nothing from the earlier phases is needed. */
-import { launch, BASE, ok, seedGuest, stored } from './lib.mjs';
+import { launch, BASE, ok, seedGuest, stored, asGuest } from './lib.mjs';
 
 const browser = await launch();
 const day = back => { const d = new Date(); d.setDate(d.getDate() - back); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -17,7 +17,7 @@ const step = async (label, run) => {
   const button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const saved = () => stored(page);
   try {
-    await page.goto('/'); await button('Continue without account').click();
+    await page.goto('/'); await asGuest(page);
     await seedGuest(page, seed);
     await page.reload(); await page.getByText('Week streak').waitFor();
     await run({ page, button, saved, dialog: page.getByRole('dialog').last(), go: path => page.goto('/#' + path) });
@@ -105,7 +105,7 @@ await Promise.all([
     await button('Finish workout').click();
     await button('Nice!').click();
     await go('/home');
-    await page.getByText('Done today', { exact: true }).waitFor();
+    await page.getByText('Done.', { exact: true }).waitFor();
     ok('Home says a finished planned workout is done', await page.getByText('See what you did').isVisible());
     await go('/workout');
     ok('Start says so too, and allows another go', await page.getByText('Done today').isVisible() && await button('Do it again').isVisible() && (await saved()).workouts.length === 3);
