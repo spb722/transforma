@@ -78,13 +78,13 @@ function UserDetail({ id, onChanged, close }) {
   return <>
     <h3 className="capitalize">{u.name}</h3>
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '8px 0 12px' }}>
-      {u.admin && <span className="tag acc">admin</span>}
-      {u.trainer && <span className="tag acc">trainer · {clientCount(u.clients)}</span>}
-      {u.disabled && <span className="tag" style={{ color: 'var(--red-text)' }}>disabled</span>}
-      {u.invitedBy && <span className="tag">invite {u.invitedBy}</span>}
-      <span className="tag">joined {u.created ? fmtDate(u.created.slice(0, 10)) : '—'}</span>
+      {u.admin && <span className="tag acc">Admin</span>}
+      {u.trainer && <span className="tag acc">Trainer · {clientCount(u.clients)}</span>}
+      {u.disabled && <span className="tag" style={{ color: 'var(--red-text)' }}>Disabled</span>}
+      {u.invitedBy && <span className="tag">Invite {u.invitedBy}</span>}
+      <span className="tag">Joined {u.created ? fmtDate(u.created.slice(0, 10)) : '—'}</span>
     </div>
-    <div className="dim small nocap" style={{ margin: '0 0 12px', overflowWrap: 'anywhere' }}>ID: {u.id}</div>
+    <div className="dim small" style={{ margin: '0 0 12px', overflowWrap: 'anywhere' }}>ID: {u.id}</div>
     <div className="tiles" style={{ textAlign: 'left' }}>
       <div className="tile"><div className="l">Workouts</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.workouts.length}</div></div>
       <div className="tile"><div className="l">Weigh-ins</div><div className="v" style={{ fontSize: '1.1rem' }}>{d.bodyweight.length}</div></div>
@@ -236,7 +236,7 @@ function Dashboard({ onSignedOut }) {
       {shown.map(u => <div key={u.id} className="item" onClick={() => openUser(u.id)} style={u.disabled ? { opacity: .55 } : null}>
         <div className="grow"><div className="tt">{u.live && <Icon name="dot" style={{ fontSize: 9, color: 'var(--green-text)', display: 'inline-block', marginRight: 5 }} />}{u.name} {u.admin && <span className="tag acc" style={{ marginLeft: 4 }}>admin</span>}{u.disabled && <span className="tag" style={{ marginLeft: 4, color: 'var(--red-text)' }}>off</span>}</div>
           <div className="ss">{u.live ? 'training now · ' + u.live.name : u.workouts + ' workouts' + (u.lastWorkout ? ' · last ' + fmtDate(u.lastWorkout) : '') + ' · synced ' + rel(u.lastSync)}</div>
-          <div className="ss nocap" style={{ overflowWrap: 'anywhere' }}>{u.created ? 'joined ' + fmtDate(u.created.slice(0, 10), true) + ' · ' : ''}ID: {u.id}</div></div>
+          <div className="ss" style={{ overflowWrap: 'anywhere' }}>{u.created ? 'joined ' + fmtDate(u.created.slice(0, 10), true) + ' · ' : ''}ID: {u.id}</div></div>
         {u.hasPush && <Icon name="bell" title="push enabled" style={{ fontSize: 15, color: 'var(--label-3)' }} />}<div style={{ textAlign: 'center' }} onClick={e => e.stopPropagation()}>
           <Switch checked={u.trainer} label={'Trainer: ' + u.name} onChange={on => changeTrainer(u, on, loadUsers)} />
           <div className="dim small">Trainer</div></div>

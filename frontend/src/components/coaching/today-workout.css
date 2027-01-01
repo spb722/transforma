@@ -12,4 +12,4 @@
 .today-workout-actions{margin-top:20px}
 .today-workout-actions:empty{display:none}
 .coaching-schedule-name{text-align:left;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-@media(max-width:480px){.today-workout{padding:20px 18px}.today-workout-actions>.btn{flex:1 1 100%}}
+@media(max-width:480px){.today-workout{padding:20px 18px}.today-workout .today-workout-actions>.btn{flex:1 1 100%}}

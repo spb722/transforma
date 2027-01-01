@@ -105,7 +105,7 @@
 .coaching-import-inline{display:flex;align-items:center;gap:10px}
 .coaching-import-inline>span{font-size:14px;font-weight:600;color:var(--label-2)}
 textarea.coaching-import-text{width:100%;font:14px/1.5 ui-monospace,monospace}
-.coaching-import-ok,.coaching-import-summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.coaching-import-ok{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .coaching-import-errors{padding:14px 16px;border-radius:var(--r);background:color-mix(in srgb, var(--red) 10%, var(--surface));display:grid;gap:10px;justify-items:start}
 .coaching-import-errors ul,.coaching-import-unmapped ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .coaching-import-tabs{display:flex;gap:6px;flex-wrap:wrap}

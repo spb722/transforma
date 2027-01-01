@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore, DEF } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { t } from '../lib/i18n.js'
-import { fmtDate } from '../lib/format.js'
+import { capital, fmtDate } from '../lib/format.js'
 import { DEMO } from '../lib/demo.js'
 import { MOBILE } from '../lib/mobile.js'
 import {
@@ -288,7 +288,7 @@ function LogCard({ coach }) {
         {d.why && <div className="dim small">{d.why}</div>}
       </div>
       <span className="tag" style={d.status === 'accepted' ? { color: 'var(--acc-text)' } : { color: 'var(--label-3)' }}>
-        {d.status === 'accepted' ? t('applied') : t('declined')}
+        {capital(d.status === 'accepted' ? t('applied') : t('declined'))}
       </span>
     </div>)}
     {(e.notes || []).map((n, i) => <div key={i} className="muted small" style={{ marginTop: 10, lineHeight: 1.5 }}>💬 {n}</div>)}

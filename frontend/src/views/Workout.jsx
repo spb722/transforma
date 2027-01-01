@@ -4,7 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
 import { exOr } from '../lib/exercises.js'
 import { effectiveRoutine, lastEntryFor, bestWeightFor, setsDoneActive, nextOpenUnit, supersetUnits, unitOf, setLabel, modeOf, effortOf, newSet, doneOn } from '../lib/history.js'
-import { fmtNum, fmtDate, todayISO, exCount, DAYN } from '../lib/format.js'
+import { fmtNum, fmtDate, todayISO, exCount, DAYN, capital } from '../lib/format.js'
 import { beep, vibrate } from '../lib/sound.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { api } from '../lib/api.js'
@@ -137,16 +137,16 @@ function ExerciseBlock({ entryIdx, next, compact, locked, onToggle, onAnswer, on
     <div className="row between exrow" data-entry={entryIdx}>
       <Show className="exshow" {...(ex.gif && { 'aria-expanded': big, onClick: () => update(s => { s.gifSize = big ? 'mini' : 'big' }) })}>
         <Thumb ex={ex} key={entry.id} />
-        <span className="grow"><b>{locked ? entry.name || ex.n : ex.n}</b>{ex.gif && <span className="tag acc nocap"><Icon name={big ? 'minimize' : 'play'} />{big ? t('Minimize') : watch}</span>}</span>
+        <span className="grow"><b>{locked ? entry.name || ex.n : ex.n}</b>{ex.gif && <span className="tag acc"><Icon name={big ? 'minimize' : 'play'} />{big ? t('Minimize') : watch}</span>}</span>
       </Show>
       <button className="iconbtn" aria-label={t('Details')} onClick={() => exerciseDetailSheet(ex)}><Icon name="info" /></button>
     </div>
     {big && <Media ex={ex} key={entry.id} compact={compact} brief />}
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
       {cardio && <span className="tag acc"><Icon name="figureRun" />{t('Cardio')}</span>}
-      {(ex.tg || ex.bp) && <span className="tag">{t(ex.tg || ex.bp)}</span>}
-      {ex.eq && <span className="tag">{t(ex.eq)}</span>}
-      {!locked && best > 0 && <span className="tag nocap">{t('Best:')} {fmtNum(best)} {displayUnit}</span>}
+      {(ex.tg || ex.bp) && <span className="tag">{capital(t(ex.tg || ex.bp))}</span>}
+      {ex.eq && <span className="tag">{capital(t(ex.eq))}</span>}
+      {!locked && best > 0 && <span className="tag">{t('Best:')} {fmtNum(best)} {displayUnit}</span>}
     </div>
     {!locked && last && <div className="small dim" style={{ marginBottom: 4 }}>{t('Last time')} ({fmtDate(last.d)}): {last.sets.map(s => setLabel(entry.id, s, last.target)).join(', ')}</div>}
     {plan && plan.why && plan.kind !== 'off' && !(auto && entry.sets.some(set => set.done)) && <div className={'progline' + (plan.kind === 'deload' ? ' warn' : '')}>

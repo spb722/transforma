@@ -54,7 +54,7 @@ export default function Plan() {
       <div className="blocklist">
         {weekRows(S).map(({ day: d, routine: r, ofPlan }) => <button key={d} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => !ofPlan ? dayAssignSheet(d) : nav(program.state === 'done' ? '/plans/mine' : '/plans/days')}>
             <div className="grow" style={{ fontSize: 15, fontWeight: 600, flex: '1 0 auto' }}>{t(DAYN[d])}</div>
-            {r ? <span className="tag acc nocap"><Icon name={glyphOf(r.emoji)} />{r.name}</span> : <span className="tag">{t('Rest')}</span>}
+            {r ? <span className="tag acc"><Icon name={glyphOf(r.emoji)} />{r.name}</span> : <span className="tag">{t('Rest')}</span>}
             <Icon name="chevronRight" className="chev" /></button>)}
       </div>
 

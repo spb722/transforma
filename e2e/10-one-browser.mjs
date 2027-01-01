@@ -120,7 +120,7 @@ await Promise.all([
     await page.getByRole('button', { name: 'Save workout' }).click(); await until('and it arrives', () => onServer(one), '60 87.5 88');
     // An exercise of one's own.
     await page.goto('/#/library'); await page.getByText('Create your own exercise').first().click();
-    await page.getByPlaceholder('Exercise name').fill('Sled push'); await page.getByRole('dialog').getByRole('button', { name: 'back', exact: true }).click(); await expired();
+    await page.getByPlaceholder('Exercise name').fill('Sled push'); await page.getByRole('dialog').getByRole('button', { name: 'Back', exact: true }).click(); await expired();
     ok('the same for an exercise', await shows(page.getByRole('dialog').getByText('You are signed out, but')) && await page.getByPlaceholder('Exercise name').inputValue() === 'Sled push');
     await shot(page, 'closing-sheet');
     await page.getByRole('button', { name: 'Create exercise' }).click(); await again();

@@ -84,7 +84,7 @@ try {
   await desk.route('**/api/coaching/overview', async route => {
     const response = await route.fetch(), json = await response.json(), [one] = json.data.items;
     const today = { ...one.today, state: 'scheduled', label: 'Scheduled', workoutName: 'Push', reason: null };
-    json.data.items = Array.from({ length: 12 }, (_, i) => ({ ...one, today: i > 8 ? one.today : i === 3 ? { ...today, state: 'completed', label: 'Completed', workoutName: 'Shoulders, arms and mobility', finishedAt: new Date().toISOString() } : today, relationship: { ...one.relationship, id: i === 1 ? id : `x${i}` }, client: { ...one.client, name: names[i] || `Client ${i}` }, ...reasons[i] }));
+    json.data.items = Array.from({ length: 12 }, (_, i) => ({ ...one, today: i > 8 ? { ...today, state: 'no_workout', workoutName: null, reason: 'planned_rest_day' } : i === 3 ? { ...today, state: 'completed', label: 'Completed', workoutName: 'Shoulders, arms and mobility', finishedAt: new Date().toISOString() } : today, relationship: { ...one.relationship, id: i === 1 ? id : `x${i}` }, client: { ...one.client, name: names[i] || `Client ${i}` }, ...reasons[i] }));
     await route.fulfill({ response, json });
   });
   await page('', '.trainer-today-row'); const rows = desk.locator('.trainer-today-row');

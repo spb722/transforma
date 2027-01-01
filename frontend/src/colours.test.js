@@ -31,4 +31,8 @@ for (const [name, theme] of Object.entries(themes)) {
     for (const accent of ACCENTS) expect(contrast(theme, 'var(--on-acc)', `var(${accent})`), accent).toBeGreaterThanOrEqual(4.5)
     expect(contrast(theme, 'var(--trainer-on-fill)', 'var(--trainer-fill)')).toBeGreaterThanOrEqual(4.5)
   })
+  test(`${name}: a muscle that worked hard stands out from one that did not`, () => {
+    const gold = css.match(/data-accent="gold"\]\[data-theme="light"\]\{ --shade:([^;}]*\))/)[1]
+    for (const accent of ACCENTS) expect(contrast({ ...theme, '--acc': `var(${accent})`, ...name === 'light' && accent === '--yellow' && { '--shade': gold }, '--bm-base': css.match(/--bm-base:([^;]+);/)[1] }, 'var(--shade)', 'var(--bm-base)'), accent).toBeGreaterThanOrEqual(3)
+  })
 }
