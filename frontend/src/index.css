@@ -489,11 +489,15 @@ h4.sect-t{margin-top:26px}
   :root:root{--glass:var(--glass-solid)}
   :is(#tabbar,#timer,.back){-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+@media (forced-colors:active){
+  :is(#tabbar,#timer,.back,.drop-rim){border:1px solid}   /* shadows are not drawn there */
+  .tabs-row>:is(.on,.active){border:2px solid;padding:3px 0}
+}
 
 /* ----------------------------------------------------------- tab bar ----- */
 #tabbar{
   position:fixed;left:0;right:0;bottom:calc(18px + var(--sab));z-index:50;margin:auto;width:min(520px,100% - 28px);border-radius:32px;
-  touch-action:none;-webkit-touch-callout:none;
+  touch-action:pan-y;   /* a swipe up that begins here scrolls the page */
 }
 /* five tabs, six with a trainer: equal widths, but a long word (Russian) may take more */
 .tabs-row{
@@ -505,6 +509,7 @@ h4.sect-t{margin-top:26px}
   font-size:clamp(10px,3vw,11.5px);font-weight:600;letter-spacing:-.02em;white-space:nowrap;-webkit-user-select:none;user-select:none;
 }
 :root:lang(ru) .tabs-row>*{font-size:clamp(8.7px,2.75vw,10.5px);letter-spacing:-.045em;padding-inline:1px}   /* the longest words */
+@media(max-width:319px){#tabbar{width:calc(100% - 8px)}.tabs-row{grid-auto-columns:auto}}   /* a phone zoomed to 200 % */
 .tabs-row .icn{font-size:24px;--icon-stroke:1.8}
 .tabs-row .start.rec{color:var(--orange-text)}
 .tabs-row>:is(.on,.active),.drop .tabs-row>*{color:var(--label);font-weight:700}

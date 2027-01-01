@@ -52,14 +52,15 @@ class Drop {
     for (const [type, run] of [['pointerdown', this.down], ['pointermove', this.move], ['pointerup', this.up], ['pointercancel', this.up]]) bar.addEventListener(type, run, { signal })
     bar.addEventListener('click', e => { if (e.detail && e.timeStamp - this.upAt < 500) { e.preventDefault(); e.stopPropagation() } }, { signal, capture: true })   // the finger has pressed already
     window.addEventListener('resize', () => this.end(), { signal })
+    bar.addEventListener('lostpointercapture', e => { if (e.target === bar) this.up(e) }, { signal })   // after a normal end this finds nothing held
     bar.addEventListener('contextmenu', e => { if (this.held) e.preventDefault() }, { signal })
   }
   open() { return [...this.row.children].findIndex(one => one.matches('.on,.active')) }
-  /* Where the cells are now. False where there is no row of equal cells to glide over. */
+  /* Where the cells are now. False where there is no single row to glide over, and in a switch with two lines or very large letters. */
   measure() {
     this.items = [...this.row.children].filter(one => one.matches('button,a'))
     const box = this.bar.getBoundingClientRect(), at = this.items.map(one => one.getBoundingClientRect()), [first] = at
-    if (at.length < 2 || !box.width || at.some(one => Math.abs(one.top - first.top) > 1 || (!this.floats && Math.abs(one.width - first.width) > 1)) || this.items.some(one => one.disabled)) return false
+    if (at.length < 2 || !box.width || at.some(one => Math.abs(one.top - first.top) > 1 || (!this.floats && one.height > 45)) || this.items.some(one => one.disabled)) return false
     this.left = box.left; this.w = box.width; this.h = box.height
     this.inset = first.top - box.top; this.cells = at.map(one => ({ mid: one.left - box.left + one.width / 2, w: one.width }))
     return true
@@ -83,7 +84,7 @@ class Drop {
     const { held } = this
     if (held?.id !== e.pointerId) return
     this.held = null
-    if (e.type === 'pointercancel') return
+    if (e.type !== 'pointerup') return                                    // the page scrolls instead
     this.upAt = e.timeStamp
     const i = cellAt(this.cells, this.x(e))
     if ((held.away && i === this.open()) || !tapped(e)) return            // back where it was: nothing changes
@@ -121,7 +122,9 @@ class Drop {
     // In a page the finger may only want to scroll: a switch follows it a moment later.
     const follows = held && (floats || held.moved || now - held.at > 80), open = cells[this.open()]?.mid ?? this.at
     const goal = follows ? clamp(held.x, first.mid - 6, last.mid + 6) : now < this.until ? cells[this.to]?.mid ?? open : open
-    const w = cells[cellAt(cells, this.at)].w, far = Math.abs(goal - this.at), up = follows || far > w * .22 || now < this.until - 160 ? 1 : 0
+    // Between two cells of unequal width it is as wide as both in part.
+    const next = cells.findIndex(({ mid }) => mid > this.at), b = cells[next] ?? last, a = cells[next - 1] ?? b
+    const w = mix(a.w, b.w, (this.at - a.mid) / (b.mid - a.mid || 1)), far = Math.abs(goal - this.at), up = follows || far > w * .22 || now < this.until - 160 ? 1 : 0
     for (let dt = clamp(t - this.last, 0, 48) / 1000; dt > 0; dt -= .004) {
       const s = Math.min(dt, .004), [k, c] = follows ? [900, 50] : [310, 27]
       this.v += (k * (goal - this.at) - c * this.v) * s; this.at += this.v * s

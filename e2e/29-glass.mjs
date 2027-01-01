@@ -87,6 +87,41 @@ async function guest(engine) {
   await browser.close();
 }
 
+// Real touches, and colours the system chooses: only Chromium can do this here.
+async function touched() {
+  const browser = await launch();
+  try {
+    const context = await browser.newContext({ baseURL: BASE, ...phone, hasTouch: true }), page = await context.newPage(); page.setDefaultTimeout(8000); await page.goto('/'); await asGuest(page); await seedGuest(page, seed); await page.reload();
+    const bar = page.locator('#tabbar'), cdp = await context.newCDPSession(page), box = await bar.boundingBox(), top = () => page.evaluate(() => Math.round(scrollY)), x = part => box.x + box.width * part, y = box.y + 30;
+    const swipe = async points => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [points[0]] }); let [was] = points;
+      for (const to of points.slice(1)) { for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: was.x + (to.x - was.x) * i / 12, y: was.y + (to.y - was.y) * i / 12 }] }); await page.waitForTimeout(12); } was = to; }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(1200);
+    };
+    for (const [label, part] of [['Stats', STATS], ['Start', START]]) {
+      await go(page, '#/library'); await page.evaluate(() => scrollTo(0, 0)); await swipe([{ x: x(part), y }, { x: x(part) + 6, y: y - 300 }]);
+      ok(`a swipe up from "${label}" scrolls and opens nothing`, await top() > 200 && /library/.test(await at(page)) && !await page.getByRole('dialog').count() && await drops(page) === 0, `${await top()} ${await at(page)}`);
+    }
+    await swipe([{ x: x(LIBRARY), y }, { x: x(.55), y: y - 15 }, { x: x(PLAN), y: y - 40 }]); ok('a finger that goes sideways and a little up still opens the tab', /plan/.test(await at(page)), await at(page));
+    // It is the browser that lets go of the finger: that needs a movement before and after.
+    const touch = (type, at) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: at, y }] }); await go(page, '#/plan');
+    await bar.evaluate(bar => bar.addEventListener('pointerdown', e => { window.finger = e.pointerId; }, { once: true })); await touch('touchStart', x(PLAN)); await touch('touchMove', x(PLAN) + 20); await page.waitForTimeout(100);
+    const held = await drops(page); await bar.evaluate(bar => bar.releasePointerCapture(window.finger)); await touch('touchMove', x(PLAN) + 40);
+    await page.waitForTimeout(1200); ok('a finger that gets lost leaves no drop behind', held === 1 && await drops(page) === 0, `${held} ${await drops(page)}`); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+    await go(page, '#/settings'); const sex = page.locator('.seg-block', { hasText: 'Female' }); await sex.scrollIntoViewIfNeeded(); await page.evaluate(() => scrollBy(0, 150)); await page.waitForTimeout(300);
+    const widths = await sex.locator('> button').evaluateAll(all => all.map(one => one.getBoundingClientRect().width)); await drag(page, sex, [.2, .8], { up: false });
+    ok('a switch with choices of unequal width has the drop', Math.abs(widths[0] - widths[1]) > 5 && await drops(page) === 1, widths.join()); await page.mouse.up(); await page.waitForTimeout(1100);
+    ok('and takes the choice', await sex.locator('> [aria-pressed=true]').innerText() === 'Female' && await drops(page) === 0);
+
+    await page.setViewportSize({ width: 195, height: 422 }); await go(page, '#/library');
+    ok('at 195 px, a phone at 200 %, every word is inside the bar', await bar.evaluate(bar => { const box = bar.getBoundingClientRect(); return [...bar.querySelectorAll('span')].every(one => { const word = document.createRange(); word.selectNodeContents(one); const { left, right } = word.getBoundingClientRect(); return left > box.left && right < box.right - 2; }); }));
+    await page.setViewportSize(phone.viewport); await page.emulateMedia({ forcedColors: 'active' }); const edge = one => page.locator(one).first().evaluate(one => parseFloat(getComputedStyle(one).borderTopWidth));
+    await go(page, '#/history'); ok('with forced colours the bar, the way back and the open tab have a border', await edge('#tabbar') >= 1 && await edge('.back') >= 1 && await edge('.tabs-row>.on') >= 2 && await edge('.tabs-row>:not(.on)') === 0);
+  } catch (error) { ok('with a finger, to the end', false, error.message.split('\n')[0]); }
+  await browser.close();
+}
+
 async function coached() {
   const browser = await launch();
   try {
@@ -126,4 +161,4 @@ async function coached() {
   } catch (error) { ok('the bars of a client and a trainer', false, error.message.split('\n')[0]); }
   await browser.close();
 }
-await Promise.all([guest(chromium), guest(webkit), coached()]);
+await Promise.all([guest(chromium), guest(webkit), touched(), coached()]);
