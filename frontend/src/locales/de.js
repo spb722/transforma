@@ -1253,6 +1253,7 @@ export default {
   'Or I don’t know the exercises': 'Oder ich kenne die Übungen nicht',
   'Less than 6 months': 'Weniger als 6 Monate',
   'Or I’m coming back after a long break': 'Oder ich fange nach einer langen Pause wieder an',
+  'No experience': 'Ohne Erfahrung',
   'Beginner': 'Anfänger',
   '6 months to 2 years': '6 Monate bis 2 Jahre',
   'About twice a week or more': 'Etwa zweimal pro Woche oder öfter',

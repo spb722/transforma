@@ -1235,6 +1235,7 @@ export default {
   'Or I don’t know the exercises': '또는 운동을 잘 몰라요',
   'Less than 6 months': '6개월 미만',
   'Or I’m coming back after a long break': '또는 오래 쉬다가 다시 시작해요',
+  'No experience': '입문',
   'Beginner': '초급',
   '6 months to 2 years': '6개월~2년',
   'About twice a week or more': '일주일에 두 번쯤 또는 그 이상',

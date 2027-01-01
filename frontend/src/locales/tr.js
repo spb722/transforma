@@ -1235,6 +1235,7 @@ export default {
   'Or I don’t know the exercises': 'Ya da egzersizleri bilmiyorum',
   'Less than 6 months': '6 aydan az',
   'Or I’m coming back after a long break': 'Ya da uzun bir aradan sonra dönüyorum',
+  'No experience': 'Deneyimsiz',
   'Beginner': 'Başlangıç',
   '6 months to 2 years': '6 ay ile 2 yıl arası',
   'About twice a week or more': 'Haftada yaklaşık iki kez veya daha çok',

@@ -1235,6 +1235,7 @@ export default {
   'Or I don’t know the exercises': 'Или не знаю упражнений',
   'Less than 6 months': 'Меньше 6 месяцев',
   'Or I’m coming back after a long break': 'Или возвращаюсь после долгого перерыва',
+  'No experience': 'Без опыта',
   'Beginner': 'Начинающий',
   '6 months to 2 years': 'От 6 месяцев до 2 лет',
   'About twice a week or more': 'Примерно два раза в неделю или чаще',

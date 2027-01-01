@@ -1235,6 +1235,7 @@ export default {
   'Or I don’t know the exercises': 'या मुझे व्यायाम नहीं आते',
   'Less than 6 months': '6 महीने से कम',
   'Or I’m coming back after a long break': 'या मैं लंबे ब्रेक के बाद लौट रहा/रही हूँ',
+  'No experience': 'बिना अनुभव',
   'Beginner': 'शुरुआती',
   '6 months to 2 years': '6 महीने से 2 साल',
   'About twice a week or more': 'हफ़्ते में लगभग दो बार या ज़्यादा',

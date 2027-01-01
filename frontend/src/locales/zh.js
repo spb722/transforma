@@ -1235,6 +1235,7 @@ export default {
   'Or I don’t know the exercises': '或者我不认识这些动作',
   'Less than 6 months': '不到 6 个月',
   'Or I’m coming back after a long break': '或者我停了很久刚回来',
+  'No experience': '零基础',
   'Beginner': '初级',
   '6 months to 2 years': '6 个月到 2 年',
   'About twice a week or more': '每周大约两次或更多',
