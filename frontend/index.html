@@ -11,10 +11,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="transforma">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" type="image/png" href="icon-180.png?v=2">
+<style>
+/* the first picture of the opening (src/lib/opening.js): it is there before any code */
+#opening{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#131413;perspective:900px}
+.opening-plate{position:relative;width:280px;height:280px}
+.opening-hub{position:absolute;left:95px;top:95px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#3a3d3b,#1b1d1c 70%);box-shadow:0 0 0 2px #0c0d0c,inset 0 0 12px #000}
+.opening-hub svg{position:absolute;left:19px;top:19px;width:52px;height:52px;overflow:visible;fill:#e9e8e3}
+.opening-hub rect{transform-box:fill-box;transform-origin:center}
+.opening-hub rect+rect{opacity:0}
+</style>
 </head>
 <body>
+<div id="opening" aria-hidden="true"><div class="opening-plate"><div class="opening-hub"><svg viewBox="0 0 256 256"><rect x="104" y="58" width="48" height="174" rx="11"/><rect x="52" y="56" width="152" height="48" rx="11"/><rect x="20" y="24" width="52" height="112" rx="11"/><rect x="184" y="24" width="52" height="112" rx="11"/></svg></div></div></div>
+<script>try { if (sessionStorage.getItem('transforma_opened')) document.getElementById('opening').remove() } catch {}</script>
 <div id="root"></div>
 <script type="module" src="/src/main.jsx"></script>
 </body>

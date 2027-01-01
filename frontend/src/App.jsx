@@ -168,9 +168,9 @@ function Shell() {
   const coachingBindingPending = user && coachingRoute && coachingUserId !== user.id
   if (!ready && !authed) return (
     <div id="app">
-      <div style={{ paddingTop: '44vh', display: 'flex', justifyContent: 'center', fontSize: 34, color: 'var(--label-3)' }}>
-        <Icon name="dumbbell" />
-      </div>
+      <svg viewBox="0 0 256 256" width="52" height="52" fill="var(--label-3)" style={{ display: 'block', margin: '44vh auto 0' }} aria-hidden="true">
+        <path d="M104 104H52V56h152v48h-52v128h-48z" /><rect x="20" y="24" width="52" height="112" rx="11" /><rect x="184" y="24" width="52" height="112" rx="11" />
+      </svg>
     </div>
   )
 
