@@ -12,8 +12,8 @@ self.addEventListener('push', e => {
   const data = e.data ? e.data.json() : {}
   e.waitUntil(self.registration.showNotification(data.title || 'transforma', {
     body: data.body || '',
-    icon: 'icon-512.png',
-    badge: 'icon-180.png',
+    icon: 'icon-512.png?v=2',
+    badge: 'icon-180.png?v=2',
     tag: data.tag || 'transforma',
     data: { url: data.url },
     renotify: true
