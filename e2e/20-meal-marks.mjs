@@ -211,7 +211,7 @@ async function otherDays() {
   ok('today’s marks are still there', await row('Breakfast').count() === 1 && await row('Masala dosa ×1½').count() === 1 && await row('Planned: Idli, Sambar').count() === 1);
   await page.locator('[data-open=typed-0]').getByRole('button', { name: 'Ate it' }).tap(); await row(LONG).waitFor(); await look(page, 'meals-10-typed', '.meals');
   await page.goto('/#/home'); await card.getByText('1 of 12 marked').waitFor(); await look(page, 'meals-11-typed-home', '.meal-card');
-  await page.goto('/#/coaching'); await card.getByText('1 of 12 marked').waitFor(); ok('the card is on the coaching page too', true);
+  await page.goto('/#/coaching'); await page.getByRole('button', { name: 'Diet Typed diet, 12 meals' }).waitFor(); ok('meals are marked on Home only', await card.count() === 0);
 
   console.log('\n== no calories with an eating disorder ==');
   await send(diet);

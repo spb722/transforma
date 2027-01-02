@@ -96,8 +96,9 @@ class Drop {
     const was = this.was, now = this.was = this.open()
     if (was === now) return
     if (performance.now() < this.until) vibrate(6)
-    if (this.el) this.measure()
-    else if (was >= 0 && now >= 0 && !still() && this.measure()) this.start(was)
+    if (this.el && this.copy.children.length !== this.row.children.length) this.end()      // a tab came or went: the copy is of another row
+    else if (this.el) this.measure()
+    else if (was >= 0 && now >= 0 && !still() && this.measure() && this.cells[was]) this.start(was)
   }
 
   start(i) {

@@ -1,9 +1,4 @@
 /* The editor of a workout plan, its days and its dates. */
-.coaching-schedule{margin-top:12px}
-.coaching-schedule>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(auto,45%);align-items:center;column-gap:12px;padding:4px 0 12px;border-top:var(--hair) solid var(--coach-border)}
-.coaching-schedule-name{grid-area:1/1}
-.coaching-schedule small{grid-area:1/2/3/3;text-align:right}
-.coaching-schedule span,.coaching-schedule small{display:block;color:var(--label-2);font-size:14px}
 
 .coaching-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .coaching-editor>label,.coaching-editor-heading>label{display:grid;gap:5px;min-width:0}

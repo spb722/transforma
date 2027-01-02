@@ -7,6 +7,12 @@ export function assignedTargetLabel(exercise, set, unit) {
  return `${set.weight ? `${set.weight} ${unit} × ` : ''}${set.reps || 0} reps`
 }
 
+// The target of a set while its row says something else, or null. A weight that was left open is no target.
+const ROW_FIELDS = { weight: 'w', reps: 'r', seconds: 'sec', minutes: 'min', speed: 'speed' }
+export function changedTarget(exercise, set, row, unit) {
+ return set && Object.entries(ROW_FIELDS).some(([field, shown]) => set[field] && Number(set[field]) !== Number(row[shown] || 0)) ? assignedTargetLabel(exercise, set, unit) : null
+}
+
 export function workoutInUnit(workout, unit) {
  const source = workout.assignedPrescription?.unit || workout.unit || unit
  if (source === unit) return workout

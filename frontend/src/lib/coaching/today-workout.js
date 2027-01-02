@@ -16,9 +16,9 @@ export function todayWorkout(workspace, now = new Date()) {
   return { date, timeZone, occurrence, state, label: labels[state], reason, workoutName: occurrence?.prescription?.dayName, exerciseCount: occurrence?.prescription?.exercises?.length || 0, startedAt: occurrence?.startedAt, finishedAt: occurrence?.finishedAt, receivedAt: occurrence?.receivedAt }
 }
 
-export function emptyWorkoutReason(reason, mode) {
+export function emptyWorkoutReason(reason) {
   if (reason === 'planned_rest_day') return 'This is a planned rest day in the weekly plan.'
-  if (reason === 'no_plan') return mode === 'trainer' ? 'No weekly plan has been sent. Send a plan or add a workout for one date.' : 'Your trainer has not sent a weekly plan yet.'
-  if (reason === 'explicit') return mode === 'trainer' ? 'You gave this day off.' : 'Your trainer has marked this date as a day off.'
+  if (reason === 'no_plan') return 'No weekly plan has been sent. Send a plan or add a workout for one date.'
+  if (reason === 'explicit') return 'You gave this day off.'
   return 'No workout is scheduled for this date.'
 }

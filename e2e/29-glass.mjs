@@ -148,8 +148,8 @@ async function coached() {
       for (const width of [320, 390]) { await hers.setViewportSize({ width, height: 700 }); await hers.waitForTimeout(150); const out = await tight(); ok(`${lang}: six words fit at ${width} px`, !out.length, out.join()); await shot(hers, `glass-six-${lang}-${width}`); }
     }
     await put('en', null); await hers.setViewportSize(phone.viewport);
-    await drag(hers, bar, [.08, .92]); ok('the sixth tab opens coaching', /coaching/.test(await at(hers)) && await bar.getByRole('link').count() === 3, await at(hers));
-    await drag(hers, bar, [.16, .5]); ok('and from there "My workouts" leads home', /home/.test(await at(hers)));
+    await drag(hers, bar, [.08, .92]); ok('the sixth tab opens coaching, and the bar stays', /coaching/.test(await at(hers)) && await bar.locator('button').count() === 6 && await bar.getByRole('button', { name: 'Coaching' }).getAttribute('aria-current') === 'page', await at(hers));
+    await drag(hers, bar, [.92, .08]); ok('and from there "Home" leads home', /home/.test(await at(hers)));
 
     const desk = trainer.page, studio = desk.locator('#tabbar'); await desk.goto('/#/home'); await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await go(desk, '#/studio'); await desk.getByText('Asha Test').first().waitFor();
     ok('the studio has its four links once', await desk.getByRole('link', { name: 'Invitations' }).count() === 1 && await studio.getByRole('link').count() === 4);

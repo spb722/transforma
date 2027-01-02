@@ -60,10 +60,10 @@ export function useDraft(key, readSaved) {
 }
 
 // The server sends the latest report, whichever week it is from.
-export function checkInSummary(report, weekStart, trainer) {
-  const waiting = !report?.needsReview ? '' : trainer ? ' · needs your review' : ' · Your trainer has not reviewed it yet'
+export function checkInSummary(report, weekStart) {
+  const waiting = report?.needsReview ? ' · needs your review' : ''
   if (report?.weekStart === weekStart) return followed(report.adherence) + waiting
-  const none = trainer ? 'No check-in for this week.' : 'You have not sent one this week.'
+  const none = 'No check-in for this week.'
   if (!report) return none
   const answer = followed(report.adherence)
   return `${none} Last one, week of ${niceDay(report.weekStart)}: ${answer[0].toLowerCase()}${answer.slice(1)}${waiting}`

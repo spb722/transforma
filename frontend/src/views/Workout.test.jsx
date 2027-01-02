@@ -45,6 +45,13 @@ describe('set controls', () => {
     for (const text of ['Add set', 'Remove set', 'Add exercise', 'Swap exercise', 'Remove exercise', 'Discard workout']) expect(html).not.toContain(text)
     expect(html).toContain('Set 1: Log set')
   })
+  it('shows the target of the trainer once: in the row, and under it when the row was changed', () => {
+    const target = { mode: 'reps', restSec: 90, sets: [{ weight: 40, reps: 8 }, { weight: 40, reps: 8 }] }, html = (sets, more) => { state.S.active = active('reps', [], { assignedSessionId: 's1', entries: [{ id: '0025', target: { ...target, ...more }, sets }] }); return render() }
+    const same = { w: 40, r: 8, done: false }
+    expect(html([same, same])).toContain('90 s rest'); expect(html([same, same])).not.toMatch(/Prescribed targets|Target:/)
+    expect(html([{ ...same, w: 42.5 }, same]).match(/Target: [^<]*/g)).toEqual(['Target: 40 kg × 8 reps'])
+    expect(html([same, same], { notes: 'Slowly' })).toContain('Slowly')
+  })
   it('says how far it is: the time, one part for every set, and the number', () => {
     const of = (done, open) => { state.S.active = active('reps', [...Array(done).fill({ w: 50, r: 8, done: true }), ...Array(open).fill({ w: 50, r: 8, done: false })]); return render().match(/class="wprog">.*?<\/div>/)[0] }
     const html = of(3, 6)
@@ -91,6 +98,12 @@ describe('the way on from an exercise', () => {
 })
 
 describe('start screen', () => {
+  it('tells a client on a rest day what comes next', () => {
+    const later = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)
+    state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] } }, occurrences: [{ id: 'o', scheduledDate: later, originalDate: later, state: 'scheduled', prescription: { dayName: 'Push Day', exercises: [] } }] }
+    const text = render().replace(/<[^>]*>/g, ' ')
+    expect(text).toMatch(/Rest day\s+Next: \w{3}.* · Push Day/)
+  })
   const button = (html, text) => controls(html.slice(0, html.indexOf(text))).pop()
   it('leads with starting now when there is no plan', () => {
     const html = render()

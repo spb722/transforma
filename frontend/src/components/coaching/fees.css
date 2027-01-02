@@ -19,7 +19,3 @@
 @media(max-width:600px){
   .coaching-fee-dates{grid-template-columns:1fr;gap:20px}
 }
-/* A client's workspace has three cards, not the trainer's four: leave no empty column. */
-@container coaching-main (min-width:880px){
-  .coaching-section-grid.coaching-client-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}

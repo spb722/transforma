@@ -222,6 +222,7 @@ export default function Home() {
   const todayTitle = S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done.') : routine ? routine.name : t('Rest day')
   const rescheduled = !coachPlanActive && !doneToday && todayOvr && routine && !planIds.includes(routine.id) && t('Rescheduled')
   const openSets = S.active && setsToday > 0 && t('{0} of {1} sets', setsDoneActive(S.active), setsToday)
+  const seeable = !S.active && !!selectedOccurrence && selectedOccurrence.state !== 'completed'
   const coachMeta = S.active ? openSets
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? exCount(exerciseCount) : null].filter(Boolean).join(' · ')
 
@@ -281,8 +282,8 @@ export default function Home() {
             <span>{primaryLabel}</span>{(working || toToday) && <Icon name={working ? 'loading' : 'swap'} />}
           </button>
         )}
-        {(toToday || (selectedIsToday && (swaps.row || swaps.back))) && <div className="trainer-quiet">
-          {selectedOccurrence && <button type="button" onClick={() => exercisesSheet(selectedOccurrence)}>{t('See exercises')}</button>}
+        {(seeable || (selectedIsToday && swaps.back)) && <div className="trainer-quiet">
+          {seeable && <button type="button" onClick={() => exercisesSheet(selectedOccurrence)}>{t('See exercises')}</button>}
           {selectedIsToday && <SwapButton swaps={swaps} />}
         </div>}
       </div>

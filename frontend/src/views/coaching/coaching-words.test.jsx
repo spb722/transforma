@@ -28,12 +28,13 @@ const workspace = {
   client: { id: 'u1', name: 'Asha Rao' }, trainer: { userId: 't1', displayName: 'Coach Ravi' },
   workout: null,
   occurrences: [{ id: 'o1', scheduledDate: '2026-12-21', originalDate: '2026-12-20', overrideDate: '2026-12-21', state: 'completed', prescription: { dayName: 'Legs' } }],
-  diet: { publishedAt: '2026-12-10T06:00:00Z', content: { name: 'Cut' } },
+  diet: { publishedAt: '2026-12-10T06:00:00Z', content: { name: 'Cut', meals: [{}, {}] } },
   checkIn: { adherence: 'mostly', weekStart: '2026-12-21', needsReview: true }, fees: [fee], personalSummary: { workouts: 4, weighIns: 2 }
 }
 
 const visible = html => html.replace(/<[^>]*>/g, ' ').replaceAll('&#x27;', '\'').replace(/\s+/g, ' ')
 const render = (element, path = '/x/r1') => visible(renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><Routes><Route path="/x/:relationshipId" element={element} /></Routes></MemoryRouter>))
+const at = path => visible(renderToStaticMarkup(<MemoryRouter initialEntries={[path]}><Routes>{['/coaching', '/coaching/:relationshipId'].map(path => <Route key={path} path={path} element={<ClientHome />} />)}</Routes></MemoryRouter>))
 const plain = text => { expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}/); expect(text.toLowerCase()).not.toContain('adherence') }
 const inOrder = (text, parts) => { const at = parts.map(part => text.indexOf(part)); expect(at.every(index => index >= 0), `missing: ${parts.filter((_, i) => at[i] < 0)}`).toBe(true); expect(at).toEqual([...at].sort((a, b) => a - b)) }
 
@@ -43,25 +44,46 @@ beforeEach(() => {
 })
 afterEach(() => vi.useRealTimers())
 
-describe('coaching home', () => {
-  it('names the way to diet, check-ins and fees, and says when past coaching ended', () => {
-    const text = render(<ClientHome />)
-    for (const part of ['Your coaching', 'Diet, check-ins and fees', 'Unpaid fees', 'Pacific/Kiritimati', 'Ended Thu, 5 Nov', 'See past records']) expect(text).toContain(part)
-    expect(text).not.toContain('Open workspace')
+describe('coaching page of a client', () => {
+  const rows = ['Weekly check-in', 'Diet', 'Fees', 'Progress', 'Message your trainer', 'What your trainer can see', 'Past coaching']
+  it('is one list, with a quiet line for each and nothing that is on Home or Plan', () => {
+    const text = at('/coaching')
+    inOrder(text, ['Coaching', 'With Coach Ravi · Pacific/Kiritimati', ...rows, 'Ended 5 November 2026'])
+    for (const part of ['Sent this week', 'Cut, 2 meals', '1 unpaid', 'Your workouts and weights']) expect(text).toContain(part)
+    for (const part of ['Today card', 'Schedule', 'Asha Rao', 'End coaching']) expect(text).not.toContain(part)
     plain(text)
+  })
+  it('says what is missing or due', () => {
+    const line = change => { state.ownWorkspace = { ...workspace, ...change }; return at('/coaching') }
+    expect(line({ checkIn: { ...workspace.checkIn, weekStart: '2026-12-14' } })).toContain('Not sent this week')
+    expect(line({ diet: null })).toContain('No diet yet')
+    expect(line({ fees: [] })).toContain('Nothing to pay'); expect(line({ fees: [fee, { ...fee, overdue: true }] })).toContain('2 unpaid · 1 overdue')
+  })
+  it('is the same page at the address of the trainer of now', () => {
+    expect(at('/coaching/r1')).toBe(at('/coaching'))
+  })
+  it('without a trainer says how to get one, and keeps the past', () => {
+    state.ownWorkspace = null; state.ownViewedWorkspace = null; state.bootstrap = { relationships: state.bootstrap.relationships.slice(1) }
+    inOrder(at('/coaching'), ['No active trainer', 'Open the link your trainer sent you.', 'Past coaching'])
+  })
+  it('shows a coaching that has ended with its plan, and no way to end it again', () => {
+    const workout = { content: { unit: 'kg', days: [{ id: 'd', name: 'Legs', exercises: [{ entryId: 'e', name: 'Squat', mode: 'reps', sets: [{ weight: 40, reps: 8 }] }] }] } }
+    state.ownWorkspace = null; state.ownViewedWorkspace = { ...workspace, workout, relationship: { ...workspace.relationship, status: 'ended' } }
+    const text = at('/coaching/r1')
+    inOrder(text, ['With Coach Ravi', 'Coaching has ended', 'Weekly check-in', 'Last one, week of 21 December 2026', ...rows.slice(1, 6), 'Workout plan', 'Legs', 'Squat: 40 kg × 8 reps'])
+    expect(text).not.toMatch(/this week|Past coaching/)
+  })
+  it('without the internet shows what is saved here', () => {
+    state.bootstrap = null; state.error = new Error('Failed to fetch')
+    inOrder(at('/coaching'), ['With Coach Ravi', 'Could not connect.', 'Try again', 'Weekly check-in', 'What your trainer can see'])
+    state.ownWorkspace = null; state.ownViewedWorkspace = null
+    inOrder(at('/coaching'), ['Could not connect. Check your internet, then try again.', 'Try again'])
   })
 })
 
 describe('coaching workspace', () => {
-  it('gives a client their own page in the order they need it, in everyday words', () => {
-    const text = render(<ClientWorkspace mode="client" />)
-    inOrder(text, ['With Coach Ravi', 'Your coaching', 'Today card', 'Weekly check-in', 'Diet', 'Fees', 'Schedule', 'Progress', 'What your trainer can see', 'Contact card', 'Contact trainer', 'End coaching'])
-    expect(text).not.toContain('Asha Rao')
-    for (const part of ['Followed most of it', 'Your trainer has not reviewed it yet', 'Updated Thu, 10 Dec', 'Mon, 21 Dec', 'Moved from Sun, 20 Dec', 'Pacific/Kiritimati time', '1 unpaid', 'your workout and weight history', '4 workouts and 2 weigh-ins']) expect(text).toContain(part)
-    plain(text)
-  })
   it('titles the trainer page with the client and says first why they need the trainer', () => {
-    const text = render(<ClientWorkspace mode="trainer" />)
+    const text = render(<ClientWorkspace />)
     inOrder(text, ['Asha Rao', 'Needs attention', 'Check-in to answer', 'Week of Mon, 21 Dec', 'Today card', 'Message on WhatsApp', 'Add a workout for one date', 'Details', 'Workout plan', 'Diet', 'Weekly check-in', 'Fees', 'Progress', 'What you can see', 'End coaching'])
     expect(text).toContain('needs your review')
     expect(text).not.toContain('Schedule')
