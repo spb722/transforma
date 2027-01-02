@@ -242,6 +242,8 @@ body.resting #app,#app:has(.wfoot){padding-bottom:calc(258px + var(--sab))}   /*
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:0 0 20px}
 .hdr>div{flex:1;min-width:0}
+.back+.hdr:has(>.iconbtn){flex-wrap:wrap}   /* with very large text the button goes under the title */
+.back+.hdr:has(>.iconbtn)>div{flex-basis:6em}
 .hdr h1{font-size:28px}
 .hdr h1,.screen-h h1{min-height:44px;padding:7px 0}   /* as tall as the buttons beside it, so titles stand at one height on every page */
 .hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em}
@@ -1072,11 +1074,11 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
 .bw-pm:disabled{opacity:.4}
 .bw-pm:active{background:var(--surface-2);transform:scale(.92)}
 .bw-read{
-  font-size:48px;min-width:158px;text-align:center;
+  font-size:36px;min-width:158px;text-align:center;
   display:flex;align-items:baseline;justify-content:center;gap:6px;
 }
 .bw-read .num{
-  width:2.7em;padding:0;background:none;border:none;border-bottom:2px solid var(--edge);outline:none;
+  width:3.5em;padding:0;background:none;border:none;border-bottom:2px solid var(--edge);outline:none;
   text-align:center;font:inherit;letter-spacing:inherit;color:inherit;
 }
 .bw-read .num:focus{border-color:var(--label)}

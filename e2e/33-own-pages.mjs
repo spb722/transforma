@@ -39,6 +39,7 @@ await Promise.all([
     await button('Start workout').click(); await sheet.getByText('Your body weight today').waitFor();
     ok('without a weight minus, plus and saving are off', await minus.isDisabled() && await plus.isDisabled() && await button('Save & start workout').isDisabled() && await sheet.getByRole('slider').count() === 0);
     await field.fill('78,4'); await plus.click(); ok('they go on from what was typed', await field.inputValue() === '78.5', await field.inputValue());
+    await field.fill('172.5'); ok('a weight with four digits can be read', await field.evaluate(one => one.scrollWidth <= one.clientWidth), await field.evaluate(one => `${one.scrollWidth} in ${one.clientWidth}`));
     await field.fill(''); ok('and are off again when it is taken away', await minus.isDisabled() && await button('Save & start workout').isDisabled());
     await field.fill('78.4'); await button('Save & start workout').click(); await page.waitForURL('**/workout'); ok('the weight is saved and the workout runs', (await stored(page)).bodyweight.at(-1).w === 78.4 && !!(await stored(page)).active);
     await go('/home'); await page.getByRole('button', { name: /^Body weight/ }).click(); await field.fill(''); await minus.click(); ok('minus begins at the last known weight', await field.inputValue() === '78.3', await field.inputValue());

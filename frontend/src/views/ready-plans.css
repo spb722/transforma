@@ -16,9 +16,9 @@
 /* one tappable line: an answer, a plan, a way on */
 .plans-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:12px 18px;border-radius:var(--r-card);text-align:left;background:var(--surface);color:var(--label)}
 .plans-list>.plans-row{border-radius:0}
-/* with large letters the level goes under the words */
-:is(.plans-row,.plans-ex):has(.tag){flex-wrap:wrap}
-:is(.plans-row,.plans-ex):has(.tag)>span:first-child{flex-basis:7.5em}
+/* with large letters the level or the value goes under the words */
+:is(.plans-row,.plans-ex):has(.tag),.plans-row:has(>b){flex-wrap:wrap}
+:is(.plans-row,.plans-ex):has(.tag)>span:first-child,.plans-row:has(>b)>span:first-child{flex-basis:7.5em}
 button.plans-row:active{background-color:var(--surface-2)}
 .plans-row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .plans-row b{display:block;font-size:17px;font-weight:600;line-height:1.25}

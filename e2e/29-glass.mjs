@@ -55,8 +55,8 @@ async function guest(engine) {
     await page.getByRole('button', { name: 'Stay here' }).click(); await page.waitForTimeout(500); says('"Stay here" stays', /history\/new/.test(await at(page)));
     await drag(page, bar, [STATS, HOME]); await page.getByRole('button', { name: 'Leave', exact: true }).click(); await page.waitForTimeout(600); says('"Leave" goes there', /home/.test(await at(page)));
 
-    await go(page, '#/stats'); const range = page.locator('.seg-block').first(), chosen = () => range.locator('> [aria-pressed=true]').innerText();
-    const was = await chosen(); await page.waitForTimeout(300); await drag(page, range, [.37, .6, .88], { up: false }); says('a switch has the drop as well, and changes only at the end', await drops(page) === 1 && await chosen() === was, await chosen()); await shot(page, `glass-${name}-switch`);
+    await go(page, '#/stats'); const range = page.locator('.seg-block', { hasText: '90d' }).first(), chosen = () => range.locator('> [aria-pressed=true]').innerText();
+    const was = await chosen(); await range.evaluate(one => one.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300); await drag(page, range, [.37, .6, .88], { up: false }); says('a switch has the drop as well, and changes only at the end', await drops(page) === 1 && await chosen() === was, await chosen()); await shot(page, `glass-${name}-switch`);
     await page.mouse.up(); await page.waitForTimeout(1100); says('it takes the choice where the finger lets go', await chosen() === 'All' && await drops(page) === 0, await chosen());
     await range.getByRole('button', { name: 'Week' }).click(); says('a tap on a switch counts at once', await chosen() === 'Week');
     await page.waitForTimeout(1000); await range.evaluate(one => { one.style.flexWrap = 'wrap'; for (const button of one.children) button.style.flexBasis = '40%'; });
