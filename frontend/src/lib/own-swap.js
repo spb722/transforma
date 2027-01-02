@@ -40,10 +40,10 @@ export const mustAsk = (S, iso, routineId, today = todayISO()) => iso === today 
 /* ---------- one exercise ---------- */
 // An exercise of the full list as an option like those of `swapsFor`: where the plans let the app find its weight, here too.
 export const asOption = (plans, id) => ({ id, ...(plans.some(plan => plan.routines.some(routine => routine.ex.some(e => e.id === id && e.autoWeight))) && { autoWeight: true }) })
-/* `option` in the place of `ex`. Sets, reps, rest and the pair stay. A weight that was typed in belongs to the old exercise, and
-   so does its step. Between cardio and the rest nothing but the number of sets and the rest can stay. */
+/* `option` in the place of `ex`. Sets, reps, rest and the pair stay. A weight that was typed in, its step
+   and a note belong to the old exercise. Between cardio and the rest nothing but the number of sets and the rest can stay. */
 function inPlaceOf(ex, { id, autoWeight, why }) {
-  const { once, weight, inc, autoWeight: _, why: __, ...kept } = ex, { sg, restSec, sets } = kept, other = isCardio(id) !== isCardio(ex.id)
+  const { once, weight, inc, notes, autoWeight: _, why: __, ...kept } = ex, { sg, restSec, sets } = kept, other = isCardio(id) !== isCardio(ex.id)
   return { ...(other ? { ...defaultConfig(id), sets, ...(sg && { sg }), ...(restSec != null && { restSec }) } : kept), id, ...(autoWeight && { autoWeight }), ...(why && { why }) }
 }
 // The exercise at `index` is the one with the id `was`, or the workout changed meanwhile (another device) and nothing happens.
@@ -59,4 +59,4 @@ export function onceFor(ex, option, d) {
 export const swapOnce = (s, routineId, index, was, option, iso) => change(s, routineId, index, was, e => onceFor(e, option, iso))
 export const bringBack = (s, routineId, index, was) => change(s, routineId, index, was, ({ once, ...e }) => e)
 // The exercise that stands in for `ex` on a date, or null.
-export const standIn = (ex, iso) => (ex.once?.d === iso && ex.once.ex?.id ? ex.once.ex : null)
+export const standIn = (ex, iso) => (ex.once && ex.once.d === iso && ex.once.ex?.id ? ex.once.ex : null)

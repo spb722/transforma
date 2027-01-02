@@ -81,10 +81,10 @@ describe('one exercise', () => {
   })
   it('for good: every week, without the weight of the old exercise', () => {
     const s = state(), i = at(s)
-    Object.assign(s.routines[0].ex[i], { weight: 180, inc: 10, sg: 'p' })
+    Object.assign(s.routines[0].ex[i], { weight: 180, inc: 10, notes: 'Feet high', sg: 'p' })
     swapOnce(s, 'A', i, PRESS, { id: '0042' }, MON); swapAlways(s, 'A', i, PRESS, { id: HACK })
     expect(s.routines[0].ex[i]).toMatchObject({ id: HACK, sets: 3, sg: 'p' })
-    for (const key of ['weight', 'inc', 'once', 'autoWeight']) expect(s.routines[0].ex[i]).not.toHaveProperty(key)
+    for (const key of ['weight', 'inc', 'notes', 'once', 'autoWeight']) expect(s.routines[0].ex[i]).not.toHaveProperty(key)
     expect([list(s, MON)[i], list(s, '2027-01-11')[i]]).toEqual([HACK, HACK])
   })
   it('does nothing when the workout changed meanwhile', () => {
