@@ -27,6 +27,8 @@ import { useUI } from '../store/useUI.js'
 import { usePlans } from '../lib/plans-file.js'
 import { exercisesFor, programState } from '../lib/ready-plans.js'
 import { firstWorkout, shownWeek } from '../lib/own-week.js'
+import { daysToSwap } from '../lib/own-swap.js'
+import { openSwapDay } from '../components/SwapDay.jsx'
 import { BeforeTrainersPlan, ChoosePlan, ProgramAhead, ProgramRow, todayOfPlan } from '../components/HomeProgram.jsx'
 import { letterOf } from './ReadyPlans.jsx'
 import Plate, { Ring } from '../components/Plate.jsx'
@@ -207,8 +209,10 @@ export default function Home() {
   const working = toToday ? swaps.busy : !!starting && starting === selectedOccurrence?.id
   // While another workout is being opened, a button that would start or move one is off.
   const mustWait = !!starting && !working && (toToday || selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state)))
-  // Only the button starts or continues a workout, so that a tap beside it does nothing. A finished day and a rest day open as a whole.
-  const canTrain = S.active || (routine && !doneToday), Card = canTrain ? 'div' : 'button'
+  // Only the button starts or continues a workout, so that a tap beside it does nothing. A finished day opens as a whole, and a rest day with nothing to swap.
+  const canTrain = S.active || (routine && !doneToday), canSwap = !coachPlanActive && !doneToday && daysToSwap(S, todayISO()).length > 0, Card = canTrain || canSwap ? 'div' : 'button'
+  // While another workout is open than the one of today, the card is about that one.
+  const canSee = canTrain && routine && (!S.active || S.active.routineId === routine.id)
   // The plate beside today's workout: one part for every set, lit as far as they are done.
   const coachToDo = toToday || selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state))
   const setsToday = S.active ? S.active.entries.reduce((n, e) => n + e.sets.length, 0)
@@ -284,7 +288,7 @@ export default function Home() {
         </div>}
       </div>
     ) : (S.active || routine || doneToday || (program ? program.state === 'on' && !first : !nothingPlanned)) && (
-      <Card className={'now-card' + (canTrain ? '' : ' tap')} onClick={canTrain ? undefined : onPrimary}>
+      <Card className={'now-card' + (Card === 'div' ? '' : ' tap')} onClick={Card === 'div' ? undefined : onPrimary}>
         {plate}
         <span className="eyebrow">{t('Today')}</span>
         <h2>{todayTitle}{todayMeta}</h2>
@@ -292,7 +296,11 @@ export default function Home() {
         {doneToday && <p>{doneToday.name} · {setsSaid(doneToday)}</p>}
         {nextLine && <p>{nextLine}</p>}
         {canTrain ? <Button variant="primary" onClick={onPrimary}>{primaryLabel}</Button>
-          : primaryLabel ? <span className="today-more">{primaryLabel}<Icon name="chevronRight" /></span> : <Icon name="plus" className="chev" />}
+          : primaryLabel ? <span className="today-more">{primaryLabel}<Icon name="chevronRight" /></span> : !canSwap && <Icon name="plus" className="chev" />}
+        {(canSee || canSwap) && <div className="trainer-quiet">
+          {canSee && <button type="button" onClick={() => nav('/plan/day/' + todayISO())}>{t('See exercises')}</button>}
+          {canSwap && <button type="button" data-swap="" aria-label={[t('Swap day'), routine?.name, fmtDate(todayISO(), true)].filter(Boolean).join(', ')} onClick={() => openSwapDay(todayISO())}><Icon name="swap" /><span>{t('Swap day')}</span></button>}
+        </div>}
       </Card>
     )}
 
