@@ -112,6 +112,12 @@ describe('another exercise', () => {
     swapSheet({ routine: structuredClone(squat()), at: i }); squat().ex.splice(i, 1); const left = structuredClone(squat())
     at.sheets.at(-1).props.choose({ id: PRESS }); expect(squat()).toEqual(left); expect(at.said.at(-1).words).toMatch(/changed somewhere else/)
   })
+  it('numbers that were typed before "Only today" are for that day only, and Undo gives everything back', () => {
+    const i = press(), cfg = { mode: 'reps', sets: 7, reps: 5 }, own = structuredClone(squat().ex[i]); choose({ id: HACK }, NEXT); at.sheets.at(-1).props.once(); const before = structuredClone(squat()), other = before.ex[i].once[NEXT]
+    const pick = how => { swapSheet({ routine: squat(), at: i, iso: MON, cfg }); at.sheets.at(-1).props.choose({ id: HACK }); at.sheets.at(-1).props[how]() }
+    pick('once'); const { once, ...rest } = squat().ex[i]; expect(rest).toEqual(own); expect(once[NEXT]).toEqual(other); expect(once[MON]).toMatchObject({ id: HACK, sets: 7, reps: 5 }); at.said.at(-1).run(); expect(squat()).toEqual(before)
+    pick('always'); expect(squat().ex[i]).toMatchObject({ id: HACK, sets: 7, reps: 5 }); at.said.at(-1).run(); expect(squat()).toEqual(before)
+  })
   it('numbers that were typed before the swap do not overwrite those of another device', () => {
     const i = press(); swapSheet({ routine: structuredClone(squat()), at: i, cfg: { mode: 'reps', sets: 7, reps: 5 } }); squat().ex[i].reps = 20; at.sheets.at(-1).props.choose({ id: HACK })
     expect(squat().ex[i]).toMatchObject({ id: PRESS, reps: 20 }); expect(at.said.at(-1).words).toMatch(/changed somewhere else/)

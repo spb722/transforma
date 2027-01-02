@@ -99,6 +99,11 @@ async function run(engine) {
       await exercise(other).click(); await sheet.getByText('After that it is sled 45° leg press again').waitFor(); await page.waitForTimeout(500); await shot('stands-in');
       await button('Bring back sled 45° leg press', sheet).click(); await closed(); is('and it can be brought back', JSON.stringify((await saved()).routines[0].ex) === JSON.stringify(before.routines[0].ex));
 
+      // Numbers that are typed before belong to the swap: for today only, the plan keeps its own.
+      await row.click(); await sheet.locator('.stp-w', { hasText: 'Sets' }).getByRole('button', { name: 'Increase' }).click(); await button('Swap exercise', sheet).click(); await choice.click(); await sheet.locator('.swap-day', { hasText: 'Only today' }).click(); await closed(); s = await saved();
+      is('sets typed before "Only today" are for today only', s.routines[0].ex[at].sets === before.routines[0].ex[at].sets && s.routines[0].ex[at].once[MON].sets === before.routines[0].ex[at].sets + 1, JSON.stringify(s.routines[0].ex[at]));
+      await button('Undo').click(); await row.waitFor(); is('and Undo gives everything back', JSON.stringify((await saved()).routines[0].ex) === JSON.stringify(before.routines[0].ex));
+
       // For good, from the full list, and back again.
       await row.click(); await button('Swap exercise', sheet).click(); await button('Search all exercises', sheet).click(); await sheet.getByRole('textbox').fill('hack squat'); await sheet.getByText(/hack squat/i).first().waitFor(); await page.waitForTimeout(300);
       await sheet.getByRole('button', { name: /hack squat/i }).or(sheet.locator('.item, .row', { hasText: /hack squat/i })).first().click(); await sheet.getByText('How long do you want').waitFor();
@@ -113,8 +118,10 @@ async function run(engine) {
       is('in the editor it is for good, without a question', (await saved()).routines[0].ex[at].id !== '0739'); await button('Undo').click(); await button('Back').click(); await heading(name); is('and its way back is this day', page.url().endsWith('/plan/day/' + MON));
       // After a reload nobody knows what is behind: the way back still ends at the Plan tab.
       await page.locator('.plans-row', { hasText: 'Edit workout' }).click(); await button('Delete workout').waitFor(); await page.reload(); await button('Delete workout').waitFor();
-      let taps = 0; while (!page.url().endsWith('/plan') && taps < 5) { await button(/^(Back|Plan)$/, page.locator('.narrow')).first().click(); await page.waitForTimeout(600); taps++; }
-      await heading(/Week 1 of 12/); is('after a reload in the editor the way back ends at the Plan tab', taps < 5, String(taps));
+      const back = async () => { await button(/^(Back|Plan)$/, page.locator('.narrow')).first().click(); await page.waitForTimeout(600); };
+      await back(); await heading(name); const there = page.url().endsWith('/plan/day/' + MON); await back(); is('after a reload in the editor each tap on Back is one page, and the second one is the Plan tab', there && page.url().endsWith('/plan'), page.url());
+      await heading(/Week 1 of 12/); await page.locator('.plans-row', { hasText: 'Heavy strength' }).click(); await page.locator('.plans-row', { hasText: 'Edit workout' }).first().click().catch(async () => { await page.locator('summary').first().click(); await page.locator('.plans-row', { hasText: 'Edit workout' }).first().click(); });
+      await button('Delete workout').waitFor(); await page.reload(); await button('Delete workout').waitFor(); await back(); const mine = page.url().endsWith('/plans/mine'); await back(); is('the same from My plan', mine && page.url().endsWith('/plan'), page.url());
       await page.locator('.swap-day', { hasText: 'Change my training days' }).click(); await heading('Which days suit you?');
     }),
 

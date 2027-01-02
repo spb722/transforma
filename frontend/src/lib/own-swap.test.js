@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asOption, backFrom, bringBack, daysToSwap, dropStandIn, keepOnce, mustAsk, onlyTwo, partnerOf, routineOn, standIn, swapAlways, swapDays, swapOnce, takeBack, trade, untrade } from './own-swap.js'
+import { moveOnce, onceFor, asOption, backFrom, bringBack, daysToSwap, dropStandIn, keepOnce, mustAsk, onlyTwo, partnerOf, routineOn, standIn, swapAlways, swapDays, swapOnce, takeBack, trade, untrade } from './own-swap.js'
 import { exercisesFor, programState, startProgram, stopProgram } from './ready-plans.js'
 import { EXIDX } from './exercises.js'
 import plans from './ready-plans.json'
@@ -181,4 +181,18 @@ describe('one exercise', () => {
     expect(asOption([{ routines: [{ ex: [{ id: HACK, autoWeight: true }] }] }], HACK)).toEqual({ id: HACK, autoWeight: true })
     expect(asOption([], HACK)).toEqual({ id: HACK })
   })
+})
+
+// What was typed in for one date only stays there, whatever happens to the workout afterwards.
+it('keeps the numbers of its date when the workout gets other ones', () => {
+  const was = { id: '0025', sets: 2, reps: 8, mode: 'reps', once: { ['2027-01-08']: { id: '0047', sets: 5, reps: 8, mode: 'reps' } } }, stands = now => keepOnce(now, was, '2027-01-04').once['2027-01-08']
+  expect(stands({ ...was, weight: 50, prog: 'linear' })).toEqual({ id: '0047', sets: 5, reps: 8, mode: 'reps', prog: 'linear' })
+  expect(stands({ ...was, sets: 3, reps: 10, repsMin: 8 })).toEqual({ id: '0047', sets: 5, reps: 10, repsMin: 8, mode: 'reps' })
+  expect(onceFor(was, { id: '0289' }, '2027-01-08', '2027-01-04').once['2027-01-08']).toEqual({ id: '0289', sets: 5, reps: 8, mode: 'reps' })
+  // Reps, their range and seconds follow together or not at all.
+  was.once['2027-01-08'].reps = 3
+  expect(stands({ ...was, reps: 10, repsMin: 6 })).toEqual({ id: '0047', sets: 5, reps: 3, mode: 'reps' })
+  expect(stands({ id: '0025', sets: 2, sec: 30, mode: 'time' })).toEqual({ id: '0047', sets: 5, reps: 3, mode: 'reps' })
+  const moved = structuredClone(was); moveOnce(moved, '2027-01-08', '2027-01-11')
+  expect(moved.once).toEqual({ ['2027-01-11']: was.once['2027-01-08'] })
 })

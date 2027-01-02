@@ -210,9 +210,9 @@ export default function Home() {
   // While another workout is being opened, a button that would start or move one is off.
   const mustWait = !!starting && !working && (toToday || selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state)))
   // Only the button starts or continues a workout, so that a tap beside it does nothing. A finished day opens as a whole, and a rest day with nothing to swap.
-  const canTrain = S.active || (routine && !doneToday), canSwap = !coachPlanActive && !doneToday && daysToSwap(S, todayISO()).length > 0, Card = canTrain || canSwap ? 'div' : 'button'
+  const ofToday = !!routine && S.active?.routineId === routine.id, canTrain = S.active || (routine && !doneToday), canSwap = !coachPlanActive && !doneToday && (!S.active || ofToday) && daysToSwap(S, todayISO()).length > 0, Card = canTrain || canSwap ? 'div' : 'button'
   // While another workout is open than the one of today, the card is about that one.
-  const canSee = canTrain && routine && (!S.active || S.active.routineId === routine.id)
+  const canSee = canTrain && routine && (!S.active || ofToday)
   // The plate beside today's workout: one part for every set, lit as far as they are done.
   const coachToDo = toToday || selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state))
   const setsToday = S.active ? S.active.entries.reduce((n, e) => n + e.sets.length, 0)
@@ -287,7 +287,7 @@ export default function Home() {
           {selectedIsToday && <SwapButton swaps={swaps} />}
         </div>}
       </div>
-    ) : (S.active || routine || doneToday || (program ? program.state === 'on' && (!first || todayOvr) : !nothingPlanned)) && (
+    ) : (S.active || routine || doneToday || (program ? program.state === 'on' : !nothingPlanned)) && (
       <Card className={'now-card' + (Card === 'div' ? '' : ' tap')} onClick={Card === 'div' ? undefined : onPrimary}>
         {plate}
         <span className="eyebrow">{t('Today')}</span>

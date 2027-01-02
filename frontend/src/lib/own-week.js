@@ -2,7 +2,7 @@
 import { shiftDay } from './coaching/schedule.js'
 import { isoOf } from './format.js'
 import { effectiveRoutineId, weeklyRoutineId } from './history.js'
-import { bringBack, onceFor, routineOn, standIn, untrade } from './own-swap.js'
+import { moveOnce, routineOn, standIn, untrade } from './own-swap.js'
 import { changeDays, programState, startProgram, startToday, stopProgram } from './ready-plans.js'
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0]                                    // as in S.week, from Monday on
@@ -88,8 +88,7 @@ function follow(s, today, change) {
   for (const { id, at, iso } of had) {
     const ex = s.routines.find(routine => routine.id === id)?.ex, to = ex && !on(iso, id) && days.find(day => on(day, id) && !standIn(ex[at], day))
     if (!to) continue
-    ex[at] = onceFor(ex[at], standIn(ex[at], iso), to, today)
-    bringBack(s, id, at, ex[at].id, iso)
+    moveOnce(ex[at], iso, to)
   }
 }
 /* The day of a workout of a ready-made plan stays in the week: the plan gives its days their workouts in order, so without

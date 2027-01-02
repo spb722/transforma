@@ -17,6 +17,8 @@ function putOnce(ex, iso, other) {
   if (Object.keys(rest).length) ex.once = rest
   else delete ex.once
 }
+// To another date, as it is.
+export const moveOnce = (ex, from, to) => { const other = standIn(ex, from); if (other) { putOnce(ex, from); putOnce(ex, to, other) } }
 const found = (S, id) => S.routines.find(routine => routine.id === id) || null
 // The workout of a date, or null: what was moved there by hand, otherwise the plan, otherwise the week.
 export const routineOn = (S, iso, today = todayISO()) => found(S, effectiveRoutineId(S, iso, today))
@@ -44,8 +46,7 @@ export function swapDays(s, a, b, today = todayISO()) {
   // In its last week a plan can go on or be over only because of the other date. Then it is remembered after all.
   for (const [iso, routine] of [[a, onB], [b, onA]]) if (routineOn(s, iso, today)?.id !== routine?.id) s.dayPlan[iso] = routine?.id || 'rest'
   for (const [routine, was, is] of [[onA, a, b], [onB, b, a]]) for (const e of routine?.ex || []) {
-    const other = standIn(e, was)
-    if (other) { putOnce(e, was); putOnce(e, is, other) }
+    moveOnce(e, was, is)
   }
 }
 /* Whether trading `iso` with any of `days` leaves every other day alone. It does not when a week of a plan whose workouts take
@@ -124,14 +125,25 @@ const change = (s, routineId, index, was, fn) => { const ex = found(s, routineId
 // For good: every week.
 export const swapAlways = (s, routineId, index, was, option) => change(s, routineId, index, was, e => inPlaceOf(e, option))
 /* Only on the date `d`: `once` = { date: exercise }. The workout keeps its own exercise, and `exercisesFor` gives the other one on that
-   date, in the same pair. The pair is not kept here as well: it can change until then. Dates that are over are dropped. */
+   date, in the same pair. The pair is not kept here as well: it can change until then. Dates that are over are dropped. After one that
+   stands in there already, sets and reps stay as they were on that date. */
 export function onceFor(ex, option, d, today = todayISO()) {
-  const { sg, ...other } = inPlaceOf(ex, option), coming = Object.entries(isMap(ex.once) ? ex.once : {}).filter(([day]) => day >= today)
+  const there = standIn(ex, d), from = there && isCardio(there.id) === isCardio(option.id) ? there : ex
+  const { sg, ...other } = inPlaceOf(from, option), coming = Object.entries(isMap(ex.once) ? ex.once : {}).filter(([day]) => day >= today)
   return { ...ex, once: { ...Object.fromEntries(coming), [d]: other } }
 }
-// `ex` after its numbers were changed, with the ones that stand in for `was` on their dates. They get the new numbers as well.
+// How one set is done. These belong together: with only one of them changed a range could end below its start.
+const HOW = ['mode', 'reps', 'repsMin', 'sec', 'most', 'min', 'speed'], howOf = (e, key) => e[key] ?? (key === 'mode' ? 'reps' : undefined)
+/* `ex` after its numbers were changed, with the ones that stand in for `was` on their dates. They get the new numbers as well, but where
+   a number was typed in for that date only, it stays. */
 export function keepOnce({ once: _, ...ex }, was, today = todayISO()) {
-  return Object.keys(isMap(was.once) ? was.once : {}).filter(d => d >= today && standIn(was, d)).reduce((e, d) => onceFor(e, standIn(was, d), d, today), ex)
+  const once = Object.keys(isMap(was.once) ? was.once : {}).filter(d => d >= today && standIn(was, d)).map(d => {
+    const other = { ...standIn(was, d) }, { sg, ...then } = inPlaceOf(was, other), { sg: _sg, ...now } = inPlaceOf(ex, other)
+    const how = HOW.every(key => same(howOf(then, key), howOf(other, key)))
+    for (const key of Object.keys({ ...then, ...now })) if (HOW.includes(key) ? how : same(then[key], other[key])) { if (now[key] == null) delete other[key]; else other[key] = now[key] }
+    return [d, other]
+  })
+  return { ...ex, ...(once.length && { once: Object.fromEntries(once) }) }
 }
 export const swapOnce = (s, routineId, index, was, option, iso, today) => change(s, routineId, index, was, e => onceFor(e, option, iso, today))
 export const bringBack = (s, routineId, index, was, iso) => change(s, routineId, index, was, e => { putOnce(e, iso); return e })
