@@ -7,7 +7,7 @@ export const COMMON = new Set([
   'dumbbell bench press', 'dumbbell incline bench press', 'dumbbell fly', 'dumbbell seated shoulder press', 'dumbbell standing overhead press', 'dumbbell lateral raise',
   'dumbbell biceps curl', 'dumbbell hammer curl', 'dumbbell bent over row', 'dumbbell one arm bent-over row', 'dumbbell lunge', 'dumbbell goblet squat', 'dumbbell romanian deadlift', 'dumbbell shrug',
   'cable pulldown', 'cable seated row', 'cable pushdown', 'cable lateral raise', 'cable standing fly', 'cable curl',
-  'lever leg extension', 'lever lying leg curl', 'lever seated leg curl', 'lever chest press', 'lever seated fly', 'sled 45в° leg press',
+  'lever leg extension', 'lever lying leg curl', 'lever seated leg curl', 'lever chest press', 'lever seated fly', 'sled 45° leg press',
   'pull-up', 'chin-up', 'push-up', 'chest dip', 'triceps dip', 'hanging leg raise', 'crunch floor', 'weighted front plank', 'hyperextension', 'walking lunge',
   'kettlebell swing', 'mountain climber', 'burpee', 'run', 'jump rope', 'stationary bike walk'
 ])
