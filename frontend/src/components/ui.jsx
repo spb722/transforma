@@ -13,7 +13,7 @@
 //   · :active gives a scale/tint response so touch feels acknowledged
 //   · focus-visible draws a ring; pointer interaction never does
 
-import { useRef, useState, useEffect, useCallback, forwardRef } from 'react'
+import { useRef, useState, forwardRef } from 'react'
 import Icon from './Icon.jsx'
 import { useDrop } from '../lib/drop.js'
 
@@ -132,69 +132,6 @@ export function Stepper({ value, step = 1, onChange, decimal = true, className =
   )
   if (!label) return inner
   return <div className="stp-w"><span className="stp-l">{label}</span>{inner}</div>
-}
-
-/* ============================ slider ============================ */
-
-// Pointer-driven so the fill, track and thumb are all ours — no ::-webkit-*
-// pseudo-elements, which is the only way the control looks identical on every
-// platform and can pick up the accent colour.
-export function Slider({ value, min = 0, max = 100, step = 1, onChange, className = '' }) {
-  const ref = useRef(null)
-  const [drag, setDrag] = useState(false)
-  const pct = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
-
-  const posToValue = useCallback(clientX => {
-    const el = ref.current
-    if (!el) return value
-    const r = el.getBoundingClientRect()
-    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width))
-    const raw = min + f * (max - min)
-    const snapped = Math.round(raw / step) * step
-    // step can be fractional (0.1) — round away binary noise
-    return Math.min(max, Math.max(min, Math.round(snapped * 1000) / 1000))
-  }, [min, max, step, value])
-
-  useEffect(() => {
-    if (!drag) return
-    const move = e => {
-      e.preventDefault()
-      onChange(posToValue(e.touches ? e.touches[0].clientX : e.clientX))
-    }
-    const up = () => setDrag(false)
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    window.addEventListener('pointercancel', up)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-      window.removeEventListener('pointercancel', up)
-    }
-  }, [drag, onChange, posToValue])
-
-  const key = e => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? step
-      : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -step : 0
-    if (!d) return
-    e.preventDefault()
-    onChange(Math.min(max, Math.max(min, Math.round((value + d) * 1000) / 1000)))
-  }
-
-  return (
-    <div
-      ref={ref}
-      className={'sld' + (drag ? ' dragging' : '') + ' ' + className}
-      role="slider"
-      tabIndex={0}
-      aria-valuenow={value} aria-valuemin={min} aria-valuemax={max}
-      data-nodrag                                  /* keeps the sheet from swipe-dismissing */
-      onKeyDown={key}
-      onPointerDown={e => { e.currentTarget.setPointerCapture?.(e.pointerId); setDrag(true); onChange(posToValue(e.clientX)) }}
-    >
-      <span className="sld-track"><span className="sld-fill" style={{ width: pct + '%' }} /></span>
-      <span className="sld-knob" style={{ left: pct + '%' }} />
-    </div>
-  )
 }
 
 /* ============================ checkbox ============================ */

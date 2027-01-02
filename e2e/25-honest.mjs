@@ -57,7 +57,7 @@ await Promise.all([
     const s = await saved(); ok('two taps keep one workout', s.workouts.length === 2); ok('a higher weight is the one for next time', s.exWeights[BENCH].w === 80); ok('and none is made up for bodyweight', !s.exWeights[PUSH_UP]);
     // The plate drops into the day: one, never in the way, and gone afterwards.
     const plates = () => page.locator('body > .plate').count(); await page.emulateMedia({ reducedMotion: 'no-preference' }); await button('Nice!').evaluate(one => { one.click(); one.click(); });
-    await page.getByText('Week streak').waitFor(); await page.waitForTimeout(150); ok('one plate flies, also after two taps', await plates() === 1);
+    await page.getByText(/workouts? so far/).waitFor(); await page.waitForTimeout(150); ok('one plate flies, also after two taps', await plates() === 1);
     await page.waitForTimeout(1300); ok('nothing of it stays', await plates() === 0 && await page.locator('.num.waits').count() === 0); ok('Home has the focus', await page.evaluate(() => document.activeElement.tagName === 'H1' && !!document.activeElement.closest('.home')));
   }),
   part('any order', { active: active([entry(BENCH, sets(1, 50)), timed(), entry(SQUAT, sets(1, 60), { sg: 'x' }), entry(PUSH_UP, sets(1, 0), { sg: 'x' })]) }, async ({ page, tick, button, move, at }) => {

@@ -19,7 +19,7 @@ const step = async (label, run) => {
   try {
     await page.goto('/'); await asGuest(page);
     await seedGuest(page, seed);
-    await page.reload(); await page.getByText('Week streak').waitFor();
+    await page.reload(); await page.getByText(/workouts? so far/).waitFor();
     await run({ page, button, saved, dialog: page.getByRole('dialog').last(), go: path => page.goto('/#' + path) });
   } catch (error) { ok(label, false, error.message.split('\n')[0]); }
   await context.close();
@@ -99,7 +99,7 @@ await Promise.all([
   }),
   step('finishing the planned workout', async ({ page, button, saved, dialog, go }) => {
     await go('/workout');
-    await button('Start Push Day').click();
+    await button('Start workout').click();
     await button('Start without weighing in', dialog).click();
     await page.getByRole('checkbox', { name: 'Set 1 done' }).click();
     await button('Finish workout').click();

@@ -12,7 +12,7 @@ import { nav } from './lib/nav.js'
 import Media, { Thumb } from './components/Media.jsx'
 import Stepper from './components/Stepper.jsx'
 import Icon from './components/Icon.jsx'
-import { Button, NumberField, Slider, Switch, Segmented, SelectRow } from './components/ui.jsx'
+import { Button, NumberField, Switch, Segmented, SelectRow } from './components/ui.jsx'
 import { glyphOf, GLYPH_GROUPS, DEFAULT_GLYPH } from './lib/glyphs.js'
 import BodyMap, { BodyMapLegend } from './components/BodyMap.jsx'
 import { loadOfWorkouts, rankOf, MUSCLE_NAME } from './lib/muscles.js'
@@ -104,39 +104,22 @@ export async function signOutAsking(anyway) {
 }
 
 /* ============================ weight picker (shared: body weight + goal) ============================ */
-// Fixed range, not a moving window — a window that resizes itself mid-drag (the previous
-// attempt) makes the thumb's position unpredictable: every time it grows, everything already
-// placed on it shifts toward one side. A static range never has that problem, at the cost of
-// coarser precision per pixel — the +/- buttons cover exact values.
-// The ceiling follows the profile's unit: 300 covers a body weight or a working weight in
-// kg, but as pounds it cut off at 136 kg — below plenty of people's body weight, and well
-// below an everyday squat.
+// The ceiling follows the profile's unit: 300 covers a body weight in kg, but as pounds it cut off at 136 kg.
 const W_LO = 1
 const wHi = unit => (unit === 'lb' ? 660 : 300)
-function WeightInput({ value, setValue, unit }) {
-  const W_HI = wHi(unit)
-  const clamp = x => Math.max(W_LO, Math.min(W_HI, Math.round((x || 0) * 10) / 10))
-  // No weight yet stays visibly empty; the first tap on a button starts from a common weight.
-  const step = by => onSlide(value == null ? (unit === 'lb' ? 155 : 70) : value + by)
-  const sv = Math.max(W_LO, Math.min(W_HI, value || W_LO))
-  const onSlide = v => setValue(clamp(v))
-  return <>
-    <div className="bwstep">
-      <button className="bw-pm" onClick={() => step(-0.1)} aria-label="minus 0.1"><Icon name="minus" /></button>
-      <label className="bw-read">
-        <NumberField nullable aria-label={t('Weight ({0})', unit)} placeholder="–" value={value} onChange={v => setValue(v == null ? null : Math.min(W_HI, v))} />
-        <span className="u">{unit}</span>
-      </label>
-      <button className="bw-pm" onClick={() => step(0.1)} aria-label="plus 0.1"><Icon name="plus" /></button>
-    </div>
-    <div className="chips" style={{ justifyContent: 'center', margin: '8px 0' }}>
-      <button className="chip" onClick={() => step(-1)}>−1</button>
-      <button className="chip" onClick={() => step(-0.5)}>−0.5</button>
-      <button className="chip" onClick={() => step(0.5)}>+0.5</button>
-      <button className="chip" onClick={() => step(1)}>+1</button>
-    </div>
-    <Slider value={sv} min={W_LO} max={W_HI} step={0.5} onChange={onSlide} />
-  </>
+// An empty field: minus and plus begin at `start`, the last known weight. Without one they wait until something is typed,
+// so that nobody saves a weight that is not theirs.
+function WeightInput({ value, setValue, unit, start }) {
+  const from = value ?? start, W_HI = wHi(unit)
+  const step = by => setValue(Math.max(W_LO, Math.min(W_HI, Math.round((from + by) * 10) / 10)))
+  return <div className="bwstep">
+    <button className="bw-pm" disabled={from == null} onClick={() => step(-0.1)} aria-label="minus 0.1"><Icon name="minus" /></button>
+    <label className="bw-read">
+      <NumberField nullable aria-label={t('Weight ({0})', unit)} placeholder="–" value={value} onChange={v => setValue(v == null ? null : Math.min(W_HI, v))} />
+      <span className="u">{unit}</span>
+    </label>
+    <button className="bw-pm" disabled={from == null} onClick={() => step(0.1)} aria-label="plus 0.1"><Icon name="plus" /></button>
+  </div>
 }
 
 /* ============================ body weight ============================ */
@@ -161,9 +144,9 @@ function BwSheet({ required, onDone, close }) {
   const recent = [...st.bodyweight].reverse().slice(0, 3)
   const delEntry = d => update(s => { s.bodyweight = s.bodyweight.filter(b => b.d !== d) })
   return <>
-    <h3>{required ? t('Quick check-in') : t('Log body weight')}</h3>
-    <div className="muted small">{required ? t('Type your weight or use the slider. You can also skip this.') : t('Today') + ', ' + fmtDate(todayISO(), true)}</div>
-    <WeightInput value={v} setValue={setV} unit={unit} />
+    <h3>{required ? t('Your body weight today') : t('Log body weight')}</h3>
+    <div className="muted small">{required ? t('You can also skip it.') : t('Today') + ', ' + fmtDate(todayISO(), true)}</div>
+    <WeightInput value={v} setValue={setV} unit={unit} start={first} />
     <div style={{ height: 14 }} />
     <Button variant="primary" disabled={!v} onClick={save}>{required ? t('Save & start workout') : t('Save')}</Button>
     {required && <>
@@ -287,15 +270,15 @@ export function bwDeltaColor(delta, currentW) {
 }
 function GoalSheet({ close }) {
   const st = S()
-  const bw = lastBW(st)
-  const [first] = useState(shownWeight(st.targetW || (bw ? bw.w : 70))), [v, setV] = useState(first)
+  const known = st.targetW || lastBW(st)?.w
+  const [first] = useState(known ? shownWeight(known) : null), [v, setV] = useState(first)
   useHold(v !== first)
   return <>
     <h3>{t('Target weight')}</h3>
     <div className="muted small">{t('Your goal is drawn as a line through the weight charts, and gains/losses are colored by whether they move toward it.')}</div>
-    <WeightInput value={v} setValue={setV} unit={st.unit} />
+    <WeightInput value={v} setValue={setV} unit={st.unit} start={first} />
     <div style={{ height: 14 }} />
-    <Button variant="primary" onClick={() => {
+    <Button variant="primary" disabled={!v} onClick={() => {
       const n = Math.round((v || 0) * 10) / 10
       if (!n || n <= 0) { toast(t('Enter a valid weight')); return }
       update(s => { s.targetW = n }); close()
@@ -387,7 +370,7 @@ function AddToRoutine({ ex, close }) {
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
         {r.ex.some(e => e.id === ex.id) && <span className="tag">{capital(t('already in'))}</span>}<Icon name="plus" className="chev" />
       </button>)}
-      <button type="button" className="item" onClick={() => pick('_new')}><span className="lrow-i"><Icon name="sparkles" /></span>
+      <button type="button" className="item" onClick={() => pick('_new')}><span className="lrow-i"><Icon name="pencil" /></span>
         <div className="grow"><div className="tt">{t('New routine')}</div><div className="ss">{t('Create one and start with this exercise')}</div></div><Icon name="plus" className="chev" /></button>
     </div>
   </>
@@ -816,10 +799,8 @@ export const calendarSheet = start => ui().openSheet(close => <Calendar start={s
 /* shared small workout row (used in lists) */
 export function WorkoutRow({ w, onClick }) {
   const st = useStore(s => s.S)
-  const glyph = glyphOf((st.routines.find(r => r.id === w.routineId) || {}).emoji)
   const displayUnit = w.assignedPrescription?.unit || st.unit
   return <button type="button" className="item" onClick={onClick}>
-    <span className="lrow-i"><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
       <div className="ss">{[w.assignedSessionId ? t('From your trainer') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), setsSaid(w), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('Synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}

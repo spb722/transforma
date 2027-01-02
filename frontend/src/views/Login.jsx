@@ -14,6 +14,7 @@ import { guestSheet } from '../sheets.jsx'
 import { joinIntent } from '../lib/coaching/join.js'
 import { lookAround, nav } from '../lib/nav.js'
 import { vibrate } from '../lib/sound.js'
+import front from '../img/front.webp'
 import hero from '../img/hero.webp'
 import heroDim from '../img/hero-dim.webp'
 import './login.css'
@@ -132,7 +133,7 @@ function useSignIn(newHere) {
 // Inside a trainer's invitation: sign in, or make a profile, and stay on that page.
 export function SignIn() {
   const seen = useStore(s => s.known()), [enter, error] = useSignIn(t('Create new profile'))
-  const buttons = [<Button key="new" variant={seen ? 'secondary' : 'primary'} icon="sparkles" onClick={register}>{t('Create new profile')}</Button>,
+  const buttons = [<Button key="new" variant={seen ? 'secondary' : 'primary'} icon="plus" onClick={register}>{t('Create new profile')}</Button>,
     <Button key="enter" variant={seen ? 'primary' : 'secondary'} icon="person" onClick={enter}>{t('Sign in with passkey')}</Button>]
   const terms = useStore(s => s.config?.terms)
   return <div className="narrow sign-in">
@@ -151,7 +152,7 @@ export default function Welcome() {
   const full = !seen || !passkeys
   return <div className="welcome">
     <div className="welcome-pic">
-      <img src={heroDim} alt="" />
+      <picture><source media="(min-width:1000px)" srcSet={front} /><img src={heroDim} alt="" /></picture>
       {green && <img className={'lamp' + (lit ? ' on' : '')} src={hero} alt="" onLoad={() => setLit(true)} />}
     </div>
     <div className="welcome-in rise">

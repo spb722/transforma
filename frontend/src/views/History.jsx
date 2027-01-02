@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { fmtDate } from '../lib/format.js'
-import { WorkoutRow, workoutDetailSheet } from '../sheets.jsx'
+import { WorkoutRow, calendarSheet, workoutDetailSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, BackButton } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
@@ -34,7 +34,8 @@ export default function History() {
   return <>
     <BackButton label={t('Stats')} onClick={() => nav('/stats')} />
     <div className="hdr">
-      <div><h1>{t('History')}</h1><div className="sub">{t(S.workouts.length === 1 ? '{0} workout' : '{0} workouts', S.workouts.length)}</div></div></div>
+      <div><h1>{t('History')}</h1><div className="sub">{t(S.workouts.length === 1 ? '{0} workout' : '{0} workouts', S.workouts.length)}</div></div>
+      <button className="iconbtn" onClick={() => calendarSheet()} aria-label={t('Calendar')}><Icon name="calendar" /></button></div>
     {pending.length > 0 && <section className="card" role="status">
       {waiting > 0 && <>
         <strong>{t('Saved on this device, waiting to sync')}</strong>

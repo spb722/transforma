@@ -85,7 +85,7 @@ await Promise.all([
     await day('Thu').click(); await page.getByText('Two of these days follow each other.', { exact: false }).waitFor(); await day('Thu').click(); await day('Sun').click();
     await button('Next Monday').click(); await button('Start plan').click(); await heading('Keep your plan safe'); await page.waitForTimeout(700); await look(page, '11-safe'); await button('Later, keep it on this phone').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
     ok('the week is the first one of the plan, under the plan that is ready', await page.getByText('Your plan is ready').isVisible() && await page.getByText('11 – 17 January').isVisible() && await page.getByText('Mon 11 Jan · Full body A').isVisible());
-    ok('and nothing counts to zero', await page.getByText('Week streak').count() === 0 && await page.getByText('Body weight').count() === 0);
+    ok('and nothing counts to zero', await page.getByText(/workouts? so far/).count() === 0 && await page.getByText('Body weight').count() === 0);
     await button('Previous week').click(); ok('back is this week', await page.getByText('This week', { exact: true }).isVisible()); await page.goto('/#/plan'); await page.getByText('11 – 17 January').waitFor(); await page.goto('/#/home');
     let s = await saved(); ok('the plan starts next Monday, on the chosen days', s.program.start === '2027-01-11' && Object.keys(s.week).join() === '0,1,3', `${s.program.start} ${Object.keys(s.week)}`);
     await button('Start today instead').click(); await button('Look at my plan').waitFor({ state: 'detached' }).catch(() => {}); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '13-home-today');
@@ -152,7 +152,7 @@ await Promise.all([
     await on('2027-02-08'); await page.getByText('This is a lighter week', { exact: false }).waitFor(); await look(page, '35-lighter');
     for (const program of [7, 'x', [], {}, { id: 'a', routines: null }]) {
       await page.evaluate(program => { const data = JSON.parse(localStorage.transforma_data_guest); data.state.program = program; localStorage.transforma_data_guest = JSON.stringify(data); }, program);
-      await page.reload(); await page.getByText('Week streak').waitFor(); await go('/plans/mine'); await page.waitForURL('**/home'); await go('/plan'); await page.getByText('Week schedule').waitFor(); await go('/home');
+      await page.reload(); await page.getByText(/workouts? so far/).waitFor(); await go('/plans/mine'); await page.waitForURL('**/home'); await go('/plan'); await page.getByText('Week schedule').waitFor(); await go('/home');
     }
     ok('broken data of a plan counts as no plan', true);
   }),
