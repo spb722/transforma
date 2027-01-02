@@ -1,4 +1,7 @@
 // Everyday words and dates for the coaching screens, which are English only.
+// Stands in for t() where the trainer reads: the studio is English only.
+export const english = (text, ...values) => values.reduce((all, value, i) => all.replaceAll(`{${i}}`, value), text)
+
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 

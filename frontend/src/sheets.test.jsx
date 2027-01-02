@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import file from './lib/ready-plans.json'
 import { startProgram } from './lib/ready-plans.js'
-import { beginWorkout, calendarSheet, dayAssignSheet, dayOverrideSheet, exConfigSheet, finishWorkout, lowReps } from './sheets.jsx'
+import { beginWorkout, bwSheet, calendarSheet, dayAssignSheet, dayOverrideSheet, exConfigSheet, finishWorkout, goalSheet, lowReps } from './sheets.jsx'
 
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
@@ -108,6 +108,11 @@ it('a workout keeps how many sets it had, also those of exercises left out', () 
 it('the next starting weight is the heaviest set lifted, not one confirmed before the update', () => {
   const [, { entries: [entry] }] = finish([['0025', [50, 8], [52.5, 6]]])
   expect(entry.topW).toBe(null); expect(state.S.exWeights['0025'].w).toBe(52.5)
+})
+it('minus and plus wait until a weight is known, so that nobody saves one that is not theirs', () => {
+  const off = () => [() => bwSheet({ required: true }), goalSheet].map(open => { open(); return (renderToStaticMarkup(state.sheet(() => {})).match(/class="bw-pm" disabled/g) || []).length })
+  expect(off()).toEqual([2, 2])
+  state.S.bodyweight = [{ d: '2026-12-20', w: 80, t: 1 }]; expect(off()).toEqual([0, 0])
 })
 it('the calendar opens in a month with a workout, and sums it up', () => {
   state.S.workouts.push({ id: 'w', d: '2027-01-04', entries: [] }); Object.assign(state.S.workouts[0], { start: 0, end: 48 * 6e4, vol: 2868 })

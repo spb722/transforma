@@ -414,12 +414,12 @@ export function changeTitle(c) {
     case 'cardio': return t('{0}: duration & pace', ex)
     case 'inc': return t('{0}: load step', ex)
     case 'exercise-prog': return t('{0}: progression', ex)
-    case 'routine-prog': return t('Routine progression')
+    case 'routine-prog': return t('Workout progression')
     case 'reorder': return t('Reorder exercises')
     case 'superset': return c.after?.link ? t('Superset {0} with {1}', ex, exName(c.after.with)) : t('Unlink superset on {0}', ex)
-    case 'add-routine': return t('Add routine “{0}”', c.after?.name)
-    case 'remove-routine': return t('Remove a routine')
-    case 'rename-routine': return t('Rename routine to “{0}”', c.after)
+    case 'add-routine': return t('Add workout “{0}”', c.after?.name)
+    case 'remove-routine': return t('Remove a workout')
+    case 'rename-routine': return t('Rename workout to “{0}”', c.after)
     case 'week': return t('Change what’s planned on one day')
     default: return c.type
   }

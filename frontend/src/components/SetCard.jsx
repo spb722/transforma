@@ -13,8 +13,9 @@ import { Button, Check, NumberField } from './ui.jsx'
 // possible, and the answer logs it.
 // `next`: the set to do now. It has the wide button that logs it, or starts the clock of a timed one.
 // `onSwap` and `onRemove` are about the exercise itself.
+// `target(set, i)`: what the trainer set, once the row says something else.
 // `onStartTimed` adds the button that counts a hold down; without it the seconds are typed.
-export default function SetCard({ entry, label, unit, effort, rowKey, locked, timerBusy, onToggle, onField, onAddSet, onRemoveSet, onStartTimed, onAnswer, next, onSwap, onRemove }) {
+export default function SetCard({ entry, label, unit, effort, rowKey, locked, timerBusy, onToggle, onField, onAddSet, onRemoveSet, onStartTimed, onAnswer, next, onSwap, onRemove, target }) {
   // The logged set whose answer is being changed. The next set does not ask meanwhile.
   const answering = useUI(s => s.answering), again = answering?.idx === rowKey && entry.sets[answering.i]?.done ? answering.i : null
   const setAgain = i => useUI.setState({ answering: i === null ? null : { idx: rowKey, i } })
@@ -79,6 +80,7 @@ export default function SetCard({ entry, label, unit, effort, rowKey, locked, ti
       {below && <div className="setsub"><span className="w">{below.hd}</span>{cell(s, i, below, timed ? 'w' : 'r')}</div>}
       {i === next && !asks && !s.done && <Button variant="primary" className="logset" icon={go ? 'play' : 'check'} disabled={!!go && timerBusy}
         aria-label={t('Set {0}: {1}', i + 1, go ? t('Start set') : t('Log set'))} onClick={go ? () => onStartTimed(i) : log(i)}>{go ? t('Start set') : t('Log set')}</Button>}
+      {target?.(s, i) && <div className="setnote">{t('Target: {0}', target(s, i))}</div>}
       {asks && i > now && now >= 0 && !s.done && !s.w && <div className="setnote">{t('Weight comes after set {0}', i)}</div>}
       {asks && s.done && s.rir != null && again !== i && <button type="button" className="setnote" aria-label={`${t('Set {0}', i + 1)}: ${t('{0} left', answerText(s.rir))}. ${t('Change “{0}”', answerText(s.rir))}`} onClick={() => setAgain(i)}>{t('{0} left', answerText(s.rir))}<Icon name="pencil" /></button>}
       {asks && (again === null ? i === now : i === again) && <RepsLeft no={i + 1} label={t('Set {0}', i + 1)} value={s.done ? s.rir : undefined} hint={i === 0 && !s.done} onAnswer={left => { setAgain(null); onAnswer(i, left) }} />}

@@ -133,7 +133,6 @@ try {
   await cell(3); await card.getByRole('button', { name: 'Do it today' }).tap(); await card.getByText(/^Legs is now on/).waitFor();
   await page.goto('/#/workout'); await page.getByRole('button', { name: /^Swap back/ }).waitFor(); await shot(page, 'client-8-start');
   await page.goto('/#/plan'); await page.getByText('Your trainer plans this. You can swap days.').waitFor(); await shot(page, 'client-9-plan');
-  await page.goto(`/#/coaching`); await page.getByRole('button', { name: /^Swap back/ }).waitFor(); await shot(page, 'client-10-coaching');
 
   console.log('\n== without the internet ==');
   await page.goto('/#/home'); await card.getByRole('button', { name: /^Swap back/ }).waitFor(); await client.context.setOffline(true);

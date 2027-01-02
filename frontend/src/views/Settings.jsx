@@ -117,27 +117,27 @@ export default function Settings() {
     {/* ---------- account (demo and mobile builds have nothing to sign in to) ---------- */}
     <Section title={MOBILE ? t('Your data') : DEMO ? t('Demo') : t('Account')}>
       {MOBILE ? <>
-        <Row icon="lock" title={t('All data stays on this phone')} subtitle={t('No account, no cloud — back it up anytime with Export below.')} />
-        <Row icon="rocket" title={t('Self-host transforma')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
+        <Row title={t('All data stays on this phone')} subtitle={t('No account, no cloud — back it up anytime with Export below.')} />
+        <Row title={t('Self-host transforma')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
           onClick={() => window.open(REPO, '_blank', 'noopener')} />
       </> : DEMO ? <>
-        <Row icon="sparkles" title={t('You’re in the demo')} subtitle={t('Example data, stored only in this browser — change anything you like.')} />
-        <Row icon="reset" title={t('Reset demo data')} accessory="chevron"
+        <Row title={t('You’re in the demo')} subtitle={t('Example data, stored only in this browser — change anything you like.')} />
+        <Row title={t('Reset demo data')} accessory="chevron"
           onClick={() => confirmSheet({ title: t('Reset demo data?'), message: t('Puts the example plan, workouts and weigh-ins back the way they started.'), confirmText: t('Reset'), onConfirm: () => { resetDemo(); nav('/home'); toast(t('Demo data reset')) } })} />
-        <Row icon="rocket" title={t('Self-host transforma')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
+        <Row title={t('Self-host transforma')} subtitle={t('Passkey sign-in, sync across your devices, your own data.')} accessory="chevron"
           onClick={() => window.open(REPO, '_blank', 'noopener')} />
       </> : user ? <>
-        <Row icon="personCircle" title={user.name} subtitle={t('Signed in with passkey — data syncs to this profile.')} />
-        {user.capabilities?.trainer && <Row icon="clipboard" title={t('Trainer Studio')} subtitle={t('Clients, plans, progress and fees')} accessory="chevron" onClick={() => nav('/studio')} />}
-        <Row icon="person" title={t('Your details')} subtitle={t('Goal, body, food and health')} accessory="chevron" onClick={() => nav(detailsPath(ownWorkspace, bootstrap), { state: { back: '/settings' } })} />
+        <Row title={user.name} subtitle={t('Signed in with passkey — data syncs to this profile.')} />
+        {user.capabilities?.trainer && <Row title={t('Trainer Studio')} subtitle={t('Clients, plans, progress and fees')} accessory="chevron" onClick={() => nav('/studio')} />}
+        <Row title={t('Your details')} subtitle={t('Goal, body, food and health')} accessory="chevron" onClick={() => nav(detailsPath(ownWorkspace, bootstrap), { state: { back: '/settings' } })} />
         {/* Also the way back to old records after coaching has ended. */}
-        {coachingDoor(ownWorkspace, bootstrap).any && <Row icon="clipboard" title={t('Coaching')} subtitle={t('Diet, check-ins, fees and progress')} accessory="chevron" onClick={() => nav('/coaching')} />}
-        {user.admin && <Row icon="wrench" title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
+        {coachingDoor(ownWorkspace, bootstrap).any && <Row title={t('Coaching')} subtitle={t('Diet, check-ins, fees and progress')} accessory="chevron" onClick={() => nav('/coaching')} />}
+        {user.admin && <Row title={t('Admin dashboard')} accessory="chevron" onClick={() => nav('/admin')} />}
       </> : webauthnOK() ? <>
-        <Row icon="sparkles" title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
-        <Row icon="person" title={t('Sign in with passkey')} accessory="chevron" onClick={signInAgain} />
+        <Row title={t('Create passkey profile')} subtitle={t('Keeps your data safe and separate per person.')} accessory="chevron" onClick={registerHere} />
+        <Row title={t('Sign in with passkey')} accessory="chevron" onClick={signInAgain} />
       </> : (
-        <Row icon="lock" title={t('Passkeys not supported in this browser.')} />
+        <Row title={t('Passkeys not supported in this browser.')} />
       )}
     </Section>
     {user && guestKept() && <div className="sect-f" style={{ marginTop: -18, marginBottom: 22 }}>{t('Workouts logged without an account are kept on this device. They come back when you sign out.')}
@@ -147,14 +147,14 @@ export default function Settings() {
     {/* ---------- general ---------- */}
     <Section title={t('General')} footer={t('When you switch units, the app offers to convert the weights you already logged.')}>
       <SelectRow
-        icon="globe" title={t('Language')}
+        title={t('Language')}
         value={S.lang || 'en'} onChange={v => update(s => { s.lang = v })}
         options={Object.entries(LANGS).map(([k, name]) => ({
           value: k, label: name,
           subtitle: INSTR_LANGS.includes(k) ? null : t("Exercise instructions aren't available in this language yet — they stay in English."),
         }))}
       />
-      <Row icon="scale" title={t('Weight unit')}>
+      <Row title={t('Weight unit')}>
         <Segmented className="seg-inline"
           options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]}
           value={S.unit} onChange={switchUnit} />
@@ -162,23 +162,23 @@ export default function Settings() {
     </Section>
 
     {/* ---------- during a workout ---------- */}
-    <Section title={t('During a workout')} footer={wakeOK ? t('The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.') : null}>
-      <SelectRow icon="timer" title={t('Rest timer')}
+    <Section title={t('During a workout')}>
+      <SelectRow title={t('Rest timer')}
         value={S.restSec} onChange={v => update(s => { s.restSec = v })}
         options={[60, 90, 120, 150, 180].map(v => ({ value: v, label: v + 's' }))} />
       {(wakeOK || !MOBILE) && (
-        <Row icon="sun" title={t('Keep screen awake')}
+        <Row title={t('Keep screen awake')}
           subtitle={wakeOK ? null : t('Not supported in this browser.')}>
           <Switch checked={wakeOK && S.keepAwake !== false} disabled={!wakeOK}
             onChange={v => update(s => { s.keepAwake = v })} />
         </Row>
       )}
-      <Row icon="bell" title={t('Sounds')}>
+      <Row title={t('Sounds')}>
         <Switch checked={!!S.sound} onChange={v => update(s => { s.sound = v })} />
       </Row>
       {/* Two names for the same judgement, so the column asks in the scale you already think in.
           The (i) sits before the control — you read it on the way to the choice, not after it. */}
-      <Row icon="target" title={t('Effort per set')}>
+      <Row title={t('Effort per set')}>
         <button className="helpbtn" aria-label={t('What are RIR and RPE?')} onClick={effortHelpSheet}><Icon name="info" /></button>
         <Segmented className="seg-inline"
           options={[{ value: 'none', label: t('Off') }, { value: 'rir', label: t('RIR') }, { value: 'rpe', label: t('RPE') }]}
@@ -190,7 +190,7 @@ export default function Settings() {
       <Section title={t('Coach')} footer={hasConsent(S, config)
         ? t('The Coach designs and adjusts your plan; it never changes anything without your say-so.')
         : t('An AI coach that can build your plan and adjust it from what you log. Off until you turn it on.')}>
-        <Row icon="sparkles" title={hasConsent(S, config) ? t('Open the Coach') : t('Meet the Coach')}
+        <Row title={hasConsent(S, config) ? t('Open the Coach') : t('Meet the Coach')}
           subtitle={hasConsent(S, config) ? t('Reviews, plan design, history and controls') : t('See what it would use, then decide')}
           accessory="chevron" onClick={() => nav('/coach')} />
       </Section>
@@ -200,7 +200,7 @@ export default function Settings() {
 
     {/* ---------- appearance ---------- */}
     <Section title={t('Appearance')} footer={DEMO || MOBILE ? undefined : t('synced with your profile')}>
-      <Row icon="moon" title={t('Theme')}>
+      <Row title={t('Theme')}>
         <Segmented
           className="seg-inline"
           options={[{ value: 'dark', icon: 'moon', label: t('Dark') }, { value: 'light', icon: 'sun', label: t('Light') }]}
@@ -209,7 +209,7 @@ export default function Settings() {
         />
       </Row>
       {/* Purely how the muscle map is drawn — nothing else in the app reads this. */}
-      <Row icon="figureStrength" title={t('Body diagram')}>
+      <Row title={t('Body diagram')}>
         <Segmented
           className="seg-inline"
           options={[{ value: 'male', label: t('Male') }, { value: 'female', label: t('Female') }]}
@@ -230,12 +230,11 @@ export default function Settings() {
 
     {/* ---------- data: fill it, bring things over, back it up, wipe it ---------- */}
     <Section title={t('Data')}>
-      {!coachPlanActive && <Row icon="sparkles" title={t('Ready-made plans')} accessory="chevron" onClick={() => nav('/plans')} />}
-      <Row icon="shuffle" title={t('Import from another app')}
+      <Row title={t('Import from another app')}
         subtitle={t('FitNotes, Strong, Hevy — or body weight from Apple Health')}
         accessory="chevron" onClick={() => importRef.current.click()} />
-      <Row icon="upload" title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
-      <Row icon="download" title={t('Export backup (JSON)')} accessory="chevron" onClick={doExport} />
+      <Row title={t('Import backup')} accessory="chevron" onClick={() => fileRef.current.click()} />
+      <Row title={t('Export backup (JSON)')} accessory="chevron" onClick={doExport} />
       {/* Also drops anything the Coach is holding server-side: a wipe that leaves a pending
           proposal on the server behind would be a wipe in name only. */}
       <Row icon="trash" title={t('Reset everything')} danger onClick={() => confirmSheet({
@@ -257,14 +256,14 @@ export default function Settings() {
 
     {/* "Add to Home screen" makes no sense inside the native app */}
     {!MOBILE && <Section title={t('Tip')}>
-      <Row icon="lightbulb"
+      <Row
         title={IS_ANDROID ? t('In Chrome: ⋮ menu → Add to Home screen') : t('In Safari: Share → Add to Home Screen')}
         subtitle={t('to install transforma as a full-screen app.') + ' ' + (user ? t('Your data syncs with your profile — sign in anywhere to see it.') : t('Guest data stays on this device — export a backup now and then!'))} />
     </Section>}
 
     {user && <Section>
-      <Row icon="signOut" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: () => leave() })} />
-      <Row icon="shield" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
+      <Row title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: () => leave() })} />
+      <Row title={t('Sign out everywhere')} subtitle={t('Signs you out on all your devices.')} danger onClick={signOutEverywhere} />
       <Row icon="trash" title={t('Delete my account')} danger onClick={() => nav('/delete-account')} />
     </Section>}
 
@@ -332,12 +331,12 @@ function MobileReminderCard({ S, update, toast }) {
   }
   return (
     <Section title={t('Notifications')}
-      footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') : null}>
-      <Row icon="calendar" title={t('Workout day reminder')}>
+      footer={S.reminder?.on ? t('Reminds you at this time on days with a planned workout.') : null}>
+      <Row title={t('Workout day reminder')}>
         <Switch checked={!!S.reminder?.on} onChange={toggle} />
       </Row>
       {S.reminder?.on && (
-        <Row icon="clock" title={t('Reminder time')}>
+        <Row title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
             onChange={e => setReminder({ time: e.target.value })} />
         </Row>
@@ -372,7 +371,7 @@ function PushCard({ S, update, toast }) {
 
   if (!supported) return (
     <Section title={t('Notifications')}>
-      <Row icon="bellSlash" title={t('Not supported in this browser.')} />
+      <Row title={t('Not supported in this browser.')} />
     </Section>
   )
 
@@ -380,20 +379,20 @@ function PushCard({ S, update, toast }) {
     <Section
       title={t('Notifications')}
       footer={on && S.reminder?.on
-        ? t("Only sent on days you have a routine planned and haven't logged a workout yet.") +
+        ? t("Only sent on days with a planned workout, and only if you have not trained yet.") +
           (S.reminder?.tz ? ' ' + t('Timezone: {0} (auto-detected, updates if you travel).', S.reminder.tz) : '')
         : null}
     >
-      <Row icon="bell" title={t('Push notifications')} subtitle={coached ? t('Rest timer and news from your trainer, even if transforma is closed.') : t('Rest-timer alerts, even if transforma is closed.')}>
+      <Row title={t('Push notifications')} subtitle={coached ? t('Rest timer and news from your trainer, even if transforma is closed.') : t('Rest-timer alerts, even if transforma is closed.')}>
         <Switch checked={on} disabled={busy} onChange={toggle} />
       </Row>
       {on && (
-        <Row icon="calendar" title={t('Workout day reminder')}>
+        <Row title={t('Workout day reminder')}>
           <Switch checked={!!S.reminder?.on} onChange={() => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), on: !s.reminder?.on, tz: localTZ() } })} />
         </Row>
       )}
       {on && S.reminder?.on && (
-        <Row icon="clock" title={t('Reminder time')}>
+        <Row title={t('Reminder time')}>
           <input type="time" className="timef" value={S.reminder?.time || DEF.reminder.time}
             onChange={e => update(s => { s.reminder = { ...(s.reminder || DEF.reminder), time: e.target.value, tz: localTZ() } })} />
         </Row>

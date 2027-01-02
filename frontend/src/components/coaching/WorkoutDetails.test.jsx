@@ -40,7 +40,7 @@ describe('workout details', () => {
     expect(workoutStatus({ ...occurrence, scheduledDate: '2026-09-30' }, today).label).toBe('Missed')
     expect(workoutStatus({ ...occurrence, state: 'started', scheduledDate: '2026-09-30' }, today).label).toBe('In progress')
     expect(workoutStatus({ ...occurrence, state: 'canceled', cancellationReason: 'explicit' }, today).label).toBe('Day off')
-    expect(workoutStatus({ ...occurrence, state: 'completed', day: { label: 'Finished with no sets', state: 'zero' } }, today).label).toBe('Finished with no sets')
+    expect(workoutStatus({ ...occurrence, state: 'completed', day: { label: 'No sets done', state: 'zero' } }, today).label).toBe('No sets done')
   })
 
   it('does not round prescribed targets or silently turn missing values into zero', () => {

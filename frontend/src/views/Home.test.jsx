@@ -37,7 +37,7 @@ describe('Home without a plan', () => {
   it('offers the questions, the list, the trainer and training without a plan', () => {
     const html = text(<Home />)
     for (const words of ['What will you train?', 'Find my plan', 'See all plans', 'I have a trainer', 'Train without a plan']) expect(html).toContain(words)
-    for (const words of ['Rest day', 'This week', 'Week streak', 'Body weight']) expect(html).not.toContain(words)
+    for (const words of ['Rest day', 'This week', 'so far', 'Body weight']) expect(html).not.toContain(words)
   })
   it('offers no plan of its own while nobody knows whether there is a trainer', () => {
     state.error = new TypeError('no connection')
@@ -46,9 +46,16 @@ describe('Home without a plan', () => {
   })
   it('shows a number, the weight and the week as soon as they say something', () => {
     state.S.bodyweight = [{ d: '2026-12-30', w: 80, t: 1 }]
-    expect(text(<Home />)).toContain('Body weight'); expect(text(<Home />)).not.toContain('Week streak')
-    log('2026-12-29', false); expect(text(<Home />)).not.toContain('Week streak')
-    log('2026-12-30', true); for (const words of ['Week streak', 'This week']) expect(text(<Home />)).toContain(words)
+    expect(text(<Home />)).toContain('Body weight'); expect(text(<Home />)).not.toContain('so far')
+    log('2026-12-29', false); expect(text(<Home />)).not.toContain('so far')
+    log('2026-12-30', true); for (const words of ['so far', 'This week']) expect(text(<Home />)).toContain(words)
+  })
+  it('ends with the weeks in a row, the workouts and the weight', () => {
+    log('2026-12-30', true); state.S.bodyweight = [{ d: '2026-12-29', w: 78.4, t: 1 }]
+    expect(text(<Home />)).toMatch(/1 workout so far Body weight 78.4 kg $/); expect(text(<Home />)).not.toContain('in a row')
+    log('2026-12-22', true); state.S.targetW = 77
+    expect(text(<Home />)).toMatch(/2 weeks in a row 2 workouts so far Body weight Goal 77 kg 78.4 kg $/)
+    state.S.bodyweight = []; expect(text(<Home />)).toMatch(/Body weight Goal 77 kg Log $/)
   })
   it('shows no empty week during the very first workout', () => {
     state.S.active = { id: 'x', name: 'Push', d: '2026-12-30', entries: [{ id: '0025', sets: [{ done: true }, {}, {}] }] }
@@ -169,7 +176,7 @@ describe('Home with a plan', () => {
     const html = text(<Home />)
     for (const words of ['Your plan is ready', 'Starts on Monday 4 January', 'Mo 4 A Tu 5 We 6 B', '4 – 10 January', 'Mon 4 Jan · Full body A 5 exercises, about 45 minutes', 'Start today instead', 'Look at my plan', '12 weeks, 3 days a week']) expect(html).toContain(words)
     expect(text(<MyPlan plans={file.plans} />)).toContain('you find your weights')          // how the first days go stands on the plan's own page
-    for (const words of ['Rest day', 'Week streak', 'Body weight']) expect(html).not.toContain(words)
+    for (const words of ['Rest day', 'so far', 'Body weight']) expect(html).not.toContain(words)
   })
   it('is ready until the first training day, also when it begins today', () => {
     start(FULL_BODY, [1, 3, 5], '2026-12-31'); on(2026, 12, 31)
@@ -273,10 +280,11 @@ describe('the days of the week', () => {
 })
 
 describe('the Plan tab', () => {
-  it('leads to the ready-made plans', () => {
-    expect(text(<Plan />)).toContain('Ready-made plans')
-    state.S.routines = [own]
-    expect(text(<Plan />)).toContain('Ready-made plans')
+  it('leads to the ready-made plans, once, also while one runs', () => {
+    const ways = () => text(<Plan />).match(/Ready-made plans/g)
+    expect(ways()).toHaveLength(1)
+    state.S.routines = [own]; expect(ways()).toHaveLength(1)
+    start(FULL_BODY); expect(ways()).toHaveLength(1)
   })
   it('shows one’s own week until the plan starts', () => {
     state.S.routines = [own]; state.S.week = { 6: 'mine' }
@@ -298,9 +306,9 @@ describe('the Plan tab', () => {
   })
   it('lists only what is one’s own, and says where that will be', () => {
     start(FULL_BODY)
-    expect(text(<Plan />)).toMatch(/My own workouts New Workouts you make yourself appear here. $/)
+    expect(text(<Plan />)).toMatch(/My own workouts New Workouts you make yourself appear here. Ready-made plans $/)
     state.S.routines.push(own)
-    expect(text(<Plan />)).toMatch(/My own workouts New Swimming 0 exercises $/)
+    expect(text(<Plan />)).toMatch(/My own workouts New Swimming 0 exercises Ready-made plans $/)
   })
   it('keeps the week by weekdays without a plan, and after its end', () => {
     state.S.routines = [own]; state.S.week = { 6: 'mine' }

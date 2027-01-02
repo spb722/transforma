@@ -1,9 +1,9 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useStore } from '../store/useStore.js'
 import { t } from '../lib/i18n.js'
 import { fmtDate } from '../lib/format.js'
-import { WorkoutRow, workoutDetailSheet } from '../sheets.jsx'
+import { WorkoutRow, calendarSheet, workoutDetailSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, BackButton } from '../components/ui.jsx'
 import { useCoachingStore } from '../store/useCoachingStore.js'
@@ -11,7 +11,7 @@ import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { assignedOutbox, willSend } from '../lib/coaching/outbox.js'
 
 export default function History() {
-  const nav = useNavigate()
+  const nav = useNavigate(), fromHome = useLocation().state?.back === '/home'
   const S = useStore(s => s.S)
   const userId = useStore(s => s.user?.id)
   const [syncing, setSyncing] = useState(false)
@@ -32,9 +32,10 @@ export default function History() {
     finally { setSyncing(false) }
   }
   return <>
-    <BackButton label={t('Stats')} onClick={() => nav('/stats')} />
+    <BackButton label={t(fromHome ? 'Home' : 'Stats')} onClick={() => nav(fromHome ? '/home' : '/stats')} />
     <div className="hdr">
-      <div><h1>{t('History')}</h1><div className="sub">{t(S.workouts.length === 1 ? '{0} workout' : '{0} workouts', S.workouts.length)}</div></div></div>
+      <div><h1>{t('History')}</h1><div className="sub">{t(S.workouts.length === 1 ? '{0} workout' : '{0} workouts', S.workouts.length)}</div></div>
+      <button className="iconbtn" onClick={() => calendarSheet()} aria-label={t('Calendar')}><Icon name="calendar" /></button></div>
     {pending.length > 0 && <section className="card" role="status">
       {waiting > 0 && <>
         <strong>{t('Saved on this device, waiting to sync')}</strong>

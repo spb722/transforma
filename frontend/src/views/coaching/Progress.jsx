@@ -5,38 +5,45 @@ import { coachingApi } from '../../lib/coaching/api.js'
 import { Button, Skeleton } from '../../components/ui.jsx'
 import { useStore } from '../../store/useStore.js'
 import SessionReport from '../../components/coaching/SessionReport.jsx'
-import { niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
+import { strengthOf } from '../../lib/coaching/progress.js'
+import { english, niceDay, niceTime } from '../../lib/coaching/words.js'
+import { fmtDate } from '../../lib/format.js'
+import { t } from '../../lib/i18n.js'
 
-const sources = { assigned: 'From the trainer’s plan', personal: 'Own log' }
+const FIRST = 5
+const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 864e5
+// "wrote you a note" and the like must be found, however old the workout is.
+const unread = (session, mode) => mode === 'trainer' && session.feedback?.needsAttention
 
 export function ProgressReport({ data, mode }) {
-  // The last workout is an exact moment for plan results and only a day for a person's own log.
-  const last = data.lastWorkout?.length === 10 ? niceDay(data.lastWorkout) : niceTime(data.lastWorkout, data.timeZone)
+  const [all, setAll] = useState(false)
+  // The studio is English only. A range never spans a whole year, so its days need no year.
+  const trainer = mode === 'trainer', say = trainer ? english : t, day = date => trainer ? niceDay(date, new Date(date)) : fmtDate(date, true)
   const received = instant => niceTime(instant, data.timeZone) || 'Nothing received yet'
-  return <>
-    <div className="coaching-stat-grid">
-      <article><span>Planned days with sets logged</span><strong>{data.completed}/{data.scheduled}</strong></article>
-      <article><span>Workouts partly done</span><strong>{data.partial}</strong></article>
-      <article><span>Extra workouts</span><strong>{data.extra + data.personalExtra}</strong></article>
-    </div>
-    <section className="coaching-panel">
-      <h2>Workout results</h2>
-      <p>Tap a workout to compare what was planned with each set done. A planned day done twice counts once.</p>
-      <div className="session-report-list">{data.sessions?.length ? data.sessions.map(session => <SessionReport key={session.sessionId} session={session} mode={mode} />) : <p>No workouts from the trainer’s plan were started in these weeks.</p>}</div>
-    </section>
-    <section className="coaching-panel">
-      <h2>Last workout</h2><p>{last ? `${last}${data.lastWorkout.length === 10 ? '' : zoneNote(data.timeZone)}` : 'No workouts logged in these weeks.'}</p>
-      <h2 className="coaching-subhead">Strength</h2>
-      {data.strength.length ? <div className="coaching-weight-list">{data.strength.slice(-8).map((item, index) => <span key={`${item.sessionId}-${item.exerciseId}-${index}`}>{niceDay(item.date)}<strong>{item.exerciseName}: {item.weight} {item.unit} × {item.reps}</strong><small>{sources[item.source] || item.source}</small></span>)}</div> : <p>No lifts from the trainer’s plan in these weeks.</p>}
-      <h2 className="coaching-subhead">Body weight</h2>
-      {data.weight.length ? <div className="coaching-weight-list">{data.weight.slice(-8).map(item => <span key={item.date}>{niceDay(item.date)}<strong>{item.value} {item.unit}</strong><small>{sources[item.source] || item.source}</small></span>)}</div> : <p>No body weight logged in these weeks.</p>}
-    </section>
-    <section className="coaching-panel">
-      <h2>Last updated</h2>
-      <p>Workout and weight log: {received(data.sync.personalStateReceivedAt)}</p>
-      <p>Results from the trainer’s plan: {received(data.sync.assignedResultReceivedAt)}</p>
-    </section>
-  </>
+  const amount = (n, unit) => unit === 'reps' ? say(Math.abs(n) === 1 ? '{0} rep' : '{0} reps', n) : unit === 'sec' ? say('{0} sec', n) : `${n} ${unit}`
+  const change = ({ change: n, unit }) => n === 0 ? say('the same') : `${n > 0 ? '+' : '−'}${amount(Math.abs(n), unit)}`
+  const lifts = strengthOf(data.sessions), planned = Math.max(data.scheduled, data.completed), own = data.personalExtra
+  const shown = data.sessions.filter((session, i) => all || i < FIRST || unread(session, mode))
+  return <div className="progress-report">
+    <h2>{say('Strength')}</h2>
+    {lifts.length ? <ul className="plans-list">{lifts.map(lift => <li className="plans-row" key={lift.key}>
+      <span><b>{lift.name}</b><small>{[lift.start ? say('{0} on {1}', amount(lift.start.value, lift.unit), day(lift.start.date)) : day(lift.date),
+        // What was last done weeks ago is not taken for today's.
+        lift.start && daysBetween(lift.date, data.to) > 14 && say('last done {0}', day(lift.date))].filter(Boolean).join(' · ')}</small></span>
+      <span className="progress-now"><b>{amount(lift.now, lift.unit)}</b>{lift.start && <small>{change(lift)}</small>}</span>
+    </li>)}</ul> : <p>No lifts from the trainer’s plan in these weeks.</p>}
+
+    <h2>{say('Workouts')}</h2>
+    {planned > 0 && <p>{say('{0} of {1} planned days done', data.completed, planned)}</p>}
+    {own > 0 && <p>{say(own === 1 ? '{0} more workout outside the plan' : '{0} more workouts outside the plan', own)}{data.lastWorkout?.length === 10 && ` · ${say('last done {0}', day(data.lastWorkout))}`}</p>}
+    {shown.length ? <div className="plans-list">{shown.map(session => <SessionReport key={session.sessionId} session={session} mode={mode} day={day} say={say} />)}</div> : <p>No workouts from the trainer’s plan were started in these weeks.</p>}
+    {(all || shown.length < data.sessions.length) && <Button aria-expanded={all} onClick={() => setAll(!all)}>{say(all ? 'Show fewer' : 'Show all')}</Button>}
+
+    <h2>{say('Body weight')}</h2>
+    {data.weight.length ? <ul className="plans-list">{data.weight.slice(-8).reverse().map(item => <li className="plans-row" key={item.date}><span>{day(item.date)}</span><b>{item.value} {item.unit}</b></li>)}</ul> : <p>No body weight logged in these weeks.</p>}
+
+    <p className="progress-updated">Workout and weight log: {received(data.sync.personalStateReceivedAt)}<br />Results from the trainer’s plan: {received(data.sync.assignedResultReceivedAt)}</p>
+  </div>
 }
 
 export default function Progress({ mode }) {
@@ -72,7 +79,6 @@ export default function Progress({ mode }) {
     <select aria-label="Progress range" value={weeks} onChange={event => setWeeks(Number(event.target.value))}>
       <option value="4">4 weeks</option><option value="12">12 weeks</option><option value="24">24 weeks</option>
     </select>
-    <Button onClick={() => setRetry(value => value + 1)}>Refresh</Button>
   </div>}>
     {error && <div className="coaching-error" role="alert"><p>{error}</p><div className="coaching-actions"><Button onClick={() => setRetry(value => value + 1)}>Try again</Button></div></div>}
     {!data ? !error && <section className="coaching-panel" role="status" aria-label="Loading progress" style={{ display: 'grid', gap: 10 }}>

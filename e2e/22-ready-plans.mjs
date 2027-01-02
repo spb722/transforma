@@ -85,7 +85,7 @@ await Promise.all([
     await day('Thu').click(); await page.getByText('Two of these days follow each other.', { exact: false }).waitFor(); await day('Thu').click(); await day('Sun').click();
     await button('Next Monday').click(); await button('Start plan').click(); await heading('Keep your plan safe'); await page.waitForTimeout(700); await look(page, '11-safe'); await button('Later, keep it on this phone').click(); await page.getByText('Starts on').waitFor(); await look(page, '12-home-soon');
     ok('the week is the first one of the plan, under the plan that is ready', await page.getByText('Your plan is ready').isVisible() && await page.getByText('11 – 17 January').isVisible() && await page.getByText('Mon 11 Jan · Full body A').isVisible());
-    ok('and nothing counts to zero', await page.getByText('Week streak').count() === 0 && await page.getByText('Body weight').count() === 0);
+    ok('and nothing counts to zero', await page.getByText(/workouts? so far/).count() === 0 && await page.getByText('Body weight').count() === 0);
     await button('Previous week').click(); ok('back is this week', await page.getByText('This week', { exact: true }).isVisible()); await page.goto('/#/plan'); await page.getByText('11 – 17 January').waitFor(); await page.goto('/#/home');
     let s = await saved(); ok('the plan starts next Monday, on the chosen days', s.program.start === '2027-01-11' && Object.keys(s.week).join() === '0,1,3', `${s.program.start} ${Object.keys(s.week)}`);
     await button('Start today instead').click(); await button('Look at my plan').waitFor({ state: 'detached' }).catch(() => {}); await page.getByText('Week 1 of 12').first().waitFor(); await look(page, '13-home-today');
@@ -152,7 +152,7 @@ await Promise.all([
     await on('2027-02-08'); await page.getByText('This is a lighter week', { exact: false }).waitFor(); await look(page, '35-lighter');
     for (const program of [7, 'x', [], {}, { id: 'a', routines: null }]) {
       await page.evaluate(program => { const data = JSON.parse(localStorage.transforma_data_guest); data.state.program = program; localStorage.transforma_data_guest = JSON.stringify(data); }, program);
-      await page.reload(); await page.getByText('Week streak').waitFor(); await go('/plans/mine'); await page.waitForURL('**/home'); await go('/plan'); await page.getByText('Week schedule').waitFor(); await go('/home');
+      await page.reload(); await page.getByText(/workouts? so far/).waitFor(); await go('/plans/mine'); await page.waitForURL('**/home'); await go('/plan'); await page.getByText('Week schedule').waitFor(); await go('/home');
     }
     ok('broken data of a plan counts as no plan', true);
   }),
@@ -172,7 +172,7 @@ await Promise.all([
     await choice('Change my days').click(); await heading('Which days suit you?'); ok('and leads to the days of the plan', await page.getByText('Mon, Wed and Fri').isVisible()); await button('Back').click();
     // The editor: nothing changed is nothing changed, and a typed weight counts.
     const edit = async change => { await page.locator('.list .item').first().click(); await dialog.getByText('Reps', { exact: true }).first().waitFor(); await change?.(); await button('Save', dialog).click(); await dialog.waitFor({ state: 'detached' }); };
-    await go('/plan'); await day('Mon').click(); await row('Edit workout').click(); await button('Delete routine').waitFor(); await page.getByText('Barbell Full Squat', { exact: false }).first().waitFor();
+    await go('/plan'); await day('Mon').click(); await row('Edit workout').click(); await button('Delete workout').waitFor(); await page.getByText('Barbell Full Squat', { exact: false }).first().waitFor();
     const squat = async () => (await saved()).routines.find(one => one.name === 'Full body A').ex[0], was = await squat(); await edit(); let is = await squat();
     ok('saving an exercise without a change adds no lower number of reps', is.reps === was.reps && !('repsMin' in is), JSON.stringify(is));
     await edit(async () => { const box = dialog.locator('.stp-w', { hasText: 'Weight' }).locator('input'); await box.fill('60'); await box.press('Tab'); }); is = await squat(); ok('a weight can be typed', is.weight === 60, JSON.stringify(is));
@@ -180,7 +180,7 @@ await Promise.all([
     ok('and the workout starts with it', await page.getByRole('textbox', { name: /^Set 1: Weight/ }).inputValue() === '60' && await page.getByRole('textbox', { name: /^Set 1: Reps/ }).inputValue() === String(was.reps));
     await button('Discard workout').click(); await button('Discard', dialog).click(); await go('/plan');
     // Deleting B: A stays on Monday and Friday, and the next week goes on.
-    await day('Wed').click(); await row('Edit workout').click(); await button('Delete routine').click(); await button('Delete', dialog).click(); await page.getByText('11 – 17 January').waitFor();
+    await day('Wed').click(); await row('Edit workout').click(); await button('Delete workout').click(); await button('Delete', dialog).click(); await page.getByText('11 – 17 January').waitFor();
     ok('without the deleted workout the others keep their days', /^Full Body A \| Rest \| Rest \| Rest \| Full Body A \| Rest \| Rest$/i.test(await rows()), await rows());
     await go('/plans/mine'); await row('Stop this plan').click(); await button('Stop the plan', dialog).click(); await page.getByRole('button', { name: 'Next week' }).waitFor();
     const s = await saved(); ok('after stopping, the own week is the one that was changed before the start', JSON.stringify(Object.entries(s.week).sort()) === '[["2","own"],["5","own"]]' && s.routines.length === 1, JSON.stringify(s.week));

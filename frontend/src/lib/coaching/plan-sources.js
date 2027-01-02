@@ -40,7 +40,7 @@ export function personalPlanSource(state) {
 
 export function starterPlanSource({ unit = 'kg', restSec = 90 } = {}) {
   const routines = starterRoutines()
-  return { ...personalPlanSource({ unit, restSec, customEx: [], routines, week: { 1: routines[0].id, 3: routines[1].id, 5: routines[2].id } }), name: 'Starter PPL' }
+  return { ...personalPlanSource({ unit, restSec, customEx: [], routines, week: { 1: routines[0].id, 3: routines[1].id, 5: routines[2].id } }), name: '3-day starter plan' }
 }
 
 export function normalizeWorkoutDraft(value) {

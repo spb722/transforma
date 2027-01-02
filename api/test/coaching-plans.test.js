@@ -245,7 +245,7 @@ test('publishing a plan with new day identities replaces the future schedule in 
   const customized = fx.occurrences.customize(testUsers.trainerA, customizedRow.id, customizedRow.version, custom);
 
   const starter = {
-    name: 'Starter PPL', unit: 'kg', days: [
+    name: '3-day starter plan', unit: 'kg', days: [
       { ...structuredClone(workout.days[0]), id: 'starter-push', name: 'Push Day', weekdays: [1] },
       { ...structuredClone(workout.days[0]), id: 'starter-pull', name: 'Pull Day', weekdays: [3] },
       { ...structuredClone(workout.days[0]), id: 'starter-legs', name: 'Leg Day', weekdays: [5] }
@@ -256,7 +256,7 @@ test('publishing a plan with new day identities replaces the future schedule in 
   const activeFuture = rows.filter(row => row.original_date > '2026-09-07' && row.state === 'scheduled');
   assert.ok(activeFuture.length > 0);
   assert.ok(activeFuture.every(row => ['starter-push', 'starter-pull', 'starter-legs'].includes(row.recurrence_key.split(':')[0])));
-  assert.ok(activeFuture.every(row => JSON.parse(row.prescription_json).planName === 'Starter PPL'));
+  assert.ok(activeFuture.every(row => JSON.parse(row.prescription_json).planName === '3-day starter plan'));
   assert.equal(rows.find(row => row.id === completed.id).state, 'completed');
   assert.equal(rows.find(row => row.id === retiredDayOff.id).cancellation_reason, 'plan_removed');
   const preserved = rows.find(row => row.id === customized.id);
@@ -264,8 +264,8 @@ test('publishing a plan with new day identities replaces the future schedule in 
   assert.equal(preserved.state, 'scheduled');
   assert.equal(JSON.parse(preserved.prescription_json).dayName, 'Push Day');
   assert.equal(JSON.parse(preserved.prescription_override_json).dayName, 'Travel Push');
-  assert.equal(JSON.parse(preserved.prescription_override_json).planName, 'Starter PPL');
-  assert.equal(revised.content.name, 'Starter PPL');
+  assert.equal(JSON.parse(preserved.prescription_override_json).planName, '3-day starter plan');
+  assert.equal(revised.content.name, '3-day starter plan');
   fx.store.close();
 });
 

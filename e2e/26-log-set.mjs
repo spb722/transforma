@@ -14,7 +14,7 @@ const part = async (label, state, run, options) => {
   const context = await browser.newContext({ baseURL: BASE, viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce', ...options }), page = await context.newPage(), loaded = []; page.setDefaultTimeout(15000);
   // The pictures are not part of the repository.
   const drawn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180"><path fill="#fff" d="M0 0h180v180H0z"/><path stroke="#333" stroke-width="9" d="M20 60h140M60 60l30 50 30-50M90 110v40"/><circle cx="90" cy="60" r="14" fill="#c33"/></svg>`;
-  await page.route(/\/(img|gif)\//, async route => { if (tools.lost) return route.abort(); await new Promise(done => setTimeout(done, tools.slow || 0)); await route.fulfill({ contentType: 'image/svg+xml', body: drawn }); });
+  await page.route(/:\d+\/(img|gif)\//, async route => { if (tools.lost) return route.abort(); await new Promise(done => setTimeout(done, tools.slow || 0)); await route.fulfill({ contentType: 'image/svg+xml', body: drawn }); });
   page.on('pageerror', error => ok(`${label}: page error`, false, error.message)); page.on('request', one => loaded.push(one.url()));
   const dialog = page.getByRole('dialog').last(), button = (name, scope = page) => scope.getByRole('button', { name, exact: true });
   const now = async () => (await stored(page)).active;

@@ -566,7 +566,7 @@ function OccurrenceGroup({ title, empty, rows, today, moves, setMoves, onAction,
     const busy = savingId === item.id
     const targetDate = moves[item.id] || item.scheduledDate
     return <div key={item.id} className={managed ? 'managed' : ''}>
-      <div className="coaching-occurrence-summary"><span><button type="button" className="workout-details-link" onClick={() => onView(item)}>{item.prescription.dayName}</button><small>{niceDate(item.scheduledDate)}{item.overrideDate ? ` · moved from ${niceDate(item.originalDate)}` : ''}</small></span><StatusBadge status={status.key} label={status.label} /></div>
+      <div className="coaching-occurrence-summary"><span><button type="button" className="workout-details-link" onClick={() => onView(item)}>{item.prescription.dayName}</button><small>{niceDate(item.scheduledDate)}{item.overrideDate ? ` · moved from ${niceDate(item.originalDate)}` : ''}</small></span>{status.key === 'completed' ? <span className="sr-only">{status.label}</span> : <StatusBadge status={status.key} label={status.label} />}</div>
       {mutable && canceled && explicit && <Button aria-expanded={managed} onClick={() => setManagedId(managed ? null : item.id)}>{managed ? 'Done' : 'Change'}</Button>}
       {managed && <div className="coaching-occurrence-controls">
         {canceled && explicit && <>
@@ -577,7 +577,6 @@ function OccurrenceGroup({ title, empty, rows, today, moves, setMoves, onAction,
           ? <ConflictBanner message={errors[item.id]} />
           : <p className="coaching-error" role="alert">{errors[item.id]}</p>)}
       </div>}
-      {(!mutable || ['started', 'completed'].includes(item.state) || (canceled && !explicit)) && <span className="coaching-lock-note">This workout cannot be changed.</span>}
     </div>
   })}</div>}</div>
 }

@@ -32,7 +32,7 @@ export function sessionFeedbackService(store, { now = () => new Date() } = {}) {
     const rel = row && store.db.prepare('SELECT * FROM client_relationships WHERE id=?').get(row.relationship_id);
     // Owners may upload feedback for their saved result after ending coaching, just as they may upload the result itself.
     authorizeRelationship(user, rel, operation === 'client' ? 'read' : operation);
-    if (operation === 'client' && row.client_id !== user.id) throw new HttpError(404, 'NOT_FOUND', 'Session not found');
+    if (operation === 'client' && row.client_id !== user.id) throw new HttpError(404, 'NOT_FOUND', 'Workout not found');
     return row;
   }
   function mutate(user, sessionId, input, operation, effect) {

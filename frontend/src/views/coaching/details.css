@@ -2,6 +2,7 @@
 .details{display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - var(--sat) - 16px)}
 #app:has(>.details){padding-bottom:0}
 .details-bar{display:flex;align-items:center;gap:12px}
+.back+.details-bar{min-height:44px}   /* so that what follows begins below the button */
 .details-bar p{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .details-bar small{display:block;font-weight:400;font-size:13px;color:var(--label-2)}
 .details-steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}

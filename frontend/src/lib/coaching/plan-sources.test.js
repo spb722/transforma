@@ -11,7 +11,7 @@ describe('trainer plan source converters', () => {
   })
 
   it('builds a Monday Wednesday Friday starter and normalizes legacy entries', () => {
-    expect(starterPlanSource()).toMatchObject({ name: 'Starter PPL' })
+    expect(starterPlanSource()).toMatchObject({ name: '3-day starter plan' })
     expect(starterPlanSource().days.map(day => day.weekdays[0])).toEqual([1, 3, 5])
     const normalized = normalizeWorkoutDraft({ name: 'Legacy', unit: 'kg', days: [{ id: 'd', weekdays: [1], exercises: [{ id: 'bench', name: 'Bench' }] }] })
     expect(normalized.days[0].exercises[0]).toMatchObject({ entryId: 'bench', exerciseId: 'bench' })

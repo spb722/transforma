@@ -27,7 +27,7 @@ async function guest(engine) {
   try {
     const context = await browser.newContext({ baseURL: BASE, ...phone }), page = await context.newPage(); page.setDefaultTimeout(8000);
     page.on('pageerror', error => says('no error', false, error.message));
-    await page.goto('/'); await asGuest(page); await seedGuest(page, seed); await page.reload(); await page.getByText('Week streak').waitFor();
+    await page.goto('/'); await asGuest(page); await seedGuest(page, seed); await page.reload(); await page.getByText(/workouts? so far/).waitFor();
     const bar = page.locator('#tabbar'), tab = label => bar.getByRole('button', { name: label, exact: true }), current = () => bar.locator('> .tabs-row [aria-current=page]').innerText();
 
     await tab('Stats').click(); await page.waitForTimeout(100); says('a tap opens the page at once', /stats/.test(await at(page)) && await current() === 'Stats');
@@ -55,8 +55,8 @@ async function guest(engine) {
     await page.getByRole('button', { name: 'Stay here' }).click(); await page.waitForTimeout(500); says('"Stay here" stays', /history\/new/.test(await at(page)));
     await drag(page, bar, [STATS, HOME]); await page.getByRole('button', { name: 'Leave', exact: true }).click(); await page.waitForTimeout(600); says('"Leave" goes there', /home/.test(await at(page)));
 
-    await go(page, '#/stats'); const range = page.locator('.seg-block').first(), chosen = () => range.locator('> [aria-pressed=true]').innerText();
-    const was = await chosen(); await page.waitForTimeout(300); await drag(page, range, [.37, .6, .88], { up: false }); says('a switch has the drop as well, and changes only at the end', await drops(page) === 1 && await chosen() === was, await chosen()); await shot(page, `glass-${name}-switch`);
+    await go(page, '#/stats'); const range = page.locator('.seg-block', { hasText: '90d' }).first(), chosen = () => range.locator('> [aria-pressed=true]').innerText();
+    const was = await chosen(); await range.evaluate(one => one.scrollIntoView({ block: 'center' })); await page.waitForTimeout(300); await drag(page, range, [.37, .6, .88], { up: false }); says('a switch has the drop as well, and changes only at the end', await drops(page) === 1 && await chosen() === was, await chosen()); await shot(page, `glass-${name}-switch`);
     await page.mouse.up(); await page.waitForTimeout(1100); says('it takes the choice where the finger lets go', await chosen() === 'All' && await drops(page) === 0, await chosen());
     await range.getByRole('button', { name: 'Week' }).click(); says('a tap on a switch counts at once', await chosen() === 'Week');
     await page.waitForTimeout(1000); await range.evaluate(one => { one.style.flexWrap = 'wrap'; for (const button of one.children) button.style.flexBasis = '40%'; });
@@ -69,7 +69,7 @@ async function guest(engine) {
     }
     says('the end of every page is clear of the bar', true); await page.setViewportSize(phone.viewport);
 
-    await go(page, '#/workout'); await page.getByText('Start Legs').click(); await page.getByRole('button', { name: 'Start without weighing in' }).click(); await tab('Resume').waitFor();
+    await go(page, '#/workout'); await page.getByRole('button', { name: 'Start workout' }).click(); await page.getByRole('button', { name: 'Start without weighing in' }).click(); await tab('Resume').waitFor();
     await page.locator('.logset').first().click(); await page.locator('#timer').waitFor(); await page.waitForTimeout(500);
     const [timer, top] = await page.evaluate(() => ['#timer', '#tabbar'].map(one => document.querySelector(one).getBoundingClientRect())).then(([a, b]) => [a.bottom, b.top]); says('the rest timer stands above the bar', timer <= top, `${timer} ${top}`);
     await page.evaluate(() => scrollTo(0, 400)); await page.waitForTimeout(300); const back = page.getByRole('button', { name: 'Back', exact: true }), place = await back.boundingBox();
@@ -148,8 +148,8 @@ async function coached() {
       for (const width of [320, 390]) { await hers.setViewportSize({ width, height: 700 }); await hers.waitForTimeout(150); const out = await tight(); ok(`${lang}: six words fit at ${width} px`, !out.length, out.join()); await shot(hers, `glass-six-${lang}-${width}`); }
     }
     await put('en', null); await hers.setViewportSize(phone.viewport);
-    await drag(hers, bar, [.08, .92]); ok('the sixth tab opens coaching', /coaching/.test(await at(hers)) && await bar.getByRole('link').count() === 3, await at(hers));
-    await drag(hers, bar, [.16, .5]); ok('and from there "My workouts" leads home', /home/.test(await at(hers)));
+    await drag(hers, bar, [.08, .92]); ok('the sixth tab opens coaching, and the bar stays', /coaching/.test(await at(hers)) && await bar.locator('button').count() === 6 && await bar.getByRole('button', { name: 'Coaching' }).getAttribute('aria-current') === 'page', await at(hers));
+    await drag(hers, bar, [.92, .08]); ok('and from there "Home" leads home', /home/.test(await at(hers)));
 
     const desk = trainer.page, studio = desk.locator('#tabbar'); await desk.goto('/#/home'); await desk.reload(); await desk.getByText('Your clients').first().waitFor(); await go(desk, '#/studio'); await desk.getByText('Asha Test').first().waitFor();
     ok('the studio has its four links once', await desk.getByRole('link', { name: 'Invitations' }).count() === 1 && await studio.getByRole('link').count() === 4);

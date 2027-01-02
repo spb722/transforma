@@ -20,11 +20,10 @@ import Icon from '../components/Icon.jsx'
 import { Button, EmptyState, BackButton } from '../components/ui.jsx'
 import { fillNext, findsWeight } from '../lib/auto-weight.js'
 import { missingWeight, fillWeight } from '../lib/set-weight.js'
-import { glyphOf } from '../lib/glyphs.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
 import { zoneNote } from '../lib/coaching/words.js'
-import { assignedTargetLabel } from '../lib/coaching/logger.js'
+import { changedTarget } from '../lib/coaching/logger.js'
 import { SwapButton, useSwaps } from '../components/coaching/SwapDays.jsx'
 
 /* ---------- start chooser (no active workout) ---------- */
@@ -40,6 +39,7 @@ function StartChooser() {
   const [assignedError, setAssignedError] = useState('')
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   const swaps = useSwaps(coachPlanActive ? ownWorkspace : null)
+  const nextDay = assignedSchedule.upcoming.find(item => item.scheduledDate > assignedSchedule.relationshipDate && item.scheduledDate !== swaps.movedTo)
   const todayR = effectiveRoutine(S, todayISO())
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const others = S.routines.filter(r => r !== todayR)
@@ -47,16 +47,17 @@ function StartChooser() {
   const starting = useUI(s => s.starting), wait = item => ({ loading: starting === item.id, disabled: !!starting && starting !== item.id })
   const begin = async occurrence => { setAssignedError(''); try { await beginAssignedWorkout(occurrence) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }
   if (coachPlanActive) return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Given by your trainer')}</div></div></div>
+    <div className="hdr"><div><h1>{t('Start workout')}</h1>{!assignedToday && <div className="sub">{t('Given by your trainer')}</div>}</div></div>
     {ownWorkspace.cachedAt && <p className="small dim" style={{ marginBottom: 10 }}>{t('Last loaded: {0}', new Date(ownWorkspace.cachedAt).toLocaleString(dateLocale()))}</p>}
     {assignedToday ? <div className="card">
       <h2 className="eyebrow eyebrow-trainer">{t('Today · given by your trainer')}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div></div>
       {swaps.line && <p className="muted small" style={{ marginBottom: 12 }}>{swaps.line}</p>}
       <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Continue workout') : t('Start workout')}</Button>
       <SwapButton swaps={swaps} className="btn plain" style={{ marginTop: 8 }} />
     </div> : <div className="card">
       <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} title={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Day off') : t('Rest day')} description={todayStatus?.state === 'canceled' && t('Your trainer gave you this day off.')} />
+      {nextDay && <p className="muted small" style={{ marginBottom: 12, textAlign: 'center' }}>{t('Next: {0}', `${fmtDate(nextDay.scheduledDate, true)} · ${nextDay.prescription?.dayName || t('Workout')}`)}</p>}
       {swaps.line && <p className="muted small" style={{ marginBottom: 12, textAlign: 'center' }}>{swaps.line}</p>}
       <SwapButton swaps={swaps} className="btn plain" style={{ marginBottom: 8 }} />
       <Button onClick={() => nav('/plan')}>{t('See the full plan')}</Button>
@@ -72,10 +73,10 @@ function StartChooser() {
     </>}
   </div>
   return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} — {todayR ? t('today is {0}', todayR.name) : t('rest day, but no one’s stopping you')}</div></div></div>
+    <div className="hdr"><div><h1>{t('Start workout')}</h1>{!todayR && !assignedToday && <div className="sub">{t(DAYN[new Date().getDay()])} — {t('rest day, but no one’s stopping you')}</div>}</div></div>
     {assignedToday && <div className="card">
       <h2 className="eyebrow eyebrow-trainer">{t('Today · given by your trainer')}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div></div>
       <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{t('Start workout')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
@@ -83,13 +84,11 @@ function StartChooser() {
       <h2>{todayDone ? t('Done today') : t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
       <div className="row between" style={{ marginBottom: 12 }}>
         <div><div className="big">{todayR.name}</div><div className="muted small">{exCount(todayR.ex.length)}</div></div>
-        <span className="lrow-i"><Icon name={glyphOf(todayR.emoji)} /></span>
       </div>
-      <Button variant={todayDone ? 'plain' : 'primary'} icon={todayDone ? 'reset' : 'play'} onClick={() => startFlow(todayR.id)}>{todayDone ? t('Do it again') : t('Start {0}', todayR.name)}</Button>
+      <Button variant={todayDone ? 'plain' : 'primary'} icon={todayDone ? 'reset' : 'play'} onClick={() => startFlow(todayR.id)}>{todayDone ? t('Do it again') : t('Start workout')}</Button>
     </div>}
-    {others.length > 0 && <><h4 className="sec">{t('Other routines')}</h4>
+    {others.length > 0 && <><h4 className="sec">{t('Other workouts')}</h4>
       <div className="list">{others.map(r => <div key={r.id} className="item" onClick={() => startFlow(r.id)}>
-        <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
         <span className="tag acc">{t('Start')}</span></div>)}</div></>}
     <div style={{ height: 14 }} />
@@ -156,15 +155,10 @@ function ExerciseBlock({ entryIdx, next, compact, locked, onToggle, onAnswer, on
     {entry.target?.left != null && <div className="small" style={{ marginBottom: 4 }}><b>{t('Stop when you could do {0} more', entry.target.left)}</b></div>}
     {entry.target?.why && <div className="small muted" style={{ marginBottom: 4 }}>{entry.target.why}</div>}
     {entry.target?.notes && <div className="card small" style={{ margin: '8px 0' }}><strong>{t('Note from your trainer')}</strong><div className="muted">{entry.target.notes}</div></div>}
-    {/* Where the app finds the weight, the rows below say all there is: the reps. */}
-    {locked && auto && entry.target.restSec > 0 && <div className="small dim">{entry.target.restSec}s {t('rest')}</div>}
-    {locked && !auto && <div className="card small" style={{ margin: '8px 0' }}>
-      <strong>{t('Prescribed targets')}</strong>
-      {(entry.target?.sets || []).map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(entry.target, set, displayUnit)}</div>)}
-      <div className="muted">{entry.target?.restSec || 0}s {t('rest')}</div>
-    </div>}
+    {/* What the trainer set is in the rows below. */}
+    {locked && entry.target?.restSec > 0 && <div className="small dim" style={{ margin: '8px 0' }}>{entry.target.restSec} s {t('rest')}</div>}
     <SetCard entry={entry} label={locked ? entry.name || ex.n : ex.n} unit={displayUnit} effort={effortOf(S)} rowKey={entryIdx} next={next}
-      locked={locked} timerBusy={!!working} onToggle={onToggle} onAnswer={onAnswer} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onSwap={onSwap} onRemove={onRemove} onStartTimed={onStartTimed} />
+      locked={locked} target={locked && !auto ? (set, i) => changedTarget(entry.target, entry.target?.sets?.[i], set, displayUnit) : undefined} timerBusy={!!working} onToggle={onToggle} onAnswer={onAnswer} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onSwap={onSwap} onRemove={onRemove} onStartTimed={onStartTimed} />
   </>
 }
 
@@ -234,7 +228,7 @@ function ActiveWorkout() {
     confirmSheet({ title: t('Remove exercise?'), message: t('The sets you logged for it will be lost.'), confirmText: t('Remove exercise'), cancelText: t('Keep going'), danger: true, onConfirm: take })
   }
   const discard = () => confirmSheet({
-    title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), cancelText: t('Keep going'), danger: true,
+    title: t('Discard workout?'), message: t('The sets you logged in this workout will be lost.'), confirmText: t('Discard'), cancelText: t('Keep going'), danger: true,
     onConfirm: () => { dropWorkout(); nav('/home') }
   })
 

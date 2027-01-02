@@ -212,7 +212,7 @@ function Shell() {
               <Route path="/delete-account/*" element={deleteRoute ? <DeleteAccount /> : <Navigate to="/home" replace />} />
               <Route path="/admin" element={DEMO || MOBILE ? <Navigate to="/home" replace /> : <Admin />} />
               <Route path="/studio" element={user?.capabilities?.trainer ? <TrainerHome /> : <Navigate to="/home" replace />} />
-              <Route path="/studio/clients/:relationshipId" element={user?.capabilities?.trainer ? <ClientWorkspace mode="trainer" /> : <Navigate to="/home" replace />} />
+              <Route path="/studio/clients/:relationshipId" element={user?.capabilities?.trainer ? <ClientWorkspace /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/workout" element={user?.capabilities?.trainer ? <WorkoutPlans /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/diet" element={user?.capabilities?.trainer ? <DietPlans /> : <Navigate to="/home" replace />} />
               <Route path="/studio/clients/:relationshipId/meals" element={user?.capabilities?.trainer ? <ClientMeals /> : <Navigate to="/home" replace />} />
@@ -223,7 +223,7 @@ function Shell() {
               <Route path="/studio/invitations" element={user?.capabilities?.trainer ? <Invitations /> : <Navigate to="/home" replace />} />
               <Route path="/studio/settings" element={user?.capabilities?.trainer ? <TrainerSettings /> : <Navigate to="/home" replace />} />
               <Route path="/coaching" element={user ? <ClientHome /> : <Navigate to="/home" replace />} />
-              <Route path="/coaching/:relationshipId" element={user ? <ClientWorkspace mode="client" /> : <Navigate to="/home" replace />} />
+              <Route path="/coaching/:relationshipId" element={user ? <ClientHome /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/diet" element={user ? <MyDiet /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/diet/:date/:mealId" element={user ? <WhatDidYouEat /> : <Navigate to="/home" replace />} />
               <Route path="/coaching/:relationshipId/check-in" element={user ? <WeeklyCheckIn mode="client" /> : <Navigate to="/home" replace />} />

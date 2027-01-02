@@ -44,7 +44,7 @@ const look = async width => {
   try {
     await page.goto('/'); await asGuest(page);
     await seedGuest(page, seed);
-    await page.reload(); await page.getByText('Week streak').waitFor();
+    await page.reload(); await page.getByText(/workouts? so far/).waitFor();
     const tops = {};
     for (const [path, name] of [['/home', 'Home'], ['/plan', 'Plan'], ['/plan/r/b', 'A routine'], ['/workout', 'Start'], ['/history', 'History'], ['/library', 'Exercises'], ['/settings', 'Settings'], ['/stats', 'Stats']]) {
       await page.goto('/#' + path); await page.waitForTimeout(400); await check(name);

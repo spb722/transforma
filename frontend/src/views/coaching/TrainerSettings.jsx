@@ -68,7 +68,7 @@ export default function TrainerSettings() {
     {state.error && <div className="coaching-error" role="alert"><p>{state.error}</p><div className="coaching-actions"><Button disabled={busy} onClick={loadProfile}>Try again</Button></div></div>}
     {!state.ready && state.loading && <section className="coaching-panel" role="status" aria-label="Loading studio profile"><SkeletonRow /><SkeletonRow /></section>}
     {state.ready && <form className="coaching-panel coaching-form" onSubmit={submit}>
-      <div><h2>Trainer identity</h2><p>This name and contact information are shown to invited clients.</p></div>
+      <div><h2>Your name and number</h2><p>This name and contact information are shown to invited clients.</p></div>
       <label><span>Display or business name</span><input disabled={busy} required maxLength="80" value={form.displayName} onChange={e => setForm({ ...form, displayName: e.target.value })} /></label>
       <label><span>Business time zone</span><input disabled={busy} required value={form.businessTimeZone} onChange={e => setForm({ ...form, businessTimeZone: e.target.value })} /></label>
       <label><span>WhatsApp number, optional</span><input disabled={busy} placeholder="+919876543210" value={form.whatsAppNumber} onChange={e => setForm({ ...form, whatsAppNumber: e.target.value })} /><small>Use international format. Chats open only when the client taps the button.</small></label>

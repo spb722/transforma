@@ -195,7 +195,7 @@ a{color:inherit;text-decoration:none}
 .small>a{text-decoration:underline;text-underline-offset:3px}
 :focus{outline:none}
 :focus-visible{outline:3px solid var(--label);outline-offset:2px}   /* reads on every accent, too */
-button,.chip,.tile,.item,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
+button,.chip,.tile,.item,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button
 {-webkit-user-select:none;user-select:none}
 
 @keyframes turning{to{transform:rotate(360deg)}}
@@ -213,7 +213,7 @@ button,.chip,.tile,.item,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 /* ------------------------------------------------------------- headlines -- */
 /* A headline wraps between words, and inside one only when the word alone is wider than the page. */
 .headline,.hdr h1,.screen-h h1,.trainer-block h2,.wname h1,.bcell .big,.tile .v,.stat-v,.plans-facts b,.details h1,.coaching-header h1,.join-card h1,
-.now-card h2,.coaching-hero h2,.coaching-stat-grid strong:not(.coaching-small-value),.dm h2,.meal-card h3,.today-workout h2,.exshow b,.bw-read,.workout-details-heading h2{
+.now-card h2,.coaching-stat-grid strong,.dm h2,.meal-card h3,.today-workout h2,.exshow b,.bw-read,.workout-details-heading h2{
   font-family:var(--font-wide);font-weight:800;letter-spacing:var(--track);line-height:1.06;overflow-wrap:break-word;text-wrap:balance;
 }
 
@@ -242,6 +242,8 @@ body.resting #app,#app:has(.wfoot){padding-bottom:calc(258px + var(--sab))}   /*
 /* large title, the way a nav bar does it */
 .hdr{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin:0 0 20px}
 .hdr>div{flex:1;min-width:0}
+.back+.hdr:has(>.iconbtn){flex-wrap:wrap}   /* with very large text the button goes under the title */
+.back+.hdr:has(>.iconbtn)>div{flex-basis:6em}
 .hdr h1{font-size:28px}
 .hdr h1,.screen-h h1{min-height:44px;padding:7px 0}   /* as tall as the buttons beside it, so titles stand at one height on every page */
 .hdr .sub{color:var(--label-2);font-size:15px;letter-spacing:-.006em}
@@ -255,12 +257,17 @@ body.resting #app,#app:has(.wfoot){padding-bottom:calc(258px + var(--sab))}   /*
   transition:background var(--fast),transform var(--fast);
 }
 .iconbtn:active{background:var(--surface-2);transform:scale(.92)}
-/* The way back floats over the page, and the header behind it leaves it room. */
+/* The way back stays at the top. The header beside it leaves it room and scrolls away; everything below it disappears
+   under a strip of the page's colour, so that the button covers no words. What gets the focus is not left under it. */
+html:has(.iconbtn.back){scroll-padding-top:calc(var(--sat) + 72px)}
+:has(>.iconbtn.back)::before{content:'';position:fixed;inset:0 0 auto;z-index:4;height:calc(var(--sat) + 70px);background:linear-gradient(var(--bg) calc(100% - 10px),transparent)}
 .iconbtn.back{position:sticky;top:calc(var(--sat) + 16px);z-index:40;margin-bottom:-44px;box-shadow:var(--glass-edge),0 8px 20px -8px rgba(0,0,0,.4);animation:none}
-.back+*{padding-left:56px}
+.back+*{position:relative;z-index:4;padding-left:56px}
 :is(.details,.delete-account)>.iconbtn.back{margin-bottom:-58px}   /* there is a gap of 14 between all parts */
+.match>.iconbtn.back{position:relative;top:0}   /* a short page with the plate at its top: here it scrolls away */
+.match:has(>.iconbtn.back)::before{content:none}
 .keep-safe>.iconbtn.back{margin-bottom:0}
-.keep-safe>.back+*{padding-left:0}
+.keep-safe>.back+*{z-index:auto;padding-left:0}
 .item .iconbtn,.card .iconbtn{background:var(--surface-2)}
 .iconbtn.on-ss{background:var(--label);color:var(--bg)}
 .move{flex:none;display:flex;flex-direction:column;align-items:center}
@@ -319,6 +326,8 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
   background-image:linear-gradient(var(--sep),var(--sep));background-size:calc(100% - 36px) 1px;background-position:18px 0;background-repeat:no-repeat;
 }
 :is(.blocklist,.list,.swap-list,.plans-list,.dm-list,.day-list,.dm-found,.meal-plate,.meal-list,.coaching-client-list,.sect-b,.lines) :focus-visible{outline-offset:-3px}
+.blocklist .named{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.blocklist .named>.grow{flex:1 1 130px}
 .blocklist>*{padding:12px 18px}
 .exercise-list .row{flex-wrap:wrap;gap:6px 10px;min-height:74px;text-align:left}
 .exercise-list .exercise-copy{flex:1 1 5em;min-width:0;overflow-wrap:break-word}
@@ -787,20 +796,6 @@ h4.sect-t{margin-top:26px}
 .stp .num::-webkit-inner-spin-button{display:none}
 
 /* --- slider --- */
-.sld{position:relative;height:32px;display:flex;align-items:center;cursor:pointer;touch-action:none}
-.sld-track{
-  position:absolute;left:0;right:0;height:6px;border-radius:99px;
-  background:var(--surface-3);overflow:hidden;
-}
-.sld-fill{display:block;height:100%;background:var(--acc);border-radius:99px}
-.sld-knob{
-  position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;
-  transform:translateX(-50%);
-  box-shadow:0 4px 10px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.16);
-  transition:transform var(--fast) var(--ease);
-}
-.sld.dragging .sld-knob{transform:translateX(-50%) scale(1.14)}
-
 /* --- checkbox --- */
 .chk{
   width:30px;height:30px;border-radius:50%;flex:none;
@@ -847,7 +842,7 @@ h4.sect-t{margin-top:26px}
 .exmedia.compact img{height:120px}
 .exmedia.lost{height:120px;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--label-3)}
 /* the still picture beside the name; the whole row opens and closes the big one */
-.exrow{margin-bottom:8px;scroll-margin-top:calc(72px + var(--sat))}
+.exrow{margin-bottom:8px}
 .exshow{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;min-height:68px;text-align:left}
 .exshow .thumb{width:68px;height:68px;border-radius:var(--r-pic);background:var(--surface-2)}
 .exshow b{display:block;font-size:21px}
@@ -901,7 +896,7 @@ h4.sect-t{margin-top:26px}
    "102.5" between them, and the checkbox */
 .setcard{--pm:36px;--w:calc(2*var(--pm) + 44px);--r:calc(2*var(--pm) + 22px);padding:14px 12px 8px}   /* room for "102.5" and for "12" */
 .ss-card .setcard{padding:0;margin:0 -4px}
-.setrow{scroll-margin:80px 0 calc(98px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
+.setrow{scroll-margin:8px 0 calc(98px + var(--sab));display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:5px 0;position:relative}
 body.resting .setrow{scroll-margin-bottom:calc(220px + var(--sab))}
 .setrow .n{width:24px;flex:none;text-align:center;font-size:16px;font-weight:600;color:var(--label-2)}
 .setrow .stp{font-size:17px}
@@ -1078,13 +1073,14 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
   color:var(--label);display:flex;align-items:center;justify-content:center;font-size:19px;
   transition:background var(--fast),transform var(--fast);--icon-stroke:2.2;
 }
+.bw-pm:disabled{opacity:.4}
 .bw-pm:active{background:var(--surface-2);transform:scale(.92)}
 .bw-read{
-  font-size:48px;min-width:158px;text-align:center;
+  font-size:36px;min-width:158px;text-align:center;
   display:flex;align-items:baseline;justify-content:center;gap:6px;
 }
 .bw-read .num{
-  width:2.7em;padding:0;background:none;border:none;border-bottom:2px solid var(--edge);outline:none;
+  width:3.5em;padding:0;background:none;border:none;border-bottom:2px solid var(--edge);outline:none;
   text-align:center;font:inherit;letter-spacing:inherit;color:inherit;
 }
 .bw-read .num:focus{border-color:var(--label)}
@@ -1150,7 +1146,7 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
    outline path of its own, so without this the body reads as one flat blob. */
 .bm-v path{stroke:var(--surface);stroke-width:2.5;stroke-linejoin:round}
 
-.mrow{display:flex;align-items:center;gap:9px;padding:5px 0}
+.mrow{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:5px 0}
 .mrow .nm{flex:1;min-width:0;font-size:14px;line-height:1.25;overflow-wrap:break-word;hyphens:auto}
 .mrow .bar{width:74px;height:5px;border-radius:3px;background:var(--label-4);flex:none;overflow:hidden}
 .mrow .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
@@ -1244,14 +1240,10 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
 .ss-amp{text-align:center;font-size:17px;font-weight:600;color:var(--label-2);margin:14px 0 8px}
 
 /* --------------------------------------------------- desktop (≥1000px) --- */
-.cols{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
 @media (min-width:1000px){
   #app{max-width:1080px;padding-top:32px}
-  .cols{grid-template-columns:1fr 1fr;align-items:start}
-  .cols>*{min-width:0}
   .narrow{max-width:640px;margin:0 auto}
   .tiles{grid-template-columns:repeat(4,1fr)}
-  .cols .tiles{grid-template-columns:1fr 1fr}
   .sheet{left:50%;right:auto;margin-left:-320px;width:640px;border-radius:var(--r-xl) var(--r-xl) 0 0}
   .center{width:340px}
   /* 520px fits the clock, the bar and all three controls on one line again */

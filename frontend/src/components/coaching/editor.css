@@ -1,9 +1,4 @@
 /* The editor of a workout plan, its days and its dates. */
-.coaching-schedule{margin-top:12px}
-.coaching-schedule>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(auto,45%);align-items:center;column-gap:12px;padding:4px 0 12px;border-top:var(--hair) solid var(--coach-border)}
-.coaching-schedule-name{grid-area:1/1}
-.coaching-schedule small{grid-area:1/2/3/3;text-align:right}
-.coaching-schedule span,.coaching-schedule small{display:block;color:var(--label-2);font-size:14px}
 
 .coaching-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .coaching-editor>label,.coaching-editor-heading>label{display:grid;gap:5px;min-width:0}
@@ -72,7 +67,6 @@
 .coaching-occurrence-controls{width:100%;display:flex;align-items:end;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:var(--hair) solid var(--coach-border)}
 .coaching-occurrence-controls label{display:grid;gap:5px}
 .coaching-occurrence-controls .coaching-error{width:100%;margin:4px 0 0}
-.coaching-lock-note{font-size:14px;color:var(--label-2)}
 .coaching-schedule-group{margin-top:22px}
 .coaching-schedule-group h3{font-size:17px;font-weight:600}
 .coaching-empty-inline{padding:10px 0}
@@ -136,7 +130,6 @@ button.plan-card:active{background:var(--surface-2)}
 .plan-card-text{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .plan-card-text strong{font-size:16px;line-height:1.3}
 .plan-card-text small{color:var(--label-2);font-size:14px;line-height:1.4}
-.plan-card-icon{flex:none;width:44px;height:44px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--trainer-fill);color:var(--trainer-on-fill);font-size:20px}
 .plan-card-saved{flex-wrap:wrap;cursor:default}
 .plan-card-saved .plan-card-text{flex-basis:100%}
 .plan-weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;flex-basis:100%}

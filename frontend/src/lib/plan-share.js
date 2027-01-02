@@ -117,7 +117,7 @@ export function mergePlan(s, bundle, { schedule } = {}) {
     ridMap[r.id] = nid
     s.routines.push({
       id: nid,
-      name: r.name || t('Shared routine'),
+      name: r.name || t('Shared workout'),
       emoji: r.emoji,
       ...(r.prog ? { prog: r.prog } : {}),
       ex: (r.ex || []).map(e => ({ ...e, id: exIdMap[e.id] || e.id }))
@@ -196,7 +196,7 @@ export function planPrintHTML(S, owner) {
   const routines = (S.routines || []).filter(r => r.ex && r.ex.length)
   const body = routines.length
     ? routines.map(r => routineHTML(r, unit)).join('')
-    : `<p class="none">${esc(t('No routines yet.'))}</p>`
+    : `<p class="none">${esc(t('No workouts yet.'))}</p>`
   const sub = [owner, todayISO()].filter(Boolean).map(esc).join(' · ')
   return `<!doctype html><html><head><meta charset="utf-8">
 <title>${esc(t('Weekly Training Plan'))}</title>
@@ -251,7 +251,7 @@ export function planPrintHTML(S, owner) {
   </header>
   <h3 class="block">${esc(t('Week schedule'))}</h3>
   ${weekHTML(S)}
-  <h3 class="block">${esc(t('Routines'))}</h3>
+  <h3 class="block">${esc(t('Workouts'))}</h3>
   ${body}
   <footer>${esc(t('Made with transforma'))}</footer>
 </div></body></html>`

@@ -21,7 +21,7 @@ export function attentionRows(workspace, doubt = null, now = new Date()) {
     missed: () => [...missed.slice(0, 3).map(day => `${day.workoutName}, ${niceDay(day.date, now)}`), missed.length > 3 && `and ${missed.length - 3} more`].filter(Boolean).join(' · '),
     feedback: () => 'A workout was rated, or a note was written',
     checkIn: () => `Week of ${niceDay(workspace.checkIn.weekStart, now)}`,
-    unfinished: () => 'Not all sets were done',
+    unfinished: () => 'Partly done',
     meals: () => 'See the last 7 days',
     fee: () => many(workspace.fees.filter(fee => fee.overdue).length, 'fee')
   }
@@ -37,13 +37,13 @@ export function pageRows(workspace, now = new Date()) {
   const today = dateInZone(now, timeZone), planned = meals ? mealsOn(diet?.content, meals.days.find(day => day.date === today)?.kind) : []
   const unpaid = fees.filter(fee => fee.status === 'unpaid').length, overdue = fees.filter(fee => fee.overdue).length
   return [
-    ...(active ? [{ page: 'details', icon: 'person', title: 'Details', text: workspace.detailsFilled ? 'Goal, body, food and health' : 'Not filled in yet' }] : []),
-    { page: 'workout', icon: 'calendar', title: 'Workout plan', text: workout ? `${workout.content.name} · ${many(workout.content.days.length, 'training day')}` : 'No weekly plan yet' },
-    { page: 'diet', icon: 'list', title: 'Diet', text: diet ? `${diet.content.name} · Updated ${niceDay(dateInZone(new Date(diet.publishedAt), timeZone), now)}` : 'No diet sent yet' },
+    ...(active ? [{ page: 'details', title: 'Details', text: workspace.detailsFilled ? 'Goal, body, food and health' : 'Not filled in yet' }] : []),
+    { page: 'workout', title: 'Workout plan', text: workout ? `${workout.content.name} · ${many(workout.content.days.length, 'training day')}` : 'No weekly plan yet' },
+    { page: 'diet', title: 'Diet', text: diet ? `${diet.content.name} · Updated ${niceDay(dateInZone(new Date(diet.publishedAt), timeZone), now)}` : 'No diet sent yet' },
     // An older server says nothing about meals.
-    ...(active && meals !== undefined ? [{ page: 'meals', icon: 'clock', title: 'Meals', text: meals ? `Today: ${planned.filter(meal => markOf(meals.marks, today, meal.id)).length} of ${planned.length} marked` : 'No diet yet' }] : []),
-    { page: 'check-in', icon: 'checkCircle', title: 'Weekly check-in', text: checkInSummary(checkIn, mondayInZone(now, timeZone), true) },
-    { page: 'fees', icon: 'clipboard', title: 'Fees', text: !fees.length ? 'No fees have been added' : unpaid ? `${unpaid} unpaid${overdue ? ` · ${overdue} overdue` : ''}` : 'Nothing to pay' },
-    { page: 'progress', icon: 'chartLine', title: 'Progress', text: 'Workouts done, weights lifted and body weight' }
+    ...(active && meals !== undefined ? [{ page: 'meals', title: 'Meals', text: meals ? `Today: ${planned.filter(meal => markOf(meals.marks, today, meal.id)).length} of ${planned.length} marked` : 'No diet yet' }] : []),
+    { page: 'check-in', title: 'Weekly check-in', text: checkInSummary(checkIn, mondayInZone(now, timeZone)) },
+    { page: 'fees', title: 'Fees', text: !fees.length ? 'No fees have been added' : unpaid ? `${unpaid} unpaid${overdue ? ` · ${overdue} overdue` : ''}` : 'Nothing to pay' },
+    { page: 'progress', title: 'Progress', text: 'Workouts done, weights lifted and body weight' }
   ]
 }

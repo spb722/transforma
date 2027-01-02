@@ -3,9 +3,12 @@ import { useState } from 'react'
 import SessionFeedback from './SessionFeedback.jsx'
 import { answerText, findsWeight } from '../../lib/auto-weight.js'
 import { niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
+import Icon from '../Icon.jsx'
+import '../../views/ready-plans.css'
 import './session-report.css'
 
-const labels = { in_progress: 'In progress', abandoned: 'Abandoned', zero: 'Finished with no sets', partial: 'Partial', completed: 'Completed' }
+// Only what is different from a workout that was done as planned.
+const different = { in_progress: 'in progress', abandoned: 'no sets done', zero: 'no sets done', partial: 'partly done' }
 const value = number => Number.isFinite(Number(number)) && number != null ? Number(Number(number).toFixed(2)) : '—'
 
 // `asked`: the app asked how many more reps were possible, and 4 stands for 4 or more.
@@ -17,13 +20,14 @@ export function reportSetLabel(set, mode, unit, actual = false, asked = false) {
   return `${value(actual ? set.w : set.weight)} ${unit} × ${value(actual ? set.r : set.reps)} reps${actual && set.rir != null ? (asked ? ` · ${answerText(set.rir)} left` : ` · ${value(set.rir)} RIR`) : ''}`
 }
 
-export default function SessionReport({ session, mode = 'client' }) {
+export default function SessionReport({ session, mode = 'client', day = niceDay, say = text => text }) {
   const [expanded, setExpanded] = useState(false)
+  const { feedback } = session
+  const words = [different[session.classification], session.extra && 'extra', mode === 'trainer' && feedback?.needsAttention && (feedback.note ? 'wrote you a note' : 'rated it')]
   return <details className="session-report" id={`session-${session.sessionId}`} onToggle={event => setExpanded(event.currentTarget.open)}>
-    <summary>
-      <span><strong>{session.workoutName}</strong><small>{niceDay(session.scheduledDate)} · Attempt {session.attempt}</small></span>
-      <span className="session-report-summary"><strong>{labels[session.classification] || session.classification}</strong><small>{session.completedSets}/{session.targetSets} sets{session.extra ? ' · Repeat attempt' : ''}{session.feedback?.needsAttention ? ' · Feedback needs review' : ''}</small></span>
-      <span className="session-report-expand" aria-hidden="true">⌄</span>
+    <summary className="plans-row">
+      <span><b>{session.workoutName}</b><small>{[day(session.scheduledDate), ...words.filter(Boolean).map(word => say(word))].join(' · ')}</small></span>
+      <Icon name="chevronRight" />
     </summary>
     <div className="session-report-content">
       <dl className="session-report-meta">

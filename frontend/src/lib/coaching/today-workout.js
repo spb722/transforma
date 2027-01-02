@@ -1,7 +1,7 @@
 import { dateInZone } from './dates.js'
 import { occurrenceOnDate } from './schedule.js'
 
-const labels = { scheduled: 'Scheduled', started: 'In progress', in_progress: 'In progress', completed: 'Completed', day_off: 'Day off', no_workout: 'No workout', partial: 'Partial', zero: 'Finished with no sets', abandoned: 'Abandoned', missed: 'Missed' }
+const labels = { scheduled: 'Scheduled', started: 'In progress', in_progress: 'In progress', completed: 'Completed', day_off: 'Day off', no_workout: 'No workout', partial: 'Partly done', zero: 'No sets done', abandoned: 'No sets done', missed: 'Missed' }
 
 export function todayWorkout(workspace, now = new Date()) {
   const timeZone = workspace.relationship.timeZone || 'UTC'
@@ -16,9 +16,9 @@ export function todayWorkout(workspace, now = new Date()) {
   return { date, timeZone, occurrence, state, label: labels[state], reason, workoutName: occurrence?.prescription?.dayName, exerciseCount: occurrence?.prescription?.exercises?.length || 0, startedAt: occurrence?.startedAt, finishedAt: occurrence?.finishedAt, receivedAt: occurrence?.receivedAt }
 }
 
-export function emptyWorkoutReason(reason, mode) {
+export function emptyWorkoutReason(reason) {
   if (reason === 'planned_rest_day') return 'This is a planned rest day in the weekly plan.'
-  if (reason === 'no_plan') return mode === 'trainer' ? 'No weekly plan has been sent. Send a plan or add a workout for one date.' : 'Your trainer has not sent a weekly plan yet.'
-  if (reason === 'explicit') return mode === 'trainer' ? 'You gave this day off.' : 'Your trainer has marked this date as a day off.'
+  if (reason === 'no_plan') return 'No weekly plan has been sent. Send a plan or add a workout for one date.'
+  if (reason === 'explicit') return 'You gave this day off.'
   return 'No workout is scheduled for this date.'
 }

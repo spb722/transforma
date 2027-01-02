@@ -161,7 +161,7 @@ function ChangeSet({ p, S, update, toast, nav }) {
   return <div className="narrow">
     <Header title={t('Coach suggestions')} nav={nav}
       sub={marked.evidence?.sessions
-        ? t('Based on your last {0} sessions', marked.evidence.sessions) +
+        ? t('Based on your last {0} workouts', marked.evidence.sessions) +
           (marked.evidence.from ? ` · ${fmtDate(marked.evidence.from)} – ${fmtDate(marked.evidence.to)}` : '')
         : null} />
 

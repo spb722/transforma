@@ -26,10 +26,10 @@ const GOALS = ['strength', 'muscle', 'general fitness', 'fat loss', 'endurance']
 // Rendered from the same list the server builds payloads from (GET /api/coach/disclosure),
 // so the promise on screen cannot drift from what actually leaves the box.
 const CATEGORY_TEXT = {
-  plan: ['Your plan', 'Routines, exercises, sets and reps, your weekly schedule and progression settings.'],
-  training: ['Your logged training', 'Sets you logged in the review window — weights, reps, times, effort ratings and how long sessions took.', 'Also how each workout felt, and the note you wrote about it.'],
-  bodyweight: ['Body weight', 'Weigh-ins from the same window, and your goal weight if you set one.'],
-  profile: ['What you tell the Coach', 'Your intake answers, including any limitations or injuries you describe.'],
+  plan: ['Your plan', 'Your workouts with exercises, sets and reps, your weekly schedule and progression settings.'],
+  training: ['Your logged training', 'The sets you did in the last weeks: weight, reps, time, effort, and how long each workout took.', 'Also how each workout felt, and the note you wrote about it.'],
+  bodyweight: ['Body weight', 'Your body weight in the same weeks, and your goal weight if you set one.'],
+  profile: ['What you tell the Coach', 'Your answers, also what you write about injuries or other limits.'],
   prefs: ['A few preferences', 'Your unit, your language and which effort scale you log.']
 }
 
@@ -162,7 +162,7 @@ function ConsentCard({ onDone }) {
   const open = () => openSheet(close => <>
     <h3>{t('Before the Coach starts')}</h3>
     <div className="muted small" style={{ lineHeight: 1.5, marginBottom: 12 }}>
-      {t('When you ask for a plan or a review, this instance sends the following to {0}, running on this server under the instance owner’s account.',
+      {t('When you ask for a plan or a review, this is sent from this server to {0}, with the account of the person who runs this app.',
         info?.providerLabel || config?.coach?.providerLabel || t('the configured AI provider'))}
     </div>
     <div className="sect-b">
@@ -192,7 +192,7 @@ function ConsentCard({ onDone }) {
       <div className="big" style={{ fontSize: 20 }}>{t('Meet the Coach')}</div>
     </div>
     <div className="muted small" style={{ marginBottom: 12, lineHeight: 1.5 }}>
-      {t('An AI coach that can design your plan and adjust it from what you actually log. It runs on this server, it never changes anything without your say-so, and it is off until you turn it on.')}
+      {t('An AI coach that can design your plan and adjust it from what you actually log. It is off until you turn it on, and it changes nothing unless you say yes.')}
     </div>
     <Button variant="primary" icon="sparkles" onClick={open}>{t('See what it would use')}</Button>
   </div>
@@ -218,7 +218,7 @@ function StatusCard({ job, pending, nav }) {
         <div style={{ minWidth: 0 }}>
           <div className="ss">{pending.kind === 'create' ? t('Your plan is ready') : t('Suggestions ready')}</div>
           <div className="tt" style={{ fontWeight: 600 }}>{pending.kind === 'create'
-            ? t('{0} routines to look over', pending.bundle?.routines?.length || 0)
+            ? t('{0} workouts to look over', pending.bundle?.routines?.length || 0)
             : t(pending.changes?.length === 1 ? '{0} suggestion' : '{0} suggestions', pending.changes?.length || 0)}</div>
         </div>
       </div>
@@ -280,7 +280,7 @@ function LogCard({ coach }) {
     <div className="dim small" style={{ marginBottom: 10 }}>{fmtDate(new Date(e.at).toISOString().slice(0, 10), true)}</div>
     {e.summary && <div className="muted small" style={{ lineHeight: 1.5, marginBottom: 12 }}>{e.summary}</div>}
     {!!e.evidence?.sessions && <div className="dim small" style={{ marginBottom: 10 }}>
-      {t('Based on {0} sessions', e.evidence.sessions)}{e.evidence.from ? ' · ' + fmtDate(e.evidence.from) + ' – ' + fmtDate(e.evidence.to) : ''}
+      {t('Based on {0} workouts', e.evidence.sessions)}{e.evidence.from ? ' · ' + fmtDate(e.evidence.from) + ' – ' + fmtDate(e.evidence.to) : ''}
     </div>}
     {(e.decisions || []).map(d => <div key={d.id} className="trow">
       <div style={{ minWidth: 0 }}>

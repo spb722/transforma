@@ -58,7 +58,7 @@ export default function Library() {
     {f.length === 0 && <div className="bcell"><EmptyState icon="magnifier" description={t('No match')} /></div>}
     {f.length > shown && <><div style={{ height: 10 }} /><Button onClick={() => setShown(s => s + 40)}>{t('Show more')}</Button></>}
     <button className="bcell row tap own-exercise" onClick={() => customExSheet(null, ex => exerciseDetailSheet(ex), q.trim())}>
-      <span className="thumb thumb-x"><Icon name="sparkles" /></span>
+      <span className="thumb thumb-x"><Icon name="dumbbell" /></span>
       <span className="grow"><b>{t('Create your own exercise')}</b><small>{t('name + body part, no animation')}</small></span><Icon name="plus" className="chev" />
     </button>
   </div>

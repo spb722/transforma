@@ -106,6 +106,7 @@ try {
   await client.page.getByText('One-day Coach Squat', { exact: true }).waitFor({ timeout: 15000 });
   ok('client sees the dated one-day workout override', await client.page.getByText('One-day Coach Squat', { exact: true }).isVisible() && await client.page.getByText('Changed by your trainer', { exact: true }).isVisible());
 
+  await trainer.page.getByRole('button', { name: 'Show all' }).click();       // two days later can be the week after next
   await details.getByLabel(/^Move One-day Coach Squat/).fill(later(originalDate, 2));
   await details.getByRole('button', { name: /^Move to / }).click();
   await dayOf(later(originalDate, 2)).getByText('One-day Coach Squat').waitFor();
@@ -132,7 +133,7 @@ try {
 
   await trainer.page.getByRole('button', { name: 'Give a different plan' }).click();
   await trainer.page.getByRole('button', { name: /^3-day starter plan/ }).click();
-  ok('Starter PPL loads as the named replacement draft', await trainer.page.getByLabel('Plan name', { exact: true }).inputValue() === 'Starter PPL');
+  ok('3-day starter plan loads as the named replacement draft', await trainer.page.getByLabel('Plan name', { exact: true }).inputValue() === '3-day starter plan');
   await trainer.page.locator('.plan-send-bar').getByRole('button', { name: /^Send to / }).click();
   // Sending a replacement recurring plan confirms first (FR-013); the dialog's button is the last "Send to …".
   await trainer.page.getByRole('button', { name: /^Send to / }).last().click();
@@ -144,7 +145,7 @@ try {
   ok('plan-removed rows stay out of the operational Days off list', await trainer.page.locator('.coaching-schedule-group').filter({ has: trainer.page.getByRole('heading', { name: 'Days off' }) }).getByText('No upcoming days off.').isVisible());
   await client.page.reload();
   await client.page.goto('/#/plan');
-  await client.page.getByText('Starter PPL', { exact: true }).waitFor({ timeout: 15000 });
+  await client.page.getByText('3-day starter plan', { exact: true }).waitFor({ timeout: 15000 });
   ok('client receives the replacement plan and schedule', await client.page.getByText('Coach Squat Day', { exact: true }).count() === 0 && await client.page.getByText('Push Day', { exact: true }).first().isVisible());
 
   await trainer.page.screenshot({ path: new URL('./shot-workout-composer.png', import.meta.url).pathname, fullPage: true });

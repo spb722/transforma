@@ -72,13 +72,11 @@ describe('why a save failed', () => {
 describe('checkInSummary', () => {
   const report = { weekStart: '2026-12-21', adherence: 'mostly', needsReview: true }
   it('describes this week', () => {
-    expect(checkInSummary(null, '2026-12-21', false)).toBe('You have not sent one this week.')
-    expect(checkInSummary(null, '2026-12-21', true)).toBe('No check-in for this week.')
-    expect(checkInSummary(report, '2026-12-21', false)).toBe('Followed most of it · Your trainer has not reviewed it yet')
-    expect(checkInSummary({ ...report, needsReview: false }, '2026-12-21', true)).toBe('Followed most of it')
+    expect(checkInSummary(null, '2026-12-21')).toBe('No check-in for this week.')
+    expect(checkInSummary(report, '2026-12-21')).toBe('Followed most of it · needs your review')
+    expect(checkInSummary({ ...report, needsReview: false }, '2026-12-21')).toBe('Followed most of it')
   })
   it('never passes an older report off as this week’s', () => {
-    expect(checkInSummary(report, '2026-12-28', false)).toMatch(/^You have not sent one this week\. Last one, week of Mon, 21 Dec( 2026)?: followed most of it · Your trainer has not reviewed it yet$/)
-    expect(checkInSummary(report, '2026-12-28', true)).toMatch(/^No check-in for this week\. Last one, week of Mon, 21 Dec( 2026)?: followed most of it · needs your review$/)
+    expect(checkInSummary(report, '2026-12-28')).toMatch(/^No check-in for this week\. Last one, week of Mon, 21 Dec( 2026)?: followed most of it · needs your review$/)
   })
 })
