@@ -101,7 +101,8 @@ describe('the card of today', () => {
     const quiet = () => (html().match(/<div class="trainer-quiet">.*?<\/div>/s)?.[0] || '').replace(/<svg.*?<\/svg>/gs, '').replace(/<\/button>/g, '|').replace(/<[^>]*>/g, '')
     expect(quiet()).toBe('See exercises|Swap day|'); expect(button('Swap day')).toContain('aria-label="Swap day, Swimming, Wed 30 Dec"')
     state.S.active = { id: 'a', name: 'Swimming', routineId: 'mine', entries: [] }; expect(quiet()).toBe('See exercises|Swap day|')
-    state.S.active = { id: 'a', name: 'My workout', routineId: null, entries: [] }; expect(quiet()).toBe('Swap day|')        // its exercises are not those of the plan
+    state.S.active = { id: 'a', name: 'My workout', routineId: null, entries: [] }; expect(quiet()).toBe('')        // the card is about that one, and a swap would be about another
+    state.S.week = {}; state.S.routines = [own, { ...own, id: 'b' }]; state.S.week = { 4: 'b' }; expect(quiet()).toBe('')                       // also on a rest day
     state.S.active = null; state.S.week = { 4: 'mine' }; expect(quiet()).toBe('Swap day|'); expect(button('Rest day')).toBe('')
     state.S.week = { 3: 'mine' }; state.S.workouts.push({ id: 'w', d: '2026-12-30', routineId: 'mine', name: 'Swimming', entries: [] }); expect(quiet()).toBe('')
   })
@@ -173,11 +174,16 @@ describe('Home with a plan', () => {
   it('is ready until the first training day, also when it begins today', () => {
     start(FULL_BODY, [1, 3, 5], '2026-12-31'); on(2026, 12, 31)
     const html = text(<Home />)
-    for (const words of ['Your plan is ready', 'Starts on Friday 1 January', 'This week', 'Fri 1 Jan · Full body A']) expect(html).toContain(words)
-    for (const words of ['Rest day', 'Start today instead', 'Week 1 of 12']) expect(html).not.toContain(words)
+    for (const words of ['Your plan is ready', 'Starts on Friday 1 January', 'This week', 'Fri 1 Jan · Full body A', 'Today Rest day Swap day']) expect(html).toContain(words)
+    for (const words of ['Start today instead', 'Week 1 of 12']) expect(html).not.toContain(words)
     on(2027, 1, 1); expect(text(<Home />)).not.toContain('Your plan is ready'); expect(text(<Home />)).toContain('Week 1 of 12')
     // Moved away from today: then today can be swapped back.
     state.S.dayPlan = { '2027-01-01': 'rest', '2027-01-02': state.S.program.routines.a }; expect(text(<Home />)).toMatch(/Starts on Saturday 2 January Today Rest day Swap day/)
+  })
+  it('has the way back to today when it started today instead and today was traded away', () => {
+    on(2027, 1, 2); start(FULL_BODY); startToday(state.S, '2027-01-02'); expect(text(<Home />)).toMatch(/Today Full body A/)
+    swapDays(state.S, '2027-01-02', '2027-01-04'); expect(state.S.dayPlan).not.toHaveProperty('2027-01-02')     // rest, as the plan has it: nothing says that today was changed
+    expect(text(<Home />)).toMatch(/Starts on Monday 4 January Today Rest day Swap day/)
   })
   it('stays on this week when something was finished in it', () => {
     start(FULL_BODY); did('own', '2026-12-28')

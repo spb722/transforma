@@ -55,7 +55,7 @@ export default function RoutineEdit() {
   const inSS = new Set(units.filter(u => u.length > 1).flat())
 
   return <div className="narrow">
-    <BackButton label={state?.from ? t('Back') : t('Plan')} onClick={() => state?.from ? backTo(state.from, { replace: true }) : nav('/plan')} />
+    <BackButton label={state?.from ? t('Back') : t('Plan')} onClick={() => state?.from ? backTo(state.from, { replace: true, opener: true }) : nav('/plan')} />
     <div className="hdr">
       <div style={{ flex: 1, minWidth: 0 }}>
         <input className="input" defaultValue={r.name} style={{ fontWeight: 600, fontSize: 20, letterSpacing: '-.021em' }}
