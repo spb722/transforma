@@ -1,5 +1,5 @@
 /* The coaching pages: the same colours, cards and letters as everywhere, with the trainer's green. */
-#app:has(.coaching-app),#app:has(.join-page){
+#app:has(.coaching-app:not(.client)),#app:has(.join-page){
   max-width:none;padding:0;min-height:100vh;background:var(--bg);color:var(--label);
 }
 .coaching-app{
@@ -52,23 +52,17 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-header .btn{width:auto;flex:0 1 auto;min-height:44px;padding:8px 16px;font-size:15px}
 .coaching-main .btn>span{min-width:0;overflow-wrap:anywhere}
 :is(.coaching-main,.join-page,body:has(.coaching-app) #modal-root) .btn.primary{background:var(--trainer-fill);color:var(--trainer-on-fill)}
-.coaching-banner,.coaching-hero{
+.coaching-banner{
   display:flex;align-items:center;justify-content:space-between;gap:20px;
   padding:18px;margin-bottom:10px;border-radius:var(--r-card);background:var(--surface);
 }
-.coaching-banner>div,.coaching-hero>div,.coaching-share>div{min-width:0}
+.coaching-banner>div,.coaching-share>div{min-width:0}
 .coaching-banner strong{font-size:17px}
-.coaching-banner p,.coaching-hero p,.coaching-panel p{color:var(--label-2);margin-top:5px;font-size:14px;line-height:1.5}
-.coaching-hero{padding:22px;background:var(--trainer-fill);color:var(--trainer-on-fill)}
-.coaching-hero>div span{color:var(--trainer-on-fill);font-size:14px;font-weight:600}
-.coaching-main .coaching-hero .btn{width:auto;flex:none;background:color-mix(in srgb,var(--trainer-on-fill) 16%,transparent);color:var(--trainer-on-fill)}
-.coaching-hero h2{font-size:26px;margin-top:8px}
-.coaching-hero p{color:var(--trainer-on-fill);max-width:560px}
+.coaching-banner p,.coaching-panel p{color:var(--label-2);margin-top:5px;font-size:14px;line-height:1.5}
 .coaching-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .coaching-stat-grid article{display:flex;flex-direction:column;border-radius:var(--r-card);background:var(--surface);padding:18px;min-width:0;overflow-wrap:anywhere}
 .coaching-stat-grid span{display:block;color:var(--label-2);font-size:15px;line-height:1.25}
 .coaching-stat-grid strong{display:block;font-size:26px;margin-top:auto;padding-top:6px}
-.coaching-stat-grid .coaching-small-value{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .coaching-panel>.sect-b{margin-inline:calc(-1*var(--pad));border-radius:0}   /* rows inside a card go to its edges */
 .coaching-panel{--pad:20px;background:var(--surface);border-radius:var(--r-card);padding:var(--pad);margin-bottom:10px;min-width:0;overflow-wrap:anywhere}
 .coaching-panel h2{font-size:19px;font-weight:600;line-height:1.2}
@@ -103,15 +97,10 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .coaching-empty{text-align:center;padding:34px;color:var(--label-2)}
 .coaching-empty>.icn{font-size:38px;margin:0 auto 10px;color:var(--label-3)}
 .coaching-empty h3{color:var(--label);margin-bottom:5px}
-.coaching-section-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:18px}
-.coaching-section-grid>.coaching-panel{display:flex;flex-direction:column;min-height:130px;margin-bottom:0}
-.coaching-section-grid>.coaching-panel>p{flex:1}
-.coaching-section-grid>.coaching-panel>.coaching-actions,.coaching-section-grid>.coaching-panel>.btn{margin-top:14px}
 .coaching-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .coaching-actions>*{min-width:0;max-width:100%}
 .coaching-actions>.btn{width:auto;flex:0 1 auto;min-height:44px}
 .coaching-actions>span{overflow-wrap:anywhere}
-.coaching-section-grid .coaching-actions>.btn{width:100%}
 .coaching-danger{margin-top:24px}
 .coaching-main .coaching-danger .btn,.coaching-main .btn.danger{color:var(--coach-danger-text)}
 .coaching-muted{color:var(--label-2);font-size:14px}
@@ -150,14 +139,6 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
 .join-page .join-login>p{text-align:center;color:var(--label-2);font-size:14px}
 .join-page .btn{background:var(--surface-2)}
 
-/* Reflow against usable space after the sidebar and page padding. */
-@container coaching-main (min-width:440px){
-  .coaching-section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@container coaching-main (min-width:880px){
-  .coaching-section-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-
 @media(max-width:760px){
   .coaching-app{display:block;padding-bottom:calc(90px + var(--sab))}
   .coaching-nav{display:none}   /* there it is the bar at the bottom (TabBar.jsx) */
@@ -169,8 +150,7 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
   .coaching-panel-head{display:block}
   .coaching-panel-head>.btn{margin-top:14px}
   .coaching-search{width:100%;margin-top:14px}
-  .coaching-section-grid{grid-template-columns:1fr}
-  .coaching-banner,.coaching-hero,.coaching-share{align-items:flex-start;flex-direction:column}
+  .coaching-banner,.coaching-share{align-items:flex-start;flex-direction:column}
   .coaching-client-list>button{min-height:72px}
   .join-page{align-items:start;padding-top:16px}
 }
@@ -186,3 +166,22 @@ body:has(.coaching-app) #modal-root .btn.danger{color:var(--coach-danger-text)}
   .coaching-app{grid-template-columns:280px minmax(0,1fr)}
   .coaching-main{padding:48px clamp(32px,4vw,96px) 96px}
 }
+
+/* A client's pages stand like every other page: one column, and the normal bar. */
+.coaching-app.client{display:block;min-height:0;max-width:640px;margin:0 auto;padding:0}
+.client>.coaching-main{padding:0}
+.my-coaching>:is(.plans-list,.coaching-panel){margin-bottom:14px}
+.my-coaching>.details-card{margin-bottom:28px}
+.my-coaching .btn.plain{background:var(--surface-2)}
+.sheet .my-coaching .btn.plain{background:var(--surface-3)}
+.my-coaching .coaching-panel .coaching-actions{margin-top:12px}
+.my-coaching h3{margin:14px 0 0;font-size:16px}
+.sheet .my-coaching{line-height:1.4}
+.sheet .my-coaching .small{margin-top:6px}
+.sheet .my-coaching .contact-client{margin:24px 0 20px;padding:0}
+.sheet .my-coaching .coaching-actions+.coaching-muted{margin-top:12px}
+/* The bar floats over the end of the page where a meal is written down, so its button stands above the bar. */
+#app:has(.client .dm-foot){padding-bottom:0}
+.client>.coaching-main:has(.dm-foot){display:flex;flex-direction:column;min-height:calc(100vh - var(--sat) - 32px)}
+.client .dm:has(+.dm-foot){width:100%;margin-bottom:16px}
+.client .dm-foot{width:100%;margin-top:auto;padding-bottom:calc(92px + var(--sab))}

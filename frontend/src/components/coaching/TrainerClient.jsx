@@ -30,7 +30,7 @@ export default function TrainerClient({ workspace, refresh, ending, problem, onE
       {attention.length > 0 && <Section title="Needs attention">
         {attention.map(row => <Row key={row.title} icon={row.icon} attention title={row.title} subtitle={row.text} accessory="chevron" onClick={() => openReason(row)} />)}
       </Section>}
-      {active && <TodayWorkoutCard workspace={workspace} mode="trainer" onAssign={setAssignDate} onManage={(occurrence, edit) => open(`workout?occurrence=${encodeURIComponent(occurrence.id)}${edit ? '&edit=1' : ''}`)} onProgress={() => open('progress')} />}
+      {active && <TodayWorkoutCard workspace={workspace} onAssign={setAssignDate} onManage={(occurrence, edit) => open(`workout?occurrence=${encodeURIComponent(occurrence.id)}${edit ? '&edit=1' : ''}`)} onProgress={() => open('progress')} />}
       {active && <Section>
         <Row icon="person" title="Message on WhatsApp" accessory={canWrite || contact?.problem ? 'chevron' : 'none'} disabled={!canWrite && !contact?.problem} disabledReason={contact ? `${first} has not shared a number` : 'Loading…'}
           subtitle={contact?.problem || (contact?.enabled ? 'You see the message before you send it' : `${first} no longer shares a number`)} onClick={() => contact.problem ? loadContact() : write()} />

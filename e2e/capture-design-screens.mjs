@@ -110,8 +110,6 @@ const clientSteps = [
   },
   { name: '08-settings', pathName: '/settings' },
   { name: '09-coaching-overview', pathName: '/coaching' },
-  { name: '10-client-workspace-top', pathName: `/coaching/${relationshipId}` },
-  { name: '11-client-workspace-schedule', scrollY: 560 },
   { name: '12-weekly-check-in', pathName: `/coaching/${relationshipId}/check-in` },
   { name: '13-client-progress', pathName: `/coaching/${relationshipId}/progress` },
   { name: '14-client-fees', pathName: `/coaching/${relationshipId}/fees` }

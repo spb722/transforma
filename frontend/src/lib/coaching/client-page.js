@@ -42,7 +42,7 @@ export function pageRows(workspace, now = new Date()) {
     { page: 'diet', icon: 'list', title: 'Diet', text: diet ? `${diet.content.name} · Updated ${niceDay(dateInZone(new Date(diet.publishedAt), timeZone), now)}` : 'No diet sent yet' },
     // An older server says nothing about meals.
     ...(active && meals !== undefined ? [{ page: 'meals', icon: 'clock', title: 'Meals', text: meals ? `Today: ${planned.filter(meal => markOf(meals.marks, today, meal.id)).length} of ${planned.length} marked` : 'No diet yet' }] : []),
-    { page: 'check-in', icon: 'checkCircle', title: 'Weekly check-in', text: checkInSummary(checkIn, mondayInZone(now, timeZone), true) },
+    { page: 'check-in', icon: 'checkCircle', title: 'Weekly check-in', text: checkInSummary(checkIn, mondayInZone(now, timeZone)) },
     { page: 'fees', icon: 'clipboard', title: 'Fees', text: !fees.length ? 'No fees have been added' : unpaid ? `${unpaid} unpaid${overdue ? ` · ${overdue} overdue` : ''}` : 'Nothing to pay' },
     { page: 'progress', icon: 'chartLine', title: 'Progress', text: 'Workouts done, weights lifted and body weight' }
   ]

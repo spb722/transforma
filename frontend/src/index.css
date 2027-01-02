@@ -213,7 +213,7 @@ button,.chip,.tile,.item,.cal-d,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 /* ------------------------------------------------------------- headlines -- */
 /* A headline wraps between words, and inside one only when the word alone is wider than the page. */
 .headline,.hdr h1,.screen-h h1,.trainer-block h2,.wname h1,.bcell .big,.tile .v,.stat-v,.plans-facts b,.details h1,.coaching-header h1,.join-card h1,
-.now-card h2,.coaching-hero h2,.coaching-stat-grid strong:not(.coaching-small-value),.dm h2,.meal-card h3,.today-workout h2,.exshow b,.bw-read,.workout-details-heading h2{
+.now-card h2,.coaching-stat-grid strong,.dm h2,.meal-card h3,.today-workout h2,.exshow b,.bw-read,.workout-details-heading h2{
   font-family:var(--font-wide);font-weight:800;letter-spacing:var(--track);line-height:1.06;overflow-wrap:break-word;text-wrap:balance;
 }
 
