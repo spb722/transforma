@@ -469,7 +469,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'El esfuerzo por serie está desactivado — actívalo en Ajustes para seguir valorando.',
   'Week by week': 'Semana a semana',
   'Where the sets land': 'Dónde caen las series',
-  'Good: most sets end with 1 to 3 reps left.': 'Bien: la mayoría de las series terminan con 1 a 3 repeticiones en reserva.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Procura terminar la mayoría de las series con 1 a 3 repeticiones en reserva.',
   'Average effort per workout': 'Esfuerzo medio por entrenamiento',
 
   /* ---- AI Coach ---- */

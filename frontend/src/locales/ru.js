@@ -469,7 +469,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Усилие в подходе выключено — включи его в настройках, чтобы продолжать оценивать.',
   'Week by week': 'Неделя за неделей',
   'Where the sets land': 'Куда попадают подходы',
-  'Good: most sets end with 1 to 3 reps left.': 'Хорошо: большинство подходов заканчиваются, когда остаётся ещё 1–3 повторения.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Старайтесь заканчивать большинство подходов, когда остаётся ещё 1–3 повторения.',
   'Average effort per workout': 'Среднее усилие за тренировку',
 
   /* ---- AI Coach ---- */

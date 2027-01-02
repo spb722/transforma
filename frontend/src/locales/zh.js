@@ -469,7 +469,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': '每组强度已关闭——在设置中打开即可继续评分。',
   'Week by week': '逐周变化',
   'Where the sets land': '组都落在哪里',
-  'Good: most sets end with 1 to 3 reps left.': '理想状态：大多数组结束时还能再做 1 到 3 次。',
+  'Aim to end most sets with 1 to 3 reps left.': '大多数组尽量在还能再做 1 到 3 次时结束。',
   'Average effort per workout': '每次训练的平均强度',
 
   /* ---- AI Coach ---- */

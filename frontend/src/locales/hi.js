@@ -469,7 +469,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'हर सेट की मेहनत बंद है — आँकना जारी रखने के लिए सेटिंग्स में चालू करें।',
   'Week by week': 'हफ़्ते दर हफ़्ते',
   'Where the sets land': 'सेट कहाँ गिरते हैं',
-  'Good: most sets end with 1 to 3 reps left.': 'अच्छा: ज़्यादातर सेट तब ख़त्म हों जब 1 से 3 रेप्स और हो सकते हों।',
+  'Aim to end most sets with 1 to 3 reps left.': 'ज़्यादातर सेट तब ख़त्म करने की कोशिश करें जब 1 से 3 रेप्स और हो सकते हों।',
   'Average effort per workout': 'हर वर्कआउट की औसत मेहनत',
 
   /* ---- AI Coach ---- */

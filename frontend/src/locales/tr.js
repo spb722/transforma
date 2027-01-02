@@ -469,7 +469,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Set başına zorluk kapalı — puanlamaya devam etmek için Ayarlar’dan aç.',
   'Week by week': 'Hafta hafta',
   'Where the sets land': 'Setler nereye düşüyor',
-  'Good: most sets end with 1 to 3 reps left.': 'İyi: setlerin çoğu, 1 ila 3 tekrar daha yapabilecekken biter.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Setlerin çoğunu, 1 ila 3 tekrar daha yapabilecekken bitirmeye çalış.',
   'Average effort per workout': 'Antrenman başına ortalama zorluk',
 
   /* ---- AI Coach ---- */
