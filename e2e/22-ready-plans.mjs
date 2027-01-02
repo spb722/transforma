@@ -126,7 +126,7 @@ await Promise.all([
 
   part('the end of a plan', async tools => {
     const { page, button, saved, row, on } = tools;
-    await begin(tools, 'beginner-gym-short-2'); await page.getByText('Starts on Thursday 7 January').waitFor(); ok('a plan that begins this week is ready until its first workout', await button('Start today instead').count() === 0 && await page.getByText('Rest day').count() === 0);
+    await begin(tools, 'beginner-gym-short-2'); await page.getByText('Starts on Thursday 7 January').waitFor(); ok('a plan that begins this week is ready until its first workout, and today is a rest day that can be swapped', await button('Start today instead').count() === 0 && await page.locator('.now-card', { hasText: 'Rest day' }).locator('[data-swap]').count() === 1);
     // Two workouts in each of eight weeks, but one was missed.
     await page.evaluate(() => {
       const data = JSON.parse(localStorage.transforma_data_guest), { state } = data, { a, b } = state.program.routines, iso = n => new Date(Date.UTC(2027, 0, 4 + n)).toISOString().slice(0, 10);
