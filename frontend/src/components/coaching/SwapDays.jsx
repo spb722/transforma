@@ -13,7 +13,7 @@ import Icon from '../Icon.jsx'
 
 const nameOf = row => row.prescription?.dayName || t('Workout')
 const dayPart = (date, part) => new Date(`${date}T12:00:00`).toLocaleDateString(dateLocale(), { [part]: part === 'weekday' ? 'short' : 'numeric' })
-const DayOf = ({ date }) => <span className="swap-date">{dayPart(date, 'weekday')}<b>{dayPart(date, 'day')}</b></span>
+export const DayOf = ({ date }) => <span className="swap-date">{dayPart(date, 'weekday')}<b>{dayPart(date, 'day')}</b></span>
 const problemOf = error => error.away ? error.message : !error.status || error.status >= 500 ? t('Could not connect. Check your internet, then try again.') : t('Your plan was changed somewhere else. The latest is shown now.')
 
 let sending = false
@@ -61,7 +61,7 @@ export function SwapButton({ swaps, ...rest }) {
   </button>
 }
 
-function Head({ title, close }) {
+export function Head({ title, close }) {
   return <div className="swap-head"><h3>{title}</h3><button type="button" onClick={close}>{t('Close')}</button></div>
 }
 

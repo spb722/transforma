@@ -264,14 +264,27 @@ describe('the Plan tab', () => {
   it('shows one’s own week until the plan starts', () => {
     state.S.routines = [own]; state.S.week = { 6: 'mine' }
     start(FULL_BODY)
-    expect(text(<Plan />)).toMatch(/Friday Rest Saturday Swimming Sunday Rest/)
+    expect(text(<Plan />)).toMatch(/This week 28 Dec – 3 Jan Mon 28 Rest .* Wed 30 Rest Today .* Fri 1 Rest Sat 2 Swimming 0 exercises Sun 3 Rest Change my training days/)
     state.S.program.before = {}
-    expect(text(<Plan />)).toMatch(/4 – 10 January Monday Full body A Tuesday Rest Wednesday Full body B/)
+    expect(text(<Plan />)).toMatch(/Week 1 of 12 4 – 10 January Mon 4 Full body A 5 exercises Tue 5 Rest Wed 6 Full body B/)
   })
   it('leads to my plan, and shows this week instead of the first one', () => {
     start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)
     const html = text(<Plan />)
-    expect(html).toContain('Barbell basics, 3 days'); expect(html).toContain('Week 2 of 12')
-    expect(html).toMatch(/Monday Full body B Tuesday Rest Wednesday Full body A Thursday Rest Friday Full body B/)
+    expect(html).toContain('Barbell basics, 3 days'); expect(html.match(/Week 2 of 12/g)).toHaveLength(1)
+    expect(html).toMatch(/Mon 11 Full body B 5 exercises · Today Tue 12 Rest Wed 13 Full body A 5 exercises Thu 14 Rest Fri 15 Full body B/)
+  })
+  it('lists only what is one’s own, and says where that will be', () => {
+    start(FULL_BODY)
+    expect(text(<Plan />)).toMatch(/My own workouts New Workouts you make yourself appear here. $/)
+    state.S.routines.push(own)
+    expect(text(<Plan />)).toMatch(/My own workouts New Swimming 0 exercises $/)
+  })
+  it('keeps the week by weekdays without a plan, and after its end', () => {
+    state.S.routines = [own]; state.S.week = { 6: 'mine' }
+    expect(text(<Plan />)).toMatch(/Week schedule Monday Rest .* Saturday Swimming Sunday Rest My own workouts New Swimming/)
+    start('beginner-gym-short-2', [1, 4]); on(2027, 3, 10)
+    for (let week = 0; week < 8; week++) for (const [n, key] of [[0, 'a'], [3, 'b']]) did(key, new Date(Date.UTC(2027, 0, 4 + week * 7 + n)).toISOString().slice(0, 10))
+    expect(text(<Plan />)).toMatch(/Finished .*Week schedule Monday Rest/)
   })
 })

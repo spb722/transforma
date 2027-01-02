@@ -6,6 +6,9 @@ import { uid } from '../lib/format.js'
 import { t } from '../lib/i18n.js'
 import { deleteRoutine } from '../lib/own-week.js'
 import { supersetUnits, cleanupSg, exLine } from '../lib/history.js'
+import { edited } from '../lib/exercise-edit.js'
+import { backTo } from '../lib/nav.js'
+import { swapSheet } from '../components/SwapExercise.jsx'
 import { Thumb } from '../components/Media.jsx'
 import { glyphPicker, exercisePicker, exConfigSheet, confirmSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
@@ -14,13 +17,6 @@ import { Button, SelectRow, EmptyState, BackButton } from '../components/ui.jsx'
 import { POLICIES_FOR, POLICY_NAME, POLICY_DESC } from '../lib/progression.js'
 import BodyMap from '../components/BodyMap.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.js'
-
-// An edited exercise. What a ready-made plan says beside sets and reps stays, unless it is logged another way now.
-export function edited(was, cfg) {
-  const { restSec, left, autoWeight, most, why } = was.mode === cfg.mode ? was : {}
-  const kept = Object.fromEntries(Object.entries({ restSec, left, autoWeight, most: most && cfg.sec * 2, why }).filter(([, value]) => value != null))
-  return { id: was.id, sg: was.sg, ...kept, ...cfg }
-}
 
 export default function RoutineEdit() {
   const nav = useNavigate()
@@ -59,7 +55,7 @@ export default function RoutineEdit() {
   const inSS = new Set(units.filter(u => u.length > 1).flat())
 
   return <div className="narrow">
-    <BackButton label={t('Plan')} onClick={() => nav('/plan')} />
+    <BackButton label={state?.from ? t('Back') : t('Plan')} onClick={() => state?.from ? backTo(state.from) : nav('/plan')} />
     <div className="hdr">
       <div style={{ flex: 1, minWidth: 0 }}>
         <input className="input" defaultValue={r.name} style={{ fontWeight: 600, fontSize: 20, letterSpacing: '-.021em' }}
@@ -85,7 +81,7 @@ export default function RoutineEdit() {
       return <div key={i}>
         {unitFirst.has(i) && <div className="ss-label"><Icon name="link" />{t('Superset')}</div>}
         <div className={'item' + (inSS.has(i) ? ' in-ss' : '')} onClick={() => {
-          exConfigSheet(ex, e, cfg => edit(x => { x[i] = edited(x[i], cfg) }), () => edit(x => { x.splice(i, 1); cleanupSg(x) }), r)
+          exConfigSheet(ex, e, cfg => edit(x => { x[i] = edited(x[i], cfg) }), () => edit(x => { x.splice(i, 1); cleanupSg(x) }), r, undefined, cfg => swapSheet({ routine: r, at: i, cfg }))
         }}>
           <Thumb ex={ex} />
           <div className="grow"><div className="tt capitalize">{ex.n}</div><div className="ss">{exLine(e, S.unit)}</div></div>

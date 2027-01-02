@@ -443,7 +443,7 @@ export function deleteCustomEx(ex, afterDelete) {
     onConfirm: () => {
       update(s => {
         s.customEx = (s.customEx || []).filter(x => x.id !== ex.id)
-        s.routines.forEach(r => { r.ex = r.ex.filter(e => e.id !== ex.id); cleanupSg(r.ex) })
+        s.routines.forEach(r => { r.ex = r.ex.filter(e => e.id !== ex.id); r.ex.forEach(e => { if (e.once?.ex?.id === ex.id) delete e.once }); cleanupSg(r.ex) })
         // stamp the name into history entries so past workouts stay readable
         s.workouts.forEach(w => w.entries.forEach(e => { if (e.id === ex.id) e.n = ex.n }))
         delete s.exWeights[ex.id]
@@ -492,7 +492,8 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit }) {
   </>
 }
 
-function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
+// `onSwap`: another exercise in its place. It gets what was changed here and is not saved yet, or nothing.
+function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText, onSwap }) {
   const st = useStore(s => s.S)
   const cardio = isCardio(ex.id)
   const [first] = useState(existing || defaultConfig(ex.id)), [c, setC] = useState(first)
@@ -502,24 +503,22 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
   const mode = cardio ? 'cardio' : modeOf({ ...c, id: ex.id })
   // Keep whatever the other mode already had (sets, weight) and fill only what is missing.
   const setMode = m => setC(x => ({ ...defaultConfig(ex.id, m), ...x, mode: m }))
-  const save = () => {
-    close()
+  const typed = () => {
     const sets = Math.max(1, Math.round(c.sets) || (cardio ? 1 : 3))
     // Only carry progression settings that differ from the inherited default, so a plan file
     // stays readable and "follow the routine" keeps meaning exactly that.
     const prog = {}
     if (c.prog) prog.prog = c.prog
     if (c.inc > 0) prog.inc = c.inc
-    if (cardio) onSave({ sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8) })
-    else if (mode === 'time') onSave({ sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || 45), weight: Math.max(0, c.weight || 0), ...prog })
-    else {
-      const reps = Math.max(1, Math.round(c.reps) || 10)
-      const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...prog }
-      const low = lowReps({ ...c, reps })
-      if (low && policyFor({ ...c, id: ex.id }, routine, 'reps') === 'double') out.repsMin = Math.min(reps, Math.max(1, Math.round(low)))
-      onSave(out)
-    }
+    if (cardio) return { sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8) }
+    if (mode === 'time') return { sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || 45), weight: Math.max(0, c.weight || 0), ...prog }
+    const reps = Math.max(1, Math.round(c.reps) || 10)
+    const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...prog }
+    const low = lowReps({ ...c, reps })
+    if (low && policyFor({ ...c, id: ex.id }, routine, 'reps') === 'double') out.repsMin = Math.min(reps, Math.max(1, Math.round(low)))
+    return out
   }
+  const save = () => { close(); onSave(typed()) }
   return <>
     <h3 className="capitalize">{ex.n}</h3>
     <Media ex={ex} />
@@ -528,6 +527,7 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
       <span className="tag">{capital(t(ex.tg || ex.bp))}</span><span className="tag">{capital(t(ex.eq))}</span>
     </div>
     {ex.desc && <div className="exnote">{ex.desc}</div>}
+    {onSwap && <Button variant="secondary" icon="swap" style={{ marginBottom: 14 }} onClick={() => onSwap(same(c, first) ? null : typed())}>{t('Swap exercise')}</Button>}
     {!cardio && <div style={{ marginBottom: 14 }}>
       <Segmented className="seg-range" value={mode} onChange={setMode}
         options={[{ value: 'reps', label: t('Reps') }, { value: 'time', label: t('Time') }]} />
@@ -556,7 +556,7 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
     {onDelete && <><div style={{ height: 8 }} /><Button variant="danger" onClick={() => { close(); onDelete() }}>{t('Remove from routine')}</Button></>}
   </>
 }
-export const exConfigSheet = (ex, existing, onSave, onDelete, routine, addText) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} onSave={onSave} onDelete={onDelete} routine={routine} addText={addText} close={close} />)
+export const exConfigSheet = (ex, existing, onSave, onDelete, routine, addText, onSwap) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} onSave={onSave} onDelete={onDelete} routine={routine} addText={addText} onSwap={onSwap} close={close} />)
 
 /* ============================ glyph picker ============================ */
 // Grouped by what the glyph means for a training day, so picking one is a scan

@@ -6,6 +6,7 @@ import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan } from '../lib/coaching/schedule.js'
 import { exOr } from '../lib/exercises.js'
 import { buildSets, effortOf, modeOf, newSet } from '../lib/history.js'
+import { exercisesFor } from '../lib/ready-plans.js'
 import { fillWeight } from '../lib/set-weight.js'
 import { saveWorkout } from '../lib/workout-edit.js'
 import { todayISO, uid } from '../lib/format.js'
@@ -58,7 +59,7 @@ function Editor({ original }) {
   }
   const fillFrom = r => change(f => {
     f.routineId = r.id; f.name = r.name
-    f.entries = r.ex.map(cfg => ({ id: cfg.id, topW: null, target: { ...cfg }, sets: buildSets(S, cfg) }))
+    f.entries = exercisesFor(S, r, f.d || todayISO()).map(cfg => ({ id: cfg.id, topW: null, target: { ...cfg }, sets: buildSets(S, cfg) }))
   })
 
   const save = () => {

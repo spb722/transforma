@@ -369,6 +369,8 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 .swap-name{flex:1;min-width:min-content;max-width:100%;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:break-word}
 .swap-name small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--label-2)}
 .swap-day .icn{flex:none;margin-left:auto;font-size:20px}
+.swap-day .chev{font-size:16px}
+.swap-date .icn{margin:0}
 .swap-free{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin:8px 0 18px}
 .swap-free button{min-height:50px;padding:6px;border-radius:var(--r);font-size:16px;font-weight:600;background:var(--surface-3)}
 .swap-day:disabled,.swap-free button:disabled{opacity:.5}
@@ -402,6 +404,8 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 :is(.card,.list)+.sect{margin-top:26px}
 .sect-t{font-size:19px;font-weight:600;line-height:1.2;padding:0 0 10px;display:block}
 h4.sect-t{margin-top:26px}
+.sect-t:has(small){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.sect-t small{font-size:15px;font-weight:400;color:var(--label-2)}
 .row:has(>h4.sect-t){align-items:flex-end}
 .row>h4.sect-t+.btn{margin:0 -16px 0 0}
 .sect-b{background:var(--surface);border-radius:var(--r-card);overflow:hidden}

@@ -5,7 +5,7 @@ import { exCount, fmtDate, todayISO } from '../lib/format.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { doneOn, effectiveRoutine } from '../lib/history.js'
 import { loadPlans, usePlans } from '../lib/plans-file.js'
-import { exercisesFor, startProgram, startToday } from '../lib/ready-plans.js'
+import { exercisesFor, programState, startProgram, startToday } from '../lib/ready-plans.js'
 import { PlanCard, PlanRow, daysOf } from '../views/ReadyPlans.jsx'
 import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
@@ -82,12 +82,17 @@ export function ProgramAhead({ now, first, quiet }) {
   </section>
 }
 
-// What today's card adds for a workout of the plan: "6 exercises, about 45 minutes".
+// A workout on a date: "6 exercises, about 45 minutes". How long it takes is known only of the plan's.
+export function aboutWorkout(S, routine, iso) {
+  const count = exCount(exercisesFor(S, routine, iso).length), now = programState(S, iso, todayISO())
+  const minutes = now && Object.values(S.program.routines).includes(routine.id) ? S.program.minutes : 0
+  return minutes > 0 ? t('{0}, about {1} minutes', count, now.light ? Math.round(minutes * .6 / 5) * 5 : minutes) : count
+}
+// What today's card adds for a workout of the plan.
 export function todayOfPlan(S, now) {
   const today = todayISO(), routine = effectiveRoutine(S, today)
   if (now?.state !== 'on' || !routine || !Object.values(S.program.routines).includes(routine.id) || doneOn(S, today, routine)) return null
-  const count = exCount(exercisesFor(S, routine, today).length), { minutes } = S.program
-  return minutes > 0 ? t('{0}, about {1} minutes', count, now.light ? Math.round(minutes * .6 / 5) * 5 : minutes) : count
+  return aboutWorkout(S, routine, today)
 }
 
 // Under the seven days: what comes first, and then how far the plan is.

@@ -1,0 +1,89 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { exercisesFor, startProgram } from '../lib/ready-plans.js'
+import file from '../lib/ready-plans.json'
+import { standInSheet, swapSheet } from '../components/SwapExercise.jsx'
+import PlanDay from './PlanDay.jsx'
+
+// Every sheet that was opened, as the element it shows, and every message.
+const at = vi.hoisted(() => ({ S: {}, sheets: [], said: [] }))
+vi.mock('../store/useStore.js', () => { const store = () => ({ S: at.S, update: fn => fn(at.S) }); return { useStore: Object.assign(pick => pick(store()), { getState: store }) } })
+vi.mock('../store/useUI.js', () => ({ useUI: { getState: () => ({ sheets: [], closeSheet() {}, openSheet: render => at.sheets.push(render(() => {})), toast: (words, action) => at.said.push({ words, ...action }) }) } }))
+vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: () => null }))
+vi.mock('../lib/plans-file.js', () => ({ usePlans: () => ({ plans: file.plans }), loadPlans() {} }))
+vi.mock('../sheets.jsx', () => new Proxy({ __esModule: true }, { get: (_, name) => name === 'then' ? undefined : () => {}, has: () => true }))
+
+const MON = '2027-01-04', NEXT = '2027-01-11', PRESS = '0739', HACK = '0743'
+const heavy = file.plans.find(plan => plan.name === 'Heavy strength, 4 days')
+const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')
+const html = iso => renderToStaticMarkup(<MemoryRouter initialEntries={['/plan/day/' + iso]}><Routes><Route path="/plan/day/:iso" element={<PlanDay />} /></Routes></MemoryRouter>)
+const day = iso => text(html(iso))
+const squat = () => at.S.routines.find(one => one.id === at.S.program.routines.a), press = () => squat().ex.findIndex(ex => ex.id === PRESS)
+const ids = iso => exercisesFor(at.S, squat(), iso).map(ex => ex.id)
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date(2027, 0, 4, 12) })
+  at.S = { unit: 'kg', routines: [], week: {}, dayPlan: {}, workouts: [], exWeights: {}, bodyweight: [], customEx: [], active: null, program: null }
+  startProgram(at.S, heavy, { days: [1, 2, 4, 5], start: MON, ids: { a: 'a', b: 'b', c: 'c', d: 'd' } })
+  at.sheets.length = at.said.length = 0
+})
+
+describe('the page of one date', () => {
+  it('shows its workout, with what can be done', () => {
+    expect(day(MON)).toMatch(/Monday 4 January · Today .* exercises, about \d+ minutes Swap day Exercises .*sled 45° leg press \d × \d+–\d+ .*Tap an exercise to swap it, or to change its sets and reps. Add exercise Edit workout $/)
+    expect(day(NEXT)).not.toContain('Today')
+  })
+  it('is empty for a rest day, a deleted workout and an address that is no date', () => {
+    for (const iso of ['2027-01-06', '2027-02-31', 'x', '2027-1-4']) expect(html(iso)).toBe('')
+    at.S.routines = at.S.routines.filter(one => one !== squat()); expect(html(MON)).toBe('')
+  })
+  it('swaps nothing that is done, and nothing while it is open', () => {
+    at.S.active = { id: 'x', d: MON, routineId: 'a', entries: [] }
+    expect(day(MON)).toMatch(/Continue workout/); expect(day(MON)).not.toMatch(/Tap an exercise|Add exercise/); expect(day('2027-01-05')).toContain('Tap an exercise')
+    at.S.active = null; at.S.workouts.push({ id: 'w', d: MON, routineId: 'a', entries: [] })
+    expect(day(MON)).toMatch(/Done See what you did Edit workout $/); expect(day(NEXT)).toContain('Tap an exercise')
+  })
+  it('of one’s own workout on a free day of a plan leads to what it is for every week', () => {
+    at.S.routines.push({ id: 'own', name: 'Swimming', ex: [] }); at.S.week[3] = 'own'
+    expect(day('2027-01-06')).toMatch(/Swimming 0 exercises .*Edit workout Choose a workout for every week Wednesday $/)
+  })
+})
+
+describe('another exercise', () => {
+  const choose = (option, iso) => { swapSheet({ routine: squat(), at: press(), iso }); at.sheets.at(-1).props.choose(option) }
+  it('only today: the label is there, next week it is the old one, and Undo takes it back', () => {
+    const before = structuredClone(squat()), i = press()
+    choose({ id: HACK }, MON); expect(at.sheets).toHaveLength(2); expect(ids(MON)[i]).toBe(PRESS)
+    at.sheets.at(-1).props.once()
+    expect([ids(MON)[i], ids(NEXT)[i]]).toEqual([HACK, PRESS]); expect(day(MON)).toContain('Only today'); expect(day(NEXT)).not.toMatch(/Only/); expect(at.said.at(-1).words).toMatch(/^Only today · Sled/)
+    at.said.at(-1).run(); expect(squat()).toEqual(before)
+  })
+  it('every week, and Undo', () => {
+    const before = structuredClone(squat()), i = press()
+    choose({ id: HACK }, MON); at.sheets.at(-1).props.always()
+    expect([ids(MON)[i], ids(NEXT)[i]]).toEqual([HACK, HACK])
+    at.said.at(-1).run(); expect(squat()).toEqual(before)
+  })
+  it('on a past date and in the editor it is for good, without a question', () => {
+    for (const iso of ['2027-01-03', undefined]) { at.sheets.length = 0; const i = press(); choose({ id: HACK }, iso); expect(at.sheets).toHaveLength(1); expect(ids(NEXT)[i]).toBe(HACK); at.said.at(-1).run() }
+  })
+  it('the plan’s own one again ends the day’s exchange, and the same one changes nothing', () => {
+    choose({ id: PRESS }, MON); expect(at.said).toHaveLength(0)
+    choose({ id: HACK }, MON); at.sheets.at(-1).props.once(); choose({ id: PRESS }, MON)
+    expect(squat().ex.some(ex => ex.once)).toBe(false)
+  })
+  it('numbers that were typed before the swap count', () => {
+    const i = press(); swapSheet({ routine: squat(), at: i, cfg: { mode: 'reps', sets: 7, reps: 5, weight: 90 } }); at.sheets.at(-1).props.choose({ id: HACK })
+    expect(squat().ex[i]).toMatchObject({ id: HACK, sets: 7, reps: 5 }); expect(squat().ex[i]).not.toHaveProperty('weight')
+  })
+  it('Undo leaves alone what was changed since, and a workout changed elsewhere stays', () => {
+    const i = press(); choose({ id: HACK }); squat().ex[i].sets = 9; at.said.at(-1).run(); expect(squat().ex[i]).toMatchObject({ id: HACK, sets: 9 })
+    swapSheet({ routine: structuredClone(squat()), at: i }); squat().ex.splice(i, 1); const left = structuredClone(squat())
+    at.sheets.at(-1).props.choose({ id: PRESS }); expect(squat()).toEqual(left); expect(at.said.at(-1).words).toMatch(/changed somewhere else/)
+  })
+  it('the sheet of one that stands in says until when', () => {
+    choose({ id: HACK }, MON); at.sheets.at(-1).props.once(); standInSheet({ routine: squat(), at: press(), iso: MON })
+    expect(text(renderToStaticMarkup(at.sheets.at(-1)))).toMatch(/Only today After that it is sled 45° leg press again Swap exercise Bring back sled 45° leg press/)
+  })
+})

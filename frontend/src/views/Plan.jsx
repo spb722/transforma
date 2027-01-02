@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
-import { DAYN, todayISO, uid, exCount, fmtWeek } from '../lib/format.js'
+import { DAYN, todayISO, uid, exCount, fmtDate, fmtWeek } from '../lib/format.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { useSyncBadge } from '../lib/sync-badge.js'
 import { dayAssignSheet, planToolsSheet } from '../sheets.jsx'
@@ -15,9 +15,10 @@ import { hasActiveCoachPlan, ownAssignmentSchedule, shiftDay } from '../lib/coac
 import { movedByTrainer } from '../lib/coaching/swap.js'
 import { useSeen } from '../lib/coaching/use-seen.js'
 import { zoneNote } from '../lib/coaching/words.js'
-import { shownWeek, weekRows } from '../lib/own-week.js'
-import { programState } from '../lib/ready-plans.js'
-import { weekLine } from '../components/HomeProgram.jsx'
+import { choicesFor, shownWeek, weekRows } from '../lib/own-week.js'
+import { exercisesFor, programState } from '../lib/ready-plans.js'
+import { DayOf } from '../components/coaching/SwapDays.jsx'
+import { openSwapDay } from '../components/SwapDay.jsx'
 import { PlanRow } from './ReadyPlans.jsx'
 import { assignedTargetLabel } from '../lib/coaching/logger.js'
 
@@ -33,7 +34,7 @@ export default function Plan() {
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
 
   const program = coachPlanActive ? null : programState(S, todayISO())
-  const monday = shownWeek(S, todayISO())
+  const own = choicesFor(S)                                     // without those of a ready-made plan
   // Nothing is stored before something is entered there.
   const addRoutine = () => nav('/plan/r/' + uid(), { state: { fresh: true } })
 
@@ -48,24 +49,26 @@ export default function Plan() {
     />
     {coachPlanActive ? <CoachAssignedPlan workspace={ownWorkspace} assigned={assigned} /> : <>
       {program
-        ? <PlanRow title={S.program.name} sub={program.state === 'soon' ? t('{0} weeks, {1} days a week', S.program.weeks, S.program.days) : program.state === 'done' ? t('Finished') : weekLine(program)} onClick={() => nav('/plans/mine')} />
+        ? <PlanRow title={S.program.name} sub={program.state === 'done' ? t('Finished') : [t('{0} weeks, {1} days a week', S.program.weeks, S.program.days), program.state === 'on' && program.phase?.name].filter(Boolean).join(' · ')} onClick={() => nav('/plans/mine')} />
         : <PlanRow title={t('Ready-made plans')} sub={t('Answer three short questions and get a plan that fits you.')} onClick={() => nav('/plans')} />}
-      <h4 className="sect-t">{monday > todayISO() ? fmtWeek(monday, shiftDay(monday, 6)) : t('Week schedule')}</h4>
-      <div className="blocklist">
-        {weekRows(S).map(({ day: d, routine: r, ofPlan }) => <button key={d} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => !ofPlan ? dayAssignSheet(d) : nav(program.state === 'done' ? '/plans/mine' : '/plans/days')}>
+      {program && program.state !== 'done' ? <PlanWeek S={S} /> : <>
+        <h4 className="sect-t">{t('Week schedule')}</h4>
+        <div className="blocklist">
+          {weekRows(S).map(({ day: d, routine: r, ofPlan }) => <button key={d} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => ofPlan ? nav('/plans/mine') : dayAssignSheet(d)}>
             <div className="grow" style={{ fontSize: 15, fontWeight: 600, flex: '1 0 auto' }}>{t(DAYN[d])}</div>
             {r ? <span className="tag acc"><Icon name={glyphOf(r.emoji)} />{r.name}</span> : <span className="tag">{t('Rest')}</span>}
             <Icon name="chevronRight" className="chev" /></button>)}
-      </div>
+        </div>
+      </>}
 
-      <div className="row between">
-        <h4 className="sect-t">{t('Routines')}</h4>
+      <div className="row between" style={{ flexWrap: 'wrap', gap: '0 12px' }}>
+        <h4 className="sect-t">{t('My own workouts')}</h4>
         <Button size="sm" variant="ghost" icon="plus" onClick={addRoutine}>{t('New')}</Button>
       </div>
-      {S.routines.length ? <div className="blocklist">{S.routines.map(r => <button key={r.id} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => nav('/plan/r/' + r.id)}>
+      {own.length ? <div className="blocklist">{own.map(r => <button key={r.id} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => nav('/plan/r/' + r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        <Icon name="chevronRight" className="chev" /></button>)}</div> : (
+        <Icon name="chevronRight" className="chev" /></button>)}</div> : program ? <p className="muted" style={{ fontSize: 15 }}>{t('Workouts you make yourself appear here.')}</p> : (
         <EmptyState
           className="bcell"
           icon="clipboard"
@@ -75,6 +78,25 @@ export default function Plan() {
       )}
     </>}
   </div>
+}
+
+// The week while a ready-made plan runs, or waits for its first day: one row per date.
+function PlanWeek({ S }) {
+  const nav = useNavigate(), today = todayISO(), monday = shownWeek(S, today), sunday = shiftDay(monday, 6), { week, of } = programState(S, sunday, today)
+  return <>
+    <h4 className="sect-t">{sunday < S.program.start ? t('This week') : t('Week {0} of {1}', week, of)}<small>{fmtWeek(monday, sunday)}</small></h4>
+    <div className="blocklist">
+      {weekRows(S).map(({ day, routine, ofPlan }, i) => {
+        const iso = shiftDay(monday, i), sub = [routine && exCount(exercisesFor(S, routine, iso).length), iso === today && t('Today')].filter(Boolean).join(' · ')
+        return <button key={day} className="swap-day" aria-label={[fmtDate(iso, true), routine ? routine.name : t('Rest'), sub].filter(Boolean).join(', ')}
+          onClick={() => routine ? nav('/plan/day/' + iso) : openSwapDay(iso, { everyWeek: !ofPlan })}>
+          <DayOf date={iso} /><span className={'swap-name' + (routine ? '' : ' muted')}>{routine ? routine.name : t('Rest')}{sub && <small>{sub}</small>}</span>
+          <Icon name="chevronRight" className="chev" /></button>
+      })}
+      <button className="swap-day" onClick={() => nav('/plans/days')}>
+        <span className="swap-date"><Icon name="calendar" /></span><span className="swap-name">{t('Change my training days')}</span><Icon name="chevronRight" className="chev" /></button>
+    </div>
+  </>
 }
 
 function CoachAssignedPlan({ workspace, assigned }) {

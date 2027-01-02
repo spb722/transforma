@@ -24,6 +24,7 @@ import RestTimer from './components/RestTimer.jsx'
 import Welcome, { KeepSafe, signInAgain } from './views/Login.jsx'
 import Home from './views/Home.jsx'
 import Plan from './views/Plan.jsx'
+import PlanDay from './views/PlanDay.jsx'
 import ReadyPlans from './views/ReadyPlans.jsx'
 import RoutineEdit from './views/RoutineEdit.jsx'
 import Workout from './views/Workout.jsx'
@@ -191,6 +192,7 @@ function Shell() {
               <Route path="/home" element={<Home />} />
               <Route path="/plan" element={<Plan />} />
               <Route path="/plan/r/:id" element={coachPlanActive ? <Navigate to="/plan" replace /> : <RoutineEdit />} />
+              <Route path="/plan/day/:iso" element={coachPlanActive ? <Navigate to="/plan" replace /> : <PlanDay />} />
               <Route path="/plans/safe" element={<KeepSafe />} />
               <Route path="/plans/:id?" element={<ReadyPlans />} />
               <Route path="/workout" element={<Workout />} />
