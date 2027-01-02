@@ -57,7 +57,7 @@ try {
   console.log('\n== dates on Plan ==');
   const [, second] = (await call(client, 'GET', `/api/coaching/workspace?relationshipId=${id}`)).occurrences.filter(one => one.scheduledDate >= day(0)).sort((a, b) => a.scheduledDate.localeCompare(b.scheduledDate));
   await call(trainer, 'POST', '/api/coaching/occurrences/swap', { occurrenceId: second.id, expectedVersion: second.version, scheduledDate: day(3), other: null });
-  await go('/plan'); await page.reload(); const dates = page.locator('h4', { hasText: 'Dates' }).locator('+ .blocklist > *'); await dates.first().waitFor(); await dates.first().scrollIntoViewIfNeeded();
+  await page.reload(); await row('Sent this week').waitFor(); await go('/plan'); const dates = page.locator('h4', { hasText: 'Dates' }).locator('+ .blocklist > *'); await dates.first().waitFor(); await dates.first().scrollIntoViewIfNeeded();
   const labels = await dates.locator('.tag').allInnerTexts(); ok('only special dates have a label', labels.join() === 'Today,Moved by your trainer' && await dates.count() > 4, labels.join());
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await shot('dates-390'); await at(320, 'dates');
   await dates.filter({ hasText: 'Moved by your trainer' }).tap(); await dialog.getByText('Barbell bench press').or(dialog.getByText('barbell bench press')).first().waitFor(); await dialog.getByText(/Moved from/).waitFor(); await dialog.getByText('90 s rest').waitFor(); await shot('date'); await button('Close', dialog).tap(); await dialog.waitFor({ state: 'detached' });
