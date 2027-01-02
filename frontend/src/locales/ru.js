@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Усилие в подходе выключено — включи его в настройках, чтобы продолжать оценивать.',
   'Week by week': 'Неделя за неделей',
   'Where the sets land': 'Куда попадают подходы',
-  'Good: most sets end with 1 to 3 reps left.': 'Хорошо: большинство подходов заканчиваются, когда остаётся ещё 1–3 повторения.',
+  'Swapped days go back to the plan.': 'Поменянные дни вернутся к плану.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Старайтесь заканчивать большинство подходов, когда остаётся ещё 1–3 повторения.',
   'Average effort per workout': 'Среднее усилие за тренировку',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Здесь ничего нельзя изменить. Эти записи остаются у вас.',
   'No active trainer': 'Сейчас нет тренера',
   'Past coaching': 'Прошлый коучинг',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Пока коучинг идёт, тренер видит историю ваших тренировок и веса, планы, которые он вам дал, приёмы пищи, которые вы отмечаете, ваши отчёты и оплату.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Пока коучинг идёт, тренер видит историю ваших тренировок и веса, планы, которые он вам дал, приёмы пищи, которые вы отмечаете, сведения, которые вы о себе указали, ваши отчёты и оплату.',
   'Your history has {0} workouts and {1} weigh-ins.': 'В вашей истории: тренировок {0}, взвешиваний {1}.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Коучинг завершён, поэтому тренер больше не видит ваши записи. Они остаются у вас.',
   'End coaching?': 'Завершить коучинг?',

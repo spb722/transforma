@@ -487,7 +487,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Anstrengung pro Satz ist ausgeschaltet — schalte sie in den Einstellungen ein, um weiter zu bewerten.',
   'Week by week': 'Woche für Woche',
   'Where the sets land': 'Wo die Sätze landen',
-  'Good: most sets end with 1 to 3 reps left.': 'Gut: Die meisten Sätze enden, wenn noch 1 bis 3 Wiederholungen möglich wären.',
+  'Swapped days go back to the plan.': 'Getauschte Tage gehen zurück zum Plan.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Beende die meisten Sätze, wenn noch 1 bis 3 Wiederholungen möglich wären.',
   'Average effort per workout': 'Durchschnittliche Anstrengung pro Training',
 
   /* ---- AI Coach ---- */
@@ -1426,7 +1427,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Hier lässt sich nichts ändern. Diese Daten bleiben bei dir.',
   'No active trainer': 'Gerade kein Trainer',
   'Past coaching': 'Früheres Coaching',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Solange das Coaching läuft, kann dein Trainer deinen Trainings- und Gewichtsverlauf sehen, die Pläne, die du von ihm hast, die Mahlzeiten, die du abhakst, deine Check-ins und deine Gebühren.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Solange das Coaching läuft, kann dein Trainer deinen Trainings- und Gewichtsverlauf sehen, die Pläne, die du von ihm hast, die Mahlzeiten, die du abhakst, deine Angaben zu dir, deine Check-ins und deine Gebühren.',
   'Your history has {0} workouts and {1} weigh-ins.': 'In deinem Verlauf: Trainings {0}, Wiegungen {1}.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Das Coaching ist beendet, darum kann dein Trainer deine Daten nicht mehr sehen. Sie bleiben bei dir.',
   'End coaching?': 'Coaching beenden?',

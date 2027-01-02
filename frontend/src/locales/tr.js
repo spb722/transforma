@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Set başına zorluk kapalı — puanlamaya devam etmek için Ayarlar’dan aç.',
   'Week by week': 'Hafta hafta',
   'Where the sets land': 'Setler nereye düşüyor',
-  'Good: most sets end with 1 to 3 reps left.': 'İyi: setlerin çoğu, 1 ila 3 tekrar daha yapabilecekken biter.',
+  'Swapped days go back to the plan.': 'Değiştirilen günler plana geri döner.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Setlerin çoğunu, 1 ila 3 tekrar daha yapabilecekken bitirmeye çalış.',
   'Average effort per workout': 'Antrenman başına ortalama zorluk',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Burada hiçbir şey değiştirilemez. Bu kayıtlar sende kalır.',
   'No active trainer': 'Şu anda antrenör yok',
   'Past coaching': 'Geçmiş koçluk',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Koçluk sürdükçe antrenörün antrenman ve kilo geçmişini, sana verdiği planları, işaretlediğin öğünleri, değerlendirmelerini ve ücretlerini görebilir.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Koçluk sürdükçe antrenörün antrenman ve kilo geçmişini, sana verdiği planları, işaretlediğin öğünleri, kendin hakkında verdiğin bilgileri, değerlendirmelerini ve ücretlerini görebilir.',
   'Your history has {0} workouts and {1} weigh-ins.': 'Geçmişinde {0} antrenman ve {1} tartı var.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Koçluk sona erdi, bu yüzden antrenörün kayıtlarını artık göremez. Kayıtların sende kalır.',
   'End coaching?': 'Koçluk bitirilsin mi?',

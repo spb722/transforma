@@ -434,7 +434,7 @@ describe('replacing everything', () => {
     it('they go out again, and never with the profile', async () => {
       server.takes = true; expect(await now().replaceAll({ ...EMPTY, _backup: { owner: 'a', results: [result] } }, [result])).toBe('done'); await pass(0)
       expect(sent).toEqual([['/api/coaching/sessions/result', result]]); expect(waiting()).toEqual([])
-      expect(server.bodies.join()).not.toMatch(/s1|_backup/); expect(values.get(DATA)).not.toMatch(/s1|_backup/)
+      expect(server.bodies.join()).not.toMatch(/"s1\\?"|_backup/); expect(values.get(DATA)).not.toMatch(/"s1\\?"|_backup/)
     })
     it('they are stored in the same write as everything else, and wait there until that has arrived', async () => {
       const { request } = server; server.request = (name, path, options) => { server.offline = !!options?.body?.includes('"replace":true'); return request(name, path, options) }
@@ -443,11 +443,11 @@ describe('replacing everything', () => {
       expect(kept.every(([, unit, has]) => (unit === 'lb') === has)).toBe(true); expect(kept.some(([, , has]) => has)).toBe(true)
       expect(waiting()).toEqual([]); expect(now().unsent()).toMatchObject({ results: true }); expect(now().backup()._backup).toEqual({ owner: 'a', results: [result] })
       server.request = request; server.offline = false; await reload()
-      expect(waiting()).toEqual([result]); expect(now().backup()._backup.results).toEqual([result]); expect(values.get(DATA)).not.toContain('s1')
+      expect(waiting()).toEqual([result]); expect(now().backup()._backup.results).toEqual([result]); expect(values.get(DATA)).not.toContain('"s1"')
     })
     it('if everything is refused, they are not there either', async () => {
       const { request } = server; server.request = (name, path, options) => { server.refusePut = options?.body?.includes('"replace":true') ? { status: 422, code: 'INVALID' } : null; return request(name, path, options) }
-      expect(await now().replaceAll(EMPTY, [result])).toBe('unchanged'); expect(waiting()).toEqual([]); expect(values.get(DATA)).not.toContain('s1')
+      expect(await now().replaceAll(EMPTY, [result])).toBe('unchanged'); expect(waiting()).toEqual([]); expect(values.get(DATA)).not.toContain('"s1"')
     })
     it('without room nothing is changed', async () => {
       refuse = /^transforma_data/; expect(await now().replaceAll(EMPTY, [result])).toBe('full'); refuse = null

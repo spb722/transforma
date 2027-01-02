@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Lo sforzo per serie è disattivato — attivalo nelle Impostazioni per continuare a valutare.',
   'Week by week': 'Settimana per settimana',
   'Where the sets land': 'Dove cadono le serie',
-  'Good: most sets end with 1 to 3 reps left.': 'Bene: la maggior parte delle serie finisce con ancora 1-3 ripetizioni possibili.',
+  'Swapped days go back to the plan.': 'I giorni scambiati tornano al piano.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Cerca di finire la maggior parte delle serie con ancora 1-3 ripetizioni possibili.',
   'Average effort per workout': 'Sforzo medio per allenamento',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Qui non si può modificare nulla. Questi dati restano a te.',
   'No active trainer': 'Nessun trainer al momento',
   'Past coaching': 'Coaching passato',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Finché il coaching è attivo, il tuo trainer può vedere lo storico dei tuoi allenamenti e del tuo peso, i piani che ti ha dato, i pasti che segni, i tuoi check-in e le tue quote.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Finché il coaching è attivo, il tuo trainer può vedere lo storico dei tuoi allenamenti e del tuo peso, i piani che ti ha dato, i pasti che segni, i dati che dai su di te, i tuoi check-in e le tue quote.',
   'Your history has {0} workouts and {1} weigh-ins.': 'Nel tuo storico: allenamenti {0}, pesate {1}.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Il coaching è finito, quindi il tuo trainer non può più vedere i tuoi dati. Restano a te.',
   'End coaching?': 'Terminare il coaching?',

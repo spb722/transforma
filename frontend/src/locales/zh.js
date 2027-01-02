@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': '每组强度已关闭——在设置中打开即可继续评分。',
   'Week by week': '逐周变化',
   'Where the sets land': '组都落在哪里',
-  'Good: most sets end with 1 to 3 reps left.': '理想状态：大多数组结束时还能再做 1 到 3 次。',
+  'Swapped days go back to the plan.': '交换过的日子会恢复为计划安排。',
+  'Aim to end most sets with 1 to 3 reps left.': '大多数组尽量在还能再做 1 到 3 次时结束。',
   'Average effort per workout': '每次训练的平均强度',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': '这里的内容不能更改。这些记录仍归你保留。',
   'No active trainer': '目前没有教练',
   'Past coaching': '过去的教练指导',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': '教练指导期间，教练能看到你的训练和体重记录、他给你的计划、你标记的餐食、你的每周反馈和费用。',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': '教练指导期间，教练能看到你的训练和体重记录、他给你的计划、你标记的餐食、你填写的个人信息、你的每周反馈和费用。',
   'Your history has {0} workouts and {1} weigh-ins.': '你的记录里有 {0} 次训练和 {1} 次称重。',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': '教练指导已结束，教练不能再看到你的记录。记录仍归你保留。',
   'End coaching?': '结束教练指导？',

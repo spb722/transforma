@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'El esfuerzo por serie está desactivado — actívalo en Ajustes para seguir valorando.',
   'Week by week': 'Semana a semana',
   'Where the sets land': 'Dónde caen las series',
-  'Good: most sets end with 1 to 3 reps left.': 'Bien: la mayoría de las series terminan con 1 a 3 repeticiones en reserva.',
+  'Swapped days go back to the plan.': 'Los días cambiados vuelven al plan.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Procura terminar la mayoría de las series con 1 a 3 repeticiones en reserva.',
   'Average effort per workout': 'Esfuerzo medio por entrenamiento',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Aquí no se puede cambiar nada. Conservas estos registros.',
   'No active trainer': 'Ahora no tienes entrenador',
   'Past coaching': 'Coaching anterior',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Mientras dure el coaching, tu entrenador puede ver tu historial de entrenamientos y de peso, los planes que te dio, las comidas que marcas, tus controles semanales y tus cuotas.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Mientras dure el coaching, tu entrenador puede ver tu historial de entrenamientos y de peso, los planes que te dio, las comidas que marcas, los datos que das sobre ti, tus controles semanales y tus cuotas.',
   'Your history has {0} workouts and {1} weigh-ins.': 'En tu historial: entrenamientos {0}, pesajes {1}.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'El coaching ha terminado, así que tu entrenador ya no puede ver tus registros. Se quedan contigo.',
   'End coaching?': '¿Terminar el coaching?',

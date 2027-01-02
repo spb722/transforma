@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'हर सेट की मेहनत बंद है — आँकना जारी रखने के लिए सेटिंग्स में चालू करें।',
   'Week by week': 'हफ़्ते दर हफ़्ते',
   'Where the sets land': 'सेट कहाँ गिरते हैं',
-  'Good: most sets end with 1 to 3 reps left.': 'अच्छा: ज़्यादातर सेट तब ख़त्म हों जब 1 से 3 रेप्स और हो सकते हों।',
+  'Swapped days go back to the plan.': 'बदले गए दिन फिर से प्लान के अनुसार हो जाएँगे।',
+  'Aim to end most sets with 1 to 3 reps left.': 'ज़्यादातर सेट तब ख़त्म करने की कोशिश करें जब 1 से 3 रेप्स और हो सकते हों।',
   'Average effort per workout': 'हर वर्कआउट की औसत मेहनत',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'यहाँ कुछ भी बदला नहीं जा सकता। ये रिकॉर्ड आपके पास रहते हैं।',
   'No active trainer': 'अभी कोई ट्रेनर नहीं',
   'Past coaching': 'पिछली कोचिंग',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'जब तक कोचिंग चलती है, आपका ट्रेनर आपके वर्कआउट और वज़न का इतिहास, उनके दिए प्लान, आपके निशान लगाए भोजन, आपके चेक-इन और फ़ीस देख सकता है।',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'जब तक कोचिंग चलती है, आपका ट्रेनर आपके वर्कआउट और वज़न का इतिहास, उनके दिए प्लान, आपके निशान लगाए भोजन, अपने बारे में आपकी दी जानकारी, आपके चेक-इन और फ़ीस देख सकता है।',
   'Your history has {0} workouts and {1} weigh-ins.': 'आपके इतिहास में {0} वर्कआउट और वज़न की {1} एंट्री हैं।',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'कोचिंग खत्म हो गई है, इसलिए आपका ट्रेनर अब आपके रिकॉर्ड नहीं देख सकता। वे आपके पास रहते हैं।',
   'End coaching?': 'कोचिंग खत्म करें?',

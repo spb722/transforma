@@ -12,7 +12,7 @@ import { t } from '../../lib/i18n.js'
 
 const FIRST = 5
 const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 864e5
-// "wrote you a note" and the like must be found, however old the workout is.
+// What the client wrote or rated stands on top until it is read, however old the workout is.
 const unread = (session, mode) => mode === 'trainer' && session.feedback?.needsAttention
 
 export function ProgressReport({ data, mode }) {
@@ -23,8 +23,10 @@ export function ProgressReport({ data, mode }) {
   const amount = (n, unit) => unit === 'reps' ? say(Math.abs(n) === 1 ? '{0} rep' : '{0} reps', n) : unit === 'sec' ? say('{0} sec', n) : `${n} ${unit}`
   const change = ({ change: n, unit }) => n === 0 ? say('the same') : `${n > 0 ? '+' : '−'}${amount(Math.abs(n), unit)}`
   const lifts = strengthOf(data.sessions), planned = Math.max(data.scheduled, data.completed), own = data.personalExtra
-  const shown = data.sessions.filter((session, i) => all || i < FIRST || unread(session, mode))
+  const fresh = data.sessions.filter(session => unread(session, mode)), rest = data.sessions.filter(session => !fresh.includes(session)), shown = all ? rest : rest.slice(0, FIRST)
+  const report = session => <SessionReport key={session.sessionId} session={session} mode={mode} day={day} say={say} />
   return <div className="progress-report">
+    {fresh.length > 0 && <><h2>Feedback to review</h2><div className="plans-list">{fresh.map(report)}</div></>}
     <h2>{say('Strength')}</h2>
     {lifts.length ? <ul className="plans-list">{lifts.map(lift => <li className="plans-row" key={lift.key}>
       <span><b>{lift.name}</b><small>{[lift.start ? say('{0} on {1}', amount(lift.start.value, lift.unit), day(lift.start.date)) : day(lift.date),
@@ -36,8 +38,8 @@ export function ProgressReport({ data, mode }) {
     <h2>{say('Workouts')}</h2>
     {planned > 0 && <p>{say('{0} of {1} planned days done', data.completed, planned)}</p>}
     {own > 0 && <p>{say(own === 1 ? '{0} more workout outside the plan' : '{0} more workouts outside the plan', own)}{data.lastWorkout?.length === 10 && ` · ${say('last done {0}', day(data.lastWorkout))}`}</p>}
-    {shown.length ? <div className="plans-list">{shown.map(session => <SessionReport key={session.sessionId} session={session} mode={mode} day={day} say={say} />)}</div> : <p>No workouts from the trainer’s plan were started in these weeks.</p>}
-    {(all || shown.length < data.sessions.length) && <Button aria-expanded={all} onClick={() => setAll(!all)}>{say(all ? 'Show fewer' : 'Show all')}</Button>}
+    {shown.length ? <div className="plans-list">{shown.map(report)}</div> : !fresh.length && <p>No workouts from the trainer’s plan were started in these weeks.</p>}
+    {(all || shown.length < rest.length) && <Button aria-expanded={all} onClick={() => setAll(!all)}>{say(all ? 'Show fewer' : 'Show all')}</Button>}
 
     <h2>{say('Body weight')}</h2>
     {data.weight.length ? <ul className="plans-list">{data.weight.slice(-8).reverse().map(item => <li className="plans-row" key={item.date}><span>{day(item.date)}</span><b>{item.value} {item.unit}</b></li>)}</ul> : <p>No body weight logged in these weeks.</p>}

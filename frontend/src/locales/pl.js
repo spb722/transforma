@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Wysiłek na serię jest wyłączony — włącz go w Ustawieniach, aby dalej oceniać.',
   'Week by week': 'Tydzień po tygodniu',
   'Where the sets land': 'Gdzie lądują serie',
-  'Good: most sets end with 1 to 3 reps left.': 'Dobrze: większość serii kończy się, gdy zostają jeszcze 1–3 powtórzenia.',
+  'Swapped days go back to the plan.': 'Zamienione dni wracają do planu.',
+  'Aim to end most sets with 1 to 3 reps left.': 'Staraj się kończyć większość serii, gdy zostają jeszcze 1–3 powtórzenia.',
   'Average effort per workout': 'Średni wysiłek na trening',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Nic tu nie można zmienić. Te dane zostają u ciebie.',
   'No active trainer': 'Obecnie bez trenera',
   'Past coaching': 'Wcześniejszy coaching',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Dopóki trwa coaching, trener widzi historię twoich treningów i wagi, plany od niego, posiłki, które zaznaczasz, twoje raporty i opłaty.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Dopóki trwa coaching, trener widzi historię twoich treningów i wagi, plany od niego, posiłki, które zaznaczasz, dane, które podajesz o sobie, twoje raporty i opłaty.',
   'Your history has {0} workouts and {1} weigh-ins.': 'W twojej historii: treningi {0}, pomiary wagi {1}.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Coaching się zakończył, więc trener nie widzi już twoich danych. Zostają u ciebie.',
   'End coaching?': 'Zakończyć coaching?',

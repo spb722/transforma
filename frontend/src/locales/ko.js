@@ -469,7 +469,8 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': '세트당 강도가 꺼져 있습니다 — 계속 평가하려면 설정에서 켜세요.',
   'Week by week': '주별 변화',
   'Where the sets land': '세트가 몰리는 곳',
-  'Good: most sets end with 1 to 3 reps left.': '좋은 예: 대부분의 세트를 1~3회 더 할 수 있을 때 끝냅니다.',
+  'Swapped days go back to the plan.': '바꾼 날은 계획대로 돌아갑니다.',
+  'Aim to end most sets with 1 to 3 reps left.': '대부분의 세트는 1~3회 더 할 수 있을 때 끝내 보세요.',
   'Average effort per workout': '운동당 평균 강도',
 
   /* ---- AI Coach ---- */
@@ -1408,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': '여기서는 아무것도 바꿀 수 없습니다. 이 기록은 계속 남습니다.',
   'No active trainer': '지금은 트레이너 없음',
   'Past coaching': '지난 코칭',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': '코칭을 받는 동안 트레이너는 내 운동과 체중 기록, 트레이너가 준 계획, 내가 표시한 식사, 체크인, 요금을 볼 수 있습니다.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': '코칭을 받는 동안 트레이너는 내 운동과 체중 기록, 트레이너가 준 계획, 내가 표시한 식사, 내가 적은 개인 정보, 체크인, 요금을 볼 수 있습니다.',
   'Your history has {0} workouts and {1} weigh-ins.': '내 기록에는 운동 {0}회와 체중 측정 {1}회가 있습니다.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': '코칭이 끝나 트레이너는 내 기록을 더 이상 볼 수 없습니다. 기록은 나에게 남습니다.',
   'End coaching?': '코칭을 끝낼까요?',
