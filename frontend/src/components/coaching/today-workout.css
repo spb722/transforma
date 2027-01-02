@@ -3,7 +3,7 @@
 .today-workout .today-workout-eyebrow{font-size:14px;font-weight:600;color:var(--trainer-text);margin:0}
 .today-workout .today-workout-date{font-size:14px;margin-top:4px}
 .today-workout-status{background:var(--surface-2);padding:5px 10px;border-radius:var(--r-sm);font-size:13px;font-weight:600;max-width:100%}
-.today-workout-status-scheduled,.today-workout-status-in_progress,.today-workout-status-started,.today-workout-status-completed{background:color-mix(in srgb,var(--trainer-text) 14%,var(--surface));color:var(--trainer-text)}
+.today-workout-status-in_progress,.today-workout-status-started,.today-workout-status-completed{background:color-mix(in srgb,var(--trainer-text) 14%,var(--surface));color:var(--trainer-text)}
 .today-workout h2{font-size:28px}
 .today-workout-name{text-align:left;color:inherit;font:inherit;min-height:44px;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--sep);text-underline-offset:6px}
 .today-workout-name:hover{text-decoration-color:var(--trainer-text)}

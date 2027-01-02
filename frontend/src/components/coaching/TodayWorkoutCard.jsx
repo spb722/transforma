@@ -44,7 +44,7 @@ export default function TodayWorkoutCard({ workspace, mode = 'client', onAssign,
   const finishedAt = queued?.clientFinishedAt || (localFinished?.end ? new Date(localFinished.end).toISOString() : day.finishedAt)
   return <>
     <section className="coaching-panel today-workout" aria-label="Today's workout">
-      <div className="today-workout-heading"><div><p className="today-workout-eyebrow">Today's workout</p><p className="today-workout-date"><time dateTime={day.date}>{niceDay(day.date)}</time>{zoneNote(day.timeZone)}</p></div><span className={`today-workout-status today-workout-status-${state}`}>{label}</span></div>
+      <div className="today-workout-heading"><div><p className="today-workout-eyebrow">Today's workout</p><p className="today-workout-date"><time dateTime={day.date}>{niceDay(day.date)}</time>{zoneNote(day.timeZone)}</p></div>{state !== 'scheduled' && <span className={`today-workout-status today-workout-status-${state}`}>{label}</span>}</div>
       <h2>{occurrence && mode === 'trainer' ? day.workoutName || occurrence.prescription?.dayName || 'Workout' : occurrence ? <button className="today-workout-name" onClick={() => setDetails(value => !value)} aria-expanded={details}>{day.workoutName || occurrence.prescription?.dayName || 'Workout'}</button> : 'No workout today'}</h2>
       {occurrence && <p>{day.exerciseCount} {day.exerciseCount === 1 ? 'exercise' : 'exercises'}{occurrence.oneTime ? ' · One-time workout' : ''}{occurrence.customized ? ' · Customized for this date' : ''}</p>}
       {swaps.line && <p>{swaps.line}</p>}

@@ -92,23 +92,42 @@ const report = {
   startedAt: '2026-12-21T06:00:00Z', clientFinishedAt: '2026-12-21T07:00:00Z', receivedAt: '2026-12-21T07:05:00Z', syncStatus: 'received', timeZone: zone, unit: 'kg', exercises: []
 }
 
+const lifted = (sessionId, scheduledDate, w, more) => ({
+  ...report, sessionId, scheduledDate, classification: 'completed', actualUnit: 'kg',
+  exercises: [{ entryId: 'e', exerciseId: 'e', name: 'squat', mode: 'reps', sets: [{ number: 1, prescribed: { reps: 8, weight: w }, actual: { w, r: 8 }, status: 'done' }] }], ...more
+})
+
 describe('progress', () => {
+  it('says how each lift changed since a day that is named, and five workouts with a word only where something is different', () => {
+    const sessions = [
+      lifted('s7', '2026-12-21', 50), lifted('s6', '2026-12-18', 55, { extra: true }), lifted('s5', '2026-12-16', 50, { classification: 'zero' }), lifted('s4', '2026-12-14', 50),
+      lifted('s3', '2026-12-11', 50), lifted('s2', '2026-12-09', 50), lifted('s1', '2026-11-03', 40, { feedback: { needsAttention: true, note: 'Knee' } })
+    ]
+    const data = { timeZone: zone, to: '2026-12-23', completed: 7, scheduled: 8, personalExtra: 0, sessions, lastWorkout: null, weight: [], sync: {} }
+    const text = render(<ProgressReport data={data} mode="trainer" />)
+    inOrder(text, ['40 kg on Tue, 3 Nov', '50 kg', '+10 kg', '7 of 8 planned days done', 'Mon, 21 Dec', 'Fri, 18 Dec · extra', 'Wed, 16 Dec · no sets done', 'Fri, 11 Dec', 'Tue, 3 Nov · wrote you a note', 'Show all'])
+    for (const part of ['Wed, 9 Dec', 'Completed', 'Attempt', 'last done']) expect(text).not.toContain(part)
+    const own = render(<ProgressReport data={data} mode="client" />)
+    expect(own).not.toContain('wrote you a note')
+    const lighter = render(<ProgressReport data={{ ...data, to: '2027-01-20', sessions: [lifted('b', '2026-12-21', 37.5), lifted('a', '2026-11-03', 40)] }} mode="trainer" />)
+    inOrder(lighter, ['40 kg on Tue, 3 Nov · last done Mon, 21 Dec', '37.5 kg', '−2.5 kg'])
+  })
   it('writes workout results with everyday dates', () => {
     const text = render(<SessionReport session={report} />)
-    for (const part of ['Mon, 21 Dec', '21 Dec, 8:00 pm', 'Result received', 'Pacific/Kiritimati time']) expect(text).toContain(part)
+    for (const part of ['Mon, 21 Dec · partly done', '21 Dec, 8:00 pm', 'Result received', 'Pacific/Kiritimati time']) expect(text).toContain(part)
     plain(text)
   })
   it('writes activity, lifts, body weight and last updates with everyday dates', () => {
     const data = {
-      timeZone: zone, completed: 1, scheduled: 2, partial: 1, extra: 0, personalExtra: 0, sessions: [], lastWorkout: '2026-12-21T07:00:00Z',
-      strength: [{ date: '2026-12-21', sessionId: 's1', exerciseId: 'e', exerciseName: 'Squat', weight: 50, unit: 'kg', reps: 8, source: 'assigned' }],
+      timeZone: zone, completed: 1, scheduled: 2, partial: 1, extra: 0, personalExtra: 0, to: '2026-12-23', sessions: [lifted('s1', '2026-12-21', 52.5)], lastWorkout: '2026-12-21T07:00:00Z',
       weight: [{ date: '2026-12-20', value: 61, unit: 'kg', source: 'personal' }],
       sync: { personalStateReceivedAt: '2026-12-22T06:00:00Z', assignedResultReceivedAt: null }
     }
-    const text = render(<ProgressReport data={data} mode="client" />)
-    for (const part of ['Last workout', '21 Dec, 9:00 pm', 'Mon, 21 Dec', 'Sun, 20 Dec', 'From the trainer’s plan', 'Own log', 'Last updated', '22 Dec, 8:00 pm', 'Nothing received yet']) expect(text).toContain(part)
+    const text = render(<ProgressReport data={data} mode="trainer" />)
+    inOrder(text, ['Strength', 'Squat', 'Mon, 21 Dec', '52.5 kg', 'Workouts', '1 of 2 planned days done', 'Body weight', 'Sun, 20 Dec', '61 kg', '22 Dec, 8:00 pm', 'Nothing received yet'])
     expect(text).not.toContain('Server sync')
+    expect(text).not.toContain('outside the plan')
     plain(text)
-    expect(render(<ProgressReport data={{ ...data, lastWorkout: '2026-12-19', strength: [], weight: [] }} mode="client" />)).toContain('Sat, 19 Dec')
+    expect(render(<ProgressReport data={{ ...data, sessions: [], lastWorkout: '2026-12-19', personalExtra: 2, weight: [] }} mode="trainer" />)).toContain('2 more workouts outside the plan · last done Sat, 19 Dec')
   })
 })
