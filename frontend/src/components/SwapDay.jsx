@@ -1,7 +1,7 @@
 // One's own plan, without a trainer: two days trade places, and another workout for today while one is open. The rules are in lib/own-swap.js.
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { daysToSwap, mustAsk, routineOn, swapDays } from '../lib/own-swap.js'
+import { backFrom, daysToSwap, mustAsk, partnerOf, routineOn, takeBack, trade } from '../lib/own-swap.js'
 import { weekRows } from '../lib/own-week.js'
 import { setsDoneActive } from '../lib/history.js'
 import { DAYN, fmtDate, todayISO } from '../lib/format.js'
@@ -28,8 +28,8 @@ export function changeToday(iso, routineId, apply) {
     confirmText: t('Keep going with {0}', open.name),
     cancelText: name ? t(done ? 'Save and switch to {0}' : 'Switch to {0}', name) : done ? t('Save and rest today') : t('Rest today'),
     onCancel: () => {
-      // Another device can have ended it meanwhile. One that was started there since then is asked about as well.
-      if (S().active?.id !== open.id) changeToday(iso, routineId, apply)
+      // Another device can have ended it meanwhile. One that was started there since then is asked about as well. After midnight it stays.
+      if (S().active?.id !== open.id || iso < todayISO()) changeToday(iso, routineId, apply)
       else if (leaveWorkout()) apply()
     }
   })
@@ -41,29 +41,33 @@ function say(dates, action) {
   useUI.getState().toast(now.map(([{ name }, iso]) => t('{0} planned for {1}', name, dateOf(iso))).join('\u00a0· '), action)
   keepFocus('[data-swap]', '.now-card button')
 }
-// `from` and `to` as in daysToSwap: { iso, routine }.
-function trade(from, to) {
+const canTrade = (a, b) => daysToSwap(S(), a).some(day => day.iso === b)
+/* `from` and `to` as in daysToSwap: { iso, routine }. A sheet that was left open over midnight, or while another device finished one
+   of the two, offers what is not possible any more: then it opens again. */
+function tradeDays(from, to, everyWeek) {
   const dates = [from.iso, to.iso].sort(), today = todayISO(), { user } = useStore.getState()
+  const again = () => openSwapDay(from.iso < todayISO() ? todayISO() : from.iso, { everyWeek })
+  if (!canTrade(from.iso, to.iso) && !canTrade(to.iso, from.iso)) return again()
   const change = (forToday, apply) => (dates.includes(today) ? changeToday(today, forToday?.id, apply) : apply())
   change(from.iso === today ? to.routine : from.routine, () => {
+    if (todayISO() !== today) return again()                            // midnight passed during the question
     const before = S()
-    useStore.getState().update(s => {
-      // As the person saw them: a workout that was saved just now can have given a later date another one.
-      for (const { iso, routine } of [from, to]) s.dayPlan[iso] = routine?.id || 'rest'
-      swapDays(s, from.iso, to.iso)
-    })
-    // Undo is for these dates only. What was changed anywhere else since then stays.
-    const undo = () => useStore.getState().update(s => {
-      for (const iso of dates) { if (before.dayPlan[iso] === undefined) delete s.dayPlan[iso]; else s.dayPlan[iso] = before.dayPlan[iso] }
-      for (const { id, ex } of before.routines) ex?.forEach((e, i) => {
-        const now = dates.includes(e.once?.d) && s.routines.find(routine => routine.id === id)?.ex[i]
-        if (now?.once && now.id === e.id) now.once = { ...now.once, d: e.once.d }
-      })
-    })
+    useStore.getState().update(s => trade(s, from, to))
+    const back = backFrom(S(), before, dates)
     say(dates, { label: t('Undo'), run: () => {
-      if (useStore.getState().user?.id === user?.id) change(routineOn(before, today), () => { undo(); say(dates) })
+      if (useStore.getState().user?.id !== user?.id) return
+      const then = structuredClone(S()); takeBack(then, back)
+      const undo = () => { useStore.getState().update(s => takeBack(s, back)); say(dates) }, routine = routineOn(then, today)
+      if (routine?.id === routineOn(S(), today)?.id) undo(); else change(routine, undo)
     } })
   })
+}
+// Takes the trade that gave the date `iso` its workout back, for both dates. False when there is none, or the other date is done by now.
+export function tradeBack(iso) {
+  const other = partnerOf(S(), iso)
+  if (!other || !(canTrade(iso, other) || canTrade(other, iso))) return false
+  tradeDays(...[iso, other].map(day => ({ iso: day, routine: routineOn(S(), day) })))
+  return true
 }
 
 function SwapDay({ iso, everyWeek, close }) {
@@ -73,7 +77,7 @@ function SwapDay({ iso, everyWeek, close }) {
     <Head title={routine ? t('Swap {0}', routine.name) : date} close={close} />
     {days.length > 0 && <>
       <p className="muted">{routine ? t('It is on {0} now. Which day should it trade places with?', date) : t('Choose the workout you want to do on this day.')}</p>
-      <div className="swap-list">{days.map(day => <button type="button" key={day.iso} className="swap-day" onClick={pick(() => trade({ iso, routine }, day))}>
+      <div className="swap-list">{days.map(day => <button type="button" key={day.iso} className="swap-day" onClick={pick(() => tradeDays({ iso, routine }, day, everyWeek))}>
         <DayOf date={day.iso} />
         <span className={'swap-name' + (day.routine ? '' : ' muted')}>{day.routine ? day.routine.name : t('Rest')}
           <small>{routine && day.routine ? t('{0} moves to {1}', routine.name, dateOf(day.iso)) : t('{0} is then a rest day', routine ? date : dateOf(day.iso))}</small></span>

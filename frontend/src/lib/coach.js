@@ -12,6 +12,7 @@
 import { EXIDX } from './exercises.js'
 import { modeOf, cleanupSg } from './history.js'
 import { isoOf, uid } from './format.js'
+import { keepOnce } from './own-swap.js'
 import { deleteRoutine } from './own-week.js'
 import { mergePlan } from './plan-share.js'
 import { POLICIES } from './progression.js'
@@ -287,7 +288,8 @@ const CHANGE_APPLY = {
     const old = r.ex[i], a = c.after || {}
     // Keep the old prescription unless the Coach deliberately changed it: a swap is about the
     // movement, and silently resetting sets and reps would be a second change nobody approved.
-    r.ex[i] = { ...old, id: a.id, ...(a.sets ? { sets: a.sets } : {}), ...(a.reps ? { reps: a.reps } : {}), ...(a.weight > 0 ? { weight: a.weight } : {}) }
+    // What stood in for the old one on a day has nothing to do with the new one.
+    r.ex[i] = { ...keepOnce(old, {}), id: a.id, ...(a.sets ? { sets: a.sets } : {}), ...(a.reps ? { reps: a.reps } : {}), ...(a.weight > 0 ? { weight: a.weight } : {}) }
     leaveOld(r.ex[i])
   },
   sets: (s, c) => { need(findExIn(s, c)).sets = c.after },
@@ -369,6 +371,8 @@ export function applyChangeSet(s, proposal, acceptedIds) {
     CHANGE_APPLY[c.type](s, c)
     applied.push({ id: c.id, type: c.type, target: c.target, before: c.before, after: c.after, why: c.why, status: 'accepted' })
   }
+  // What stands in for an exercise on a day gets its new numbers as well.
+  for (const r of s.routines) if (r.ex) r.ex = r.ex.map(e => keepOnce(e, e))
   const rejected = (proposal.changes || [])
     .filter(c => !accepted.has(c.id))
     .map(c => ({ id: c.id, type: c.type, why: c.why, status: 'rejected' }))

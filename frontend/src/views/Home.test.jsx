@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import file from '../lib/ready-plans.json'
+import { swapDays } from '../lib/own-swap.js'
 import { startProgram, startToday } from '../lib/ready-plans.js'
 import Home from './Home.jsx'
 import Plan from './Plan.jsx'
@@ -277,6 +278,11 @@ describe('the Plan tab', () => {
     expect(text(<Plan />)).toMatch(/This week 28 Dec – 3 Jan Mon 28 Rest .* Wed 30 Rest Today .* Fri 1 Rest Sat 2 Swimming 0 exercises Sun 3 Rest Change my training days/)
     state.S.program.before = {}
     expect(text(<Plan />)).toMatch(/Week 1 of 12 4 – 10 January Mon 4 Full body A 5 exercises Tue 5 Rest Wed 6 Full body B/)
+  })
+  it('a first workout that was swapped into the next week is in week 1, as Home says when it starts', () => {
+    on(2027, 1, 8); start(FULL_BODY, [1, 3, 5], '2027-01-08'); swapDays(state.S, '2027-01-08', '2027-01-12')
+    expect(text(<Home />)).toContain('Starts on Monday 11 January'); expect(text(<Plan />)).toMatch(/Week 1 of 12 11 – 17 January/)
+    state.S.routines.push(own); state.S.week[6] = 'mine'; expect(text(<Plan />)).toMatch(/This week 4 – 10 January/)
   })
   it('leads to my plan, and shows this week instead of the first one', () => {
     start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)

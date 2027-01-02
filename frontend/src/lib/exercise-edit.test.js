@@ -13,9 +13,9 @@ it('starts afresh when it is logged another way, and adds nothing to own exercis
   expect(edited({ id: '1', sets: 3, reps: 10 }, { mode: 'reps', sets: 3, reps: 9, weight: 5 })).toEqual({ id: '1', sg: undefined, mode: 'reps', sets: 3, reps: 9, weight: 5 })
 })
 it('keeps the one that stands in on a day, with the new numbers, and nothing that is broken', () => {
-  const was = { id: '0739', sg: 'x', mode: 'reps', sets: 3, reps: 8, autoWeight: true, once: { d: '2027-01-04', ex: { id: '0743', mode: 'reps', sets: 3, reps: 8, autoWeight: true, why: 'Same muscle.' } } }
+  const was = { id: '0739', sg: 'x', mode: 'reps', sets: 3, reps: 8, autoWeight: true, once: { '2099-01-04': { id: '0743', mode: 'reps', sets: 3, reps: 8, autoWeight: true, why: 'Same muscle.' } } }
   const now = edited(was, { mode: 'reps', sets: 5, reps: 6, weight: 100 })
   expect(now).toMatchObject({ id: '0739', sg: 'x', sets: 5, reps: 6, weight: 100 })
-  expect(now.once).toEqual({ d: '2027-01-04', ex: { id: '0743', mode: 'reps', sets: 5, reps: 6, autoWeight: true, why: 'Same muscle.' } })
+  expect(now.once).toEqual({ '2099-01-04': { id: '0743', mode: 'reps', sets: 5, reps: 6, autoWeight: true, why: 'Same muscle.' } })
   expect(edited({ ...was, once: 7 }, { mode: 'reps', sets: 5, reps: 6 })).not.toHaveProperty('once')
 })

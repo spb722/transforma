@@ -231,6 +231,11 @@ describe('applying changes', () => {
     applyChangeSet(s, marked, ['c0', 'c1', 'c2', 'c3'])
     expect(s.week).toEqual({ 1: a, 3: b, 4: 'r2', 5: a })
   })
+  it('the one that stands in on a day gets the new numbers, and is gone with the exercise it stood in for', () => {
+    const s = state(), once = { '2099-01-04': { id: '0002', sets: 3, reps: 10, mode: 'reps', prog: 'linear' } }; s.routines[0].ex[0].once = once; s.routines[0].ex[2].once = structuredClone(once)
+    applyChangeSet(s, proposal([change({ after: 9 }), change({ id: 'c2', type: 'swap-exercise', target: { routineId: 'r1', exId: '0009' }, after: { id: '0011' } })]), ['c1', 'c2'])
+    expect(s.routines[0].ex[0]).toMatchObject({ id: '0001', sets: 9, once: { '2099-01-04': { id: '0002', sets: 9 } } }); expect(s.routines[0].ex[2]).toMatchObject({ id: '0011' }); expect(s.routines[0].ex[2]).not.toHaveProperty('once')
+  })
   it('swaps an exercise of a ready-made plan without the words about the old one, and asks no weight for one without', () => {
     const s = state({ week: {}, program: null }), plan = plans.find(one => one.id === 'beginner-gym-full-body-3')
     startProgram(s, plan, { days: [1, 3, 5], start: isoOf(new Date()) })

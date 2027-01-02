@@ -35,15 +35,19 @@ export function Options({ id, options, note, onPick, close, children }) {
 }
 
 /* Opens the choice for the exercise at `at` of `routine`. With a date `iso` from today on it asks for how long, otherwise it is for
-   good. `cfg`: numbers that were changed in the sheet of the exercise and count as well. */
-export function swapSheet({ routine, at, iso, cfg }) {
+   good. `cfg`: numbers that were changed in the sheet of the exercise and count as well. `day`: the date on which all this began. When
+   `iso` was not over then and is now, everything closes: nobody may change every week by a tap that was meant for one day. */
+export function swapSheet({ routine, at, iso, cfg, day = todayISO() }) {
+  const over = () => iso >= day && iso < todayISO()
+  if (over()) return closeAll()
   const was = routine.ex[at], other = iso && standIn(was, iso), ui = useUI.getState()
   const choose = option => {
-    if (option.id === was.id) return other ? put(routine, at, t('Swapped'), s => bringBack(s, routine.id, at, was.id)) : closeAll()
+    if (over()) return closeAll()
+    if (option.id === was.id) return other ? put(routine, at, t('Swapped'), s => bringBack(s, routine.id, at, was.id, iso)) : closeAll()
     const always = () => put(routine, at, `${t('Every week')} · ${capital(exOr(option.id).n)}`, s => swapAlways(s, routine.id, at, was.id, option), cfg)
     if (!iso || iso < todayISO()) return always()
     ui.openSheet(close => <HowLong was={was.id} id={option.id} iso={iso} close={close} always={always}
-      once={() => put(routine, at, `${onlyOn(iso)} · ${capital(exOr(option.id).n)}`, s => swapOnce(s, routine.id, at, was.id, option, iso), cfg)} />)
+      once={() => over() ? closeAll() : put(routine, at, `${onlyOn(iso)} · ${capital(exOr(option.id).n)}`, s => swapOnce(s, routine.id, at, was.id, option, iso), cfg)} />)
   }
   return ui.openSheet(close => <Choices routine={routine} was={was} id={(other || was).id} iso={iso} choose={choose} close={close} />)
 }
@@ -71,14 +75,14 @@ function HowLong({ was, id, iso, once, always, close }) {
 
 // One that stands in on the date `iso`: back to the plan's own, or yet another one.
 export const standInSheet = ({ routine, at, iso }) => useUI.getState().openSheet(close => {
-  const was = routine.ex[at], ex = exOr(standIn(was, iso).id), old = exOr(was.id).n
+  const was = routine.ex[at], day = todayISO(), ex = exOr(standIn(was, iso).id), old = exOr(was.id).n
   return <>
     <Head title={capital(ex.n)} close={close} />
     <Media ex={ex} />
     <p style={{ margin: '14px 0' }}><b>{onlyOn(iso)}</b><br /><span className="muted">{t('After that it is {0} again', old)}</span></p>
-    <Button variant="secondary" icon="swap" onClick={() => swapSheet({ routine, at, iso })}>{t('Swap exercise')}</Button>
+    <Button variant="secondary" icon="swap" onClick={() => swapSheet({ routine, at, iso, day })}>{t('Swap exercise')}</Button>
     <div style={{ height: 8 }} />
-    <Button variant="secondary" icon="reset" onClick={() => put(routine, at, t('Swapped'), s => bringBack(s, routine.id, at, was.id))}>{t('Bring back {0}', old)}</Button>
+    <Button variant="secondary" icon="reset" onClick={() => put(routine, at, t('Swapped'), s => bringBack(s, routine.id, at, was.id, iso))}>{t('Bring back {0}', old)}</Button>
   </>
 })
 

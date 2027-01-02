@@ -33,7 +33,8 @@ import { assignedWorkoutFromSnapshot, resultPayload, assignedTargetLabel, assign
 import ExerciseCatalogPicker from './components/ExerciseCatalogPicker.jsx'
 import { useCoachingStore } from './store/useCoachingStore.js'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
-import { changeToday } from './components/SwapDay.jsx'
+import { changeToday, tradeBack } from './components/SwapDay.jsx'
+import { dropStandIn } from './lib/own-swap.js'
 import { loadable, shownWeight } from './lib/units.js'
 import { useHold } from './lib/hold.js'
 import { same } from './lib/state.js'
@@ -444,7 +445,7 @@ export function deleteCustomEx(ex, afterDelete) {
     onConfirm: () => {
       update(s => {
         s.customEx = (s.customEx || []).filter(x => x.id !== ex.id)
-        s.routines.forEach(r => { r.ex = r.ex.filter(e => e.id !== ex.id); r.ex.forEach(e => { if (e.once?.ex?.id === ex.id) delete e.once }); cleanupSg(r.ex) })
+        s.routines.forEach(r => { r.ex = r.ex.filter(e => e.id !== ex.id); r.ex.forEach(e => dropStandIn(e, ex.id)); cleanupSg(r.ex) })
         // stamp the name into history entries so past workouts stay readable
         s.workouts.forEach(w => w.entries.forEach(e => { if (e.id === ex.id) e.n = ex.n }))
         delete s.exWeights[ex.id]
@@ -672,6 +673,7 @@ function DayOverride({ iso, close }) {
   const logged = st.workouts.filter(w => w.d === iso)
   const set = v => {
     close()
+    if (!v && tradeBack(iso)) return                                     // it traded places: the other date goes back as well
     changeToday(iso, v === 'rest' ? null : v || weeklyR?.id, () => {
       update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
       toast(v === '' ? t('Back to weekly plan') : v === 'rest' ? t('{0} set to rest', fmtDate(iso)) : t('{0} planned for {1}', (st.routines.find(r => r.id === v) || {}).name, fmtDate(iso)))

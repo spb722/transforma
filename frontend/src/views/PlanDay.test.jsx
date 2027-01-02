@@ -73,6 +73,16 @@ describe('another exercise', () => {
     choose({ id: HACK }, MON); at.sheets.at(-1).props.once(); choose({ id: PRESS }, MON)
     expect(squat().ex.some(ex => ex.once)).toBe(false)
   })
+  it('two dates can each have their own', () => {
+    const i = press(), [other] = squat().ex.map(ex => ex.id).filter(id => id !== PRESS)
+    choose({ id: HACK }, MON); at.sheets.at(-1).props.once(); choose({ id: other }, NEXT); at.sheets.at(-1).props.once(); expect([ids(MON)[i], ids(NEXT)[i]]).toEqual([HACK, other])
+    choose({ id: PRESS }, MON); expect([ids(MON)[i], ids(NEXT)[i]]).toEqual([PRESS, other])
+  })
+  it('a choice that was left open over midnight changes nothing, and never every week by itself', () => {
+    const before = structuredClone(squat()), i = press(); choose({ id: HACK }, MON); const { once, always } = at.sheets.at(-1).props, { choose: pick } = at.sheets.at(-2).props
+    vi.setSystemTime(new Date(2027, 0, 5, 0, 1)); once(); pick({ id: HACK }); swapSheet({ routine: squat(), at: i, iso: MON, day: MON })
+    expect(squat()).toEqual(before); expect([at.sheets.length, at.said.length]).toEqual([2, 0]); always(); expect(ids(NEXT)[i]).toBe(HACK)
+  })
   it('numbers that were typed before the swap count', () => {
     const i = press(); swapSheet({ routine: squat(), at: i, cfg: { mode: 'reps', sets: 7, reps: 5, weight: 90 } }); at.sheets.at(-1).props.choose({ id: HACK })
     expect(squat().ex[i]).toMatchObject({ id: HACK, sets: 7, reps: 5 }); expect(squat().ex[i]).not.toHaveProperty('weight')

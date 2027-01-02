@@ -13,9 +13,10 @@ import { MOBILE } from '../lib/mobile.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule, shiftDay } from '../lib/coaching/schedule.js'
 import { movedByTrainer } from '../lib/coaching/swap.js'
+import { useToday } from '../lib/use-today.js'
 import { useSeen } from '../lib/coaching/use-seen.js'
 import { zoneNote } from '../lib/coaching/words.js'
-import { choicesFor, shownWeek, weekRows } from '../lib/own-week.js'
+import { choicesFor, firstWorkout, shownWeek, weekRows } from '../lib/own-week.js'
 import { exercisesFor, programState } from '../lib/ready-plans.js'
 import { DayOf } from '../components/coaching/SwapDays.jsx'
 import { openSwapDay } from '../components/SwapDay.jsx'
@@ -82,9 +83,11 @@ export default function Plan() {
 
 // The week while a ready-made plan runs, or waits for its first day: one row per date.
 function PlanWeek({ S }) {
-  const nav = useNavigate(), today = todayISO(), monday = shownWeek(S, today), sunday = shiftDay(monday, 6), { week, of } = programState(S, sunday, today)
+  const nav = useNavigate(), today = useToday(), monday = shownWeek(S, today), sunday = shiftDay(monday, 6), { week, of } = programState(S, sunday, today)
+  // The plan begins with its first workout, also when that was moved into the week after.
+  const first = firstWorkout(S, today)?.iso
   return <>
-    <h4 className="sect-t">{sunday < S.program.start ? t('This week') : t('Week {0} of {1}', week, of)}<small>{fmtWeek(monday, sunday)}</small></h4>
+    <h4 className="sect-t">{first > sunday ? t('This week') : t('Week {0} of {1}', first ? 1 : week, of)}<small>{fmtWeek(monday, sunday)}</small></h4>
     <div className="blocklist">
       {weekRows(S).map(({ day, routine, ofPlan }, i) => {
         const iso = shiftDay(monday, i), sub = [routine && exCount(exercisesFor(S, routine, iso).length), iso === today && t('Today')].filter(Boolean).join(' · ')

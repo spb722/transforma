@@ -28,6 +28,7 @@ import { usePlans } from '../lib/plans-file.js'
 import { exercisesFor, programState } from '../lib/ready-plans.js'
 import { firstWorkout, shownWeek } from '../lib/own-week.js'
 import { daysToSwap } from '../lib/own-swap.js'
+import { useToday } from '../lib/use-today.js'
 import { openSwapDay } from '../components/SwapDay.jsx'
 import { BeforeTrainersPlan, ChoosePlan, ProgramAhead, ProgramRow, todayOfPlan } from '../components/HomeProgram.jsx'
 import { letterOf } from './ReadyPlans.jsx'
@@ -67,6 +68,7 @@ function CoachCard({ nav }) {
 export default function Home() {
   const nav = useNavigate()
   const S = useStore(s => s.S)
+  useToday()
   const user = useStore(s => s.user)
   const config = useStore(s => s.config)
   const ownWorkspace = useCoachingStore(s => s.ownWorkspace)

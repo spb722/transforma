@@ -89,6 +89,12 @@ const run = async engine => {
       await swap.click(); await sheet.getByRole('heading', { name: 'Mon 4 Jan' }).waitFor(); await look(page, '5-rest-swap'); await button(/Squat day/, sheet).click(); await today('Squat day'); says('back where the plan has it nothing is remembered', JSON.stringify((await saved()).dayPlan) === '{}');
       // Everything the sheet of the day can do is one tap away, and behind the circles.
       await swap.click(); await button('Choose another workout', sheet).click(); await sheet.getByText('Add a workout you did').waitFor(); await sheet.getByText('Arms at home').click(); await today(/Arms at home/); await cell(MON).click(); await sheet.getByText('Back to weekly plan').click(); await today('Squat day');
+      // The way back in the sheet of one of two days is for both.
+      await seed({ ...await saved(), dayPlan: {} }); await today('Squat day'); await swap.click(); await button(/Bench press day/, sheet).click(); await today('Bench press day'); await cell(TUE).click(); await sheet.getByText('Back to weekly plan').click(); await today('Squat day');
+      says('"Back to weekly plan" takes both days back', /Squat day planned for Mon.*Bench press day planned for Tue/.test((await toast.innerText()).replace(/\s/g, ' ')) && JSON.stringify((await saved()).dayPlan) === '{}', JSON.stringify((await saved()).dayPlan));
+      // Left open over midnight: it opens again, for the day that is today now.
+      await swap.click(); await sheet.getByRole('heading', { name: 'Swap Squat day' }).waitFor(); await page.clock.setFixedTime(noon(TUE)); await button(/^Wed\s*6/, sheet).click(); await sheet.getByRole('heading', { name: 'Swap Bench press day' }).waitFor();
+      says('a sheet that was left open over midnight does not trade with yesterday', JSON.stringify((await saved()).dayPlan) === '{}'); await page.keyboard.press('Escape'); await page.clock.setFixedTime(noon(MON)); await page.reload(); await today('Squat day');
       // Yesterday evening, tomorrow morning: what was done is not offered.
       await seed({ ...await saved(), workouts: [{ id: 'w', d: MON, start: 1, end: 2, name: 'Squat day', routineId: (await saved()).program.routines.a, entries: [{ id: '0025', sets: [{ w: 60, r: 8, done: true }] }] }] });
       await today('Done.'); says('a finished workout is not swapped', await swap.count() === 0 && await button(/See what you did/, page).count() === 1);

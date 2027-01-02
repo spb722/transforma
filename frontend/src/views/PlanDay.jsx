@@ -3,13 +3,14 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { exOr } from '../lib/exercises.js'
 import { edited } from '../lib/exercise-edit.js'
-import { DAYN, isoOf, todayISO } from '../lib/format.js'
+import { DAYN, isoOf } from '../lib/format.js'
 import { cleanupSg, doneOn, exLine } from '../lib/history.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { backTo } from '../lib/nav.js'
 import { daysToSwap, routineOn, standIn } from '../lib/own-swap.js'
 import { weekRows } from '../lib/own-week.js'
 import { exercisesFor, programState } from '../lib/ready-plans.js'
+import { useToday } from '../lib/use-today.js'
 import { dayAssignSheet, exConfigSheet, exercisePicker, workoutDetailSheet } from '../sheets.jsx'
 import { aboutWorkout } from '../components/HomeProgram.jsx'
 import { Thumb } from '../components/Media.jsx'
@@ -21,7 +22,7 @@ import { PlanRow } from './ReadyPlans.jsx'
 
 // The workout of one date: /plan/day/2027-01-04.
 export default function PlanDay() {
-  const nav = useNavigate(), { iso } = useParams(), S = useStore(s => s.S), update = useStore(s => s.update), today = todayISO()
+  const nav = useNavigate(), { iso } = useParams(), S = useStore(s => s.S), update = useStore(s => s.update), today = useToday()
   const date = new Date(`${iso}T12:00:00`), routine = isoOf(date) === iso ? routineOn(S, iso) : null
   // A rest day by now, or the workout was deleted. `backTo` takes a second call within a moment for a second tap, so it is asked again.
   useEffect(() => {
@@ -42,7 +43,7 @@ export default function PlanDay() {
   const tap = at => {
     const was = routine.ex[at]
     if (standIn(was, iso)) return standInSheet({ routine, at, iso })
-    exConfigSheet(exOr(was.id), was, cfg => change(at, ex => { ex[at] = edited(ex[at], cfg) }), () => change(at, ex => { ex.splice(at, 1) }), routine, undefined, cfg => swapSheet({ routine, at, iso, cfg }))
+    exConfigSheet(exOr(was.id), was, cfg => change(at, ex => { ex[at] = edited(ex[at], cfg) }), () => change(at, ex => { ex.splice(at, 1) }), routine, undefined, cfg => swapSheet({ routine, at, iso, cfg, day: today }))
   }
   const add = () => {
     const picker = exercisePicker(ex => exConfigSheet(ex, null, cfg => { edit(all => { all.push({ id: ex.id, ...cfg }) }); picker.close() }, null, routine))

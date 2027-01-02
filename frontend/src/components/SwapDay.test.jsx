@@ -17,10 +17,11 @@ const MON = '2027-01-04', TUE = '2027-01-05', WED = '2027-01-06', THU = '2027-01
 const words = element => renderToStaticMarkup(element).replace(/<svg.*?<\/svg>/g, '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
 const top = () => now.sheets.at(-1)(() => now.sheets.pop()), sheet = () => words(top())
 // Presses the button, or row, with these words in the sheet that is open.
-const press = text => {
+const button = text => {
   const all = [], walk = node => { if (Array.isArray(node)) return node.forEach(walk); if (!node?.props) return; if (typeof node.type === 'function') return walk(node.type(node.props)); if (node.props.onClick) all.push(node); walk(node.props.children) }
-  walk(top()); all.find(node => words(node).includes(text)).props.onClick()
+  walk(top()); return all.find(node => words(node).includes(text)).props.onClick
 }
+const press = text => button(text)()
 const week = () => [MON, TUE, WED, THU].map(iso => routineOn(now.S, iso)?.name || '-').join(' ')
 const begin = (...done) => { beginWorkout('a', null); now.S.active.entries[0].sets.forEach((set, i) => { set.done = done.includes(i) }) }
 
@@ -40,9 +41,9 @@ describe('the sheet that swaps two days', () => {
     expect(now.S.dayPlan).toEqual({ [WED]: 'b' }); expect(now.toast).toMatchObject({ words: 'Squat planned for Mon 4 Jan · Bench planned for Tue 5 Jan', action: undefined })
   })
   it('takes along what stands in on that day only, and Undo brings it back', () => {
-    now.S.routines[0].ex[0].once = { d: MON, ex: { id: '0027', sets: 3 } }
-    openSwapDay(MON); press('Wed'); expect(now.S.routines[0].ex[0].once.d).toBe(WED)
-    now.toast.action.run(); expect(now.S.routines[0].ex[0].once).toEqual({ d: MON, ex: { id: '0027', sets: 3 } }); expect(week()).toBe('Squat Bench - -')
+    now.S.routines[0].ex[0].once = { [MON]: { id: '0027', sets: 3 } }
+    openSwapDay(MON); press('Wed'); expect(Object.keys(now.S.routines[0].ex[0].once)).toEqual([WED])
+    now.toast.action.run(); expect(now.S.routines[0].ex[0].once).toEqual({ [MON]: { id: '0027', sets: 3 } }); expect(week()).toBe('Squat Bench - -')
   })
   it('on a rest day offers the workouts, and on the page Plan also the day of every week', () => {
     openSwapDay(WED, { everyWeek: true })
@@ -52,6 +53,28 @@ describe('the sheet that swaps two days', () => {
   it('with nothing to swap is the sheet of the day, and says nothing about a day that is over', () => {
     openSwapDay('2027-01-02'); expect(sheet()).toContain('Rest / skip this day'); now.sheets = []
     openSwapDay('2027-01-02', { everyWeek: true }); expect(sheet()).toBe('Sat 2 Jan Close Choose another workout Choose a workout for every week Saturday')
+  })
+  it('left open over midnight trades nothing that is over, and opens again for today', () => {
+    openSwapDay(MON); let tap = button('Bench'); vi.setSystemTime(new Date(2027, 0, 5, 0, 1)); tap()
+    expect([now.S.dayPlan, now.toast]).toEqual([{}, null]); expect(sheet()).toMatch(/^Swap Bench Close It is on Tue 5 Jan now/)
+    now.sheets = []; openSwapDay(THU); tap = button('Bench'); vi.setSystemTime(new Date(2027, 0, 6, 0, 1)); tap(); expect([now.S.dayPlan, now.toast]).toEqual([{}, null]); expect(sheet()).toMatch(/^Thu 7 Jan/)
+  })
+  it('midnight during the question ends no workout and trades nothing', () => {
+    begin(0); openSwapDay(MON); press('Bench'); vi.setSystemTime(new Date(2027, 0, 5, 0, 1)); press('Save and switch')
+    expect([now.S.active.name, now.S.workouts.length, now.S.dayPlan]).toEqual(['Squat', 0, {}]); expect(sheet()).toMatch(/^Swap Bench/)
+  })
+  it('"Back to weekly plan" takes both days back, with Undo and the question', () => {
+    openSwapDay(MON); press('Bench'); dayOverrideSheet(TUE); press('Back to weekly plan')
+    expect([week(), now.S.dayPlan, now.toast.words]).toEqual(['Squat Bench - -', {}, 'Squat planned for Mon 4 Jan · Bench planned for Tue 5 Jan'])
+    now.toast.action.run(); expect(week()).toBe('Bench Squat - -')
+    beginWorkout('b', null); dayOverrideSheet(TUE); press('Back to weekly plan'); expect(sheet()).toContain('Bench is already started'); press('Keep going'); expect(week()).toBe('Bench Squat - -')
+  })
+  it('and only its own day when the other one is done', () => {
+    openSwapDay(MON); press('Bench'); now.S.workouts.push({ id: 'w', d: MON, routineId: 'b', entries: [] })
+    dayOverrideSheet(TUE); press('Back to weekly plan'); expect([week(), now.toast.words]).toEqual(['Bench Bench - -', 'Back to weekly plan'])
+  })
+  it('Undo leaves alone what was changed again since', () => {
+    openSwapDay(MON); press('Bench'); now.S.dayPlan[TUE] = 'rest'; now.toast.action.run(); expect(week()).toBe('Squat - - -')
   })
   it('leaves somebody else alone who signed in before Undo', () => {
     openSwapDay(MON); press('Bench'); now.user = { id: 'other' }; now.toast.action.run(); expect(week()).toBe('Bench Squat - -')

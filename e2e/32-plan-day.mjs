@@ -84,7 +84,7 @@ async function run(engine) {
       is('only today: the other exercise with its label', await page.locator('.list .item').nth(at).innerText().then(text => text.startsWith(other) && text.includes('Only today')), other);
       const focus = () => page.evaluate(() => document.activeElement.closest('.item')?.textContent || document.activeElement.outerHTML.slice(0, 80)); if (engine === chromium) is('the focus goes back to the exercise', (await focus()).toLowerCase().includes(other.toLowerCase()), await focus());        // Safari gives no focus to a button that is tapped
       await shot('only-today'); let s = await saved();
-      is('the plan keeps its own', s.routines[0].ex[at].id === '0739' && s.routines[0].ex[at].once.d === MON);
+      is('the plan keeps its own', s.routines[0].ex[at].id === '0739' && Object.keys(s.routines[0].ex[at].once).join() === MON);
       await go('/plan/day/2027-01-11'); await heading(name); await exercise('sled 45° leg press').waitFor(); is('next week it is the old one', await page.locator('.tag', { hasText: 'Only today' }).count() === 0); await page.goBack(); await page.locator('.tag', { hasText: 'Only today' }).waitFor();
       await exercise(other).click(); await sheet.getByText('After that it is sled 45° leg press again').waitFor(); await page.waitForTimeout(500); await shot('stands-in');
       await button('Bring back sled 45° leg press', sheet).click(); await closed(); is('and it can be brought back', JSON.stringify((await saved()).routines[0].ex) === JSON.stringify(before.routines[0].ex));
