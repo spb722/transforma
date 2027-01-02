@@ -100,7 +100,7 @@ function EffortCard({ S }) {
     <Segmented className="seg-range" value={win} onChange={setWin}
       options={[{ value: 30, label: '30d' }, { value: 90, label: '90d' }, { value: 365, label: '1Y' }, { value: 0, label: t('All') }]} />
     {sum.rated === 0 ? <div className="muted small">{t('No rated sets in this period.')}</div> : <>
-      <div className="row between" style={{ alignItems: 'flex-end', gap: 12 }}>
+      <div className="row between" style={{ alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
         <div>
           <div className="stat-v">{sum.avg == null ? '—' : fmtNum(toScale(kind, sum.avg)) + ' ' + hd}</div>
           <div className="small dim">{t('average effort')}</div>
@@ -212,7 +212,7 @@ export default function Stats() {
             ? <LineChart points={effPts} h={150} unit={hd} color="var(--yellow)" invert={kind === 'rir'} />
             : <LineChart points={onE1 ? e1Pts.map(p => ({ t: p.t, y: p.y, d: p.d })) : topPts} h={150} unit={exUnit} color="var(--blue)" />}
         </div>
-        <div style={{ marginTop: 8 }}>{exList.map((p, i) => <div key={i} className="row between small" style={{ padding: '6px 0', borderTop: i ? 'var(--hair) solid var(--sep)' : undefined }}>
+        <div style={{ marginTop: 8 }}>{exList.map((p, i) => <div key={i} className="row between small" style={{ flexWrap: 'wrap', padding: '6px 0', borderTop: i ? 'var(--hair) solid var(--sep)' : undefined }}>
           <span className="muted" style={{ whiteSpace: 'nowrap' }}>{fmtDate(p.d, true)}</span><span style={{ textAlign: 'right' }}>{p.sets.map(s => setLabel(curEx, s, p.target).replaceAll(' ', '\u00a0')).join(', ')}</span></div>)}</div>
         <div className="small dim" style={{ marginTop: 8 }}>
           {onEff ? t('Average effort per workout') : onE1 ? t('Estimated 1RM per workout') : curCardio ? t('Top speed per workout') : curTimed ? t('Longest hold per workout') : t('Best set weight per workout')}

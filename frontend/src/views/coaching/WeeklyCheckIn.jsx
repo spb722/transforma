@@ -132,6 +132,7 @@ function CheckInView({ mode }) {
       </> : archived ? <p className="coaching-muted">Archived check-in, read-only.</p> : !writing ? <div className="checkin-sent">
         <h2 tabIndex={-1}>Sent to your trainer</h2>
         <Report report={current} />
+        {current.needsReview && <p className="muted">Your trainer has not reviewed it yet.</p>}
         <small>{niceTime(current.updatedAt)}</small>
         <Button icon="pencil" onClick={() => { setStatus(''); setChanging(true); keepFocus('.coaching-adherence .on') }}>Change it</Button>
       </div> : <div className="coaching-form">

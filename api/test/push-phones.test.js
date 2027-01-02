@@ -130,5 +130,5 @@ test('the real server without a key is as before', async t => {
 
 test('the reminders speak the language of the app, and English when they do not know it', () => {
   for (const [lang, words] of Object.entries(PHONE_WORDS)) { assert.equal(phoneWords(lang), words); for (const key of ['training', 'planned', 'restOver', 'nextSet']) assert.ok(words[key], `${lang}: ${key}`); }
-  for (const lang of [undefined, 'xx', 'constructor']) assert.equal(phoneWords(lang), PHONE_WORDS.en);
+  for (const lang of [undefined, null, 5, 'xx', 'constructor', ['de'], { toString: null }]) assert.equal(phoneWords(lang), PHONE_WORDS.en);
 });

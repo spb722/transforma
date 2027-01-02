@@ -18,7 +18,7 @@ export const PHONE_WORDS = {
   hi: { title: 'आपके ट्रेनर की ओर से', client: 'नया क्लाइंट', workout: 'आपके ट्रेनर ने आपको एक वर्कआउट भेजा है।', changed: 'आपके ट्रेनर ने आपके वर्कआउट बदले हैं।', plan: 'आपके लिए नया वर्कआउट प्लान है।', diet: 'आपके लिए नया डाइट प्लान है।', reply: 'आपके ट्रेनर ने आपके साप्ताहिक चेक-इन का जवाब दिया है।', fee: 'एक नई फ़ीस जोड़ी गई है।', feedback: 'आपके ट्रेनर ने आपके वर्कआउट फ़ीडबैक का जवाब दिया है।', finished: '{workout} पूरा, {target} में से {done} सेट।', checkin: 'साप्ताहिक चेक-इन भेजा।', missed: 'छूटे हुए वर्कआउट', swapped: '{name} ने दो वर्कआउट आपस में बदले', moved: '{name} ने एक वर्कआउट दूसरे दिन किया', isToday: '{workout} आज है।', isOn: '{workout} {date} को है।', details: '{name} ने अपनी जानकारी भर दी है।', detailsTitle: 'क्लाइंट की जानकारी', detailsAsked: '{name} को आपकी कुछ जानकारी चाहिए।', mealsOpen: 'आज के कुछ भोजन अभी मार्क नहीं किए गए हैं।', training: 'वर्कआउट', planned: 'आज के लिए तय है।', restOver: 'आराम पूरा हुआ', nextSet: 'अगले सेट का समय है।' }
 };
 
-export const phoneWords = lang => PHONE_WORDS[Object.hasOwn(PHONE_WORDS, String(lang)) ? lang : 'en'];
+export const phoneWords = lang => PHONE_WORDS[typeof lang === 'string' && Object.hasOwn(PHONE_WORDS, lang) ? lang : 'en'];
 
 // "Thu, 31 Dec", as on the pages.
 const dayIn = (lang, iso) => {

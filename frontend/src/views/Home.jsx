@@ -320,7 +320,7 @@ export default function Home() {
 
     {coachOn && !coachPlanActive && <CoachCard nav={nav} />}
 
-    {trained.length > 0 && <PlanRow title={streak > 1 ? t('{0} weeks in a row', streak) : soFar} sub={streak > 1 && soFar} onClick={() => nav('/history')} />}
+    {trained.length > 0 && <PlanRow title={streak > 1 ? t('{0} weeks in a row', streak) : soFar} sub={streak > 1 && soFar} onClick={() => nav('/history', { state: { back: '/home' } })} />}
     {weighs && <PlanRow title={t('Body weight')} sub={S.targetW && `${t('Goal')} ${fmtNum(S.targetW)} ${S.unit}`} value={bw ? `${fmtNum(bw.w)} ${S.unit}` : t('Log')} onClick={() => bwSheet()} />}
   </div>
 }

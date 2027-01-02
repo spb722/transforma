@@ -76,11 +76,11 @@ export default function ClientHome() {
       </div>
       <div className="plans-list">
         <PlanRow title={t('Message your trainer')} onClick={() => openSheet(close => <div className="my-coaching"><Head title={t('Message your trainer')} close={close} /><ContactTrainer number={workspace.trainer?.whatsAppNumber} /></div>)} />
-        <PlanRow title={t('What your trainer can see')} onClick={() => openSheet(close => <WhatTheySee first={workspace} close={close} onEnded={() => nav('/coaching', { replace: true })} />)} />
+        <PlanRow title={t('What your trainer can see')} onClick={() => openSheet(close => <WhatTheySee first={workspace} close={close} onEnded={() => { setFailure(null); nav('/coaching', { replace: true }) }} />)} />
       </div>
     </> : id || !bootstrap ? !problem && <section className="coaching-panel" role="status" aria-label={t('Loading…')}><Skeleton style={{ display: 'block', height: 20, width: '55%' }} /><Skeleton style={{ display: 'block', height: 14, width: '75%', marginTop: 12 }} /></section>
       : <EmptyState className="coaching-panel" icon="personCircle" title={t('No active trainer')} description={t('Open the link your trainer sent you.')} />}
-    {plan && <section className="coaching-panel"><h2>{t('Workout plan')}</h2>{plan.days.map(day => <div key={day.id}><h3>{day.name}</h3>
+    {plan && <section className="coaching-panel"><h2>{t('Workout plan')}</h2>{plan.name && <p>{plan.name}</p>}{plan.days.map(day => <div key={day.id}><h3>{day.name}</h3>
       {day.exercises.map(exercise => <p key={exercise.entryId}>{capital(exercise.name)}: {exercise.sets.map(set => assignedTargetLabel(exercise, set, plan.unit)).join(', ')}</p>)}</div>)}</section>}
     {before.length > 0 && <div className="plans-list">{before.map(item => <PlanRow key={item.id} title={t('Past coaching')} sub={endedOn(item)} onClick={() => nav(`/coaching/${item.id}`)} />)}</div>}
   </div>

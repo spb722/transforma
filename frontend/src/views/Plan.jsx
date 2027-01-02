@@ -108,8 +108,8 @@ function CoachAssignedPlan({ workspace, assigned }) {
   const zone = zoneNote(workspace.relationship.timeZone) && ' · ' + workspace.relationship.timeZone
   // One date, which opens its exercises. It has a label only when something is special about it.
   const date = (item, label) => <button className="row between" style={{ width: '100%', textAlign: 'left' }} key={item.id} onClick={() => exercisesSheet(item, item.overrideDate ? t('Moved from {0}', fmtDate(item.originalDate, true)) : item.oneTime && t('One-time workout'))}>
-    <div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zone}</div></div>
-    {label && <span className="tag">{label}</span>}<Icon name="chevronRight" className="chev" />
+    <div className="grow named"><div className="grow"><div className="tt">{item.prescription.dayName}</div><div className="ss">{fmtCoachDate(item.scheduledDate)}{zone}</div></div>{label && <span className="tag">{label}</span>}</div>
+    <Icon name="chevronRight" className="chev" />
   </button>
   return <>
     <div className="bcell">
