@@ -220,7 +220,7 @@ export default function Home() {
       : canTrain ? exercisesFor(S, routine, todayISO()).reduce((n, ex) => n + (+ex.sets || 0), 0) : 0
   const plate = setsToday > 0 && <Plate size={212} parts={setsToday} lit={S.active ? setsDoneActive(S.active) : 0} />
   const todayTitle = S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done.') : routine ? routine.name : t('Rest day')
-  const todayMeta = coachPlanActive || doneToday ? '' : todayOvr && routine && !planIds.includes(routine.id) ? ' · ' + t('rescheduled') : ''
+  const rescheduled = !coachPlanActive && !doneToday && todayOvr && routine && !planIds.includes(routine.id) && t('Rescheduled')
   const openSets = S.active && setsToday > 0 && t('{0} of {1} sets', setsDoneActive(S.active), setsToday)
   const coachMeta = S.active ? openSets
     : [coachStateLabel, selectedOccurrence?.state !== 'canceled' && exerciseCount ? exCount(exerciseCount) : null].filter(Boolean).join(' · ')
@@ -287,12 +287,12 @@ export default function Home() {
           {selectedIsToday && <SwapButton swaps={swaps} />}
         </div>}
       </div>
-    ) : (S.active || routine || doneToday || (program ? program.state === 'on' && !first : !nothingPlanned)) && (
+    ) : (S.active || routine || doneToday || (program ? program.state === 'on' && (!first || todayOvr) : !nothingPlanned)) && (
       <Card className={'now-card' + (Card === 'div' ? '' : ' tap')} onClick={Card === 'div' ? undefined : onPrimary}>
         {plate}
         <span className="eyebrow">{t('Today')}</span>
-        <h2>{todayTitle}{todayMeta}</h2>
-        {(openSets || aboutToday) && <p>{openSets || aboutToday}</p>}
+        <h2>{todayTitle}</h2>
+        {(rescheduled || openSets || aboutToday) && <p>{[rescheduled, openSets || aboutToday].filter(Boolean).join(' · ')}</p>}
         {doneToday && <p>{doneToday.name} · {setsSaid(doneToday)}</p>}
         {nextLine && <p>{nextLine}</p>}
         {canTrain ? <Button variant="primary" onClick={onPrimary}>{primaryLabel}</Button>

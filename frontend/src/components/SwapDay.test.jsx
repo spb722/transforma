@@ -9,7 +9,7 @@ import { openSwapDay } from './SwapDay.jsx'
 // The sheet that swaps two days, and the question while a workout is open. `update` works on a copy, as in the store.
 const now = vi.hoisted(() => ({ S: {}, user: null, sheets: [], toast: null, stopped: 0, locked: false }))
 vi.mock('../store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: now.S }), { getState: () => ({ S: now.S, user: now.user, update(change) { if (now.locked) return; const copy = structuredClone(now.S); change(copy); now.S = copy } }) }) }))
-vi.mock('../store/useUI.js', () => ({ useUI: Object.assign(() => null, { getState: () => ({ stopRest() { now.stopped++ }, stopWork() {}, toast(words, action) { now.toast = { words, action } }, openSheet(render) { now.sheets.push(render) } }) }) }))
+vi.mock('../store/useUI.js', () => ({ useUI: Object.assign(() => null, { setState() {}, getState: () => ({ stopRest() { now.stopped++ }, stopWork() {}, toast(words, action) { now.toast = { words: words.replaceAll('\u00a0', ' '), action } }, openSheet(render) { now.sheets.push(render) } }) }) }))
 vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: Object.assign(() => null, { getState: () => ({}) }) }))
 vi.stubGlobal('requestAnimationFrame', () => {})
 

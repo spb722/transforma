@@ -175,6 +175,8 @@ describe('Home with a plan', () => {
     for (const words of ['Your plan is ready', 'Starts on Friday 1 January', 'This week', 'Fri 1 Jan · Full body A']) expect(html).toContain(words)
     for (const words of ['Rest day', 'Start today instead', 'Week 1 of 12']) expect(html).not.toContain(words)
     on(2027, 1, 1); expect(text(<Home />)).not.toContain('Your plan is ready'); expect(text(<Home />)).toContain('Week 1 of 12')
+    // Moved away from today: then today can be swapped back.
+    state.S.dayPlan = { '2027-01-01': 'rest', '2027-01-02': state.S.program.routines.a }; expect(text(<Home />)).toMatch(/Starts on Saturday 2 January Today Rest day Swap day/)
   })
   it('stays on this week when something was finished in it', () => {
     start(FULL_BODY); did('own', '2026-12-28')
@@ -230,9 +232,9 @@ describe('Home with a plan', () => {
   })
   it('does not say "rescheduled" to somebody who started today instead', () => {
     start(FULL_BODY); startToday(state.S, '2026-12-31'); on(2026, 12, 31)
-    expect(text(<Home />)).toMatch(/Today Full body A/); expect(text(<Home />)).not.toContain('rescheduled')
+    expect(text(<Home />)).toMatch(/Today Full body A/); expect(text(<Home />)).not.toMatch(/rescheduled/i)
     state.S.routines.push(own); state.S.dayPlan['2026-12-31'] = 'mine'
-    expect(text(<Home />)).toContain('Swimming · rescheduled')
+    expect(text(<Home />)).toContain('Swimming Rescheduled')
   })
   it('steps back while a trainer’s plan is active', () => {
     start(FULL_BODY); on(2027, 1, 4)

@@ -12,6 +12,8 @@ import { DayOf, Head } from './coaching/SwapDays.jsx'
 import Icon from './Icon.jsx'
 
 const S = () => useStore.getState().S
+// Never broken over two lines.
+const dateOf = iso => fmtDate(iso, true).replaceAll(' ', '\u00a0')
 const weekdayOf = iso => new Date(`${iso}T12:00:00`).getDay()
 
 /* `apply` gives the date `iso` the workout `routineId`, or rest without one. When that is today and another workout is open, the
@@ -36,7 +38,7 @@ export function changeToday(iso, routineId, apply) {
 // Says what is on these dates now.
 function say(dates, action) {
   const now = dates.map(iso => [routineOn(S(), iso), iso]).filter(([routine]) => routine)
-  useUI.getState().toast(now.map(([{ name }, iso]) => t('{0} planned for {1}', name, fmtDate(iso, true))).join(' · '), action)
+  useUI.getState().toast(now.map(([{ name }, iso]) => t('{0} planned for {1}', name, dateOf(iso))).join('\u00a0· '), action)
   keepFocus('[data-swap]', '.now-card button')
 }
 // `from` and `to` as in daysToSwap: { iso, routine }.
@@ -65,7 +67,7 @@ function trade(from, to) {
 }
 
 function SwapDay({ iso, everyWeek, close }) {
-  const st = useStore(s => s.S), routine = routineOn(st, iso), days = daysToSwap(st, iso), date = fmtDate(iso, true)
+  const st = useStore(s => s.S), routine = routineOn(st, iso), days = daysToSwap(st, iso), date = dateOf(iso)
   const weekday = weekdayOf(iso), pick = open => () => { close(); open() }
   return <>
     <Head title={routine ? t('Swap {0}', routine.name) : date} close={close} />
@@ -74,7 +76,7 @@ function SwapDay({ iso, everyWeek, close }) {
       <div className="swap-list">{days.map(day => <button type="button" key={day.iso} className="swap-day" onClick={pick(() => trade({ iso, routine }, day))}>
         <DayOf date={day.iso} />
         <span className={'swap-name' + (day.routine ? '' : ' muted')}>{day.routine ? day.routine.name : t('Rest')}
-          <small>{routine && day.routine ? t('{0} moves to {1}', routine.name, fmtDate(day.iso, true)) : t('{0} is then a rest day', routine ? date : fmtDate(day.iso, true))}</small></span>
+          <small>{routine && day.routine ? t('{0} moves to {1}', routine.name, dateOf(day.iso)) : t('{0} is then a rest day', routine ? date : dateOf(day.iso))}</small></span>
         <Icon name="swap" />
       </button>)}</div>
       <p className="small muted">{t('Only these two days change.')}</p>
@@ -89,5 +91,8 @@ function SwapDay({ iso, everyWeek, close }) {
 }
 /* The sheet that swaps the date `iso` with another day. `everyWeek`: it also leads to the sheet that puts one's own workout on
    this weekday for every week. With nothing to offer but one's own workouts it is the sheet of the day. */
-export const openSwapDay = (iso, { everyWeek = false } = {}) => (everyWeek || daysToSwap(S(), iso).length
-  ? useUI.getState().openSheet(close => <SwapDay iso={iso} everyWeek={everyWeek} close={close} />) : dayOverrideSheet(iso))
+export function openSwapDay(iso, { everyWeek = false } = {}) {
+  useUI.setState({ toastMsg: '', toastAction: null })                  // the message of the last swap would lie over the days
+  if (everyWeek || daysToSwap(S(), iso).length) useUI.getState().openSheet(close => <SwapDay iso={iso} everyWeek={everyWeek} close={close} />)
+  else dayOverrideSheet(iso)
+}
