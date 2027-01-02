@@ -25,6 +25,8 @@ function FeeView({ mode }) {
   const workspace = loaded?.relationship?.id === relationshipId ? loaded : null
   const load = mode === 'trainer' ? store.loadTrainerWorkspace : store.loadOwnWorkspace
   const [status, setStatus] = useState('')
+  // What the server says about one field, under that field: `amountMinor` or `paymentUrl`.
+  const [fields, setFields] = useState({})
   const [form, setForm] = useState({ amount: '', currency: 'INR', periodStart: iso(), periodEnd: iso(), dueDate: iso(), paymentUrl: '' })
   const [loadError, setLoadError] = useState(null)
   const refresh = useCallback(() => {
@@ -45,6 +47,7 @@ function FeeView({ mode }) {
   const create = async () => {
     if (!workspace || workspace.relationship.status !== 'active') return
     setStatus('Saving…')
+    setFields({})
     const exponent = store.bootstrap?.currencies?.find(x => x.code === form.currency)?.exponent ?? 2
     try {
       await coachingMutation('/fees', {
@@ -59,17 +62,20 @@ function FeeView({ mode }) {
       await load(relationshipId)
       setStatus('Fee added')
     } catch (e) {
-      setStatus(e.message)
+      setFields(e.fields || {})
+      setStatus(e.fields ? '' : e.message)
+      // On a phone the field can be far above the button.
+      if (e.fields) requestAnimationFrame(() => document.querySelector('.coaching-form [aria-invalid=true]')?.focus())
     }
   }
   const action = async (kind, fee) => {
+    const body = { feeId: fee.id, expectedVersion: fee.version }
+    if (kind === 'confirm') Object.assign(body, { paidDate: iso(), receiptVerified: true })
+    else {
+      body.reason = prompt(kind === 'correct' ? 'Why are you undoing this payment?' : 'Why are you cancelling this fee?')
+      if (!body.reason?.trim()) return // closed, or no reason given: the fee stays as it is
+    }
     try {
-      const body = { feeId: fee.id, expectedVersion: fee.version }
-      if (kind === 'confirm') Object.assign(body, { paidDate: iso(), receiptVerified: true })
-      else
-        Object.assign(body, {
-          reason: prompt(kind === 'correct' ? 'Why are you undoing this payment?' : 'Why are you cancelling this fee?') || ''
-        })
       await coachingMutation(`/fees/${kind}`, body)
       await load(relationshipId)
     } catch (e) {
@@ -112,8 +118,11 @@ function FeeView({ mode }) {
                   min="0.01"
                   step="0.01"
                   value={form.amount}
+                  aria-invalid={!!fields.amountMinor}
+                  aria-describedby={fields.amountMinor && 'fee-amount-error'}
                   onChange={e => setForm({ ...form, amount: e.target.value })}
                 />
+                {fields.amountMinor && <small id="fee-amount-error" className="coaching-error" role="alert">{fields.amountMinor}</small>}
               </label>
               <label>
                 <span>Currency</span>
@@ -137,8 +146,11 @@ function FeeView({ mode }) {
                   type="url"
                   placeholder="https://approved-provider.example/order"
                   value={form.paymentUrl}
+                  aria-invalid={!!fields.paymentUrl}
+                  aria-describedby={fields.paymentUrl && 'fee-link-error'}
                   onChange={e => setForm({ ...form, paymentUrl: e.target.value })}
                 />
+                {fields.paymentUrl && <small id="fee-link-error" className="coaching-error" role="alert">{fields.paymentUrl}</small>}
               </label>
               <div className="coaching-actions">
                 <Button variant="primary" onClick={create}>
