@@ -432,7 +432,8 @@ describe('fewer calories on rest days', () => {
   })
 })
 
-describe('the rest day of thousands of people', () => {
+// Thousands of diets: about five seconds on a slow machine.
+describe('the rest day of thousands of people', { timeout: 20000 }, () => {
   // The same people in every run.
   let seed = 7
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }

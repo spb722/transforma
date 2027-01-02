@@ -31,6 +31,12 @@ it('goes back once for two taps before the browser has moved, and again for a la
   vi.advanceTimersByTime(300); backTo('/studio')                                   // they were asked, and stayed
   expect(nav).toHaveBeenCalledTimes(2)
 })
+it('goes one page back after a reload, when only that page opens this one', () => {
+  go(7, '/plan/r/a'); backTo('/plan/day/x', { replace: true, opener: true })
+  expect(nav.mock.calls[0][0]).toBe(-1)
+  go(0, '/plan/r/a'); backTo('/plan/day/x', { replace: true, opener: true })        // nothing is behind: a new tab
+  expect(nav.mock.calls[1]).toEqual(['/plan/day/x', { replace: true }])
+})
 it('can take the place of the page it leaves', () => {
   go(0, '/studio/clients/a'); backTo('/studio', { replace: true })
   expect(nav.mock.calls).toEqual([['/studio', { replace: true }]])
