@@ -58,7 +58,7 @@ if (kind === 'create') {
     week: { 1: 'r1', 3: 'r2', 5: 'r1' },
     routines: [
       {
-        id: 'r1', name: 'Full body A', emoji: '💪', prog: 'linear', why: 'Compound-first, three sessions a week.',
+        id: 'r1', name: 'Full body A', emoji: '💪', prog: 'linear', why: 'Compound-first, three workouts a week.',
         ex: [
           { id: ex(0).id, sets: 3, reps: 8, mode: 'reps', prog: 'linear', why: 'Main lower-body driver.' },
           { id: ex(1).id, sets: 3, reps: 10, mode: 'reps', why: 'Upper-body push volume.' },
@@ -86,7 +86,7 @@ if (routine && first) {
   changes.push({
     id: 'c1', type: 'sets', target: { routineId: routine.id, exId: first.id },
     before: first.sets, after: (first.sets || 3) + 1,
-    why: 'Every set hit its target for three sessions running — one more set is the smallest useful step up.'
+    why: 'Every set hit its target for three workouts in a row — one more set is the smallest useful step up.'
   });
   changes.push({
     id: 'c2', type: 'reps', target: { routineId: routine.id, exId: first.id },

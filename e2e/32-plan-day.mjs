@@ -107,12 +107,12 @@ async function run(engine) {
 
       // The sheet of today: numbers, and removing. And the editor behind "Edit workout", with the way back to this day.
       await row.click(); await sheet.locator('.stp-w', { hasText: 'Sets' }).getByRole('button', { name: 'Increase' }).click(); await button('Save', sheet).click(); await closed(); is('sets can be changed', (await saved()).routines[0].ex[at].sets === before.routines[0].ex[at].sets + 1);
-      await button('Add exercise').click(); await sheet.getByRole('textbox').fill('push-up'); await sheet.locator('.item, .row', { hasText: /^push-up/i }).first().click(); await button('Add to routine', sheet).click(); await closed(); await exercise('push-up').waitFor();
+      await button('Add exercise').click(); await sheet.getByRole('textbox').fill('push-up'); await sheet.locator('.item, .row', { hasText: /^push-up/i }).first().click(); await button('Add to workout', sheet).click(); await closed(); await exercise('push-up').waitFor();
       is('an exercise can be added', (await saved()).routines[0].ex.length === before.routines[0].ex.length + 1);
-      await page.locator('.plans-row', { hasText: 'Edit workout' }).click(); await button('Delete routine').waitFor(); await page.locator('.list .item').nth(at).click(); await button('Swap exercise', sheet).click(); await sheet.locator('.item').first().click(); await closed();
+      await page.locator('.plans-row', { hasText: 'Edit workout' }).click(); await button('Delete workout').waitFor(); await page.locator('.list .item').nth(at).click(); await button('Swap exercise', sheet).click(); await sheet.locator('.item').first().click(); await closed();
       is('in the editor it is for good, without a question', (await saved()).routines[0].ex[at].id !== '0739'); await button('Undo').click(); await button('Back').click(); await heading(name); is('and its way back is this day', page.url().endsWith('/plan/day/' + MON));
       // After a reload nobody knows what is behind: the way back still ends at the Plan tab.
-      await page.locator('.plans-row', { hasText: 'Edit workout' }).click(); await button('Delete routine').waitFor(); await page.reload(); await button('Delete routine').waitFor();
+      await page.locator('.plans-row', { hasText: 'Edit workout' }).click(); await button('Delete workout').waitFor(); await page.reload(); await button('Delete workout').waitFor();
       let taps = 0; while (!page.url().endsWith('/plan') && taps < 5) { await button(/^(Back|Plan)$/, page.locator('.narrow')).first().click(); await page.waitForTimeout(600); taps++; }
       await heading(/Week 1 of 12/); is('after a reload in the editor the way back ends at the Plan tab', taps < 5, String(taps));
       await page.locator('.swap-day', { hasText: 'Change my training days' }).click(); await heading('Which days suit you?');

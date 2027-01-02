@@ -20,7 +20,7 @@ test('daily state separates missed, day off, partial, empty, and outstanding upl
   assert.equal(awaiting.syncStatus, 'awaiting_result');
   assert.equal(awaiting.finishedAt, null);
   assert.equal(day(occurrence('completed'), [session('finished', 'partial')]).state, 'partial');
-  assert.equal(day(occurrence('completed'), [session('finished', 'zero')]).label, 'Finished with no sets');
+  assert.equal(day(occurrence('completed'), [session('finished', 'zero')]).label, 'No sets done');
   assert.equal(day(occurrence('started'), [session('abandoned', 'abandoned')]).state, 'abandoned');
   const completed = day(occurrence('completed'), [session('finished', 'completed')]);
   assert.equal(completed.state, 'completed');

@@ -120,20 +120,20 @@ await Promise.all([
   }),
   part('a new routine', {}, async ({ page, dialog, button, saved, go }) => {
     const names = async () => (await saved()).routines.map(one => one.name).join(), box = page.locator('.hdr input'), open = async () => { await button('New').click(); await box.waitFor(); };
-    await open(); ok('"+ New" stores nothing yet', await names() === '' && !await button('Delete routine').count());
+    await open(); ok('"+ New" stores nothing yet', await names() === '' && !await button('Delete workout').count());
     await page.reload(); await box.waitFor(); ok('a reload shows the empty page again', await names() === '');
-    await page.goBack(); await page.getByText('No routines yet.').waitFor(); await go('/home'); ok('after Back Home still offers a plan', await page.getByText('What will you train?').isVisible() && await names() === '');
+    await page.goBack(); await page.getByText('No workouts yet.').waitFor(); await go('/home'); ok('after Back Home still offers a plan', await page.getByText('What will you train?').isVisible() && await names() === '');
     await go('/plan'); await open(); await box.fill(''); await page.waitForTimeout(100); ok('an emptied name is no entry', await names() === '');
     await button('Pick an icon').click(); await button('dumbbell', dialog).click(); await dialog.waitFor({ state: 'detached' }); ok('nor is an icon alone', await names() === '');
     await box.fill('Legs'); await page.waitForTimeout(100); const named = await names(); await box.fill(''); await page.waitForTimeout(100); ok('a name taken away again takes the routine with it', named === 'Legs' && await names() === '' && await box.isVisible(), `${named} -> ${await names()}`);
-    await page.reload(); await box.waitFor(); await box.fill('Legs'); await box.fill('New routine'); await page.waitForTimeout(100); await page.goBack(); await page.getByText('No routines yet.').waitFor(); ok('nor is the name it came with, and Back leaves nothing', await names() === '');
+    await page.reload(); await box.waitFor(); await box.fill('Legs'); await box.fill('New workout'); await page.waitForTimeout(100); await page.goBack(); await page.getByText('No workouts yet.').waitFor(); ok('nor is the name it came with, and Back leaves nothing', await names() === '');
     await open(); await box.fill('Leg'); await page.waitForTimeout(100); await page.keyboard.type('s'); await page.waitForTimeout(100);
     ok('the first entry stores it once, and typing goes on', await names() === 'Legs' && await box.evaluate(one => one === document.activeElement), await names());
     await page.reload(); await box.waitFor(); ok('it is there after a reload', await box.inputValue() === 'Legs');
-    await button('Delete routine').click(); await button('Delete', dialog).click(); await page.getByText('No routines yet.').waitFor(); await page.goBack(); await page.waitForTimeout(300); ok('a deleted one does not come back', await names() === '' && await page.getByText('No routines yet.').isVisible());
+    await button('Delete workout').click(); await button('Delete', dialog).click(); await page.getByText('No workouts yet.').waitFor(); await page.goBack(); await page.waitForTimeout(300); ok('a deleted one does not come back', await names() === '' && await page.getByText('No workouts yet.').isVisible());
     await open(); await button('Add exercise').click(); await dialog.getByLabel('Search exercises').fill('pushup'); await dialog.locator('.item', { hasText: /^push-up/i }).first().click(); await dialog.locator('.btn.primary').click(); await page.waitForTimeout(300);
     ok('an exercise is a first entry too', (await saved()).routines[0]?.ex.length === 1, JSON.stringify((await saved()).routines));
-    await page.reload(); await box.waitFor(); await box.fill(''); await page.waitForTimeout(100); await go('/plan'); await page.getByText('No routines yet.').waitFor({ timeout: 1000 }).catch(() => {}); ok('one that has an exercise stays, whatever its name', (await saved()).routines[0]?.ex.length === 1);
+    await page.reload(); await box.waitFor(); await box.fill(''); await page.waitForTimeout(100); await go('/plan'); await page.getByText('No workouts yet.').waitFor({ timeout: 1000 }).catch(() => {}); ok('one that has an exercise stays, whatever its name', (await saved()).routines[0]?.ex.length === 1);
   }),
   (async () => {
     const one = await newIdentity(browser, 'Mia', phone), { page } = one; page.setDefaultTimeout(15000);

@@ -42,7 +42,7 @@ export default function Plan() {
   return <div className="narrow">
     <ScreenHeader
       title={t('Plan')}
-      below={[syncLabel, !coachPlanActive && t('Your weekly routine')].filter(Boolean).join(' · ')}
+      below={syncLabel}
       action={!coachPlanActive && <div className="row" style={{ gap: 10 }}>
         {coachOn && <button className="iconbtn" onClick={() => nav('/coach')} aria-label={t('Coach')} title={t('Coach')}><Icon name="sparkles" /></button>}
         <button className="iconbtn" onClick={planToolsSheet} aria-label={t('Share your plan')} title={t('Share your plan')}><Icon name="upload" /></button>
@@ -73,7 +73,7 @@ export default function Plan() {
         <EmptyState
           className="bcell"
           icon="clipboard"
-          title={t('No routines yet.')}
+          title={t('No workouts yet.')}
           description={t('Create one, or take a ready-made plan.')}
         />
       )}

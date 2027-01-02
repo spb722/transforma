@@ -3,7 +3,7 @@ import { dateInZone, isoWeekday } from './dates.js';
 const labels = {
   scheduled: 'Scheduled', in_progress: 'In progress', completed: 'Completed',
   day_off: 'Day off', missed: 'Missed', no_workout: 'No workout',
-  partial: 'Partial', zero: 'Finished with no sets', abandoned: 'Abandoned'
+  partial: 'Partly done', zero: 'No sets done', abandoned: 'No sets done'
 };
 const parse = value => value ? JSON.parse(value) : null;
 

@@ -21,7 +21,7 @@ export function attentionRows(workspace, doubt = null, now = new Date()) {
     missed: () => [...missed.slice(0, 3).map(day => `${day.workoutName}, ${niceDay(day.date, now)}`), missed.length > 3 && `and ${missed.length - 3} more`].filter(Boolean).join(' · '),
     feedback: () => 'A workout was rated, or a note was written',
     checkIn: () => `Week of ${niceDay(workspace.checkIn.weekStart, now)}`,
-    unfinished: () => 'Not all sets were done',
+    unfinished: () => 'Partly done',
     meals: () => 'See the last 7 days',
     fee: () => many(workspace.fees.filter(fee => fee.overdue).length, 'fee')
   }

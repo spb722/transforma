@@ -87,7 +87,7 @@ function StartChooser() {
       </div>
       <Button variant={todayDone ? 'plain' : 'primary'} icon={todayDone ? 'reset' : 'play'} onClick={() => startFlow(todayR.id)}>{todayDone ? t('Do it again') : t('Start {0}', todayR.name)}</Button>
     </div>}
-    {others.length > 0 && <><h4 className="sec">{t('Other routines')}</h4>
+    {others.length > 0 && <><h4 className="sec">{t('Other workouts')}</h4>
       <div className="list">{others.map(r => <div key={r.id} className="item" onClick={() => startFlow(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
@@ -234,7 +234,7 @@ function ActiveWorkout() {
     confirmSheet({ title: t('Remove exercise?'), message: t('The sets you logged for it will be lost.'), confirmText: t('Remove exercise'), cancelText: t('Keep going'), danger: true, onConfirm: take })
   }
   const discard = () => confirmSheet({
-    title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), cancelText: t('Keep going'), danger: true,
+    title: t('Discard workout?'), message: t('The sets you logged in this workout will be lost.'), confirmText: t('Discard'), cancelText: t('Keep going'), danger: true,
     onConfirm: () => { dropWorkout(); nav('/home') }
   })
 

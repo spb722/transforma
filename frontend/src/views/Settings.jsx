@@ -162,7 +162,7 @@ export default function Settings() {
     </Section>
 
     {/* ---------- during a workout ---------- */}
-    <Section title={t('During a workout')} footer={wakeOK ? t('The screen stays on while a workout is running, so you don’t have to unlock your phone between sets.') : null}>
+    <Section title={t('During a workout')}>
       <SelectRow icon="timer" title={t('Rest timer')}
         value={S.restSec} onChange={v => update(s => { s.restSec = v })}
         options={[60, 90, 120, 150, 180].map(v => ({ value: v, label: v + 's' }))} />
@@ -264,7 +264,7 @@ export default function Settings() {
 
     {user && <Section>
       <Row icon="signOut" title={t('Sign out')} danger onClick={() => confirmSheet({ title: t('Sign out?'), message: t('Your data is synced to your profile first, then cleared from this device.'), confirmText: t('Sign out'), danger: true, onConfirm: () => leave() })} />
-      <Row icon="shield" title={t('Sign out everywhere')} subtitle={t('Ends this profile’s sessions on all your devices.')} danger onClick={signOutEverywhere} />
+      <Row icon="shield" title={t('Sign out everywhere')} subtitle={t('Signs you out on all your devices.')} danger onClick={signOutEverywhere} />
       <Row icon="trash" title={t('Delete my account')} danger onClick={() => nav('/delete-account')} />
     </Section>}
 
@@ -332,7 +332,7 @@ function MobileReminderCard({ S, update, toast }) {
   }
   return (
     <Section title={t('Notifications')}
-      footer={S.reminder?.on ? t('Reminds you at this time on days that have a routine planned.') : null}>
+      footer={S.reminder?.on ? t('Reminds you at this time on days with a planned workout.') : null}>
       <Row icon="calendar" title={t('Workout day reminder')}>
         <Switch checked={!!S.reminder?.on} onChange={toggle} />
       </Row>
@@ -380,7 +380,7 @@ function PushCard({ S, update, toast }) {
     <Section
       title={t('Notifications')}
       footer={on && S.reminder?.on
-        ? t("Only sent on days you have a routine planned and haven't logged a workout yet.") +
+        ? t("Only sent on days with a planned workout, and only if you have not trained yet.") +
           (S.reminder?.tz ? ' ' + t('Timezone: {0} (auto-detected, updates if you travel).', S.reminder.tz) : '')
         : null}
     >

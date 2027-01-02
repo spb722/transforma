@@ -5,7 +5,7 @@ import { answerText, findsWeight } from '../../lib/auto-weight.js'
 import { niceDay, niceTime, zoneNote } from '../../lib/coaching/words.js'
 import './session-report.css'
 
-const labels = { in_progress: 'In progress', abandoned: 'Abandoned', zero: 'Finished with no sets', partial: 'Partial', completed: 'Completed' }
+const labels = { in_progress: 'In progress', abandoned: 'No sets done', zero: 'No sets done', partial: 'Partly done', completed: 'Completed' }
 const value = number => Number.isFinite(Number(number)) && number != null ? Number(Number(number).toFixed(2)) : '—'
 
 // `asked`: the app asked how many more reps were possible, and 4 stands for 4 or more.

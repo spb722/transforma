@@ -64,7 +64,7 @@ export default function FinishPage({ w, total, records, close, ref }) {
     <div ref={plate} className="finish-plate"><Plate size={236} parts={total} lit={done} light={complete} land
       word={big?.w ? plateWord(fmtNum(big.w), unit) : done ? plateWord(done, t(done === 1 ? 'Set' : 'sets')) : ''} /></div>
     <div className="finish-in rise">
-      <h1 className={big ? 'finish-line' : 'headline'}>{complete ? t('Workout complete!') : done ? t('Workout saved') : t('Finished with no sets')}</h1>
+      <h1 className={big ? 'finish-line' : 'headline'}>{complete ? t('Workout complete!') : done ? t('Workout saved') : t('No sets done')}</h1>
       {big && <div><p className="headline finish-big"><span>{fmtNum(big.w || big.est)}</span> {unit}</p>
         <p><b>{big.w ? t('Your best {0}.', name(big)) : `${t('Estimated 1RM')} · ${name(big)}.`}</b> <span className="muted">{t('Before: {0}', kg(big.prev))}</span></p></div>}
       <p className="muted">{says && <>{says}<br /></>}{w.name} · {fmtDate(w.d, true)}</p>

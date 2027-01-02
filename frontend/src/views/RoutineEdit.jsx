@@ -25,7 +25,7 @@ export default function RoutineEdit() {
   const update = useStore(s => s.update)
   // A new routine is only on this page (`draft`) while it has no name of its own and no exercise. The browser keeps `fresh` through a reload.
   const { state } = useLocation(), [isNew] = useState(!!state?.fresh)
-  const [draft, setDraft] = useState(isNew ? { id, name: t('New routine'), emoji: DEFAULT_GLYPH, ex: [] } : null)
+  const [draft, setDraft] = useState(isNew ? { id, name: t('New workout'), emoji: DEFAULT_GLYPH, ex: [] } : null)
   const stored = S.routines.find(x => x.id === id), r = stored || draft
   useEffect(() => { if (!r) nav('/plan') }, [!!r])
   if (!r) return null
@@ -34,7 +34,7 @@ export default function RoutineEdit() {
   const change = fn => {
     const there = useStore.getState().S.routines.find(x => x.id === id), next = structuredClone(there || r)
     fn(next)
-    const empty = isNew && !next.ex.length && next.name === t('New routine')
+    const empty = isNew && !next.ex.length && next.name === t('New workout')
     setDraft(empty ? next : null)
     if (!empty) update(s => { const at = s.routines.findIndex(x => x.id === id); s.routines.splice(at < 0 ? s.routines.length : at, 1, next) })
     else if (there) update(s => deleteRoutine(s, id))
@@ -59,7 +59,7 @@ export default function RoutineEdit() {
     <div className="hdr">
       <div style={{ flex: 1, minWidth: 0 }}>
         <input className="input" defaultValue={r.name} style={{ fontWeight: 600, fontSize: 20, letterSpacing: '-.021em' }}
-          onChange={e => change(x => { x.name = e.target.value.trim() || t(isNew ? 'New routine' : 'Routine') })} />
+          onChange={e => change(x => { x.name = e.target.value.trim() || t(isNew ? 'New workout' : 'Workout') })} />
       </div>
       <button className="iconbtn" aria-label={t('Pick an icon')} onClick={() => glyphPicker(r.emoji, g => change(x => { x.emoji = g }))}><Icon name={glyphOf(r.emoji)} /></button>
     </div>
@@ -70,7 +70,7 @@ export default function RoutineEdit() {
         options={POLICIES_FOR.reps.map(p => ({ value: p, label: t(POLICY_NAME[p]), subtitle: t(POLICY_DESC[p]) }))} />
     </div>
     <div className="small dim" style={{ margin: '-10px 0 16px' }}>
-      {t('Applies to every exercise in this routine that does not set its own rule.')}
+      {t('Applies to every exercise in this workout that does not set its own rule.')}
     </div>
 
     {r.ex.length ? <div className="list">{r.ex.map((e, i) => {
@@ -102,7 +102,7 @@ export default function RoutineEdit() {
       const load = loadOfRoutine(r)
       const { worked } = rankOf(load)
       return <div className="card" style={{ marginTop: 12 }}>
-        <h2>{t('What this session hits')}</h2>
+        <h2>{t('Muscles in this workout')}</h2>
         <BodyMap load={load} body={S.body} />
         <div className="mchips">
           {worked.slice(0, 6).map(m => <span key={m} className="mchip">{t(MUSCLE_NAME[m])}</span>)}
@@ -114,11 +114,11 @@ export default function RoutineEdit() {
     <Button variant="primary" onClick={() => exercisePicker(ex => exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r))} icon="plus">{t('Add exercise')}</Button>
     <div style={{ height: 10 }} />
     {stored && <Button variant="danger" onClick={() => confirmSheet({
-      title: t('Delete routine?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
+      title: t('Delete workout?'), message: t('“{0}” and its exercises will be removed.', r.name), confirmText: t('Delete'), danger: true,
       onConfirm: () => {
         update(s => deleteRoutine(s, id))
         nav('/plan')
       }
-    })}>{t('Delete routine')}</Button>}
+    })}>{t('Delete workout')}</Button>}
   </div>
 }

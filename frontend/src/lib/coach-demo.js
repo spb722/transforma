@@ -45,16 +45,16 @@ function buildReview(S) {
   if (swapTo) changes.push({
     id: 'd1', type: 'swap-exercise', target: { routineId: routine.id, exId: first.id },
     before: EXIDX[first.id]?.n || first.id, after: { id: swapTo.id, name: swapTo.n },
-    why: t('Every top set on this one came in at RPE 9.5 or above for three sessions and the weight has not moved. Swapping the movement for four weeks usually breaks that stall faster than grinding the same one.')
+    why: t('Every top set on this one came in at RPE 9.5 or above for three workouts and the weight has not moved. Swapping the movement for four weeks usually breaks that stall faster than grinding the same one.')
   })
   if (second) changes.push({
     id: 'd2', type: 'sets', target: { routineId: routine.id, exId: second.id },
     before: second.sets ?? 3, after: Math.max(1, (second.sets ?? 3) - 1),
-    why: t('Sessions have been running about fifteen minutes over. This is the accessory with the least to lose from one set fewer.')
+    why: t('Your workouts have been running about fifteen minutes over. This is the accessory with the least to lose from one set fewer.')
   })
   if (other) changes.push({
     id: 'd3', type: 'week', target: { weekday: 6 }, before: null, after: other.id,
-    why: t('You have moved this session to Saturday three weeks running. Better the plan says so than that you keep overriding it.')
+    why: t('You have moved this workout to Saturday three weeks running. Better the plan says so than that you keep overriding it.')
   })
 
   return {
@@ -79,7 +79,7 @@ function buildPlan(S, intake) {
       why: t('The two big lower-body and pressing patterns first, while you are fresh.'),
       ex: [
         mk(pick('upper legs', eq)?.id, null, 3, 8, t('The main lower-body driver — where most of the strength comes from.')),
-        mk(pick('chest', eq)?.id, null, 3, 10, t('Horizontal pressing, the other half of the session.')),
+        mk(pick('chest', eq)?.id, null, 3, 10, t('Horizontal pressing, the other half of the workout.')),
         mk(pick('back', eq)?.id, null, 3, 10, t('A pull for every press, so the shoulders stay balanced.'))
       ].filter(e => e.id)
     },
@@ -98,10 +98,10 @@ function buildPlan(S, intake) {
   return {
     id: 'demo-plan', kind: 'create', createdAt: Date.now(), expiresAt: Date.now() + 864e5, iteration: 1,
     planHash: planHash(S),
-    summary: t('A two-day rotation across three sessions a week, built around the equipment you listed. Compounds first, one pull for every press, and enough overlap between the days that nothing goes two weeks without being trained.'),
+    summary: t('A two-day rotation across three workouts a week, built around the equipment you listed. Compounds first, one pull for every press, and enough overlap between the days that nothing goes two weeks without being trained.'),
     bundle: {
       transforma_plan: 1, name: t('Coach plan'),
-      summary: t('A two-day rotation across three sessions a week, built around the equipment you listed. Compounds first, one pull for every press, and enough overlap between the days that nothing goes two weeks without being trained.'),
+      summary: t('A two-day rotation across three workouts a week, built around the equipment you listed. Compounds first, one pull for every press, and enough overlap between the days that nothing goes two weeks without being trained.'),
       basedOn: (S.workouts || []).length ? t('Based on the training already in this demo profile.') : t('No training history yet — starting conservatively.'),
       week, routines, customEx: []
     }
