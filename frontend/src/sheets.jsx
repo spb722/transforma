@@ -33,6 +33,7 @@ import { assignedWorkoutFromSnapshot, resultPayload, assignedTargetLabel, assign
 import ExerciseCatalogPicker from './components/ExerciseCatalogPicker.jsx'
 import { useCoachingStore } from './store/useCoachingStore.js'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
+import { changeToday } from './components/SwapDay.jsx'
 import { loadable, shownWeight } from './lib/units.js'
 import { useHold } from './lib/hold.js'
 import { same } from './lib/state.js'
@@ -670,9 +671,11 @@ function DayOverride({ iso, close }) {
   const effId = effectiveRoutineId(st, iso)
   const logged = st.workouts.filter(w => w.d === iso)
   const set = v => {
-    update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
     close()
-    toast(v === '' ? t('Back to weekly plan') : v === 'rest' ? t('{0} set to rest', fmtDate(iso)) : t('{0} planned for {1}', (st.routines.find(r => r.id === v) || {}).name, fmtDate(iso)))
+    changeToday(iso, v === 'rest' ? null : v || weeklyR?.id, () => {
+      update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
+      toast(v === '' ? t('Back to weekly plan') : v === 'rest' ? t('{0} set to rest', fmtDate(iso)) : t('{0} planned for {1}', (st.routines.find(r => r.id === v) || {}).name, fmtDate(iso)))
+    })
   }
   return <>
     <h3>{fmtDate(iso, true)}</h3>
@@ -908,6 +911,15 @@ async function openAssigned(occurrence) {
   useUI.getState().stopRest()
   nav('/workout')
 }
+// The open workout goes, with what was logged in it.
+export function dropWorkout() {
+  update(s => { s.active = null }); ui().stopRest(); ui().stopWork()
+}
+// The open workout ends, so that another one can come: kept with the sets that were done, or dropped when there are none. False: it is still open.
+export function leaveWorkout() {
+  if (setsDoneActive(S().active)) saveWorkout(); else dropWorkout()
+  return !S().active
+}
 export function finishWorkout() {
   const A = S().active
   if (!A) return
@@ -920,7 +932,7 @@ export function finishWorkout() {
   if (!done && !A.assignedSessionId) {
     confirmSheet({
       title: t('Nothing logged yet'), message: t('Tick off a set to save this workout, or discard it.'), confirmText: t('Keep going'),
-      cancelText: t('Discard workout'), onCancel: () => { update(s => { s.active = null }); useUI.getState().stopRest() }
+      cancelText: t('Discard workout'), onCancel: dropWorkout
     })
     return
   }
@@ -928,7 +940,8 @@ export function finishWorkout() {
   if (done < total) { confirmSheet({ title: t('Finish early?'), message: t(total - done === 1 ? '{0} set still unchecked. Finish the workout now?' : '{0} sets still unchecked. Finish the workout now?', total - done) + (reads ? ' ' + t('Your trainer will see {0} of {1} sets done.', done, total) : ''), confirmText: t('Finish workout'), cancelText: t('Keep going'), onConfirm: doFinishWorkout }); return }
   doFinishWorkout()
 }
-function doFinishWorkout() {
+// Puts the open workout into the history, with its records and the next starting weights. Gives what the page after it shows, or nothing when it is still open.
+function saveWorkout() {
   const st = S()
   const A = st.active
   if (!A) return
@@ -974,10 +987,11 @@ function doFinishWorkout() {
       const mx = Math.max(0, ...e.sets.filter(x => x.done).map(x => x.w || 0))
       if (mx > 0) { const cur = s.exWeights[e.id]; if (!cur || mx > cur.w) s.exWeights[e.id] = { w: mx, d: w.d } }
     })
-    s.workouts.push(w)
-    s.active = null
+    // Another tab can have ended it a moment ago, and even begun the next one.
+    if (!s.workouts.some(x => x.id === w.id)) s.workouts.push(w)
+    if (s.active?.id === w.id) s.active = null
   })
-  useUI.getState().stopRest()
+  ui().stopRest(); ui().stopWork()
   if (A.assignedSessionId) sendResults(useStore.getState().user.id)
     .catch(error => error.sent || [])
     .then(sent => {
@@ -986,7 +1000,12 @@ function doFinishWorkout() {
       return useCoachingStore.getState().refreshOwnCoaching()
     })
     .catch(() => {})
+  return { w, total, records: [...won.values()] }
+}
+function doFinishWorkout() {
+  const saved = saveWorkout()
+  if (!saved) return
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
   const page = createRef()
-  ui().openSheet(close => <FinishPage ref={page} w={w} total={total} records={[...won.values()]} close={close} />, { kind: 'page', locked: true, onBack: () => page.current?.nice() })
+  ui().openSheet(close => <FinishPage ref={page} {...saved} close={close} />, { kind: 'page', locked: true, onBack: () => page.current?.nice() })
 }

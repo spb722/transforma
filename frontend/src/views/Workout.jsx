@@ -14,7 +14,7 @@ import { newEntry, removeEntry, swapEntry } from '../lib/swap-exercise.js'
 import { oneTap } from '../lib/one-tap.js'
 import Media, { Thumb } from '../components/Media.jsx'
 import SetCard from '../components/SetCard.jsx'
-import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, confirmSheet } from '../sheets.jsx'
+import { startFlow, beginAssignedWorkout, exercisePicker, exConfigSheet, exerciseDetailSheet, finishWorkout, dropWorkout, confirmSheet } from '../sheets.jsx'
 import { Parts } from '../components/Plate.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, EmptyState, BackButton } from '../components/ui.jsx'
@@ -235,7 +235,7 @@ function ActiveWorkout() {
   }
   const discard = () => confirmSheet({
     title: t('Discard workout?'), message: t('The sets you logged in this session will be lost.'), confirmText: t('Discard'), cancelText: t('Keep going'), danger: true,
-    onConfirm: () => { update(s => { s.active = null }); stopRest(); stopWork(); nav('/home') }
+    onConfirm: () => { dropWorkout(); nav('/home') }
   })
 
   // A timed set is held, not typed. The work timer records what was actually held — an early

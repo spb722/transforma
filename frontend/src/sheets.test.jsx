@@ -7,7 +7,7 @@ import { beginWorkout, calendarSheet, dayAssignSheet, dayOverrideSheet, finishWo
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
 vi.mock('./store/useStore.js', () => ({ useStore: Object.assign(selector => selector({ S: state.S }), { getState: () => ({ S: state.S, update: change => change(state.S) }) }) }))
-vi.mock('./store/useUI.js', () => ({ useUI: Object.assign(() => null, { getState: () => ({ stopRest() {}, toast() {}, openSheet(render) { state.sheet = render } }) }) }))
+vi.mock('./store/useUI.js', () => ({ useUI: Object.assign(() => null, { getState: () => ({ stopRest() {}, stopWork() {}, toast() {}, openSheet(render) { state.sheet = render } }) }) }))
 vi.mock('./store/useCoachingStore.js', () => ({ useCoachingStore: Object.assign(() => null, { getState: () => ({}) }) }))
 
 const start = (id, days) => startProgram(state.S, file.plans.find(plan => plan.id === id), { days, start: '2027-01-04' })
