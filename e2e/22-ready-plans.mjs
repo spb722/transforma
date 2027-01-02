@@ -13,7 +13,10 @@ const wide = page => page.evaluate(() => Math.round(Math.max(document.documentEl
   ...[...document.querySelectorAll('.plans *, .home *, .keep-safe *, [role=dialog] *')].filter(one => !one.closest('.chips, .sr-only, .plate')).map(one => one.getBoundingClientRect().right - document.documentElement.clientWidth))));
 // Buttons that are too small for a finger, or that cut a word off. The two links inside the sentence of the terms are as high as its lines.
 const small = page => page.locator('.plans, .home, .keep-safe, [role=dialog]').locator('button:visible, a:visible:not(.agree a)').evaluateAll(all => all.filter(one => {
-  const { height, width } = one.getBoundingClientRect(); return height < 43.5 || width < 43.5 || one.scrollWidth > one.clientWidth + 1;
+  // The plate on Home sticks out of its card on purpose. What counts is the words.
+  const { height, width } = one.getBoundingClientRect(), plate = one.querySelector('.plate'); if (plate) plate.style.display = 'none'
+  const cut = one.scrollWidth > one.clientWidth + 1; if (plate) plate.style.display = ''
+  return height < 43.5 || width < 43.5 || cut;
 }).map(one => `${one.textContent.trim() || one.getAttribute('aria-label')} ${Math.round(one.getBoundingClientRect().width)}x${Math.round(one.getBoundingClientRect().height)}`));
 const setText = (page, scale) => page.evaluate(scale => {
   const items = [...document.querySelectorAll('.narrow, .narrow *')]; for (const item of items) item.dataset.size ||= parseFloat(getComputedStyle(item).fontSize);

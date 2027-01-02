@@ -366,6 +366,7 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
 :is(.trainer-block.rest,.now-card) .trainer-quiet button{background:var(--surface-2);color:var(--label)}
 .now-card .trainer-quiet button{flex-basis:100px;min-height:46px;padding-inline:6px}
 .now-card :not(.btn)+.trainer-quiet{margin-top:18px}
+:is(.now-card,.trainer-block)>.trainer-quiet{clear:both}
 .trainer-quiet .icn{font-size:18px;flex:none}
 .trainer-block.rest .trainer-cta{background:var(--acc);color:var(--on-acc)}
 

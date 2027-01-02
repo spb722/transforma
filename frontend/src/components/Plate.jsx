@@ -10,7 +10,7 @@ import './plate.css'
 export function ringParts(parts, lit, gapOf) {
   const all = Math.max(0, Math.round(parts) || 0), on = Math.min(all, Math.max(0, Math.round(lit) || 0))
   if (all > 24) return { whole: all, arcs: [{ from: 0, length: all, lit: false }, ...on ? [{ from: 0, length: on, lit: true }] : []] }
-  const gap = gapOf(all) / 100
+  const gap = all > 1 ? gapOf(all) / 100 : 0
   return { whole: all, arcs: Array.from({ length: all }, (_, i) => ({ from: i + gap / 2, length: 1 - gap, lit: i < on })) }
 }
 
@@ -38,7 +38,7 @@ export default function Plate({ size, parts, lit = 0, word, light, land, say, cl
 /* The small drawn ring, for lists, the week and the questions. Always silent: the words beside it say it. */
 export function Ring({ parts = 1, lit = 0, size = 44, className = '' }) {
   return <svg className={'ring ' + className} width={size} height={size} viewBox="0 0 44 44" aria-hidden="true">
-    <Arcs ring={ringParts(parts, lit, n => n > 1 ? n * 3 : 0)} center={22} r={18} width={5} />
+    <Arcs ring={ringParts(parts, lit, n => n * 3)} center={22} r={18} width={5} />
   </svg>
 }
 
