@@ -11,7 +11,7 @@ import {
 import webpush from 'web-push';
 import { pushAddress } from './push-services.js';
 import { phoneService, readPhoneKey } from './push-phones.js';
-import { newsPage, newsText } from './phone-words.js';
+import { newsPage, newsText, phoneWords } from './phone-words.js';
 import * as coachConfig from './coach/config.js';
 import * as coachJobs from './coach/jobs.js';
 import { coachRoutes } from './coach/routes.js';
@@ -282,7 +282,8 @@ function scheduleRestTimer(userId, sec) {
   if (t) clearTimeout(t);
   restTimers.set(userId, setTimeout(() => {
     restTimers.delete(userId);
-    sendPush(userId, { title: 'Rest over 💪', body: 'Time for your next set.', tag: 'rest-timer' }).catch(pushFailed);
+    const words = phoneWords(readState(userId)?.lang);
+    sendPush(userId, { title: words.restOver, body: words.nextSet, tag: 'rest-timer' }).catch(pushFailed);
   }, sec * 1000));
 }
 function cancelRestTimer(userId) {
@@ -336,8 +337,8 @@ setInterval(() => {
     user.lastReminder = now.date;
     saveDb();
     sendPush(user.id, {
-      title: assignedPlan ? `${assignedPlan.dayName} today` : routine ? `${routine.emoji || '🏋️'} ${routine.name} today` : 'Workout planned today',
-      body: "It's on your plan — let's go 💪",
+      title: (assignedPlan ? assignedPlan.dayName : routine?.name) || phoneWords(S.lang).training,
+      body: phoneWords(S.lang).planned,
       tag: 'day-reminder'
     }).catch(pushFailed);
   } catch (e) { console.error('reminder failed', user.id, e.name); }   // name only: the message can quote saved data
