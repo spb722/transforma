@@ -125,7 +125,7 @@ async function run(engine) {
       await page.locator('.swap-day', { hasText: 'Change my training days' }).click(); await heading('Which days suit you?');
     }),
 
-    part('a day that changes', async ({ page, button, sheet, is, heading, day, go, change, shot }) => {
+    part('a day that changes', async ({ page, button, sheet, is, saved, heading, day, go, change, shot }) => {
       const name = (await page.locator('.swap-name').first().innerText()).split('\n')[0]; await day(name).click(); await heading(name);
       // To a rest day, with the sheet of the day.
       await button('Swap day').click(); const more = sheet.locator('.swap-day', { hasText: 'Choose another workout' }); await sheet.getByText('Rest / skip this day').or(more).first().waitFor(); if (await more.count()) await more.click();
@@ -134,6 +134,11 @@ async function run(engine) {
       await page.locator('.swap-day').first().click(); await sheet.waitFor(); is('a tap on a rest day opens its sheet', true); await page.keyboard.press('Escape');
       for (const address of ['/plan/day/x', '/plan/day/2027-02-31', '/plan/day/2027-01-06']) { await go(address); await heading(/Week 1 of 12/); }
       is('an address without a workout goes to the Plan tab', true);
+      // The training days: the same ones again change nothing. Other ones take swapped days back, and the page says so before.
+      const days = async () => { await page.locator('.swap-day', { hasText: 'Change my training days' }).click(); await heading('Which days suit you?'); }, told = page.getByText('Swapped days go back to the plan.');
+      await days(); const silent = await told.count() === 0; await button('Save my days').click(); await heading(/Week 1 of 12/); is('the same training days again leave a swapped day alone', silent && (await saved()).dayPlan[MON] === 'rest', JSON.stringify((await saved()).dayPlan));
+      await days(); const first = page.locator('.plans-days button.on').first(), free = page.locator('.plans-days button:not(.on)').first(); await free.click(); await first.click(); is('with other days the page says what happens to it', await told.isVisible());
+      await button('Back').click(); await heading(/Week 1 of 12/);
       // Done, and open.
       await change(state => { state.dayPlan = {}; state.workouts.push({ id: 'w', d: '2027-01-04', start: 1, end: 2, routineId: state.routines[0].id, name: 'Done one', entries: [{ id: '0025', target: { sets: 1, reps: 8, mode: 'reps' }, sets: [{ w: 40, r: 8, done: true }] }] }); });
       await go('/plan/day/' + MON); await button('See what you did').waitFor(); await shot('done'); is('a done workout is not swapped', await button('Swap day').count() === 0 && await page.getByText('Tap an exercise', { exact: false }).count() === 0);

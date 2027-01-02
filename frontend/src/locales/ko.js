@@ -469,6 +469,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': '세트당 강도가 꺼져 있습니다 — 계속 평가하려면 설정에서 켜세요.',
   'Week by week': '주별 변화',
   'Where the sets land': '세트가 몰리는 곳',
+  'Swapped days go back to the plan.': '바꾼 날은 계획대로 돌아갑니다.',
   'Aim to end most sets with 1 to 3 reps left.': '대부분의 세트는 1~3회 더 할 수 있을 때 끝내 보세요.',
   'Average effort per workout': '운동당 평균 강도',
 

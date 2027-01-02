@@ -469,6 +469,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'L’effort par série est désactivé — active-le dans les Réglages pour continuer à noter.',
   'Week by week': 'Semaine par semaine',
   'Where the sets land': 'Où tombent les séries',
+  'Swapped days go back to the plan.': 'Les jours échangés reviennent au plan.',
   'Aim to end most sets with 1 to 3 reps left.': 'Visez à terminer la plupart des séries avec encore 1 à 3 répétitions possibles.',
   'Average effort per workout': 'Effort moyen par séance',
 

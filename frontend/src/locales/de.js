@@ -487,6 +487,7 @@ export default {
   'Effort per set is switched off — turn it on in Settings to keep rating.': 'Anstrengung pro Satz ist ausgeschaltet — schalte sie in den Einstellungen ein, um weiter zu bewerten.',
   'Week by week': 'Woche für Woche',
   'Where the sets land': 'Wo die Sätze landen',
+  'Swapped days go back to the plan.': 'Getauschte Tage gehen zurück zum Plan.',
   'Aim to end most sets with 1 to 3 reps left.': 'Beende die meisten Sätze, wenn noch 1 bis 3 Wiederholungen möglich wären.',
   'Average effort per workout': 'Durchschnittliche Anstrengung pro Training',
 

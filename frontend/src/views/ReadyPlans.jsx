@@ -290,7 +290,9 @@ export function StartPlan({ plans, edit }) {
     useStore.getState().setGuest(true)                       // nothing for somebody with a profile
     nav(askToKeep() ? '/plans/safe' : '/home', { replace: true })
   }
-  const keep = () => { change(s => otherDays(s, days)); toast(t('Saved')); nav(-1) }
+  // The same days again change nothing, also not a day that was swapped.
+  const same = edit && String(days) === String(daysOf(S)), swapped = edit && Object.keys(S.dayPlan).some(day => day >= today)
+  const keep = () => { if (!same) change(s => otherDays(s, days)); toast(t('Saved')); nav(-1) }
   return <Page title={edit ? t('Change my days') : t('Start the plan')} sub={plan.name} atEnd={!edit}
     heading={t('Which days suit you?')} note={t('Choose {0} days. A free day between two hard ones helps you.', plan.days)}
     foot={<Button variant="primary" disabled={!ready} aria-describedby={edit ? undefined : 'doctor'} onClick={edit ? keep : start}>{edit ? t('Save my days') : t('Start plan')}</Button>}>
@@ -300,6 +302,7 @@ export function StartPlan({ plans, edit }) {
     })}</div>
     <p className="details-sub" role="status">{ready ? listed(days.map(dayName)) : t('{0} of {1} days chosen', days.length, plan.days)}</p>
     {ready && tight && <Warn>{t('Two of these days follow each other. That works too, but a free day between them is better.')}</Warn>}
+    {swapped && ready && !same && <p className="details-sub">{t('Swapped days go back to the plan.')}</p>}
     {!edit && <>
       <Part title={t('When do you start?')}><div role="group" aria-label={t('When do you start?')}>
         <Segmented value={now} onChange={setWeek} options={[!late && [true, 'This week'], [false, 'Next Monday']].filter(Boolean).map(([value, label]) => ({ value, label: t(label) }))} />
