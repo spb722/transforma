@@ -271,7 +271,9 @@ await Promise.all([
       const trainer = await newIdentity(browser, 'trainer', phone), client = await newIdentity(browser, 'client', phone), { page } = client; page.setDefaultTimeout(15000);
       const { id } = await register(trainer, 'Tara Test'); await register(client, 'Asha Test');
       const call = async (who, method, path, body) => { const { status, payload } = await apiCall(who, path, { method, body: body && { mutationId: uuid(), ...body } }); if (status > 299) throw new Error(`${path}: ${status} ${JSON.stringify(payload)}`); return payload.data; };
-      await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'This week' }).click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Barbell basics').first().waitFor(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(1500);
+      await page.goto('/#/plans/start?id=beginner-gym-full-body-3'); await page.getByRole('button', { name: 'Start plan' }).waitFor();
+      // This part runs on the real date: late in a week only the next Monday is offered.
+      const thisWeek = page.getByRole('button', { name: 'This week' }); if (await thisWeek.count()) await thisWeek.click(); await page.getByRole('button', { name: 'Start plan' }).click(); await page.getByText('Barbell basics').first().waitFor(); await page.getByText('Synced').first().waitFor(); await page.waitForTimeout(1500);
       ok('somebody with an account can start a plan, and nobody asks about two versions', await page.getByText('Two versions found').count() === 0);
       const boss = await (await browser.newContext({ baseURL: BASE })).newPage(); await boss.goto('/');
       await boss.evaluate(async id => { for (const [path, body] of [['login', { username: 'admin', password: 'admin-password-for-tests' }], ['user/trainer', { id, trainer: true }]]) await fetch(`/api/admin/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }, id);
