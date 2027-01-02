@@ -45,6 +45,17 @@ const gone = (page, timeout = 6000) => page.locator('#opening').waitFor({ state:
   await two.page.route('**/front*.webp', route => route.abort())
   await two.page.goto(BASE + '/'); ok('no picture, no opening, but the app', await gone(two.page, 3000) && await two.page.locator('.home').count() === 1)
 }
+{ // the plate flies to Home whatever the day is
+  const day = new Date().getDay(), lift = { id: 'w', d: new Date().toLocaleDateString('sv'), start: Date.now() - 36e5, end: Date.now() - 18e5, routineId: 'r1', name: 'Full body', entries: [{ id: '0025', target: { sets: 3, reps: 8, mode: 'reps' }, sets: [1, 2, 3].map(() => ({ w: 60, r: 8, done: true })) }] }
+  for (const [name, state, lit] of [['a workout', plan, 0], ['a rest day', { ...plan, week: Object.fromEntries(Object.entries(plan.week).filter(([d]) => +d !== day)) }, 0], ['a workout that is done', { ...plan, workouts: [lift] }, 3]]) for (const width of [390, 320]) {
+    const { page, wrong } = await open({ viewport: { width, height: 844 } }, state)
+    await page.addInitScript(() => new MutationObserver(() => { if (document.querySelector('.opening-ground')) window.flew = true }).observe(document, { childList: true, subtree: true }))
+    await page.goto('about:blank'); await page.goto(BASE + '/'); await page.waitForSelector('.opening-panel', { state: 'attached' }); await gone(page)
+    ok(`${name}, ${width} px: the plate lands on Home`, await page.evaluate(() => window.flew) === true && await page.locator('.home .plate').evaluate(el => getComputedStyle(el).visibility) === 'visible')
+    ok('with its sets', await page.locator('.home .plate circle.lit').count() === lit); ok('nothing went wrong', !wrong.length, wrong.join())
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}-${name.replaceAll(' ', '-')}-${width}.png` })
+  }
+}
 for (const [name, options, path] of [['a link', {}, '/#/stats'], ['reduced motion', { reducedMotion: 'reduce' }, '/']]) {
   const { page } = await open(options, plan)
   await page.goto('about:blank'); await page.goto(BASE + path); await page.waitForSelector('#app h1')

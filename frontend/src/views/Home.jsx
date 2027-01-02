@@ -213,12 +213,14 @@ export default function Home() {
   const ofToday = !!routine && S.active?.routineId === routine.id, canTrain = S.active || (routine && !doneToday), canSwap = !coachPlanActive && !doneToday && (!S.active || ofToday) && daysToSwap(S, todayISO()).length > 0, Card = canTrain || canSwap ? 'div' : 'button'
   // While another workout is open than the one of today, the card is about that one.
   const canSee = canTrain && routine && (!S.active || ofToday)
-  // The plate beside today's workout: one part for every set, lit as far as they are done.
+  // The plate: one part for every set, lit as far as they are done, and a quiet one on a day without a workout. It is there every day,
+  // so that the opening always has a place to land. A workout that was finished on another phone has no sets here.
   const coachToDo = toToday || selectedIsLate || (selectedIsToday && ['scheduled', 'started'].includes(selectedOccurrence?.state))
   const setsToday = S.active ? S.active.entries.reduce((n, e) => n + e.sets.length, 0)
     : coachPlanActive ? coachToDo ? (selectedOccurrence?.prescription?.exercises || []).reduce((n, ex) => n + (ex.sets?.length || 0), 0) : 0
       : canTrain ? exercisesFor(S, routine, todayISO()).reduce((n, ex) => n + (+ex.sets || 0), 0) : 0
-  const plate = setsToday > 0 && <Plate size={212} parts={setsToday} lit={S.active ? setsDoneActive(S.active) : 0} />
+  const finished = !S.active && (coachPlanActive ? doneWorkout : doneToday), doneElsewhere = !S.active && coachPlanActive && !finished && selectedOccurrence?.state === 'completed' && !['partial', 'zero'].includes(selectedOccurrence.day?.state)
+  const plate = <Plate size={212} parts={(finished ? finished.entries.reduce((n, e) => n + e.sets.length, 0) : setsToday) || 1} lit={S.active ? setsDoneActive(S.active) : finished ? setsDone(finished) : doneElsewhere ? 1 : 0} />
   const todayTitle = S.active ? S.active.name : coachPlanActive ? coachTitle : doneToday ? t('Done.') : routine ? routine.name : t('Rest day')
   const rescheduled = !coachPlanActive && !doneToday && todayOvr && routine && !planIds.includes(routine.id) && t('Rescheduled')
   const openSets = S.active && setsToday > 0 && t('{0} of {1} sets', setsDoneActive(S.active), setsToday)
