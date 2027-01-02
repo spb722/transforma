@@ -1,8 +1,5 @@
-import { expect, it, vi } from 'vitest'
-import { edited } from './RoutineEdit.jsx'
-
-vi.mock('../store/useStore.js', () => ({ useStore: () => null }))
-vi.mock('../store/useCoachingStore.js', () => ({ useCoachingStore: () => null }))
+import { expect, it } from 'vitest'
+import { edited } from './exercise-edit.js'
 
 it('keeps the rest and the way to find the weight when an exercise of a ready-made plan is edited', () => {
   const was = { id: '0025', sg: 'x', mode: 'reps', sets: 3, reps: 10, repsMin: 8, restSec: 180, left: 3, autoWeight: true, prog: 'double', why: 'The main lift.' }
@@ -14,4 +11,11 @@ it('lets a longer hold climb as far as twice its new time', () => {
 it('starts afresh when it is logged another way, and adds nothing to own exercises', () => {
   expect(edited({ id: '1', mode: 'reps', sets: 3, reps: 10, left: 3, autoWeight: true }, { mode: 'time', sets: 3, sec: 30, weight: 0 })).toEqual({ id: '1', sg: undefined, mode: 'time', sets: 3, sec: 30, weight: 0 })
   expect(edited({ id: '1', sets: 3, reps: 10 }, { mode: 'reps', sets: 3, reps: 9, weight: 5 })).toEqual({ id: '1', sg: undefined, mode: 'reps', sets: 3, reps: 9, weight: 5 })
+})
+it('keeps the one that stands in on a day, with the new numbers, and nothing that is broken', () => {
+  const was = { id: '0739', sg: 'x', mode: 'reps', sets: 3, reps: 8, autoWeight: true, once: { '2099-01-04': { id: '0743', mode: 'reps', sets: 3, reps: 8, autoWeight: true, why: 'Same muscle.' } } }
+  const now = edited(was, { mode: 'reps', sets: 5, reps: 6, weight: 100 })
+  expect(now).toMatchObject({ id: '0739', sg: 'x', sets: 5, reps: 6, weight: 100 })
+  expect(now.once).toEqual({ '2099-01-04': { id: '0743', mode: 'reps', sets: 5, reps: 6, autoWeight: true, why: 'Same muscle.' } })
+  expect(edited({ ...was, once: 7 }, { mode: 'reps', sets: 5, reps: 6 })).not.toHaveProperty('once')
 })

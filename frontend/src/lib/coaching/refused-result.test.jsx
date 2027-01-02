@@ -7,7 +7,7 @@ const state = vi.hoisted(() => ({ user: { id: 'client' }, S: null, sheet: null, 
 const disk = vi.hoisted(() => { const map = new Map(); globalThis.localStorage = { getItem: key => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), removeItem: key => map.delete(key) }; return map })
 vi.mock('../../store/useStore.js', () => { const useStore = pick => pick(useStore.getState()); useStore.getState = () => ({ ...state, isGuest: () => false, update: fn => fn(state.S), sync: async () => {} }); return { useStore } })
 vi.mock('../../store/useCoachingStore.js', () => { const useCoachingStore = pick => pick(useCoachingStore.getState()); useCoachingStore.getState = () => ({ ownWorkspace: null, refreshOwnCoaching: async () => {} }); return { useCoachingStore } })
-vi.mock('../../store/useUI.js', () => { const ui = { stopRest() {}, toast() {}, openSheet: make => { state.sheet = make(() => {}) } }; const useUI = pick => pick(ui); useUI.getState = () => ui; return { useUI } })
+vi.mock('../../store/useUI.js', () => { const ui = { stopRest() {}, stopWork() {}, toast() {}, openSheet: make => { state.sheet = make(() => {}) } }; const useUI = pick => pick(ui); useUI.getState = () => ui; return { useUI } })
 vi.mock('../sound.js', async original => ({ ...await original(), beep() {} }))
 vi.mock('../request.js', () => ({ request: vi.fn(async () => state.answer) }))
 vi.mock('../nav.js', () => ({ nav: vi.fn() }))

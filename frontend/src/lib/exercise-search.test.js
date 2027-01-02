@@ -22,7 +22,11 @@ describe('searchExercises', () => {
     expect(names('squat').slice(0, 3)).toContain('barbell full squat')
     expect(names('bench press')[0]).toBe('barbell bench press')
     expect(names('bicep curl').slice(0, 3)).toContain('dumbbell biceps curl')
-    expect(names('leg press')[0]).toMatch(/^sled 45.* leg press$/)
+    expect(names('leg press')[0]).toBe('sled 45° leg press')
+  })
+  it('has names in Latin letters only, so that what is typed finds them', () => {
+    expect(EXDB.filter(e => /(?!\p{Script=Latin})\p{L}/u.test(e.n)).map(e => e.n)).toEqual([])
+    for (const query of ['sled 45 leg press', 'sled 45° leg press', '45 leg press']) expect(names(query)).toContain('sled 45° leg press')
   })
   it('accepts the words in any order', () => expect(names('squat barbell full')[0]).toBe('barbell full squat'))
   it('still finds by muscle, equipment and own description', () => {

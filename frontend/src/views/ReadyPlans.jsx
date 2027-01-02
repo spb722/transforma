@@ -11,8 +11,10 @@ import { exCount, isoOf, todayISO, unitWord } from '../lib/format.js'
 import { effectiveRoutineId } from '../lib/history.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { usePlans } from '../lib/plans-file.js'
-import { FILTERS, GOALS, LEVELS, PLACES, changeDays, differences, programState, rank, startProgram, stopProgram, swapExercise, swapsFor } from '../lib/ready-plans.js'
+import { beginPlan, endPlan, otherDays } from '../lib/own-week.js'
+import { FILTERS, GOALS, LEVELS, PLACES, differences, programState, rank, swapExercise, swapsFor } from '../lib/ready-plans.js'
 import { confirmSheet } from '../sheets.jsx'
+import { Options } from '../components/SwapExercise.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, Skeleton, Segmented, BackButton } from '../components/ui.jsx'
 import Plate, { Ring, plateWord } from '../components/Plate.jsx'
@@ -253,7 +255,8 @@ export function OnePlan({ plan, mine }) {
       {plan.alternate && <p className="details-sub">{t('The workouts take turns, so next week starts with the other one.')}</p>}</Part>
     <Part title={t('The workouts')}>
       <div className="plans-list">{plan.routines.map((routine, i) => <Fold key={routine.id} open={!i} title={`${keys.length > 1 ? `${letter(routine.id)}. ` : ''}${routine.name}`} sub={exCount(routine.ex.length)}>
-        <Exercises list={routine.ex} swap={mine && (at => mine.swap(routine, at))} /></Fold>)}</div>
+        <Exercises list={routine.ex} swap={mine && (at => mine.swap(routine, at))} />
+        {mine && <PlanRow title={t('Edit workout')} onClick={() => nav('/plan/r/' + routine.real, { state: { from: '/plans/mine' } })} />}</Fold>)}</div>
       {mine && plan.routines.some(routine => routine.ex.some((_, at) => mine.swap(routine, at))) && <p className="details-sub">{t('Tap an exercise to swap it for a similar one.')}</p>}
     </Part>
     {plan.expect && <Part title={t('What you can expect')}><div className="plans-list plans-when">{plan.expect.map(({ when, say }) => <div key={when}><b>{when}</b>{say}</div>)}</div></Part>}
@@ -282,11 +285,11 @@ export function StartPlan({ plans, edit }) {
   if (!plan) return <Navigate to="/plans/all" replace />
   const ready = days.length === plan.days, late = ready && !days.some(day => day >= (weekdayOf(today) || 7)), now = week && !late, tight = plan.days < 4 && days.some(day => days.includes(day % 7 + 1))
   const start = () => {
-    change(s => startProgram(s, plan, { days, start: now ? today : later(mondayOf(today), 7) }))
+    change(s => beginPlan(s, plan, { days, start: now ? today : later(mondayOf(today), 7) }))
     useStore.getState().setGuest(true)                       // nothing for somebody with a profile
     nav(askToKeep() ? '/plans/safe' : '/home', { replace: true })
   }
-  const keep = () => { change(s => changeDays(s, days)); toast(t('Saved')); nav(-1) }
+  const keep = () => { change(s => otherDays(s, days)); toast(t('Saved')); nav(-1) }
   return <Page title={edit ? t('Change my days') : t('Start the plan')} sub={plan.name} atEnd={!edit}
     heading={t('Which days suit you?')} note={t('Choose {0} days. A free day between two hard ones helps you.', plan.days)}
     foot={<Button variant="primary" disabled={!ready} aria-describedby={edit ? undefined : 'doctor'} onClick={edit ? keep : start}>{edit ? t('Save my days') : t('Start plan')}</Button>}>
@@ -306,16 +309,6 @@ export function StartPlan({ plans, edit }) {
 }
 
 /* ---- my plan ---- */
-function SwapSheet({ routine, at, options, close }) {
-  const { n: name } = exOr(routine.ex[at].id)
-  const put = option => { change(s => swapExercise(s, routine.real, at, option)); close(); toast(t('Swapped')) }
-  return <>
-    <h3>{t('Swap {0}', name)}</h3>
-    <p className="muted small" style={{ marginBottom: 12 }}>{t('These train the same muscle.')}</p>
-    <div className="plans-list">{options.map(option => <button key={option.id} className="plans-ex" onClick={() => put(option)}><span>{exOr(option.id).n}</span>{option.level && <span className="tag">{t(find(LEVELS, option.level).name)}</span>}<Icon name="chevronRight" /></button>)}</div>
-    <div style={{ height: 12 }} /><Button onClick={close}>{t('Close')}</Button>
-  </>
-}
 export function MyPlan({ plans }) {
   const nav = useNavigate(), S = useStore(s => s.S), today = todayISO(), now = programState(S, today), { program } = S
   if (!now) return <Navigate to="/home" replace />                                // also right after stopping it
@@ -327,10 +320,11 @@ export function MyPlan({ plans }) {
   // This week while it runs; before the start and after the end the days as they are planned.
   const day = n => { const id = now.state === 'on' ? effectiveRoutineId(S, later(mondayOf(today), n - 1), today) : S.week[n % 7]; return routines.find(one => one.real === id)?.id }
   const stop = () => confirmSheet({ title: t('Stop this plan?'), message: t('Every workout you did is kept. The plan disappears from Home.'), confirmText: t('Keep the plan'), cancelText: t('Stop the plan'),
-    onCancel: () => { change(stopProgram); toast(t('The plan is stopped')); nav('/home', { replace: true }) } })
+    onCancel: () => { change(s => endPlan(s)); toast(t('The plan is stopped')); nav('/home', { replace: true }) } })
   const swap = (routine, at) => {
     const options = swapsFor(plans || [], program.id, routine.ex[at], routine.ex.map(one => one.id), EXIDX)
-    return options.length > 0 && (() => useUI.getState().openSheet(close => <SwapSheet routine={routine} at={at} options={options} close={close} />))
+    return options.length > 0 && (() => useUI.getState().openSheet(close => <Options id={routine.ex[at].id} options={options} note={t('This changes every week of the plan.')} close={close}
+      onPick={option => { change(s => swapExercise(s, routine.real, at, option)); close(); toast(t('Swapped')) }} />))
   }
   return <OnePlan plan={plan} mine={{
     keys, day, swap,

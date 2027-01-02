@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import file from '../lib/ready-plans.json'
+import { swapDays } from '../lib/own-swap.js'
 import { startProgram, startToday } from '../lib/ready-plans.js'
 import Home from './Home.jsx'
 import Plan from './Plan.jsx'
@@ -96,6 +97,14 @@ describe('the card of today', () => {
     state.S.workouts = []; state.S.week = {}
     expect(button('Rest day')).toContain('now-card'); expect(html()).not.toContain('btn primary')
   })
+  it('has the exercises and the swap under the green button, and on a rest day the swap alone', () => {
+    const quiet = () => (html().match(/<div class="trainer-quiet">.*?<\/div>/s)?.[0] || '').replace(/<svg.*?<\/svg>/gs, '').replace(/<\/button>/g, '|').replace(/<[^>]*>/g, '')
+    expect(quiet()).toBe('See exercises|Swap day|'); expect(button('Swap day')).toContain('aria-label="Swap day, Swimming, Wed 30 Dec"')
+    state.S.active = { id: 'a', name: 'Swimming', routineId: 'mine', entries: [] }; expect(quiet()).toBe('See exercises|Swap day|')
+    state.S.active = { id: 'a', name: 'My workout', routineId: null, entries: [] }; expect(quiet()).toBe('Swap day|')        // its exercises are not those of the plan
+    state.S.active = null; state.S.week = { 4: 'mine' }; expect(quiet()).toBe('Swap day|'); expect(button('Rest day')).toBe('')
+    state.S.week = { 3: 'mine' }; state.S.workouts.push({ id: 'w', d: '2026-12-30', routineId: 'mine', name: 'Swimming', entries: [] }); expect(quiet()).toBe('')
+  })
   it('shows that a trainer’s workout is being opened', () => {
     const occurrence = { id: 'o', state: 'scheduled', scheduledDate: '2026-12-30', prescription: { dayName: 'Legs', exercises: [] } }
     state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences: [occurrence] }, occurrences: [occurrence] }
@@ -167,6 +176,8 @@ describe('Home with a plan', () => {
     for (const words of ['Your plan is ready', 'Starts on Friday 1 January', 'This week', 'Fri 1 Jan · Full body A']) expect(html).toContain(words)
     for (const words of ['Rest day', 'Start today instead', 'Week 1 of 12']) expect(html).not.toContain(words)
     on(2027, 1, 1); expect(text(<Home />)).not.toContain('Your plan is ready'); expect(text(<Home />)).toContain('Week 1 of 12')
+    // Moved away from today: then today can be swapped back.
+    state.S.dayPlan = { '2027-01-01': 'rest', '2027-01-02': state.S.program.routines.a }; expect(text(<Home />)).toMatch(/Starts on Saturday 2 January Today Rest day Swap day/)
   })
   it('stays on this week when something was finished in it', () => {
     start(FULL_BODY); did('own', '2026-12-28')
@@ -222,9 +233,9 @@ describe('Home with a plan', () => {
   })
   it('does not say "rescheduled" to somebody who started today instead', () => {
     start(FULL_BODY); startToday(state.S, '2026-12-31'); on(2026, 12, 31)
-    expect(text(<Home />)).toMatch(/Today Full body A/); expect(text(<Home />)).not.toContain('rescheduled')
+    expect(text(<Home />)).toMatch(/Today Full body A/); expect(text(<Home />)).not.toMatch(/rescheduled/i)
     state.S.routines.push(own); state.S.dayPlan['2026-12-31'] = 'mine'
-    expect(text(<Home />)).toContain('Swimming · rescheduled')
+    expect(text(<Home />)).toContain('Swimming Rescheduled')
   })
   it('steps back while a trainer’s plan is active', () => {
     start(FULL_BODY); on(2027, 1, 4)
@@ -264,14 +275,32 @@ describe('the Plan tab', () => {
   it('shows one’s own week until the plan starts', () => {
     state.S.routines = [own]; state.S.week = { 6: 'mine' }
     start(FULL_BODY)
-    expect(text(<Plan />)).toMatch(/Friday Rest Saturday Swimming Sunday Rest/)
+    expect(text(<Plan />)).toMatch(/This week 28 Dec – 3 Jan Mon 28 Rest .* Wed 30 Rest Today .* Fri 1 Rest Sat 2 Swimming 0 exercises Sun 3 Rest Change my training days/)
     state.S.program.before = {}
-    expect(text(<Plan />)).toMatch(/4 – 10 January Monday Full body A Tuesday Rest Wednesday Full body B/)
+    expect(text(<Plan />)).toMatch(/Week 1 of 12 4 – 10 January Mon 4 Full body A 5 exercises Tue 5 Rest Wed 6 Full body B/)
+  })
+  it('a first workout that was swapped into the next week is in week 1, as Home says when it starts', () => {
+    on(2027, 1, 8); start(FULL_BODY, [1, 3, 5], '2027-01-08'); swapDays(state.S, '2027-01-08', '2027-01-12')
+    expect(text(<Home />)).toContain('Starts on Monday 11 January'); expect(text(<Plan />)).toMatch(/Week 1 of 12 11 – 17 January/)
+    state.S.routines.push(own); state.S.week[6] = 'mine'; expect(text(<Plan />)).toMatch(/This week 4 – 10 January/)
   })
   it('leads to my plan, and shows this week instead of the first one', () => {
     start(FULL_BODY); did('a', '2027-01-04'); on(2027, 1, 11)
     const html = text(<Plan />)
-    expect(html).toContain('Barbell basics, 3 days'); expect(html).toContain('Week 2 of 12')
-    expect(html).toMatch(/Monday Full body B Tuesday Rest Wednesday Full body A Thursday Rest Friday Full body B/)
+    expect(html).toContain('Barbell basics, 3 days'); expect(html.match(/Week 2 of 12/g)).toHaveLength(1)
+    expect(html).toMatch(/Mon 11 Full body B 5 exercises · Today Tue 12 Rest Wed 13 Full body A 5 exercises Thu 14 Rest Fri 15 Full body B/)
+  })
+  it('lists only what is one’s own, and says where that will be', () => {
+    start(FULL_BODY)
+    expect(text(<Plan />)).toMatch(/My own workouts New Workouts you make yourself appear here. $/)
+    state.S.routines.push(own)
+    expect(text(<Plan />)).toMatch(/My own workouts New Swimming 0 exercises $/)
+  })
+  it('keeps the week by weekdays without a plan, and after its end', () => {
+    state.S.routines = [own]; state.S.week = { 6: 'mine' }
+    expect(text(<Plan />)).toMatch(/Week schedule Monday Rest .* Saturday Swimming Sunday Rest My own workouts New Swimming/)
+    start('beginner-gym-short-2', [1, 4]); on(2027, 3, 10)
+    for (let week = 0; week < 8; week++) for (const [n, key] of [[0, 'a'], [3, 'b']]) did(key, new Date(Date.UTC(2027, 0, 4 + week * 7 + n)).toISOString().slice(0, 10))
+    expect(text(<Plan />)).toMatch(/Finished .*Week schedule Monday Rest/)
   })
 })

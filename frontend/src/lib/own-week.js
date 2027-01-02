@@ -2,7 +2,8 @@
 import { shiftDay } from './coaching/schedule.js'
 import { isoOf } from './format.js'
 import { effectiveRoutineId, weeklyRoutineId } from './history.js'
-import { programState, stopProgram } from './ready-plans.js'
+import { bringBack, onceFor, routineOn, standIn, untrade } from './own-swap.js'
+import { changeDays, programState, startProgram, startToday, stopProgram } from './ready-plans.js'
 
 const WEEK = [1, 2, 3, 4, 5, 6, 0]                                    // as in S.week, from Monday on
 const isOfPlan = (S, id) => Object.values(S.program.routines).includes(id)
@@ -70,11 +71,35 @@ export function setDay(s, day, id, now = new Date()) {
   const near = dateIn(day, today)
   if (program?.state === 'on' && id && today <= near && near < iso) s.dayPlan[near] ??= 'rest'
 }
+/* Other days for a plan, its end, and another one in its place. Days that traded places go back first: otherwise an own workout that
+   took part would stand on both dates. What was swapped before the plan starts is of one's own week, and stays. */
+export const allBack = (s, today = isoOf(new Date())) => { if (programState(s, today, today)) untrade(s, undefined, today > s.program.start ? today : s.program.start) }
+export const otherDays = (s, days, now = new Date()) => { allBack(s, isoOf(now)); follow(s, isoOf(now), () => changeDays(s, days, isoOf(now))) }
+export const endPlan = (s, now = new Date()) => { allBack(s, isoOf(now)); stopProgram(s) }
+export const beginPlan = (s, plan, options, now = new Date()) => { allBack(s, isoOf(now)); startProgram(s, plan, options) }
+// "Start today instead".
+export const beginToday = (s, now = new Date()) => follow(s, isoOf(now), () => startToday(s, isoOf(now)))
+/* `change` gives the workouts of a plan other dates. An exercise that stands in on one date goes along when its workout is not on
+   that date any more: to the next date that has it. */
+function follow(s, today, change) {
+  const on = (iso, id) => routineOn(s, iso, today)?.id === id, days = Array.from({ length: 21 }, (_, i) => shiftDay(today, i))
+  const had = s.routines.flatMap(({ id, ex }) => days.filter(iso => on(iso, id)).flatMap(iso => (ex || []).flatMap((e, at) => (standIn(e, iso) ? [{ id, at, iso }] : []))))
+  change()
+  for (const { id, at, iso } of had) {
+    const ex = s.routines.find(routine => routine.id === id)?.ex, to = ex && !on(iso, id) && days.find(day => on(day, id) && !standIn(ex[at], day))
+    if (!to) continue
+    ex[at] = onceFor(ex[at], standIn(ex[at], iso), to, today)
+    bringBack(s, id, at, ex[at].id, iso)
+  }
+}
 /* The day of a workout of a ready-made plan stays in the week: the plan gives its days their workouts in order, so without
    it the days after it would get other ones. A day whose workout is gone is a rest day. With its last workout the plan ends. */
 export function deleteRoutine(s, id, now = new Date()) {
   const today = isoOf(now), ofPlan = !!programState(s, today, today) && isOfPlan(s, id), left = s.routines.filter(r => r.id !== id)
-  if (ofPlan && !programState({ ...s, routines: left }, today, today)) return stopProgram(s)
+  const last = ofPlan && !programState({ ...s, routines: left }, today, today)
+  // A workout that traded places goes back first. Otherwise the other one would stand on both dates.
+  if (last) return endPlan(s, now)
+  untrade(s, id, today)
   s.routines = left
   for (const days of ofPlan ? [s.dayPlan] : [s.week, s.dayPlan]) for (const key of Object.keys(days || {})) if (days[key] === id) delete days[key]
 }

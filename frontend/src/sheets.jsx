@@ -33,6 +33,8 @@ import { assignedWorkoutFromSnapshot, resultPayload, assignedTargetLabel, assign
 import ExerciseCatalogPicker from './components/ExerciseCatalogPicker.jsx'
 import { useCoachingStore } from './store/useCoachingStore.js'
 import { hasActiveCoachPlan } from './lib/coaching/schedule.js'
+import { changeToday, tradeBack } from './components/SwapDay.jsx'
+import { dropStandIn } from './lib/own-swap.js'
 import { loadable, shownWeight } from './lib/units.js'
 import { useHold } from './lib/hold.js'
 import { same } from './lib/state.js'
@@ -380,13 +382,13 @@ function AddToRoutine({ ex, close }) {
     <h3 className="capitalize">{t('Add “{0}”', ex.n)}</h3>
     <div className="muted small" style={{ marginBottom: 12 }}>{t('Pick a routine — sets, reps & weight come next.')}</div>
     <div className="list">
-      {st.routines.map(r => <div key={r.id} className="item" onClick={() => pick(r.id)}>
+      {st.routines.map(r => <button type="button" key={r.id} className="item" onClick={() => pick(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
         {r.ex.some(e => e.id === ex.id) && <span className="tag">{capital(t('already in'))}</span>}<Icon name="plus" className="chev" />
-      </div>)}
-      <div className="item" onClick={() => pick('_new')}><span className="lrow-i"><Icon name="sparkles" /></span>
-        <div className="grow"><div className="tt">{t('New routine')}</div><div className="ss">{t('Create one and start with this exercise')}</div></div><Icon name="plus" className="chev" /></div>
+      </button>)}
+      <button type="button" className="item" onClick={() => pick('_new')}><span className="lrow-i"><Icon name="sparkles" /></span>
+        <div className="grow"><div className="tt">{t('New routine')}</div><div className="ss">{t('Create one and start with this exercise')}</div></div><Icon name="plus" className="chev" /></button>
     </div>
   </>
 }
@@ -443,7 +445,7 @@ export function deleteCustomEx(ex, afterDelete) {
     onConfirm: () => {
       update(s => {
         s.customEx = (s.customEx || []).filter(x => x.id !== ex.id)
-        s.routines.forEach(r => { r.ex = r.ex.filter(e => e.id !== ex.id); cleanupSg(r.ex) })
+        s.routines.forEach(r => { r.ex = r.ex.filter(e => e.id !== ex.id); r.ex.forEach(e => dropStandIn(e, ex.id)); cleanupSg(r.ex) })
         // stamp the name into history entries so past workouts stay readable
         s.workouts.forEach(w => w.entries.forEach(e => { if (e.id === ex.id) e.n = ex.n }))
         delete s.exWeights[ex.id]
@@ -492,7 +494,8 @@ function ProgressionFields({ ex, mode, c, setC, routine, unit }) {
   </>
 }
 
-function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
+// `onSwap`: another exercise in its place. It gets what was changed here and is not saved yet, or nothing.
+function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText, onSwap, note }) {
   const st = useStore(s => s.S)
   const cardio = isCardio(ex.id)
   const [first] = useState(existing || defaultConfig(ex.id)), [c, setC] = useState(first)
@@ -502,26 +505,26 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
   const mode = cardio ? 'cardio' : modeOf({ ...c, id: ex.id })
   // Keep whatever the other mode already had (sets, weight) and fill only what is missing.
   const setMode = m => setC(x => ({ ...defaultConfig(ex.id, m), ...x, mode: m }))
-  const save = () => {
-    close()
+  const typed = () => {
     const sets = Math.max(1, Math.round(c.sets) || (cardio ? 1 : 3))
     // Only carry progression settings that differ from the inherited default, so a plan file
     // stays readable and "follow the routine" keeps meaning exactly that.
     const prog = {}
     if (c.prog) prog.prog = c.prog
     if (c.inc > 0) prog.inc = c.inc
-    if (cardio) onSave({ sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8) })
-    else if (mode === 'time') onSave({ sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || 45), weight: Math.max(0, c.weight || 0), ...prog })
-    else {
-      const reps = Math.max(1, Math.round(c.reps) || 10)
-      const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...prog }
-      const low = lowReps({ ...c, reps })
-      if (low && policyFor({ ...c, id: ex.id }, routine, 'reps') === 'double') out.repsMin = Math.min(reps, Math.max(1, Math.round(low)))
-      onSave(out)
-    }
+    if (cardio) return { sets, min: Math.max(1, Math.round(c.min) || 20), speed: Math.max(0, c.speed || 8) }
+    if (mode === 'time') return { sets, mode: 'time', sec: Math.max(1, Math.round(c.sec) || 45), weight: Math.max(0, c.weight || 0), ...prog }
+    const reps = Math.max(1, Math.round(c.reps) || 10)
+    const out = { sets, mode: 'reps', reps, weight: Math.max(0, c.weight || 0), ...prog }
+    const low = lowReps({ ...c, reps })
+    if (low && policyFor({ ...c, id: ex.id }, routine, 'reps') === 'double') out.repsMin = Math.min(reps, Math.max(1, Math.round(low)))
+    return out
   }
+  const save = () => { close(); onSave(typed()) }
   return <>
     <h3 className="capitalize">{ex.n}</h3>
+    {/* Before the picture: a 3D figure is so tall that the button would be under "Save". */}
+    {onSwap && <Button variant="secondary" icon="swap" style={{ marginBottom: 14 }} onClick={() => onSwap(same(c, first) ? null : typed())}>{t('Swap exercise')}</Button>}
     <Media ex={ex} />
     <div className="row" style={{ gap: 6, flexWrap: 'wrap', margin: '10px 0 14px' }}>
       {cardio && <span className="tag acc"><Icon name="figureRun" />{t('Cardio')}</span>}
@@ -551,12 +554,12 @@ function ExConfig({ ex, existing, onSave, onDelete, close, routine, addText }) {
       {t('A timer runs while you hold the set. Leave the weight at 0 for bodyweight holds.')}
     </div>}
     <ProgressionFields ex={ex} mode={mode} c={c} setC={setC} routine={routine} unit={st.unit} />
-    <div className="sheet-cta"><Button variant="primary" onClick={save}>{existing ? t('Save') : addText || t('Add to routine')}</Button></div>
+    <div className="sheet-cta">{note && <p className="small muted" role="status">{note(c)}</p>}<Button variant="primary" onClick={save}>{existing ? t('Save') : addText || t('Add to routine')}</Button></div>
     {ex.custom && <><div style={{ height: 8 }} /><Button icon="pencil" onClick={() => { close(); customExSheet(ex) }}>{t('Edit or delete this exercise')}</Button></>}
     {onDelete && <><div style={{ height: 8 }} /><Button variant="danger" onClick={() => { close(); onDelete() }}>{t('Remove from routine')}</Button></>}
   </>
 }
-export const exConfigSheet = (ex, existing, onSave, onDelete, routine, addText) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} onSave={onSave} onDelete={onDelete} routine={routine} addText={addText} close={close} />)
+export const exConfigSheet = (ex, existing, onSave, onDelete, routine, addText, onSwap, note) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} onSave={onSave} onDelete={onDelete} routine={routine} addText={addText} onSwap={onSwap} note={note} close={close} />)
 
 /* ============================ glyph picker ============================ */
 // Grouped by what the glyph means for a training day, so picking one is a scan
@@ -670,9 +673,12 @@ function DayOverride({ iso, close }) {
   const effId = effectiveRoutineId(st, iso)
   const logged = st.workouts.filter(w => w.d === iso)
   const set = v => {
-    update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
     close()
-    toast(v === '' ? t('Back to weekly plan') : v === 'rest' ? t('{0} set to rest', fmtDate(iso)) : t('{0} planned for {1}', (st.routines.find(r => r.id === v) || {}).name, fmtDate(iso)))
+    if (!v && tradeBack(iso)) return                                     // it traded places: the other date goes back as well
+    changeToday(iso, v === 'rest' ? null : v || weeklyR?.id, () => {
+      update(s => { if (!v) delete s.dayPlan[iso]; else s.dayPlan[iso] = v })
+      toast(v === '' ? t('Back to weekly plan') : v === 'rest' ? t('{0} set to rest', fmtDate(iso)) : t('{0} planned for {1}', (st.routines.find(r => r.id === v) || {}).name, fmtDate(iso)))
+    })
   }
   return <>
     <h3>{fmtDate(iso, true)}</h3>
@@ -680,12 +686,12 @@ function DayOverride({ iso, close }) {
     {logged.length > 0 && <div className="list">{logged.map(w => <WorkoutRow key={w.id} w={w} onClick={() => { close(); workoutDetailSheet(w) }} />)}</div>}
     {iso <= todayISO() && <><Button icon="plus" onClick={() => { close(); nav('/history/new?d=' + iso) }}>{t('Add a workout you did')}</Button><div style={{ height: 12 }} /></>}
     <div className="list">
-      {st.routines.map(r => <div key={r.id} className="item" onClick={() => set(r.id)}>
+      {st.routines.map(r => <button type="button" key={r.id} className="item" onClick={() => set(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        {effId === r.id && <Icon name="check" />}</div>)}
-      <div className="item" onClick={() => set('rest')}><span className="lrow-i"><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effId === null && <Icon name="check" />}</div>
-      {hasOvr && <div className="item" onClick={() => set('')}><span className="lrow-i"><Icon name="reset" /></span><div className="grow"><div className="tt">{t('Back to weekly plan')}</div></div></div>}
+        {effId === r.id && <Icon name="check" />}</button>)}
+      <button type="button" className="item" onClick={() => set('rest')}><span className="lrow-i"><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest / skip this day')}</div></div>{effId === null && <Icon name="check" />}</button>
+      {hasOvr && <button type="button" className="item" onClick={() => set('')}><span className="lrow-i"><Icon name="reset" /></span><div className="grow"><div className="tt">{t('Back to weekly plan')}</div></div></button>}
     </div>
   </>
 }
@@ -697,11 +703,11 @@ function DayAssign({ day, close }) {
   return <>
     <h3>{t(DAYN[day])}</h3>
     <div className="list">
-      <div className="item" onClick={() => set('')}><span className="lrow-i"><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div>{!planned && <Icon name="check" />}</div>
-      {choicesFor(st).map(r => <div key={r.id} className="item" onClick={() => set(r.id)}>
+      <button type="button" className="item" onClick={() => set('')}><span className="lrow-i"><Icon name="moon" /></span><div className="grow"><div className="tt">{t('Rest day')}</div></div>{!planned && <Icon name="check" />}</button>
+      {choicesFor(st).map(r => <button type="button" key={r.id} className="item" onClick={() => set(r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
-        {planned === r.id && <Icon name="check" />}</div>)}
+        {planned === r.id && <Icon name="check" />}</button>)}
       {program && program.state !== 'done' && <button className="item" style={{ width: '100%', textAlign: 'left' }} onClick={() => { close(); nav('/plans/days') }}>
         <span className="lrow-i"><Icon name="calendar" /></span>
         <div className="grow"><div className="tt">{t('Change my days')}</div><div className="ss">{st.program.name}</div></div><Icon name="chevronRight" className="chev" /></button>}
@@ -812,13 +818,13 @@ export function WorkoutRow({ w, onClick }) {
   const st = useStore(s => s.S)
   const glyph = glyphOf((st.routines.find(r => r.id === w.routineId) || {}).emoji)
   const displayUnit = w.assignedPrescription?.unit || st.unit
-  return <div className="item" onClick={onClick}>
+  return <button type="button" className="item" onClick={onClick}>
     <span className="lrow-i"><Icon name={glyph} /></span>
     <div className="grow"><div className="tt">{w.name}</div>
       <div className="ss">{[w.assignedSessionId ? t('From your trainer') : null, fmtDate(w.d, true), ...durPart(w.end - w.start), setsSaid(w), fmtVol(w.vol ?? workoutVolume(w), displayUnit), w.assignedSessionId ? (w.assignedSync === 'synced' ? t('Synced') : refusedHere(w) ? t('On this device') : t('waiting to sync')) : null].filter(Boolean).map(part => part.replaceAll(' ', '\u00a0')).join('\u00a0· ')}</div></div>
     {w.prs && w.prs.length > 0 && <span className="pr"><Icon name="trophy" />{w.prs.length} PR</span>}
     <Icon name="chevronRight" className="chev" />
-  </div>
+  </button>
 }
 
 /* ============================ workout lifecycle ============================ */
@@ -908,6 +914,15 @@ async function openAssigned(occurrence) {
   useUI.getState().stopRest()
   nav('/workout')
 }
+// The open workout goes, with what was logged in it.
+export function dropWorkout() {
+  update(s => { s.active = null }); ui().stopRest(); ui().stopWork()
+}
+// The open workout ends, so that another one can come: kept with the sets that were done, or dropped when there are none. False: it is still open.
+export function leaveWorkout() {
+  if (setsDoneActive(S().active)) saveWorkout(); else dropWorkout()
+  return !S().active
+}
 export function finishWorkout() {
   const A = S().active
   if (!A) return
@@ -920,7 +935,7 @@ export function finishWorkout() {
   if (!done && !A.assignedSessionId) {
     confirmSheet({
       title: t('Nothing logged yet'), message: t('Tick off a set to save this workout, or discard it.'), confirmText: t('Keep going'),
-      cancelText: t('Discard workout'), onCancel: () => { update(s => { s.active = null }); useUI.getState().stopRest() }
+      cancelText: t('Discard workout'), onCancel: dropWorkout
     })
     return
   }
@@ -928,7 +943,8 @@ export function finishWorkout() {
   if (done < total) { confirmSheet({ title: t('Finish early?'), message: t(total - done === 1 ? '{0} set still unchecked. Finish the workout now?' : '{0} sets still unchecked. Finish the workout now?', total - done) + (reads ? ' ' + t('Your trainer will see {0} of {1} sets done.', done, total) : ''), confirmText: t('Finish workout'), cancelText: t('Keep going'), onConfirm: doFinishWorkout }); return }
   doFinishWorkout()
 }
-function doFinishWorkout() {
+// Puts the open workout into the history, with its records and the next starting weights. Gives what the page after it shows, or nothing when it is still open.
+function saveWorkout() {
   const st = S()
   const A = st.active
   if (!A) return
@@ -974,10 +990,11 @@ function doFinishWorkout() {
       const mx = Math.max(0, ...e.sets.filter(x => x.done).map(x => x.w || 0))
       if (mx > 0) { const cur = s.exWeights[e.id]; if (!cur || mx > cur.w) s.exWeights[e.id] = { w: mx, d: w.d } }
     })
-    s.workouts.push(w)
-    s.active = null
+    // Another tab can have ended it a moment ago, and even begun the next one.
+    if (!s.workouts.some(x => x.id === w.id)) s.workouts.push(w)
+    if (s.active?.id === w.id) s.active = null
   })
-  useUI.getState().stopRest()
+  ui().stopRest(); ui().stopWork()
   if (A.assignedSessionId) sendResults(useStore.getState().user.id)
     .catch(error => error.sent || [])
     .then(sent => {
@@ -986,7 +1003,12 @@ function doFinishWorkout() {
       return useCoachingStore.getState().refreshOwnCoaching()
     })
     .catch(() => {})
+  return { w, total, records: [...won.values()] }
+}
+function doFinishWorkout() {
+  const saved = saveWorkout()
+  if (!saved) return
   beep(snd(), 880, 0.15); beep(snd(), 1100, 0.15, 0.18); beep(snd(), 1320, 0.3, 0.36)
   const page = createRef()
-  ui().openSheet(close => <FinishPage ref={page} w={w} total={total} records={[...won.values()]} close={close} />, { kind: 'page', locked: true, onBack: () => page.current?.nice() })
+  ui().openSheet(close => <FinishPage ref={page} {...saved} close={close} />, { kind: 'page', locked: true, onBack: () => page.current?.nice() })
 }

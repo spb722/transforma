@@ -126,10 +126,14 @@ function standing(S, p, iso, today) {
   const first = mondayOf(p.start), monday = mondayOf(iso) < first ? first : mondayOf(iso), now = mondayOf(today)
   const workouts = theirs(S, p), trained = new Set(workouts.map(w => mondayOf(w.d)))
   const from = later(now, 7) > first ? later(now, 7) : first
-  const canTrain = [0, 1, 2, 3, 4, 5, 6].map(n => later(now, n)).some(day => day >= today && day >= p.start && p.weekdays.includes(String(weekday(day))))
+  // A day that was changed by hand counts with what it has now, as it does in `done`.
+  const by = (day, otherwise) => { const ov = S.dayPlan?.[day]; return ov && (ov === 'rest' || list(S.routines).some(routine => routine?.id === ov)) ? idsOf(p).includes(ov) : otherwise() }
+  const canTrain = [0, 1, 2, 3, 4, 5, 6].map(n => later(now, n)).some(day => day >= today && day >= p.start && by(day, () => p.weekdays.includes(String(weekday(day)))))
   const week = 1 + [...trained].filter(day => day < monday && day < now).length
     + (now < monday && now >= first && (trained.has(now) || canTrain) ? 1 : 0) + Math.max(0, Math.round((at(monday) - at(from)) / (7 * DAY)))
-  const planned = [0, 1, 2, 3, 4, 5, 6].map(n => later(monday, n)).filter(day => day >= p.start && workoutOn(S, p, week, day)).length
+  const planned = [0, 1, 2, 3, 4, 5, 6].map(n => later(monday, n)).filter(day => day >= p.start && by(day, () => workoutOn(S, p, week, day))).length
+    // One that was done before its day got another workout is there besides.
+    + workouts.filter(w => mondayOf(w.d) === monday && S.dayPlan?.[w.d] && S.dayPlan[w.d] !== w.routineId).length
   const done = workouts.filter(w => mondayOf(w.d) === monday).length
   return { week, planned, done, workouts, over: week > p.weeks || (week === p.weeks && planned > 0 && done >= planned) }
 }
@@ -158,11 +162,14 @@ export function programRoutineId(S, iso, today = here()) {
   return over ? null : workoutOn(S, p, week, iso)
 }
 
+/* An exercise can have another one in its place on a date: `once` = { date: exercise } (lib/own-swap.js). From a backup or another
+   device anything can come: without a readable one the exercise itself counts. `once` never goes into a workout. */
+const onDate = (all, iso) => (all.some(e => e?.once) ? all.map(({ once, ...e }) => (typeof once?.[iso]?.id === 'string' ? { ...once[iso], ...(e.sg && { sg: e.sg }) } : e)) : all)
 const EASY = 4                                                        // reps to leave in a lighter week
 /* A workout's exercises with the sets and `left` of the week, and `light` in a lighter one. Main exercises, with
    3 minutes of rest or more, get the extra sets of a phase; of a pair the first one decides, so both keep the same number. */
 export function exercisesFor(S, routine, iso, today = here()) {
-  const p = active(S), all = list(routine?.ex)
+  const p = active(S), all = onDate(list(routine?.ex), iso)
   if (!p || !idsOf(p).includes(routine?.id)) return all
   const week = Math.min(standing(S, p, iso, today).week, p.weeks), light = p.lighter.includes(week), phase = phaseOf(p, week)
   let main = false
@@ -258,8 +265,8 @@ export function startToday(s, today = here()) {
   // Moved out of next week: this week is trained then, so next week is the second one and goes on with its next workout.
   if (mondayOf(day) > mondayOf(today)) turn(s.program)
 }
-// Puts one of `swapsFor` in the place of an exercise, for good. Sets, reps, rest and the pair stay.
+// Puts one of `swapsFor` in the place of an exercise, for good. Sets, reps, rest and the pair stay, a weight typed in for the old one does not.
 export function swapExercise(s, routineId, index, { id, autoWeight, why }) {
-  const routine = s.routines.find(one => one.id === routineId), { autoWeight: _, why: __, ...ex } = routine?.ex[index] || {}
+  const routine = s.routines.find(one => one.id === routineId), { autoWeight: _, why: __, once, weight, inc, ...ex } = routine?.ex[index] || {}
   if (ex.id) routine.ex[index] = { ...ex, id, ...(autoWeight && { autoWeight }), ...(why && { why }) }
 }
