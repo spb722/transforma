@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asOption, backFrom, bringBack, daysToSwap, dropStandIn, keepOnce, mustAsk, partnerOf, routineOn, standIn, swapAlways, swapDays, swapOnce, takeBack, trade, untrade } from './own-swap.js'
+import { asOption, backFrom, bringBack, daysToSwap, dropStandIn, keepOnce, mustAsk, onlyTwo, partnerOf, routineOn, standIn, swapAlways, swapDays, swapOnce, takeBack, trade, untrade } from './own-swap.js'
 import { exercisesFor, programState, startProgram, stopProgram } from './ready-plans.js'
 import { EXIDX } from './exercises.js'
 import plans from './ready-plans.json'
@@ -84,6 +84,7 @@ describe('two days trade places', () => {
     startProgram(s, turns, { days: [5], start: MON, ids })
     const weeks = () => [0, 1, 2].map(n => [1, 4].map(d => routineOn(s, `2027-01-${String(4 + 7 * n + d).padStart(2, '0')}`, FRI)?.id || '-').join('')).join(' ')
     expect(weeks()).toBe('-A -B -A')
+    expect([onlyTwo(s, FRI, [{ iso: '2027-01-12' }], FRI), onlyTwo(s, FRI, [{ iso: '2027-01-09' }], FRI), onlyTwo(state(), MON, daysToSwap(state(), MON, MON), MON)]).toEqual([false, true, true])
     swapDays(s, FRI, '2027-01-12', FRI)
     expect(weeks()).toBe('-- AA -B')
     expect(programState(s, '2027-01-12', '2027-01-12').week).toBe(programState(s, '2027-01-12', FRI).week)      // the same before and after Monday

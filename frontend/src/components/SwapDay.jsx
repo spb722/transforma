@@ -1,7 +1,7 @@
 // One's own plan, without a trainer: two days trade places, and another workout for today while one is open. The rules are in lib/own-swap.js.
 import { useStore } from '../store/useStore.js'
 import { useUI } from '../store/useUI.js'
-import { backFrom, daysToSwap, mustAsk, partnerOf, routineOn, takeBack, trade } from '../lib/own-swap.js'
+import { backFrom, daysToSwap, mustAsk, onlyTwo, partnerOf, routineOn, takeBack, trade } from '../lib/own-swap.js'
 import { weekRows } from '../lib/own-week.js'
 import { setsDoneActive } from '../lib/history.js'
 import { DAYN, fmtDate, todayISO } from '../lib/format.js'
@@ -83,7 +83,7 @@ function SwapDay({ iso, everyWeek, close }) {
           <small>{routine && day.routine ? t('{0} moves to {1}', routine.name, dateOf(day.iso)) : t('{0} is then a rest day', routine ? date : dateOf(day.iso))}</small></span>
         <Icon name="swap" />
       </button>)}</div>
-      <p className="small muted">{t('Only these two days change.')}</p>
+      {onlyTwo(st, iso, days) && <p className="small muted">{t('Only these two days change.')}</p>}
     </>}
     <div className="swap-list">
       <button type="button" className="swap-day" onClick={pick(() => dayOverrideSheet(iso))}><span className="swap-name">{t('Choose another workout')}</span><Icon name="chevronRight" /></button>

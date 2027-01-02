@@ -48,6 +48,16 @@ export function swapDays(s, a, b, today = todayISO()) {
     if (other) { putOnce(e, was); putOnce(e, is, other) }
   }
 }
+/* Whether trading `iso` with any of `days` leaves every other day alone. It does not when a week of a plan whose workouts take
+   turns loses its last one: then that week does not count, and the later ones get the other row. */
+export function onlyTwo(S, iso, days, today = todayISO()) {
+  const all = Array.from({ length: 21 }, (_, n) => shiftDay(today, n)), on = s => all.map(day => routineOn(s, day, today)?.id), now = on(S)
+  return days.every(({ iso: to }) => {
+    const s = { ...S, dayPlan: { ...S.dayPlan }, routines: S.routines.map(routine => ({ ...routine, ex: (routine.ex || []).map(e => ({ ...e })) })) }
+    swapDays(s, iso, to, today)
+    return on(s).every((id, n) => id === now[n] || all[n] === iso || all[n] === to)
+  })
+}
 /* The same with what the person saw, { iso, routine } twice. The dates are written down first: an open workout that was saved just
    now counts for the plan, and can have given them other ones. */
 export function trade(s, from, to, today = todayISO()) {
