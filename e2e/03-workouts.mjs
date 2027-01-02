@@ -106,6 +106,7 @@ try {
   await client.page.getByText('One-day Coach Squat', { exact: true }).waitFor({ timeout: 15000 });
   ok('client sees the dated one-day workout override', await client.page.getByText('One-day Coach Squat', { exact: true }).isVisible() && await client.page.getByText('Changed by your trainer', { exact: true }).isVisible());
 
+  await trainer.page.getByRole('button', { name: 'Show all' }).click();       // two days later can be the week after next
   await details.getByLabel(/^Move One-day Coach Squat/).fill(later(originalDate, 2));
   await details.getByRole('button', { name: /^Move to / }).click();
   await dayOf(later(originalDate, 2)).getByText('One-day Coach Squat').waitFor();
