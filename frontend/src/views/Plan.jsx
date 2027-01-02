@@ -77,6 +77,7 @@ export default function Plan() {
           description={t('Create one, or take a ready-made plan.')}
         />
       )}
+      {program && <section className="plans-list" style={{ marginTop: 26 }}><PlanRow title={t('Ready-made plans')} onClick={() => nav('/plans')} /></section>}
     </>}
   </div>
 }

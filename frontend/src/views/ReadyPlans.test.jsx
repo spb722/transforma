@@ -77,6 +77,11 @@ describe('all plans', () => {
     state.S.planAnswers = { level: 'advanced', place: 'gym', days: 4 }
     expect(text(at('/plans/all', <AllPlans plans={plans} />))).not.toContain('Barbell basics')
   })
+  it('names the level of a plan only while none is chosen', () => {
+    const labels = page => (at('/plans/all', page).match(/class="tag"/g) || []).length
+    expect(labels(<AllPlans plans={plans} />)).toBe(plans.length)
+    state.S.planAnswers = { level: 'beginner', place: 'gym', days: 3 }; expect(labels(<AllPlans plans={plans} />)).toBe(0)
+  })
   it('says so when no plan is left', () => {
     expect(text(at('/plans/all?level=advanced&kind=fifty', <AllPlans plans={plans} />))).toContain('No plan like this yet')
   })

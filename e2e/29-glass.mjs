@@ -27,7 +27,7 @@ async function guest(engine) {
   try {
     const context = await browser.newContext({ baseURL: BASE, ...phone }), page = await context.newPage(); page.setDefaultTimeout(8000);
     page.on('pageerror', error => says('no error', false, error.message));
-    await page.goto('/'); await asGuest(page); await seedGuest(page, seed); await page.reload(); await page.getByText('Week streak').waitFor();
+    await page.goto('/'); await asGuest(page); await seedGuest(page, seed); await page.reload(); await page.getByText(/workouts? so far/).waitFor();
     const bar = page.locator('#tabbar'), tab = label => bar.getByRole('button', { name: label, exact: true }), current = () => bar.locator('> .tabs-row [aria-current=page]').innerText();
 
     await tab('Stats').click(); await page.waitForTimeout(100); says('a tap opens the page at once', /stats/.test(await at(page)) && await current() === 'Stats');
@@ -69,7 +69,7 @@ async function guest(engine) {
     }
     says('the end of every page is clear of the bar', true); await page.setViewportSize(phone.viewport);
 
-    await go(page, '#/workout'); await page.getByText('Start Legs').click(); await page.getByRole('button', { name: 'Start without weighing in' }).click(); await tab('Resume').waitFor();
+    await go(page, '#/workout'); await page.getByRole('button', { name: 'Start workout' }).click(); await page.getByRole('button', { name: 'Start without weighing in' }).click(); await tab('Resume').waitFor();
     await page.locator('.logset').first().click(); await page.locator('#timer').waitFor(); await page.waitForTimeout(500);
     const [timer, top] = await page.evaluate(() => ['#timer', '#tabbar'].map(one => document.querySelector(one).getBoundingClientRect())).then(([a, b]) => [a.bottom, b.top]); says('the rest timer stands above the bar', timer <= top, `${timer} ${top}`);
     await page.evaluate(() => scrollTo(0, 400)); await page.waitForTimeout(300); const back = page.getByRole('button', { name: 'Back', exact: true }), place = await back.boundingBox();

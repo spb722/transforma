@@ -73,8 +73,8 @@ function Page({ title, sub, heading, note, side, above, atEnd, foot, className =
     {foot && <footer className={'details-foot' + (atEnd ? ' at-end' : '')}>{foot}</footer>}
   </div>
 }
-export const PlanRow = ({ title, sub, icon = 'chevronRight', tag, children, ...rest }) => <button className="plans-row" {...rest}>
-  <span><b>{title}</b>{sub && <small>{sub}</small>}{children}</span>{tag && <span className="tag">{tag}</span>}{icon && <Icon name={icon} />}
+export const PlanRow = ({ title, sub, icon = 'chevronRight', tag, value, children, ...rest }) => <button className="plans-row" {...rest}>
+  <span><b>{title}</b>{sub && <small>{sub}</small>}{children}</span>{tag && <span className="tag">{tag}</span>}{value && <b>{value}</b>}{icon && <Icon name={icon} />}
 </button>
 const Part = ({ title, children }) => <section className="plans-part"><h2>{title}</h2>{children}</section>
 const Warn = ({ id, children }) => <p id={id} className="plans-warn"><Icon name="warning" /><span>{children}</span></p>
@@ -84,9 +84,10 @@ const Facts = ({ plan }) => <div className="plans-facts">
 const needsOf = plan => plan.place !== 'gym' && plan.needs?.length ? t('You need: {0}.', listed(plan.needs)) : null
 const differs = (plan, answers) => differences(plan, answers).map(part => t(...part))
 
-export function PlanCard({ plan, note }) {
+// `level`: the one that is chosen, so a plan of that level does not say it again.
+export function PlanCard({ plan, note, level }) {
   const nav = useNavigate()
-  return <PlanRow title={plan.name} tag={t(find(LEVELS, plan.level).name)} icon={null} onClick={() => nav(`/plans/${plan.id}`)}
+  return <PlanRow title={plan.name} tag={plan.level !== level && t(find(LEVELS, plan.level).name)} icon={null} onClick={() => nav(`/plans/${plan.id}`)}
     sub={`${dayCount(plan.days)} · ${t('{0} min', plan.minutes)} · ${t('{0} weeks', plan.weeks)} · ${t(find(PLACES, plan.place).name)}`}>{note && <small>{note}</small>}</PlanRow>
 }
 
@@ -177,7 +178,7 @@ export function Other({ plans, goal, own }) {
     <p className="details-sub">{[t(find(LEVELS, answers.level).name), t(find(PLACES, answers.place).name), dayCount(answers.days), t(find(GOALS, goal).label)].join(' · ')}</p>
     <Part title={t('These could fit too')}><div className="plans-list">{rank(plans, answers).slice(1, 3).map(plan => {
       const not = differs(plan, answers)
-      return <PlanCard key={plan.id} plan={plan} note={not.length > 0 && t('Different: {0}', listed(not))} />
+      return <PlanCard key={plan.id} plan={plan} level={answers.level} note={not.length > 0 && t('Different: {0}', listed(not))} />
     })}</div></Part>
     <div className="plans-list">
       <PlanRow title={t('Goal: {0}', t(find(GOALS, goal).label))} sub={goal === own ? t('From your details. Tap to change') : t('Tap to change')} onClick={goals} />
@@ -212,7 +213,7 @@ export function AllPlans({ plans }) {
       {chips(t('Kind of plan'), kind, 'kind', FILTERS)}
     </div>
     <p className="details-sub" role="status">{many(left.length, '{0} plan', '{0} plans')}</p>
-    {left.length ? <div className="plans-list">{left.map(plan => <PlanCard key={plan.id} plan={plan} note={plan.short} />)}</div>
+    {left.length ? <div className="plans-list">{left.map(plan => <PlanCard key={plan.id} plan={plan} level={level} note={plan.short} />)}</div>
       : <div className="card plans-part"><h2>{t('No plan like this yet')}</h2><p className="details-sub">{t('Take away one filter to see more.')}</p><Button onClick={() => show({ level: 'all', kind: 'all' })}>{t('Show all plans')}</Button></div>}
   </Page>
 }

@@ -4,8 +4,7 @@ import { useStore } from '../store/useStore.js'
 import { doneOn, effectiveRoutine, effectiveRoutineId, nextPlanned, streakWeeks, lastBW, setsDone, setsSaid, setsDoneActive } from '../lib/history.js'
 import { exCount, fmtNum, fmtDate, fmtWeek, todayISO, isoOf, weekKey, DAYS } from '../lib/format.js'
 import { t, dateLocale } from '../lib/i18n.js'
-import { bwSheet, goalSheet, dayOverrideSheet, calendarSheet, startFlow, bwDeltaColor, workoutDetailSheet } from '../sheets.jsx'
-import LineChart from '../components/LineChart.jsx'
+import { bwSheet, dayOverrideSheet, startFlow, workoutDetailSheet } from '../sheets.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, ScreenHeader } from '../components/ui.jsx'
 import { coachAvailable, hasConsent } from '../lib/coach.js'
@@ -31,7 +30,7 @@ import { daysToSwap } from '../lib/own-swap.js'
 import { useToday } from '../lib/use-today.js'
 import { openSwapDay } from '../components/SwapDay.jsx'
 import { BeforeTrainersPlan, ChoosePlan, ProgramAhead, ProgramRow, todayOfPlan } from '../components/HomeProgram.jsx'
-import { letterOf } from './ReadyPlans.jsx'
+import { PlanRow, letterOf } from './ReadyPlans.jsx'
 import Plate, { Ring } from '../components/Plate.jsx'
 
 function shiftIso(value, amount) {
@@ -109,8 +108,6 @@ export default function Home() {
   const bare = !coachPlanActive && !program && !S.routines.length, nothingPlanned = bare && !S.active, waiting = nothingPlanned && coaching.active
   const aboutToday = !S.active && todayOfPlan(S, program)
   const bw = lastBW(S)
-  const prevBW = S.bodyweight.length > 1 ? S.bodyweight[S.bodyweight.length - 2] : null
-  const delta = bw && prevBW ? bw.w - prevBW.w : null
 
   // As in the app, a workout counts only when a set was done in it.
   const trained = S.workouts.filter(w => setsDone(w) > 0), doneDays = new Set(trained.map(w => w.d))
@@ -157,7 +154,8 @@ export default function Home() {
   const plannedPerWeek = program ? weekOffset === 0 ? planned.length : 0 : coachPlanActive
     ? new Set((ownWorkspace.workout?.content?.days || []).flatMap(day => day.weekdays || [])).size
     : Object.keys(S.week).filter(k => S.week[k]).length
-  const bwPoints = S.bodyweight.slice(-30).map(b => ({ t: b.t || new Date(b.d).getTime(), y: b.w, d: b.d }))
+  const streak = streakWeeks(S), soFar = t(S.workouts.length === 1 ? '{0} workout so far' : '{0} workouts so far', S.workouts.length)
+  const weighs = bw || trained.length > 0 || program?.state === 'on' || coachPlanActive
 
   const moveWeek = amount => {
     setWeekOffset(value => value + amount)
@@ -250,7 +248,6 @@ export default function Home() {
     <ScreenHeader
       above={user && [day, syncLabel].filter(Boolean).join(' · ')}
       title={user ? t('Hi {0}', user.name) : day}
-      below={!user && syncLabel}
       action={<button className="iconbtn" onClick={() => nav('/settings')} aria-label={t('Settings')}><Icon name="gear" /></button>}
     />
 
@@ -322,45 +319,7 @@ export default function Home() {
 
     {coachOn && !coachPlanActive && <CoachCard nav={nav} />}
 
-    {trained.length > 0 && <div className="bgrid bgrid-2">
-      <div className="bcell">
-        <div className="eyebrow">{t('Week streak')}</div>
-        <div className="big">{streakWeeks(S)}</div>
-      </div>
-      <button className="bcell" style={{ textAlign: 'left' }} onClick={() => calendarSheet()} aria-label={`${t('Workouts')}: ${S.workouts.length} ${t('total · view calendar')}`}>
-        <div className="eyebrow">{t('Workouts')}<Icon name="calendar" style={{ marginLeft: 'auto' }} /></div>
-        <div className="big">{S.workouts.length}</div>
-      </button>
-    </div>}
-
-    {(bw || trained.length > 0 || program?.state === 'on' || coachPlanActive) && <div className="bcell">
-      <div className="row between" style={{ marginBottom: 6, flexWrap: 'wrap' }}>
-        <h2 className="eyebrow">{t('Body weight')}</h2>
-        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-          <Button variant="secondary" size="sm" icon={S.targetW ? 'target' : null} aria-label={S.targetW ? `${t('Goal')} ${fmtNum(S.targetW)} ${S.unit}` : undefined} onClick={goalSheet}>{S.targetW ? fmtNum(S.targetW) : t('Goal')}</Button>
-          <Button variant="secondary" size="sm" icon="plus" onClick={() => bwSheet()}>{t('Log')}</Button>
-        </div>
-      </div>
-      {bw ? <>
-        <div className="row" style={{ gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-          <div className="big">{fmtNum(bw.w)} <span className="unit">{S.unit}</span></div>
-          {/* only when it actually moved — an unchanged weight used to read as "− 0" */}
-          {!!delta && (
-            <span className="small row" style={{ gap: 2, fontWeight: 500, color: bwDeltaColor(delta, bw.w) }}>
-              <Icon name={delta > 0 ? 'arrowUp' : 'arrowDown'} style={{ fontSize: 12 }} />
-              {fmtNum(Math.abs(delta))}
-            </span>
-          )}
-          <span className="dim small" style={{ flex: '1 1 0', minWidth: 'min-content', textAlign: 'right' }}>{fmtDate(bw.d, true)}</span>
-        </div>
-        {S.targetW && (
-          <div className="small row" style={{ color: 'var(--yellow-text)', marginTop: 4, gap: 5 }}>
-            <Icon name="target" style={{ fontSize: 13 }} />
-            <span>{t('Goal')} {fmtNum(S.targetW)} {S.unit} · {Math.abs(S.targetW - bw.w) < 0.05 ? t('reached!') : t(S.targetW > bw.w ? '{0} to gain' : '{0} to lose', fmtNum(Math.abs(S.targetW - bw.w)) + ' ' + S.unit)}</span>
-          </div>
-        )}
-        <div className="chart" style={{ marginTop: 8 }}><LineChart points={bwPoints} h={130} unit={S.unit} goal={S.targetW} /></div>
-      </> : <div className="muted" style={{ fontSize: 15, lineHeight: 1.4 }}>{t("No entries yet — log your weight to start the curve. It's also asked before a workout, once a week at most.")}</div>}
-    </div>}
+    {trained.length > 0 && <PlanRow title={streak > 1 ? t('{0} weeks in a row', streak) : soFar} sub={streak > 1 && soFar} onClick={() => nav('/history')} />}
+    {weighs && <PlanRow title={t('Body weight')} sub={S.targetW && `${t('Goal')} ${fmtNum(S.targetW)} ${S.unit}`} value={bw ? `${fmtNum(bw.w)} ${S.unit}` : t('Log')} onClick={() => bwSheet()} />}
   </div>
 }

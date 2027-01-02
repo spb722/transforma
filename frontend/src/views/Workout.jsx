@@ -20,7 +20,6 @@ import Icon from '../components/Icon.jsx'
 import { Button, EmptyState, BackButton } from '../components/ui.jsx'
 import { fillNext, findsWeight } from '../lib/auto-weight.js'
 import { missingWeight, fillWeight } from '../lib/set-weight.js'
-import { glyphOf } from '../lib/glyphs.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
 import { zoneNote } from '../lib/coaching/words.js'
@@ -47,11 +46,11 @@ function StartChooser() {
   const starting = useUI(s => s.starting), wait = item => ({ loading: starting === item.id, disabled: !!starting && starting !== item.id })
   const begin = async occurrence => { setAssignedError(''); try { await beginAssignedWorkout(occurrence) } catch (error) { setAssignedError(error.message || 'Reconnect and try again') } }
   if (coachPlanActive) return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t('Given by your trainer')}</div></div></div>
+    <div className="hdr"><div><h1>{t('Start workout')}</h1>{!assignedToday && <div className="sub">{t('Given by your trainer')}</div>}</div></div>
     {ownWorkspace.cachedAt && <p className="small dim" style={{ marginBottom: 10 }}>{t('Last loaded: {0}', new Date(ownWorkspace.cachedAt).toLocaleString(dateLocale()))}</p>}
     {assignedToday ? <div className="card">
       <h2 className="eyebrow eyebrow-trainer">{t('Today · given by your trainer')}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div></div>
       {swaps.line && <p className="muted small" style={{ marginBottom: 12 }}>{swaps.line}</p>}
       <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{assignedToday.state === 'started' ? t('Continue workout') : t('Start workout')}</Button>
       <SwapButton swaps={swaps} className="btn plain" style={{ marginTop: 8 }} />
@@ -72,10 +71,10 @@ function StartChooser() {
     </>}
   </div>
   return <div className="narrow">
-    <div className="hdr"><div><h1>{t('Start workout')}</h1><div className="sub">{t(DAYN[new Date().getDay()])} — {todayR ? t('today is {0}', todayR.name) : t('rest day, but no one’s stopping you')}</div></div></div>
+    <div className="hdr"><div><h1>{t('Start workout')}</h1>{!todayR && !assignedToday && <div className="sub">{t(DAYN[new Date().getDay()])} — {t('rest day, but no one’s stopping you')}</div>}</div></div>
     {assignedToday && <div className="card">
       <h2 className="eyebrow eyebrow-trainer">{t('Today · given by your trainer')}</h2>
-      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div><span className="lrow-i"><Icon name="dumbbell" /></span></div>
+      <div className="row between" style={{ marginBottom: 12 }}><div><div className="big">{assignedToday.prescription.dayName}</div><div className="muted small">{assignedToday.prescription.planName} · {exCount(assignedToday.prescription.exercises.length)} · {fmtDate(assignedToday.scheduledDate, true)}{zoneNote(ownWorkspace.relationship.timeZone) && ' · ' + ownWorkspace.relationship.timeZone}</div></div></div>
       <Button variant="primary" icon="play" {...wait(assignedToday)} onClick={() => begin(assignedToday)}>{t('Start workout')}</Button>
       {assignedError && <div className="small" role="alert" style={{ color: 'var(--red-text)', marginTop: 8 }}>{assignedError}</div>}
     </div>}
@@ -83,13 +82,11 @@ function StartChooser() {
       <h2>{todayDone ? t('Done today') : t("Today's plan")}{todayOvr ? ' · ' + t('rescheduled') : ''}</h2>
       <div className="row between" style={{ marginBottom: 12 }}>
         <div><div className="big">{todayR.name}</div><div className="muted small">{exCount(todayR.ex.length)}</div></div>
-        <span className="lrow-i"><Icon name={glyphOf(todayR.emoji)} /></span>
       </div>
-      <Button variant={todayDone ? 'plain' : 'primary'} icon={todayDone ? 'reset' : 'play'} onClick={() => startFlow(todayR.id)}>{todayDone ? t('Do it again') : t('Start {0}', todayR.name)}</Button>
+      <Button variant={todayDone ? 'plain' : 'primary'} icon={todayDone ? 'reset' : 'play'} onClick={() => startFlow(todayR.id)}>{todayDone ? t('Do it again') : t('Start workout')}</Button>
     </div>}
     {others.length > 0 && <><h4 className="sec">{t('Other routines')}</h4>
       <div className="list">{others.map(r => <div key={r.id} className="item" onClick={() => startFlow(r.id)}>
-        <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
         <div className="grow"><div className="tt">{r.name}</div><div className="ss">{exCount(r.ex.length)}</div></div>
         <span className="tag acc">{t('Start')}</span></div>)}</div></>}
     <div style={{ height: 14 }} />

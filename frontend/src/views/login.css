@@ -20,6 +20,12 @@
   .welcome-pic{-webkit-mask:linear-gradient(#000 62%,transparent 96%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
     mask:linear-gradient(#000 62%,transparent 96%) intersect,linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
 }
+/* On a computer there is room for the whole plate, so nothing runs off or fades. */
+@media(min-width:1000px){
+  .welcome{justify-content:center}
+  .welcome-pic{flex:none;width:clamp(180px,100dvh - 440px,360px);aspect-ratio:1;margin:36px 0 24px;-webkit-mask:none;mask:none}
+  .welcome-pic .lamp{display:none}
+}
 
 .sign-in{display:grid;gap:10px;text-align:center;line-height:1.5}
 .sign-in .card{margin:0;text-align:left}
