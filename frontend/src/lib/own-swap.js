@@ -132,12 +132,15 @@ export function onceFor(ex, option, d, today = todayISO()) {
   const { sg, ...other } = inPlaceOf(from, option), coming = Object.entries(isMap(ex.once) ? ex.once : {}).filter(([day]) => day >= today)
   return { ...ex, once: { ...Object.fromEntries(coming), [d]: other } }
 }
+// How one set is done. These belong together: with only one of them changed a range could end below its start.
+const HOW = ['mode', 'reps', 'repsMin', 'sec', 'most', 'min', 'speed'], howOf = (e, key) => e[key] ?? (key === 'mode' ? 'reps' : undefined)
 /* `ex` after its numbers were changed, with the ones that stand in for `was` on their dates. They get the new numbers as well, but where
    a number was typed in for that date only, it stays. */
 export function keepOnce({ once: _, ...ex }, was, today = todayISO()) {
   const once = Object.keys(isMap(was.once) ? was.once : {}).filter(d => d >= today && standIn(was, d)).map(d => {
     const other = { ...standIn(was, d) }, { sg, ...then } = inPlaceOf(was, other), { sg: _sg, ...now } = inPlaceOf(ex, other)
-    for (const key of Object.keys({ ...then, ...now })) if (same(then[key], other[key])) { if (now[key] == null) delete other[key]; else other[key] = now[key] }
+    const how = HOW.every(key => same(howOf(then, key), howOf(other, key)))
+    for (const key of Object.keys({ ...then, ...now })) if (HOW.includes(key) ? how : same(then[key], other[key])) { if (now[key] == null) delete other[key]; else other[key] = now[key] }
     return [d, other]
   })
   return { ...ex, ...(once.length && { once: Object.fromEntries(once) }) }

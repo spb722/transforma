@@ -189,6 +189,10 @@ it('keeps the numbers of its date when the workout gets other ones', () => {
   expect(stands({ ...was, weight: 50, prog: 'linear' })).toEqual({ id: '0047', sets: 5, reps: 8, mode: 'reps', prog: 'linear' })
   expect(stands({ ...was, sets: 3, reps: 10, repsMin: 8 })).toEqual({ id: '0047', sets: 5, reps: 10, repsMin: 8, mode: 'reps' })
   expect(onceFor(was, { id: '0289' }, '2027-01-08', '2027-01-04').once['2027-01-08']).toEqual({ id: '0289', sets: 5, reps: 8, mode: 'reps' })
+  // Reps, their range and seconds follow together or not at all.
+  was.once['2027-01-08'].reps = 3
+  expect(stands({ ...was, reps: 10, repsMin: 6 })).toEqual({ id: '0047', sets: 5, reps: 3, mode: 'reps' })
+  expect(stands({ id: '0025', sets: 2, sec: 30, mode: 'time' })).toEqual({ id: '0047', sets: 5, reps: 3, mode: 'reps' })
   const moved = structuredClone(was); moveOnce(moved, '2027-01-08', '2027-01-11')
   expect(moved.once).toEqual({ ['2027-01-11']: was.once['2027-01-08'] })
 })
