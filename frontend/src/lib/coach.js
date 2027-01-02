@@ -366,13 +366,13 @@ export function applyChangeSet(s, proposal, acceptedIds) {
   if (!changes.length) return { applied: 0 }
 
   pushSnapshot(s, proposal.id, t('Before the Coach’s changes'))
-  const applied = []
+  const applied = [], before = new Map(s.routines.flatMap(r => (r.ex || []).map(e => [e, { ...e }])))
   for (const c of changes) {
     CHANGE_APPLY[c.type](s, c)
     applied.push({ id: c.id, type: c.type, target: c.target, before: c.before, after: c.after, why: c.why, status: 'accepted' })
   }
   // What stands in for an exercise on a day gets its new numbers as well.
-  for (const r of s.routines) if (r.ex) r.ex = r.ex.map(e => keepOnce(e, e))
+  for (const r of s.routines) if (r.ex) r.ex = r.ex.map(e => (before.has(e) ? keepOnce(e, before.get(e)) : e))
   const rejected = (proposal.changes || [])
     .filter(c => !accepted.has(c.id))
     .map(c => ({ id: c.id, type: c.type, why: c.why, status: 'rejected' }))
