@@ -102,7 +102,7 @@ function WhatTheySee({ first, close, onEnded }) {
   return <div className="my-coaching">
     <Head title={t('What your trainer can see')} close={close} />
     {active ? <>
-      <p>{t('While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.')}</p>
+      <p>{t('While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.')}</p>
       <p className="muted small">{t('Your history has {0} workouts and {1} weigh-ins.', personalSummary?.workouts || 0, personalSummary?.weighIns || 0)}</p>
     </> : <p>{t('Coaching has ended, so your trainer can no longer see your records. They stay with you.')}</p>}
     <ContactClient workspace={workspace} mode="client" />

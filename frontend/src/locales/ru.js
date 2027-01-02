@@ -1409,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Здесь ничего нельзя изменить. Эти записи остаются у вас.',
   'No active trainer': 'Сейчас нет тренера',
   'Past coaching': 'Прошлый коучинг',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Пока коучинг идёт, тренер видит историю ваших тренировок и веса, планы, которые он вам дал, приёмы пищи, которые вы отмечаете, ваши отчёты и оплату.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Пока коучинг идёт, тренер видит историю ваших тренировок и веса, планы, которые он вам дал, приёмы пищи, которые вы отмечаете, сведения, которые вы о себе указали, ваши отчёты и оплату.',
   'Your history has {0} workouts and {1} weigh-ins.': 'В вашей истории: тренировок {0}, взвешиваний {1}.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Коучинг завершён, поэтому тренер больше не видит ваши записи. Они остаются у вас.',
   'End coaching?': 'Завершить коучинг?',

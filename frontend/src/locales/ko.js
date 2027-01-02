@@ -1409,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': '여기서는 아무것도 바꿀 수 없습니다. 이 기록은 계속 남습니다.',
   'No active trainer': '지금은 트레이너 없음',
   'Past coaching': '지난 코칭',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': '코칭을 받는 동안 트레이너는 내 운동과 체중 기록, 트레이너가 준 계획, 내가 표시한 식사, 체크인, 요금을 볼 수 있습니다.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': '코칭을 받는 동안 트레이너는 내 운동과 체중 기록, 트레이너가 준 계획, 내가 표시한 식사, 내가 적은 개인 정보, 체크인, 요금을 볼 수 있습니다.',
   'Your history has {0} workouts and {1} weigh-ins.': '내 기록에는 운동 {0}회와 체중 측정 {1}회가 있습니다.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': '코칭이 끝나 트레이너는 내 기록을 더 이상 볼 수 없습니다. 기록은 나에게 남습니다.',
   'End coaching?': '코칭을 끝낼까요?',

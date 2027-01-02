@@ -87,15 +87,16 @@ try {
   const open = async (path, area) => { await desk.goto('about:blank'); await desk.goto(here + path); await desk.locator(area).first().waitFor(); };
   await desk.goto('/#/home'); await desk.reload(); await desk.getByText('Your clients').first().waitFor();       // now the page knows that she is a trainer
   await open('/progress', '.progress-report');
+  ok('what the client wrote stands on top', (await desk.locator('.progress-report > *').nth(1).innerText()).includes('wrote you a note') && await desk.locator('.progress-report > *').first().innerText() === 'Feedback to review');
   const lifts = await desk.locator('.progress-report > ul').first().locator('li').evaluateAll(rows => rows.map(row => row.innerText.replace(/\s*\n\s*/g, ' | '))), start = said(back(55));
-  ok('strength comes first', await desk.locator('.progress-report > *').first().innerText() === 'Strength');
+  ok('then strength', await desk.locator('.progress-report > h2').nth(1).innerText() === 'Strength');
   ok('one row for each exercise, with what changed since a day that is named', lifts.join('\n') === [
     `Barbell full squat | 60 kg on ${start} | 70 kg | +10 kg`, `Barbell bench press | 40 kg on ${start} | 44.5 kg | +4.5 kg`, `Dumbbell lateral raise | 7 kg on ${start} | 7 kg | the same`,
     `Pull-up | 5 reps on ${start} | 8 reps | +3 reps`, `Front plank with twist | 45 sec on ${start} | 40 sec | −5 sec`].join('\n'), `\n${lifts.join('\n')}`);
   const results = desk.locator('.session-report summary'), lines = () => results.evaluateAll(rows => rows.map(row => row.innerText.replace(/\s*\n\s*/g, ' | ')));
   ok('then the workouts', await desk.getByText('22 of 24 planned days done').isVisible());
-  ok('five of them, with a word only where something is different', (await lines()).join('\n') === [
-    `Squat and bench | ${said(back(0))} · wrote you a note`, `Legs and back | ${said(back(2))}`, `Deadlift and shoulders | ${said(back(5))} · partly done`, `Squat and bench | ${said(back(7))}`, `Legs and back | ${said(back(10))} · extra`].join('\n'), `\n${(await lines()).join('\n')}`);
+  ok('the one to read and five others, with a word only where something is different', (await lines()).join('\n') === [
+    `Squat and bench | ${said(back(0))} · wrote you a note`, `Legs and back | ${said(back(2))}`, `Deadlift and shoulders | ${said(back(5))} · partly done`, `Squat and bench | ${said(back(7))}`, `Legs and back | ${said(back(10))} · extra`, `Deadlift and shoulders | ${said(back(12))}`].join('\n'), `\n${(await lines()).join('\n')}`);
   await look(desk, 'progress');
   for (const width of [390, 320]) { await desk.setViewportSize({ width, height: 844 }); const pieces = await broken(desk, '.progress-report b'); ok(`no name is in pieces at ${width} px`, !pieces.length, pieces.join()); }
   await desk.setViewportSize(phone.viewport);
@@ -105,7 +106,7 @@ try {
   if (SHOTS) await desk.screenshot({ path: `${SHOTS}-progress-open-390.png`, fullPage: true });
   await results.first().tap();
   await desk.getByRole('button', { name: 'Show all' }).tap(); ok('Show all shows them all', await results.count() === 24);
-  await desk.getByRole('button', { name: 'Show fewer' }).tap(); ok('and five again', await results.count() === 5);
+  await desk.getByRole('button', { name: 'Show fewer' }).tap(); ok('and six again', await results.count() === 6);
   await desk.getByLabel('Progress range').selectOption('4'); await desk.getByText('Last 4 weeks').waitFor(); await desk.locator('.progress-report').waitFor(); ok('the number of weeks can be chosen', true);
 
   const own = client.page; await own.goto(`/#/coaching/${id}/progress`); await own.locator('.progress-report').waitFor();

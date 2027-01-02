@@ -1409,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'यहाँ कुछ भी बदला नहीं जा सकता। ये रिकॉर्ड आपके पास रहते हैं।',
   'No active trainer': 'अभी कोई ट्रेनर नहीं',
   'Past coaching': 'पिछली कोचिंग',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'जब तक कोचिंग चलती है, आपका ट्रेनर आपके वर्कआउट और वज़न का इतिहास, उनके दिए प्लान, आपके निशान लगाए भोजन, आपके चेक-इन और फ़ीस देख सकता है।',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'जब तक कोचिंग चलती है, आपका ट्रेनर आपके वर्कआउट और वज़न का इतिहास, उनके दिए प्लान, आपके निशान लगाए भोजन, अपने बारे में आपकी दी जानकारी, आपके चेक-इन और फ़ीस देख सकता है।',
   'Your history has {0} workouts and {1} weigh-ins.': 'आपके इतिहास में {0} वर्कआउट और वज़न की {1} एंट्री हैं।',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'कोचिंग खत्म हो गई है, इसलिए आपका ट्रेनर अब आपके रिकॉर्ड नहीं देख सकता। वे आपके पास रहते हैं।',
   'End coaching?': 'कोचिंग खत्म करें?',

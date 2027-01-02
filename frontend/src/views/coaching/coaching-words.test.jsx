@@ -120,17 +120,17 @@ const lifted = (sessionId, scheduledDate, w, more) => ({
 })
 
 describe('progress', () => {
-  it('says how each lift changed since a day that is named, and five workouts with a word only where something is different', () => {
+  it('says how each lift changed since a day that is named, what to read on top, and five workouts with a word only where something is different', () => {
     const sessions = [
       lifted('s7', '2026-12-21', 50), lifted('s6', '2026-12-18', 55, { extra: true }), lifted('s5', '2026-12-16', 50, { classification: 'zero' }), lifted('s4', '2026-12-14', 50),
       lifted('s3', '2026-12-11', 50), lifted('s2', '2026-12-09', 50), lifted('s1', '2026-11-03', 40, { feedback: { needsAttention: true, note: 'Knee' } })
     ]
     const data = { timeZone: zone, to: '2026-12-23', completed: 7, scheduled: 8, personalExtra: 0, sessions, lastWorkout: null, weight: [], sync: {} }
     const text = render(<ProgressReport data={data} mode="trainer" />)
-    inOrder(text, ['40 kg on Tue, 3 Nov', '50 kg', '+10 kg', '7 of 8 planned days done', 'Mon, 21 Dec', 'Fri, 18 Dec · extra', 'Wed, 16 Dec · no sets done', 'Fri, 11 Dec', 'Tue, 3 Nov · wrote you a note', 'Show all'])
+    inOrder(text, ['Feedback to review', 'Tue, 3 Nov · wrote you a note', 'Strength', '40 kg on Tue, 3 Nov', '50 kg', '+10 kg', '7 of 8 planned days done', 'Mon, 21 Dec', 'Fri, 18 Dec · extra', 'Wed, 16 Dec · no sets done', 'Fri, 11 Dec', 'Show all'])
     for (const part of ['Wed, 9 Dec', 'Completed', 'Attempt', 'last done']) expect(text).not.toContain(part)
     const own = render(<ProgressReport data={data} mode="client" />)
-    expect(own).not.toContain('wrote you a note')
+    for (const part of ['wrote you a note', 'Feedback to review']) expect(own).not.toContain(part)
     const lighter = render(<ProgressReport data={{ ...data, to: '2027-01-20', sessions: [lifted('b', '2026-12-21', 37.5), lifted('a', '2026-11-03', 40)] }} mode="trainer" />)
     inOrder(lighter, ['40 kg on Tue, 3 Nov · last done Mon, 21 Dec', '37.5 kg', '−2.5 kg'])
   })

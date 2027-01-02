@@ -1409,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Burada hiçbir şey değiştirilemez. Bu kayıtlar sende kalır.',
   'No active trainer': 'Şu anda antrenör yok',
   'Past coaching': 'Geçmiş koçluk',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Koçluk sürdükçe antrenörün antrenman ve kilo geçmişini, sana verdiği planları, işaretlediğin öğünleri, değerlendirmelerini ve ücretlerini görebilir.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Koçluk sürdükçe antrenörün antrenman ve kilo geçmişini, sana verdiği planları, işaretlediğin öğünleri, kendin hakkında verdiğin bilgileri, değerlendirmelerini ve ücretlerini görebilir.',
   'Your history has {0} workouts and {1} weigh-ins.': 'Geçmişinde {0} antrenman ve {1} tartı var.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Koçluk sona erdi, bu yüzden antrenörün kayıtlarını artık göremez. Kayıtların sende kalır.',
   'End coaching?': 'Koçluk bitirilsin mi?',

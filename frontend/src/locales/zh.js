@@ -1409,7 +1409,7 @@ export default {
   'Nothing here can be changed. You keep these records.': '这里的内容不能更改。这些记录仍归你保留。',
   'No active trainer': '目前没有教练',
   'Past coaching': '过去的教练指导',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': '教练指导期间，教练能看到你的训练和体重记录、他给你的计划、你标记的餐食、你的每周反馈和费用。',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': '教练指导期间，教练能看到你的训练和体重记录、他给你的计划、你标记的餐食、你填写的个人信息、你的每周反馈和费用。',
   'Your history has {0} workouts and {1} weigh-ins.': '你的记录里有 {0} 次训练和 {1} 次称重。',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': '教练指导已结束，教练不能再看到你的记录。记录仍归你保留。',
   'End coaching?': '结束教练指导？',

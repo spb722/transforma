@@ -1427,7 +1427,7 @@ export default {
   'Nothing here can be changed. You keep these records.': 'Hier lässt sich nichts ändern. Diese Daten bleiben bei dir.',
   'No active trainer': 'Gerade kein Trainer',
   'Past coaching': 'Früheres Coaching',
-  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, your check-ins and fees.': 'Solange das Coaching läuft, kann dein Trainer deinen Trainings- und Gewichtsverlauf sehen, die Pläne, die du von ihm hast, die Mahlzeiten, die du abhakst, deine Check-ins und deine Gebühren.',
+  'While coaching is active, your trainer can see your workout and weight history, the plans they gave you, the meals you mark, the details you fill in, your check-ins and fees.': 'Solange das Coaching läuft, kann dein Trainer deinen Trainings- und Gewichtsverlauf sehen, die Pläne, die du von ihm hast, die Mahlzeiten, die du abhakst, deine Angaben zu dir, deine Check-ins und deine Gebühren.',
   'Your history has {0} workouts and {1} weigh-ins.': 'In deinem Verlauf: Trainings {0}, Wiegungen {1}.',
   'Coaching has ended, so your trainer can no longer see your records. They stay with you.': 'Das Coaching ist beendet, darum kann dein Trainer deine Daten nicht mehr sehen. Sie bleiben bei dir.',
   'End coaching?': 'Coaching beenden?',
