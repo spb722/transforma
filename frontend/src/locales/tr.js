@@ -1395,5 +1395,8 @@ export default {
   'Search all exercises': 'Tüm egzersizlerde ara',
   'These train the same muscle. Your sets and reps stay.': 'Bunlar aynı kası çalıştırır. Set ve tekrarların aynı kalır.',
   'This changes every week of the plan.': 'Bu, planın her haftasını değiştirir.',
-  'Choose a workout for every week': 'Her hafta için antrenman seç'
+  'Choose a workout for every week': 'Her hafta için antrenman seç',
+  'This changes every week.': 'Bu, her haftayı değiştirir.',
+  'Sets this week: {0}': 'Bu haftaki setler: {0}',
+  'Exercises in this workout': 'Bu antrenmandaki egzersizler'
 }

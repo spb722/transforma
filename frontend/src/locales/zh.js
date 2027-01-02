@@ -1395,5 +1395,8 @@ export default {
   'Search all exercises': '搜索全部动作',
   'These train the same muscle. Your sets and reps stay.': '这些动作练的是同一块肌肉。你的组数和次数保持不变。',
   'This changes every week of the plan.': '这会更改计划的每一周。',
-  'Choose a workout for every week': '选择每周的训练'
+  'Choose a workout for every week': '选择每周的训练',
+  'This changes every week.': '这会更改每一周。',
+  'Sets this week: {0}': '本周组数：{0}',
+  'Exercises in this workout': '本次训练的动作'
 }

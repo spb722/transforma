@@ -1395,5 +1395,8 @@ export default {
   'Search all exercises': 'Искать среди всех упражнений',
   'These train the same muscle. Your sets and reps stay.': 'Они тренируют ту же мышцу. Ваши подходы и повторения не изменятся.',
   'This changes every week of the plan.': 'Это изменит каждую неделю плана.',
-  'Choose a workout for every week': 'Выбрать тренировку на каждую неделю'
+  'Choose a workout for every week': 'Выбрать тренировку на каждую неделю',
+  'This changes every week.': 'Это изменит каждую неделю.',
+  'Sets this week: {0}': 'Подходы на этой неделе: {0}',
+  'Exercises in this workout': 'Упражнения этой тренировки'
 }

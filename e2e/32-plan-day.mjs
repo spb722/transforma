@@ -77,6 +77,16 @@ async function run(engine) {
       // One exercise, for today.
       const row = exercise('sled 45° leg press'), at = (await page.locator('.list .item .tt').allInnerTexts()).findIndex(text => /^sled 45° leg press$/i.test(text)), before = await saved();
       await row.click(); await button('Swap exercise', sheet).waitFor(); await page.waitForTimeout(500); await shot('exercise');
+      is('it says that the numbers count for every week', await sheet.getByText('This changes every week of the plan.').isVisible());
+      // Also with a figure in 3D, which is much taller: nobody has to scroll to find the swap.
+      await page.keyboard.press('Escape'); await closed(); const size = page.viewportSize();
+      for (const [width, height] of [[390, 844], [360, 640], [320, 568], [1280, 800]]) {
+        await page.setViewportSize({ width, height }); await exercise('barbell full squat').click(); await button('Swap exercise', sheet).waitFor(); await page.waitForTimeout(900);
+        is(`"Swap exercise" is in sight with a 3D figure at ${width} x ${height}`, await button('Swap exercise', sheet).evaluate(one => { const { left, top, width, height } = one.getBoundingClientRect(); return [1, height - 2].every(y => one.contains(document.elementFromPoint(left + width / 2, top + y))); }));
+        if (SHOTS) await page.screenshot({ path: `${SHOTS}-${kind}-3d-${width}.png` });
+        await page.keyboard.press('Escape'); await closed();
+      }
+      await page.setViewportSize(size); await row.click(); await button('Swap exercise', sheet).waitFor();
       await button('Swap exercise', sheet).click(); await sheet.getByText('These train the same muscle. Your sets and reps stay.').waitFor(); await shot('swap');
       const choice = sheet.locator('.item').first(), other = (await choice.innerText()).split('\n')[0].trim(); await choice.click(); await sheet.getByText('How long do you want').waitFor(); await shot('how-long');
       await page.keyboard.press('Escape'); await sheet.getByText('These train the same muscle.', { exact: false }).waitFor(); await choice.click();
@@ -101,7 +111,10 @@ async function run(engine) {
       is('an exercise can be added', (await saved()).routines[0].ex.length === before.routines[0].ex.length + 1);
       await page.locator('.plans-row', { hasText: 'Edit workout' }).click(); await button('Delete routine').waitFor(); await page.locator('.list .item').nth(at).click(); await button('Swap exercise', sheet).click(); await sheet.locator('.item').first().click(); await closed();
       is('in the editor it is for good, without a question', (await saved()).routines[0].ex[at].id !== '0739'); await button('Undo').click(); await button('Back').click(); await heading(name); is('and its way back is this day', page.url().endsWith('/plan/day/' + MON));
-      await button('Back').click(); await heading(/Week 1 of 12/); is('from there back to the Plan tab', true);
+      // After a reload nobody knows what is behind: the way back still ends at the Plan tab.
+      await page.locator('.plans-row', { hasText: 'Edit workout' }).click(); await button('Delete routine').waitFor(); await page.reload(); await button('Delete routine').waitFor();
+      let taps = 0; while (!page.url().endsWith('/plan') && taps < 5) { await button(/^(Back|Plan)$/, page.locator('.narrow')).first().click(); await page.waitForTimeout(600); taps++; }
+      await heading(/Week 1 of 12/); is('after a reload in the editor the way back ends at the Plan tab', taps < 5, String(taps));
       await page.locator('.swap-day', { hasText: 'Change my training days' }).click(); await heading('Which days suit you?');
     }),
 
@@ -110,6 +123,7 @@ async function run(engine) {
       // To a rest day, with the sheet of the day.
       await button('Swap day').click(); const more = sheet.locator('.swap-day', { hasText: 'Choose another workout' }); await sheet.getByText('Rest / skip this day').or(more).first().waitFor(); if (await more.count()) await more.click();
       await sheet.getByText('Rest / skip this day').click(); await heading(/Week 1 of 12/); is('a day that became a rest day goes back to the Plan tab', page.url().endsWith('/plan'), page.url());
+      await page.waitForTimeout(300); is('with the focus on that day', await page.evaluate(() => document.activeElement.dataset.date) === MON, await page.evaluate(() => document.activeElement.outerHTML.slice(0, 90)));
       await page.locator('.swap-day').first().click(); await sheet.waitFor(); is('a tap on a rest day opens its sheet', true); await page.keyboard.press('Escape');
       for (const address of ['/plan/day/x', '/plan/day/2027-02-31', '/plan/day/2027-01-06']) { await go(address); await heading(/Week 1 of 12/); }
       is('an address without a workout goes to the Plan tab', true);

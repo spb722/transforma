@@ -355,20 +355,21 @@ h4.sec{font-size:17px;font-weight:600;margin:24px 0 10px}
   background:color-mix(in srgb,var(--trainer-on-fill) 16%,transparent);color:var(--trainer-on-fill);font-size:16px;font-weight:600;line-height:1.2;
 }
 :is(.trainer-block.rest,.now-card) .trainer-quiet button{background:var(--surface-2);color:var(--label)}
-.now-card .trainer-quiet button{min-height:46px;padding-inline:6px}
+.now-card .trainer-quiet button{flex-basis:100px;min-height:46px;padding-inline:6px}
 .now-card :not(.btn)+.trainer-quiet{margin-top:18px}
 .trainer-quiet .icn{font-size:18px;flex:none}
 .trainer-block.rest .trainer-cta{background:var(--acc);color:var(--on-acc)}
 
 /* --- choosing the day to swap with (components/coaching/SwapDays.jsx) --- */
 .swap-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.sheet .swap-head h3{flex:1;margin:0;min-width:min-content;max-width:100%;overflow-wrap:break-word}
+/* `width:min-content`: the longest word decides whether it gets a line of its own, and there it can still be broken. */
+.sheet .swap-head h3{flex:1 1 auto;width:min-content;min-width:0;max-width:100%;margin:0;overflow-wrap:break-word}
 .swap-head button{flex:none;min-height:44px;padding:0 16px;border-radius:var(--r);font-size:15px;font-weight:600;background:var(--surface-2)}
 .swap-list{margin:8px 0 18px}
 .swap-day{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;width:100%;min-height:60px;padding:8px 18px;text-align:left}
 .swap-date{width:3.5em;flex:none;font-size:12px;line-height:1.25;color:var(--label-2)}
 .swap-date b{display:block;font-size:17px;font-weight:600;color:var(--label)}
-.swap-name{flex:1;min-width:min-content;max-width:100%;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:break-word}
+.swap-name{flex:1 1 auto;width:min-content;min-width:0;max-width:100%;font-size:17px;font-weight:600;line-height:1.25;overflow-wrap:break-word}
 .swap-name small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--label-2)}
 .swap-day .icn{flex:none;margin-left:auto;font-size:20px}
 .swap-day .chev{font-size:16px}
@@ -1020,6 +1021,7 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
 /* the main button of a long sheet stays on screen while the options scroll behind it */
 /* (sticky stops at the sheet's own padding, so reach over it or the options peek out below) */
 .sheet-cta{position:sticky;bottom:calc(-20px - var(--sab));z-index:1;background:inherit;padding:10px 0 calc(20px + var(--sab))}
+.sheet-cta p{margin:0 0 10px;text-align:center}
 .sheet:has(.sheet-cta){scroll-padding-bottom:calc(80px + var(--sab))}   /* what gets the focus is not left under it */
 .sheet .grab{width:36px;height:5px;border-radius:99px;background:var(--label-4);margin:6px auto 16px}
 .sheet h3{font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.02em;margin-bottom:14px;overflow-wrap:break-word}
@@ -1233,6 +1235,8 @@ body.resting .setrow:has(.repsleft){scroll-margin-bottom:calc(338px + var(--sab)
 /* --- supersets --- */
 .ss-label{font-size:14px;font-weight:600;margin:0;padding:12px 18px 4px;display:flex;align-items:center;gap:6px}
 .ss-label .icn{font-size:16px}
+/* the part of a row that opens something, when the row has other buttons too */
+.item-main{display:flex;align-items:center;gap:14px;flex:1;min-width:0;margin:-12px 0 -12px -18px;padding:12px 0 12px 18px;text-align:left}
 .item.in-ss{box-shadow:inset 4px 0 0 var(--label)}
 .ss-card{border-radius:var(--r-card);padding:16px;background:var(--surface)}
 .ss-hd{font-size:14px;font-weight:600;color:var(--label-2);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:6px}

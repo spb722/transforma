@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
+import { useUI } from '../store/useUI.js'
+import { keepFocus } from '../lib/focus.js'
 import { exOr } from '../lib/exercises.js'
-import { edited } from '../lib/exercise-edit.js'
+import { edited, placeOf } from '../lib/exercise-edit.js'
 import { DAYN, isoOf } from '../lib/format.js'
 import { cleanupSg, doneOn, exLine } from '../lib/history.js'
 import { dateLocale, t } from '../lib/i18n.js'
@@ -15,7 +17,7 @@ import { dayAssignSheet, exConfigSheet, exercisePicker, workoutDetailSheet } fro
 import { aboutWorkout } from '../components/HomeProgram.jsx'
 import { Thumb } from '../components/Media.jsx'
 import { openSwapDay } from '../components/SwapDay.jsx'
-import { onlyOn, standInSheet, swapSheet } from '../components/SwapExercise.jsx'
+import { changedElsewhere, onlyOn, standInSheet, swapSheet } from '../components/SwapExercise.jsx'
 import { BackButton, Button } from '../components/ui.jsx'
 import Icon from '../components/Icon.jsx'
 import { PlanRow } from './ReadyPlans.jsx'
@@ -29,7 +31,7 @@ export default function PlanDay() {
     if (routine) return
     const leave = () => backTo('/plan', { replace: true }), again = setTimeout(leave, 450)
     leave()
-    return () => clearTimeout(again)
+    return () => { clearTimeout(again); keepFocus(`[data-date="${iso}"]`, '.swap-day') }
   }, [!routine])
   if (!routine) return null
 
@@ -38,15 +40,26 @@ export default function PlanDay() {
   const weekday = date.getDay(), free = programState(S, today) && !weekRows(S).find(row => row.day === weekday).ofPlan
   const list = exercisesFor(S, routine, iso), { id } = routine
   const edit = fn => update(s => { const ex = s.routines.find(one => one.id === id)?.ex; if (ex) { fn(ex); cleanupSg(ex) } })
-  // Another device may have changed the workout while the sheet was open.
-  const change = (at, fn) => edit(ex => { if (ex[at]?.id === routine.ex[at].id) fn(ex) })
+  const change = (at, fn) => {
+    let now = -1
+    edit(ex => { now = placeOf(ex, routine.ex[at], at); if (now >= 0) fn(ex, now) })
+    if (now < 0) useUI.getState().toast(changedElsewhere())
+  }
+  // The page is about one date, and these numbers are for every week. In a lighter week, or a phase, the date has other ones than the sheet.
+  const ofPlan = programState(S, today) && Object.values(S.program.routines).includes(id)
+  const note = at => cfg => {
+    const ex = [...routine.ex]; ex[at] = { ...ex[at], ...cfg }
+    const { sets } = exercisesFor(S, { ...routine, ex }, iso)[at]
+    return [t(ofPlan ? 'This changes every week of the plan.' : 'This changes every week.'), cfg.sets > 0 && sets !== cfg.sets && t('Sets this week: {0}', sets)].filter(Boolean).join(' ')
+  }
   const tap = at => {
     const was = routine.ex[at]
     if (standIn(was, iso)) return standInSheet({ routine, at, iso })
-    exConfigSheet(exOr(was.id), was, cfg => change(at, ex => { ex[at] = edited(ex[at], cfg) }), () => change(at, ex => { ex.splice(at, 1) }), routine, undefined, cfg => swapSheet({ routine, at, iso, cfg, day: today }))
+    exConfigSheet(exOr(was.id), was, cfg => change(at, (ex, now) => { ex[now] = edited(ex[now], cfg) }), () => change(at, (ex, now) => { ex.splice(now, 1) }), routine, undefined,
+      cfg => swapSheet({ routine, at, iso, cfg, day: today }), note(at))
   }
   const add = () => {
-    const picker = exercisePicker(ex => exConfigSheet(ex, null, cfg => { edit(all => { all.push({ id: ex.id, ...cfg }) }); picker.close() }, null, routine))
+    const picker = exercisePicker(ex => exConfigSheet(ex, null, cfg => { edit(all => { all.push({ id: ex.id, ...cfg }) }); picker.close() }, null, routine, undefined, undefined, cfg => note(routine.ex.length)({ id: ex.id, ...cfg })))
   }
   const Tag = fixed ? 'div' : 'button'
   return <div className="narrow">
@@ -62,7 +75,7 @@ export default function PlanDay() {
       {open && <div style={{ height: 8 }} />}
       {daysToSwap(S, iso).length > 0 && <Button variant="secondary" icon="swap" data-swap="" onClick={() => openSwapDay(iso)}>{t('Swap day')}</Button>}
       {list.length > 0 && <>
-        <h2 className="sect-t" style={{ marginTop: 26 }}>{t('Exercises')}</h2>
+        <h2 className="sect-t" style={{ marginTop: 26 }}>{t('Exercises in this workout')}</h2>
         <div className="list">{list.map((e, at) => {
           const ex = exOr(e.id), paired = e.sg && list[at + 1]?.sg === e.sg
           return <Tag key={at} className="item" {...(!fixed && { onClick: () => tap(at) })}>

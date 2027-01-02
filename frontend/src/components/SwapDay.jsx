@@ -39,7 +39,7 @@ export function changeToday(iso, routineId, apply) {
 function say(dates, action) {
   const now = dates.map(iso => [routineOn(S(), iso), iso]).filter(([routine]) => routine)
   useUI.getState().toast(now.map(([{ name }, iso]) => t('{0} planned for {1}', name, dateOf(iso))).join('\u00a0· '), action)
-  keepFocus('[data-swap]', '.now-card button')
+  keepFocus('[data-swap]', 'button.now-card', '.now-card button')
 }
 const canTrade = (a, b) => daysToSwap(S(), a).some(day => day.iso === b)
 /* `from` and `to` as in daysToSwap: { iso, routine }. A sheet that was left open over midnight, or while another device finished one

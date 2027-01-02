@@ -64,7 +64,7 @@ export default function Plan() {
 
       <div className="row between" style={{ flexWrap: 'wrap', gap: '0 12px' }}>
         <h4 className="sect-t">{t('My own workouts')}</h4>
-        <Button size="sm" variant="ghost" icon="plus" onClick={addRoutine}>{t('New')}</Button>
+        <Button size="sm" variant="ghost" icon="plus" style={{ marginLeft: -16 }} onClick={addRoutine}>{t('New')}</Button>
       </div>
       {own.length ? <div className="blocklist">{own.map(r => <button key={r.id} className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => nav('/plan/r/' + r.id)}>
         <span className="lrow-i"><Icon name={glyphOf(r.emoji)} /></span>
@@ -91,7 +91,7 @@ function PlanWeek({ S }) {
     <div className="blocklist">
       {weekRows(S).map(({ day, routine, ofPlan }, i) => {
         const iso = shiftDay(monday, i), sub = [routine && exCount(exercisesFor(S, routine, iso).length), iso === today && t('Today')].filter(Boolean).join(' · ')
-        return <button key={day} className="swap-day" aria-label={[fmtDate(iso, true), routine ? routine.name : t('Rest'), sub].filter(Boolean).join(', ')}
+        return <button key={day} data-date={iso} className="swap-day" aria-label={[fmtDate(iso, true), routine ? routine.name : t('Rest'), sub].filter(Boolean).join(', ')}
           onClick={() => routine ? nav('/plan/day/' + iso) : openSwapDay(iso, { everyWeek: !ofPlan })}>
           <DayOf date={iso} /><span className={'swap-name' + (routine ? '' : ' muted')}>{routine ? routine.name : t('Rest')}{sub && <small>{sub}</small>}</span>
           <Icon name="chevronRight" className="chev" /></button>

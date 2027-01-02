@@ -11,7 +11,7 @@ export default {
   'On': 'चालू',
   'Off': 'बंद',
   'Skip': 'छोड़ें',
-  'New': 'नई',
+  'New': 'नया',
   'Log': 'दर्ज करें',
   'Goal': 'लक्ष्य',
   'Plan': 'योजना',
@@ -1395,5 +1395,8 @@ export default {
   'Search all exercises': 'सभी व्यायामों में खोजें',
   'These train the same muscle. Your sets and reps stay.': 'ये उसी मांसपेशी के लिए हैं। आपके सेट और रेप्स वही रहेंगे।',
   'This changes every week of the plan.': 'इससे प्लान का हर हफ़्ता बदल जाएगा।',
-  'Choose a workout for every week': 'हर हफ़्ते के लिए वर्कआउट चुनें'
+  'Choose a workout for every week': 'हर हफ़्ते के लिए वर्कआउट चुनें',
+  'This changes every week.': 'इससे हर हफ़्ता बदल जाएगा।',
+  'Sets this week: {0}': 'इस हफ़्ते के सेट: {0}',
+  'Exercises in this workout': 'इस वर्कआउट के व्यायाम'
 }

@@ -1413,5 +1413,8 @@ export default {
   'Search all exercises': 'Alle Übungen durchsuchen',
   'These train the same muscle. Your sets and reps stay.': 'Diese trainieren denselben Muskel. Deine Sätze und Wiederholungen bleiben gleich.',
   'This changes every week of the plan.': 'Das ändert den Plan für jede Woche.',
-  'Choose a workout for every week': 'Training für jede Woche wählen'
+  'Choose a workout for every week': 'Training für jede Woche wählen',
+  'This changes every week.': 'Das gilt dann für jede Woche.',
+  'Sets this week: {0}': 'Sätze in dieser Woche: {0}',
+  'Exercises in this workout': 'Übungen in diesem Training'
 }

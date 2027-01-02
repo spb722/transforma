@@ -55,7 +55,7 @@ export default function RoutineEdit() {
   const inSS = new Set(units.filter(u => u.length > 1).flat())
 
   return <div className="narrow">
-    <BackButton label={state?.from ? t('Back') : t('Plan')} onClick={() => state?.from ? backTo(state.from) : nav('/plan')} />
+    <BackButton label={state?.from ? t('Back') : t('Plan')} onClick={() => state?.from ? backTo(state.from, { replace: true }) : nav('/plan')} />
     <div className="hdr">
       <div style={{ flex: 1, minWidth: 0 }}>
         <input className="input" defaultValue={r.name} style={{ fontWeight: 600, fontSize: 20, letterSpacing: '-.021em' }}
@@ -80,16 +80,16 @@ export default function RoutineEdit() {
       const linkedPrev = i > 0 && e.sg && r.ex[i - 1].sg === e.sg
       return <div key={i}>
         {unitFirst.has(i) && <div className="ss-label"><Icon name="link" />{t('Superset')}</div>}
-        <div className={'item' + (inSS.has(i) ? ' in-ss' : '')} onClick={() => {
+        <div className={'item' + (inSS.has(i) ? ' in-ss' : '')}><button type="button" className="item-main" onClick={() => {
           exConfigSheet(ex, e, cfg => edit(x => { x[i] = edited(x[i], cfg) }), () => edit(x => { x.splice(i, 1); cleanupSg(x) }), r, undefined, cfg => swapSheet({ routine: r, at: i, cfg }))
         }}>
           <Thumb ex={ex} />
-          <div className="grow"><div className="tt capitalize">{ex.n}</div><div className="ss">{exLine(e, S.unit)}</div></div>
+          <div className="grow"><div className="tt capitalize">{ex.n}</div><div className="ss">{exLine(e, S.unit)}</div></div></button>
           <div className="move">
-            {i > 0 && <button className={'iconbtn' + (linkedPrev ? ' on-ss' : '')} title={t('Superset with exercise above')} onClick={ev => { ev.stopPropagation(); toggleLink(i) }}><Icon name="link" /></button>}
+            {i > 0 && <button className={'iconbtn' + (linkedPrev ? ' on-ss' : '')} title={t('Superset with exercise above')} onClick={() => toggleLink(i)}><Icon name="link" /></button>}
             <div>
-              <button className="iconbtn" aria-label="Move up" onClick={ev => { ev.stopPropagation(); move(i, -1) }}><Icon name="chevronUp" /></button>
-              <button className="iconbtn" aria-label="Move down" onClick={ev => { ev.stopPropagation(); move(i, 1) }}><Icon name="chevronDown" /></button>
+              <button className="iconbtn" aria-label="Move up" onClick={() => move(i, -1)}><Icon name="chevronUp" /></button>
+              <button className="iconbtn" aria-label="Move down" onClick={() => move(i, 1)}><Icon name="chevronDown" /></button>
             </div>
           </div>
         </div>

@@ -1395,5 +1395,8 @@ export default {
   'Search all exercises': '모든 운동에서 검색',
   'These train the same muscle. Your sets and reps stay.': '같은 근육을 쓰는 운동이에요. 세트와 횟수는 그대로예요.',
   'This changes every week of the plan.': '계획의 모든 주가 바뀌어요.',
-  'Choose a workout for every week': '매주 할 운동 선택'
+  'Choose a workout for every week': '매주 할 운동 선택',
+  'This changes every week.': '모든 주가 바뀌어요.',
+  'Sets this week: {0}': '이번 주 세트: {0}',
+  'Exercises in this workout': '이 운동의 동작'
 }

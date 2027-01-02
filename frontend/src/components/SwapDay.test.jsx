@@ -111,10 +111,10 @@ describe('another workout for today while one is open', () => {
   })
   it('trades what the person saw, also when saving it gives the days to come other workouts', () => {
     startProgram(now.S, file.plans.find(plan => plan.id === 'beginner-gym-full-body-3'), { days: [1, 3, 5], start: MON })
-    const { a } = now.S.program.routines; vi.setSystemTime(new Date(2027, 0, 10, 12)); now.S.dayPlan['2027-01-10'] = a; now.S.dayPlan['2027-01-08'] = 'rest'
+    const { a } = now.S.program.routines; vi.setSystemTime(new Date(2027, 0, 10, 12))                       // a Sunday without a workout; this one makes the week count
     beginWorkout(a, null); now.S.active.entries[0].sets[0].done = true
     openSwapDay('2027-01-10'); press('Wed 13'); press('Save and switch to Full body B')
-    expect(['2027-01-10', '2027-01-13'].map(iso => routineOn(now.S, iso).name)).toEqual(['Full body B', 'Full body A'])
+    expect(['2027-01-10', '2027-01-13'].map(iso => routineOn(now.S, iso)?.name)).toEqual(['Full body B', undefined])
   })
   it('that cannot be saved keeps today as it is', () => {
     begin(0); openSwapDay(MON); press('Bench'); now.locked = true; press('Save and switch'); expect(now.S.active.name).toBe('Squat'); expect([now.toast, week()]).toEqual([null, 'Squat Bench - -'])

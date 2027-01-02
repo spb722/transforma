@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import file from './lib/ready-plans.json'
 import { startProgram } from './lib/ready-plans.js'
-import { beginWorkout, calendarSheet, dayAssignSheet, dayOverrideSheet, finishWorkout, lowReps } from './sheets.jsx'
+import { beginWorkout, calendarSheet, dayAssignSheet, dayOverrideSheet, exConfigSheet, finishWorkout, lowReps } from './sheets.jsx'
 
 // beginWorkout and the sheet of a day, for somebody with a ready-made plan.
 const state = vi.hoisted(() => ({ S: {}, sheet: null }))
@@ -51,6 +51,14 @@ it('starts with the weight that was typed when there is no last time', () => {
   expect(second.sets[0].w).toBe(0)
   did('a', '2027-01-04', [{ id: typed.id, target: first.target, sets: first.sets.map(set => ({ ...set, done: true, w: 40, rir: 3 })) }]); on(1, 8)
   expect(begin('a')[0].sets[0].w).toBeLessThan(50)
+})
+it('the sheet of a day has buttons for the keyboard, each with one thing to do', () => {
+  state.S.routines = [{ id: 'mine', name: 'Mine', ex: [] }]; state.S.dayPlan['2027-01-04'] = 'mine'; dayOverrideSheet('2027-01-04')
+  const html = renderToStaticMarkup(state.sheet(() => {})); expect(html.match(/<button type="button" class="item"/g)).toHaveLength(3); expect(html).not.toMatch(/<div class="item"/)
+})
+it('an exercise can be swapped before its picture, and a note stands over Save', () => {
+  exConfigSheet({ id: '0739', n: 'leg press', gif: 'x', bp: 'upper legs', tg: 'quads', eq: 'barbell' }, { id: '0739', sets: 3, reps: 8, mode: 'reps' }, () => {}, null, null, undefined, () => {}, ({ sets }) => `note ${sets}`)
+  const html = renderToStaticMarkup(state.sheet(() => {})); expect(html.indexOf('Swap exercise')).toBeGreaterThan(0); expect(html.indexOf('Swap exercise')).toBeLessThan(html.indexOf('exmedia')); expect(html).toMatch(/note 3<\/p><button[^>]*>.*Save/)
 })
 it('leaves the weights of own workouts alone', () => {
   state.S.routines = [{ id: 'mine', name: 'Mine', ex: [{ id: '0025', sets: 3, reps: 8, weight: 60 }] }]

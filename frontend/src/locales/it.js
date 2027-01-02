@@ -11,7 +11,7 @@ export default {
   'On': 'Sì',
   'Off': 'No',
   'Skip': 'Salta',
-  'New': 'Nuova',
+  'New': 'Nuovo',
   'Log': 'Registra',
   'Goal': 'Obiettivo',
   'Plan': 'Piano',
@@ -1395,5 +1395,8 @@ export default {
   'Search all exercises': 'Cerca tra tutti gli esercizi',
   'These train the same muscle. Your sets and reps stay.': 'Questi allenano lo stesso muscolo. Serie e ripetizioni restano uguali.',
   'This changes every week of the plan.': 'Questo cambia tutte le settimane del piano.',
-  'Choose a workout for every week': 'Scegli un allenamento per tutte le settimane'
+  'Choose a workout for every week': 'Scegli un allenamento per tutte le settimane',
+  'This changes every week.': 'Questo cambia tutte le settimane.',
+  'Sets this week: {0}': 'Serie di questa settimana: {0}',
+  'Exercises in this workout': 'Esercizi di questo allenamento'
 }

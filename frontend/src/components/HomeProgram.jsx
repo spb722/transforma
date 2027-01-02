@@ -5,7 +5,8 @@ import { exCount, fmtDate, todayISO } from '../lib/format.js'
 import { dateLocale, t } from '../lib/i18n.js'
 import { doneOn, effectiveRoutine } from '../lib/history.js'
 import { loadPlans, usePlans } from '../lib/plans-file.js'
-import { exercisesFor, programState, startProgram, startToday } from '../lib/ready-plans.js'
+import { exercisesFor, programState } from '../lib/ready-plans.js'
+import { beginPlan, beginToday } from '../lib/own-week.js'
 import { PlanCard, PlanRow, daysOf } from '../views/ReadyPlans.jsx'
 import Icon from './Icon.jsx'
 import { Button } from './ui.jsx'
@@ -57,7 +58,7 @@ export function ProgramAhead({ now, first, quiet }) {
     const again = () => loadPlans().then(all => {
       const plan = all.find(one => one.id === program.id)
       if (!plan) return nav('/plans/all')
-      update(s => startProgram(s, plan, { days: daysOf(s), start: today })); toast(t('Your plan starts again'))
+      update(s => beginPlan(s, plan, { days: daysOf(s), start: today })); toast(t('Your plan starts again'))
     }, () => toast(t('Could not load the plans. Check your internet, then try again.')))
     const next = program.next.map(id => plans?.find(plan => plan.id === id)).filter(Boolean)
     return <section className="home-plan">
@@ -78,7 +79,7 @@ export function ProgramAhead({ now, first, quiet }) {
     <p className="eyebrow">{t('Your plan is ready')}</p>
     <h2>{program.name}</h2>
     <p>{t('Starts on {0}', new Date(`${first.iso}T12:00:00`).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
-    {now.state === 'soon' && !trainedToday && <Button variant={quiet ? 'secondary' : 'primary'} onClick={() => { update(s => startToday(s, today)); toast(t('Your plan starts now')) }}>{t('Start today instead')}</Button>}
+    {now.state === 'soon' && !trainedToday && <Button variant={quiet ? 'secondary' : 'primary'} onClick={() => { update(s => beginToday(s)); toast(t('Your plan starts now')) }}>{t('Start today instead')}</Button>}
   </section>
 }
 

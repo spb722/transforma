@@ -1372,7 +1372,7 @@ export default {
   'Workouts you make yourself appear here.': 'Les séances que tu crées toi-même apparaissent ici.',
   'Change my training days': 'Changer mes jours d’entraînement',
   'Tap an exercise to swap it, or to change its sets and reps.': 'Touche un exercice pour l’échanger ou pour modifier ses séries et ses répétitions.',
-  'It is on {0} now. Which day should it trade places with?': 'Elle est prévue le {0} pour l’instant. Avec quel jour veux-tu l’échanger ?',
+  'It is on {0} now. Which day should it trade places with?': 'Elle est prévue le {0} pour l’instant. Avec quel jour veux-tu l’échanger ?',
   'Choose the workout you want to do on this day.': 'Choisis la séance que tu veux faire ce jour-là.',
   '{0} is then a rest day': 'Le {0} devient un jour de repos',
   'Only these two days change.': 'Seuls ces deux jours changent.',
@@ -1385,7 +1385,7 @@ export default {
   'Switch to {0}': 'Passer à {0}',
   'Save and rest today': 'Enregistrer et se reposer aujourd’hui',
   'Rest today': 'Se reposer aujourd’hui',
-  'How long do you want {0}?': '{0} : pour combien de temps ?',
+  'How long do you want {0}?': '{0} : pour combien de temps ?',
   'Only today': 'Aujourd’hui seulement',
   'Only {0}': 'Le {0} seulement',
   'Every week': 'Chaque semaine',
@@ -1395,5 +1395,8 @@ export default {
   'Search all exercises': 'Rechercher dans tous les exercices',
   'These train the same muscle. Your sets and reps stay.': 'Ceux-ci font travailler le même muscle. Tes séries et tes répétitions ne changent pas.',
   'This changes every week of the plan.': 'Cela change toutes les semaines du plan.',
-  'Choose a workout for every week': 'Choisir une séance pour toutes les semaines'
+  'Choose a workout for every week': 'Choisir une séance pour toutes les semaines',
+  'This changes every week.': 'Cela change toutes les semaines.',
+  'Sets this week: {0}': 'Séries cette semaine : {0}',
+  'Exercises in this workout': 'Exercices de cette séance'
 }

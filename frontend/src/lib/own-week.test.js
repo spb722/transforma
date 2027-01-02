@@ -3,8 +3,8 @@ import { shiftDay } from './coaching/schedule.js'
 import { effectiveRoutineId } from './history.js'
 import { programRoutineId, startProgram, stopProgram } from './ready-plans.js'
 import inside from './ready-plans.json'
-import { routineOn, swapDays } from './own-swap.js'
-import { beginPlan, choicesFor, deleteRoutine, endPlan, otherDays, setDay, shownWeek, weekRows } from './own-week.js'
+import { routineOn, standIn, swapDays, swapOnce } from './own-swap.js'
+import { beginPlan, beginToday, choicesFor, deleteRoutine, endPlan, otherDays, setDay, shownWeek, weekRows } from './own-week.js'
 
 const S = more => ({ unit: 'kg', routines: [{ id: 'r', name: 'Mine', ex: [] }, { id: 'p', name: 'Pull', ex: [] }], week: {}, dayPlan: {}, workouts: [], program: null, ...more })
 
@@ -114,6 +114,13 @@ describe('the week with a ready-made plan', () => {
     s = own(); endPlan(s, MON); expect(week(s)).toBe('- r - - - p -')
     s = own(); beginPlan(s, inside.plans.find(plan => plan.id === 'new-gym-full-body-2'), { days: [2, 5], start: '2027-01-04' }, MON); expect(week(s)).toBe('- r - - - p -')
     s = traded('2026-12-28', '2026-12-30'); expect(week(s)).toBe('B - A - A p -'); deleteRoutine(s, 'B', MON); expect(week(s)).toBe('A - - - A p -')
+  })
+  it('an exercise that stands in on one date goes along when the plan starts today or has other days', () => {
+    const on = (s, iso) => { const r = routineOn(s, iso, '2026-12-28'); return [r?.id, r && standIn(r.ex[0], iso)?.id] }, MON = noon('2026-12-28')
+    const planned = () => { const s = begin('2027-01-04', { days: [1, 3, 5] }), { ex } = routineOn(s, '2027-01-04', '2026-12-28'); swapOnce(s, routineOn(s, '2027-01-04', '2026-12-28').id, 0, ex[0].id, { id: '0743' }, '2027-01-04', '2026-12-28'); return s }
+    let s = planned(); expect(on(s, '2027-01-04')).toEqual(['A', '0743']); beginToday(s, noon('2027-01-02')); expect([routineOn(s, '2027-01-02', '2027-01-02').id, routineOn(s, '2027-01-04', '2027-01-02')]).toEqual(['A', null]); expect(standIn(routineOn(s, '2027-01-02', '2027-01-02').ex[0], '2027-01-02')?.id).toBe('0743')
+    s = planned(); otherDays(s, [2, 4, 6], MON); expect(on(s, '2027-01-05')).toEqual(['A', '0743']); expect(Object.keys(s.routines.find(r => r.id === 'A').ex[0].once)).toEqual(['2027-01-05'])
+    s = planned(); otherDays(s, [1, 3, 5], MON); expect(on(s, '2027-01-04')).toEqual(['A', '0743'])
   })
   it('what was swapped in one’s own week before the plan stays', () => {
     const s = begin('2027-01-04'); swapDays(s, '2026-12-29', '2027-01-02', '2026-12-28'); const { dayPlan } = structuredClone(s)
