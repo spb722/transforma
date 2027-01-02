@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { asOption, backFrom, bringBack, daysToSwap, dropStandIn, keepOnce, mustAsk, partnerOf, routineOn, standIn, swapAlways, swapDays, swapOnce, takeBack, trade, untrade } from './own-swap.js'
 import { exercisesFor, programState, startProgram, stopProgram } from './ready-plans.js'
+import { EXIDX } from './exercises.js'
 import plans from './ready-plans.json'
 
 const MON = '2027-01-04', TUE = '2027-01-05', WED = '2027-01-06', THU = '2027-01-07', FRI = '2027-01-08', SAT = '2027-01-09'
@@ -51,6 +52,12 @@ describe('two days trade places', () => {
     expect(partnerOf(s, MON, TUE)).toBeNull()
     untrade(s, 'B', MON); expect(week(s, MON)).toBe('CB-AD-')
     untrade(s, null, MON); expect(s.dayPlan).toEqual({})
+    swapDays(s, MON, THU, MON); s.workouts.push({ id: 'w', d: MON, routineId: 'C', entries: [] })
+    untrade(s, null, MON); expect(week(s, MON)).toBe('CB-AD-')                                                  // one of them is done: it stays
+    s.workouts = []; s.dayPlan = {}
+    swapDays(s, MON, WED, MON); swapDays(s, WED, FRI, MON); swapDays(s, FRI, '2027-01-09', MON)                // one after another
+    expect(partnerOf(s, MON, MON)).toBeNull()
+    untrade(s, null, MON); expect(s.dayPlan).toEqual({})
     s.dayPlan[WED] = 'A'; untrade(s, null, MON); expect(s.dayPlan).toEqual({ [WED]: 'A' })                   // put there by hand, not traded
   })
   it('undo is for these dates, and for nothing that was changed again', () => {
@@ -71,6 +78,30 @@ describe('two days trade places', () => {
     for (const n of [0, 1, 2, 3]) train(last + n)
     expect(programState(s, day(last + 4), day(last + 4))).toMatchObject({ state: 'on', done: 4, planned: 5 })
     expect(routineOn(s, day(last + 4), day(last + 4)).id).toBe('D')
+  })
+  it('with workouts that take turns, a week whose last workout is moved on does not count', () => {
+    const s = bare(), turns = { ...heavy, days: 1, routines: heavy.routines.slice(0, 2), alternate: [['a'], ['b']] }
+    startProgram(s, turns, { days: [5], start: MON, ids })
+    const weeks = () => [0, 1, 2].map(n => [1, 4].map(d => routineOn(s, `2027-01-${String(4 + 7 * n + d).padStart(2, '0')}`, FRI)?.id || '-').join('')).join(' ')
+    expect(weeks()).toBe('-A -B -A')
+    swapDays(s, FRI, '2027-01-12', FRI)
+    expect(weeks()).toBe('-- AA -B')
+    expect(programState(s, '2027-01-12', '2027-01-12').week).toBe(programState(s, '2027-01-12', FRI).week)      // the same before and after Monday
+  })
+  it('a workout that was switched in the last week is there besides the others', () => {
+    const s = state(), day = n => new Date(Date.parse(MON + 'T12:00:00Z') + ((heavy.weeks - 1) * 7 + n) * 864e5).toISOString().slice(0, 10)
+    const train = (d, routineId) => s.workouts.push({ id: 'w' + s.workouts.length, d, routineId, entries: [{ sets: [{ done: true }] }] })
+    for (let n = 0; n < heavy.weeks - 1; n++) train(new Date(Date.parse(MON + 'T12:00:00Z') + n * 7 * 864e5).toISOString().slice(0, 10), 'A')
+    train(day(0), 'A'); s.dayPlan[day(0)] = 'B'; train(day(0), 'B')
+    for (const n of [1, 3]) train(day(n), routineOn(s, day(n), day(n)).id)
+    expect(routineOn(s, day(4), day(4))?.id).toBe('D')
+  })
+  it('cardio without sets becomes an exercise with the usual ones', () => {
+    const s = state(), i = at(s)
+    const run = Object.keys(EXIDX).find(id => EXIDX[id].bp === 'cardio')
+    s.routines[0].ex[i] = { id: run, mode: 'cardio', min: 20 }
+    swapAlways(s, 'A', i, run, { id: HACK })
+    expect(s.routines[0].ex[i].sets).toBeGreaterThan(0)
   })
   it('asks only about today, and never about a trainer’s workout', () => {
     const s = { ...state(), active: { routineId: 'A' } }

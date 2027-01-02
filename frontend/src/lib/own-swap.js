@@ -41,6 +41,8 @@ export function swapDays(s, a, b, today = todayISO()) {
     // Back where the plan has it: then nothing has to be remembered.
     if (found(s, weeklyRoutineId(s, iso, today))?.id !== routine?.id) s.dayPlan[iso] = routine?.id || 'rest'
   }
+  // In its last week a plan can go on or be over only because of the other date. Then it is remembered after all.
+  for (const [iso, routine] of [[a, onB], [b, onA]]) if (routineOn(s, iso, today)?.id !== routine?.id) s.dayPlan[iso] = routine?.id || 'rest'
   for (const [routine, was, is] of [[onA, a, b], [onB, b, a]]) for (const e of routine?.ex || []) {
     const other = standIn(e, was)
     if (other) { putOnce(e, was); putOnce(e, is, other) }
@@ -66,16 +68,34 @@ export function takeBack(s, { days, once }) {
     if (e?.id === ex && same(standIn(e, iso), was)) putOnce(e, iso, is)
   }
 }
-// The date that `iso` traded places with, from `today` on, or null: each has what the plan gives the other.
+/* The dates from `today` on that traded places with `iso`, itself first: each has what the plan gives the next one, and the last
+   one what it gives `iso`. Mostly two, more when one of them was traded again. Null without such a ring, or when one is done. */
+function ringOf(S, iso, today) {
+  const usual = {}, { dayPlan } = S
+  for (const day of Object.keys(dayPlan).sort()) {
+    if (day < today || day < shiftDay(iso, -13) || day > shiftDay(iso, 13) || finished(S, day, { id: dayPlan[day] })) continue
+    const id = found(S, weeklyRoutineId(S, day, today))?.id || 'rest'
+    if (id !== dayPlan[day]) usual[day] = id
+  }
+  const go = ring => {
+    const has = dayPlan[ring.at(-1)]
+    if (ring.length > 1 && has === usual[iso]) return ring
+    if (ring.length === 7) return null
+    for (const day of Object.keys(usual)) if (usual[day] === has && !ring.includes(day)) { const all = go([...ring, day]); if (all) return all }
+    return null
+  }
+  return usual[iso] ? go([iso]) : null
+}
+// The date that `iso` traded places with, when it was only these two, or null.
 export function partnerOf(S, iso, today = todayISO()) {
-  const usual = day => found(S, weeklyRoutineId(S, day, today))?.id || 'rest', { dayPlan } = S
-  if (iso < today || !dayPlan[iso] || dayPlan[iso] === usual(iso)) return null
-  return [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6].map(n => shiftDay(iso, n)).find(day => day >= today && dayPlan[day] === usual(iso) && dayPlan[iso] === usual(day)) || null
+  const ring = ringOf(S, iso, today)
+  return ring?.length === 2 ? ring[1] : null
 }
 // Every trade from today on goes back, or only those of the workout `id`. Before the days of a plan change, it stops, or a workout is deleted.
 export function untrade(s, id, today = todayISO()) {
-  for (const iso of Object.keys(s.dayPlan)) { const other = (!id || s.dayPlan[iso] === id) && partnerOf(s, iso, today); if (other) swapDays(s, iso, other, today) }
+  for (const iso of Object.keys(s.dayPlan)) if (!id || s.dayPlan[iso] === id) for (const day of ringOf(s, iso, today)?.slice(1) || []) swapDays(s, iso, day, today)
 }
+
 /* Another workout for a date, while one is open: true when the person has to say first what happens to the open one. A trainer's
    stays as it is. */
 export const mustAsk = (S, iso, routineId, today = todayISO()) => iso === today && !!S.active && !S.active.assignedSessionId && S.active.routineId !== (routineId || null)
@@ -87,7 +107,7 @@ export const asOption = (plans, id) => ({ id, ...(plans.some(plan => plan.routin
    and a note belong to the old exercise. Between cardio and the rest nothing but the number of sets and the rest can stay. */
 function inPlaceOf(ex, { id, autoWeight, why }) {
   const { once, weight, inc, notes, autoWeight: _, why: __, ...kept } = ex, { sg, restSec, sets } = kept, other = isCardio(id) !== isCardio(ex.id)
-  return { ...(other ? { ...defaultConfig(id), sets, ...(sg && { sg }), ...(restSec != null && { restSec }) } : kept), id, ...(autoWeight && { autoWeight }), ...(why && { why }) }
+  return { ...(other ? { ...defaultConfig(id), ...(sets != null && { sets }), ...(sg && { sg }), ...(restSec != null && { restSec }) } : kept), id, ...(autoWeight && { autoWeight }), ...(why && { why }) }
 }
 // The exercise at `index` is the one with the id `was`, or the workout changed meanwhile (another device) and nothing happens.
 const change = (s, routineId, index, was, fn) => { const ex = found(s, routineId)?.ex, e = ex?.[index]; if (e && e.id === was) ex[index] = fn(e) }

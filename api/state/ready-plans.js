@@ -126,12 +126,14 @@ function standing(S, p, iso, today) {
   const first = mondayOf(p.start), monday = mondayOf(iso) < first ? first : mondayOf(iso), now = mondayOf(today)
   const workouts = theirs(S, p), trained = new Set(workouts.map(w => mondayOf(w.d)))
   const from = later(now, 7) > first ? later(now, 7) : first
-  const canTrain = [0, 1, 2, 3, 4, 5, 6].map(n => later(now, n)).some(day => day >= today && day >= p.start && p.weekdays.includes(String(weekday(day))))
+  // A day that was changed by hand counts with what it has now, as it does in `done`.
+  const by = (day, otherwise) => { const ov = S.dayPlan?.[day]; return ov && (ov === 'rest' || list(S.routines).some(routine => routine?.id === ov)) ? idsOf(p).includes(ov) : otherwise() }
+  const canTrain = [0, 1, 2, 3, 4, 5, 6].map(n => later(now, n)).some(day => day >= today && day >= p.start && by(day, () => p.weekdays.includes(String(weekday(day)))))
   const week = 1 + [...trained].filter(day => day < monday && day < now).length
     + (now < monday && now >= first && (trained.has(now) || canTrain) ? 1 : 0) + Math.max(0, Math.round((at(monday) - at(from)) / (7 * DAY)))
-  // A day that was changed by hand counts with what it has now, as it does in `done`.
-  const has = day => { const ov = S.dayPlan?.[day]; return ov && (ov === 'rest' || list(S.routines).some(routine => routine?.id === ov)) ? idsOf(p).includes(ov) : workoutOn(S, p, week, day) }
-  const planned = [0, 1, 2, 3, 4, 5, 6].map(n => later(monday, n)).filter(day => day >= p.start && has(day)).length
+  const planned = [0, 1, 2, 3, 4, 5, 6].map(n => later(monday, n)).filter(day => day >= p.start && by(day, () => workoutOn(S, p, week, day))).length
+    // One that was done before its day got another workout is there besides.
+    + workouts.filter(w => mondayOf(w.d) === monday && S.dayPlan?.[w.d] && S.dayPlan[w.d] !== w.routineId).length
   const done = workouts.filter(w => mondayOf(w.d) === monday).length
   return { week, planned, done, workouts, over: week > p.weeks || (week === p.weeks && planned > 0 && done >= planned) }
 }
