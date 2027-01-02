@@ -19,7 +19,7 @@ describe('today workout card', () => {
   it('gives a client a start action with the coaching date and exercise count', () => {
     vi.useFakeTimers(); vi.setSystemTime(new Date('2026-10-01T12:30:00Z'))
     const html = render()
-    for (const text of ['Fri, 2 Oct', 'Pacific/Kiritimati time', 'Full Body', '3 exercises', 'Scheduled', 'Start workout', 'View workout details']) expect(html).toContain(text)
+    for (const text of ['Fri, 2 Oct', 'Pacific/Kiritimati time', 'Full Body', '3 exercises', 'Start workout', 'View workout details']) expect(html).toContain(text)
     expect(html).not.toContain('Move or change')
   })
   it('gives a trainer the exercises and the way to move it', () => {

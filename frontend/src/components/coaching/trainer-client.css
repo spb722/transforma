@@ -7,7 +7,6 @@
 .client-page .today-workout .today-workout-eyebrow{color:var(--label-2)}
 .client-page .today-workout-heading{margin-bottom:10px}
 .client-page .today-workout h2{font-size:25px}
-.client-page .today-workout-status-scheduled{background:var(--surface-2);color:var(--label)}
 .client-page .today-workout-actions{gap:8px}
 .client-page .today-workout .today-workout-actions>.btn{flex:1 1 9em}
 .client-seen{padding:12px 14px;font-size:14px;line-height:1.5;color:var(--label-2)}

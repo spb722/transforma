@@ -48,7 +48,7 @@ export default function WorkoutDetails({ occurrence, timeZone = 'UTC', today = d
       <div><span className="coaching-kicker">Workout details</span><h2 ref={heading} tabIndex={-1}>{prescription.dayName || 'Workout'}</h2><p>{niceDay(occurrence.scheduledDate)}{zoneNote(timeZone)}</p></div>
       {onClose && <Button onClick={onClose}>Close details</Button>}
     </div>
-    <div className="workout-details-meta"><StatusBadge status={status.key} label={status.label} /><span>{exercises.length} {exercises.length === 1 ? 'exercise' : 'exercises'} · {unit}</span>{occurrence.oneTime && <span>One-time workout</span>}{occurrence.customized && <span>Customized for this date</span>}</div>
+    <div className="workout-details-meta">{status.key !== 'scheduled' && <StatusBadge status={status.key} label={status.label} />}<span>{exercises.length} {exercises.length === 1 ? 'exercise' : 'exercises'} · {unit}</span>{occurrence.oneTime && <span>One-time workout</span>}{occurrence.customized && <span>Customized for this date</span>}</div>
     {occurrence.overrideDate && <p>Moved from {niceDay(occurrence.originalDate)}</p>}
     {(started || finished) && <dl className="workout-details-times">{started && <div><dt>Started</dt><dd>{started}</dd></div>}{finished && <div><dt>Finished</dt><dd>{finished}</dd></div>}</dl>}
     {day?.syncStatus === 'awaiting_result' && <p className="workout-details-notice">This workout was started, but no finished result has reached the server yet. Training may still be going on, or the phone has not synced.</p>}

@@ -32,15 +32,15 @@ export default function TrainerClient({ workspace, refresh, ending, problem, onE
       </Section>}
       {active && <TodayWorkoutCard workspace={workspace} mode="trainer" onAssign={setAssignDate} onManage={(occurrence, edit) => open(`workout?occurrence=${encodeURIComponent(occurrence.id)}${edit ? '&edit=1' : ''}`)} onProgress={() => open('progress')} />}
       {active && <Section>
-        <Row icon="person" title="Message on WhatsApp" accessory={canWrite || contact?.problem ? 'chevron' : 'none'} disabled={!canWrite && !contact?.problem} disabledReason={contact ? `${first} has not shared a number` : 'Loading…'}
+        <Row title="Message on WhatsApp" accessory={canWrite || contact?.problem ? 'chevron' : 'none'} disabled={!canWrite && !contact?.problem} disabledReason={contact ? `${first} has not shared a number` : 'Loading…'}
           subtitle={contact?.problem || (contact?.enabled ? 'You see the message before you send it' : `${first} no longer shares a number`)} onClick={() => contact.problem ? loadContact() : write()} />
-        <Row icon="plus" title="Add a workout for one date" accessory="chevron" onClick={() => setAssignDate('')} />
+        <Row title="Add a workout for one date" accessory="chevron" onClick={() => setAssignDate('')} />
       </Section>}
       {active && assignDate != null && <OneTimeWorkout key={assignDate} workspace={workspace} initialDate={assignDate} onPublished={refresh} onClose={() => setAssignDate(null)} />}
     </div>
     <div>
       <Section title="Plans and records">
-        {pageRows(workspace).map(({ page, icon, title, text }) => <Row key={page} icon={icon} title={title} subtitle={text} accessory="chevron" onClick={() => open(page)} />)}
+        {pageRows(workspace).map(({ page, title, text }) => <Row key={page} title={title} subtitle={text} accessory="chevron" onClick={() => open(page)} />)}
       </Section>
       {/* Matches the consent the client gave when joining. */}
       <Section title="What you can see"><p className="client-seen">{active ? `While coaching is active, you can see ${name}’s workout and weight history, the plans you gave them, the meals they mark, check-ins and fees. Their history has ${workspace.personalSummary?.workouts || 0} workouts and ${workspace.personalSummary?.weighIns || 0} weigh-ins.` : 'Coaching has ended.'}</p></Section>
