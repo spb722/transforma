@@ -5,8 +5,18 @@ import { isCardio } from './exercises.js'
 import { todayISO } from './format.js'
 import { defaultConfig, effectiveRoutineId, weeklyRoutineId } from './history.js'
 import { programState } from './ready-plans.js'
+import { same } from './state.js'
 
 const mondayOf = iso => shiftDay(iso, -((new Date(`${iso}T12:00:00`).getDay() + 6) % 7))
+const isMap = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+// The exercise that stands in for `ex` on a date, or null.
+export const standIn = (ex, iso) => (isMap(ex.once) && typeof ex.once[iso]?.id === 'string' ? ex.once[iso] : null)
+function putOnce(ex, iso, other) {
+  const { [iso]: _, ...rest } = isMap(ex.once) ? ex.once : {}
+  if (other) rest[iso] = other
+  if (Object.keys(rest).length) ex.once = rest
+  else delete ex.once
+}
 const found = (S, id) => S.routines.find(routine => routine.id === id) || null
 // The workout of a date, or null: what was moved there by hand, otherwise the plan, otherwise the week.
 export const routineOn = (S, iso, today = todayISO()) => found(S, effectiveRoutineId(S, iso, today))
@@ -31,7 +41,40 @@ export function swapDays(s, a, b, today = todayISO()) {
     // Back where the plan has it: then nothing has to be remembered.
     if (found(s, weeklyRoutineId(s, iso, today))?.id !== routine?.id) s.dayPlan[iso] = routine?.id || 'rest'
   }
-  for (const [routine, was, is] of [[onA, a, b], [onB, b, a]]) for (const e of routine?.ex || []) if (e.once?.d === was) e.once = { ...e.once, d: is }
+  for (const [routine, was, is] of [[onA, a, b], [onB, b, a]]) for (const e of routine?.ex || []) {
+    const other = standIn(e, was)
+    if (other) { putOnce(e, was); putOnce(e, is, other) }
+  }
+}
+/* The same with what the person saw, { iso, routine } twice. The dates are written down first: an open workout that was saved just
+   now counts for the plan, and can have given them other ones. */
+export function trade(s, from, to, today = todayISO()) {
+  for (const { iso, routine } of [from, to]) s.dayPlan[iso] = routine?.id || 'rest'
+  swapDays(s, from.iso, to.iso, today)
+}
+/* What takes a trade back: for each date what S.dayPlan has now (`was`) and had before (`is`), and the same for the exercises that
+   stand in on these dates. `takeBack` changes the draft; what is something else again by then stays. */
+export const backFrom = (now, before, dates) => ({
+  days: dates.map(iso => ({ iso, was: now.dayPlan[iso], is: before.dayPlan[iso] })),
+  once: before.routines.flatMap(({ id, ex }) => (ex || []).flatMap((e, at) => dates.map(iso => ({ id, at, ex: e.id, iso, was: standIn(found(now, id)?.ex?.[at] || {}, iso), is: standIn(e, iso) }))))
+    .filter(({ was, is }) => !same(was, is))
+})
+export function takeBack(s, { days, once }) {
+  for (const { iso, was, is } of days) if (s.dayPlan[iso] === was) { if (is) s.dayPlan[iso] = is; else delete s.dayPlan[iso] }
+  for (const { id, at, ex, iso, was, is } of once) {
+    const e = found(s, id)?.ex?.[at]
+    if (e?.id === ex && same(standIn(e, iso), was)) putOnce(e, iso, is)
+  }
+}
+// The date that `iso` traded places with, from `today` on, or null: each has what the plan gives the other.
+export function partnerOf(S, iso, today = todayISO()) {
+  const usual = day => found(S, weeklyRoutineId(S, day, today))?.id || 'rest', { dayPlan } = S
+  if (iso < today || !dayPlan[iso] || dayPlan[iso] === usual(iso)) return null
+  return [1, 2, 3, 4, 5, 6, -1, -2, -3, -4, -5, -6].map(n => shiftDay(iso, n)).find(day => day >= today && dayPlan[day] === usual(iso) && dayPlan[iso] === usual(day)) || null
+}
+// Every trade from today on goes back, or only those of the workout `id`. Before the days of a plan change, it stops, or a workout is deleted.
+export function untrade(s, id, today = todayISO()) {
+  for (const iso of Object.keys(s.dayPlan)) { const other = (!id || s.dayPlan[iso] === id) && partnerOf(s, iso, today); if (other) swapDays(s, iso, other, today) }
 }
 /* Another workout for a date, while one is open: true when the person has to say first what happens to the open one. A trainer's
    stays as it is. */
@@ -50,13 +93,17 @@ function inPlaceOf(ex, { id, autoWeight, why }) {
 const change = (s, routineId, index, was, fn) => { const ex = found(s, routineId)?.ex, e = ex?.[index]; if (e && e.id === was) ex[index] = fn(e) }
 // For good: every week.
 export const swapAlways = (s, routineId, index, was, option) => change(s, routineId, index, was, e => inPlaceOf(e, option))
-/* Only on the date `d`. The workout keeps its own exercise, and `exercisesFor` gives the other one on that date, in the same
-   pair. The pair is not kept here as well: it can change until then. */
-export function onceFor(ex, option, d) {
-  const { sg, ...other } = inPlaceOf(ex, option)
-  return { ...ex, once: { d, ex: other } }
+/* Only on the date `d`: `once` = { date: exercise }. The workout keeps its own exercise, and `exercisesFor` gives the other one on that
+   date, in the same pair. The pair is not kept here as well: it can change until then. Dates that are over are dropped. */
+export function onceFor(ex, option, d, today = todayISO()) {
+  const { sg, ...other } = inPlaceOf(ex, option), coming = Object.entries(isMap(ex.once) ? ex.once : {}).filter(([day]) => day >= today)
+  return { ...ex, once: { ...Object.fromEntries(coming), [d]: other } }
 }
-export const swapOnce = (s, routineId, index, was, option, iso) => change(s, routineId, index, was, e => onceFor(e, option, iso))
-export const bringBack = (s, routineId, index, was) => change(s, routineId, index, was, ({ once, ...e }) => e)
-// The exercise that stands in for `ex` on a date, or null.
-export const standIn = (ex, iso) => (ex.once && ex.once.d === iso && ex.once.ex?.id ? ex.once.ex : null)
+// `ex` after its numbers were changed, with the ones that stand in for `was` on their dates. They get the new numbers as well.
+export function keepOnce({ once: _, ...ex }, was, today = todayISO()) {
+  return Object.keys(isMap(was.once) ? was.once : {}).filter(d => d >= today && standIn(was, d)).reduce((e, d) => onceFor(e, standIn(was, d), d, today), ex)
+}
+export const swapOnce = (s, routineId, index, was, option, iso, today) => change(s, routineId, index, was, e => onceFor(e, option, iso, today))
+export const bringBack = (s, routineId, index, was, iso) => change(s, routineId, index, was, e => { putOnce(e, iso); return e })
+// An exercise of one's own that was deleted stands in nowhere any more.
+export const dropStandIn = (ex, id) => { for (const d of Object.keys(isMap(ex.once) ? ex.once : {})) if (standIn(ex, d)?.id === id) putOnce(ex, d) }

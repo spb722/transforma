@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bringBack, daysToSwap, mustAsk, routineOn, standIn, swapAlways, swapDays, swapOnce, asOption } from './own-swap.js'
+import { asOption, backFrom, bringBack, daysToSwap, dropStandIn, keepOnce, mustAsk, partnerOf, routineOn, standIn, swapAlways, swapDays, swapOnce, takeBack, trade, untrade } from './own-swap.js'
 import { exercisesFor, programState, startProgram, stopProgram } from './ready-plans.js'
 import plans from './ready-plans.json'
 
@@ -44,6 +44,34 @@ describe('two days trade places', () => {
     swapDays(s, MON, THU, MON); expect(week(s, MON)).toBe('Y--X--')
     swapDays(s, TUE, WED, MON); expect(s.dayPlan).toEqual({ [MON]: 'Y', [THU]: 'X' })
   })
+  it('knows the other date of a trade, and takes trades back', () => {
+    const s = state()
+    swapDays(s, MON, THU, MON); swapDays(s, TUE, WED, MON)
+    expect([MON, TUE, WED, THU, FRI].map(iso => partnerOf(s, iso, MON)?.slice(8))).toEqual(['07', '06', '05', '04', undefined])
+    expect(partnerOf(s, MON, TUE)).toBeNull()
+    untrade(s, 'B', MON); expect(week(s, MON)).toBe('CB-AD-')
+    untrade(s, null, MON); expect(s.dayPlan).toEqual({})
+    s.dayPlan[WED] = 'A'; untrade(s, null, MON); expect(s.dayPlan).toEqual({ [WED]: 'A' })                   // put there by hand, not traded
+  })
+  it('undo is for these dates, and for nothing that was changed again', () => {
+    const s = state(), i = at(s)
+    swapOnce(s, 'A', i, PRESS, { id: HACK }, MON, MON)
+    const before = structuredClone(s), on = iso => ({ iso, routine: routineOn(s, iso, MON) })
+    trade(s, on(MON), on(THU), MON)
+    const back = backFrom(s, before, [MON, THU]), other = structuredClone(s)
+    takeBack(s, back); expect(s).toEqual(before)
+    other.dayPlan[THU] = 'rest'; bringBack(other, 'A', i, PRESS, THU); takeBack(other, back)
+    expect(other.dayPlan).toEqual({ [THU]: 'rest' })
+  })
+  it('a workout moved into the last week does not end the plan early', () => {
+    const s = state(), weeks = heavy.weeks, day = n => new Date(Date.parse(MON + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10), last = (weeks - 1) * 7
+    const train = n => s.workouts.push({ id: 'w' + n, d: day(n), routineId: routineOn(s, day(n), day(n)).id, entries: [{ sets: [{ done: true }] }] })
+    for (let n = 0; n < last - 3; n++) if (routineOn(s, day(n), day(n))) train(n)
+    swapDays(s, day(last - 3), day(last + 2), day(last - 3))                                                // Friday of the week before, and its Wednesday
+    for (const n of [0, 1, 2, 3]) train(last + n)
+    expect(programState(s, day(last + 4), day(last + 4))).toMatchObject({ state: 'on', done: 4, planned: 5 })
+    expect(routineOn(s, day(last + 4), day(last + 4)).id).toBe('D')
+  })
   it('asks only about today, and never about a trainer’s workout', () => {
     const s = { ...state(), active: { routineId: 'A' } }
     expect([mustAsk(s, MON, 'B', MON), mustAsk(s, MON, null, MON), mustAsk(s, MON, 'A', MON), mustAsk(s, TUE, 'B', MON)]).toEqual([true, true, false, false])
@@ -57,7 +85,7 @@ describe('one exercise', () => {
   const list = (s, iso) => exercisesFor(s, s.routines[0], iso, MON).map(e => e.id)
   it('for one day: that day only, the plan keeps its own', () => {
     const s = state(), i = at(s), before = structuredClone(s.routines[0].ex[i])
-    swapOnce(s, 'A', i, PRESS, { id: HACK, autoWeight: true }, MON)
+    swapOnce(s, 'A', i, PRESS, { id: HACK, autoWeight: true }, MON, MON)
     expect(list(s, MON)[i]).toBe(HACK)
     expect(list(s, '2027-01-11')[i]).toBe(PRESS)
     const today = exercisesFor(s, s.routines[0], MON, MON)[i]
@@ -65,31 +93,42 @@ describe('one exercise', () => {
     expect(JSON.stringify(exercisesFor(s, s.routines[0], '2027-01-11', MON))).not.toContain('once')
     expect(standIn(s.routines[0].ex[i], MON).id).toBe(HACK)
     expect(standIn(s.routines[0].ex[i], TUE)).toBeNull()
-    bringBack(s, 'A', i, PRESS)
+    bringBack(s, 'A', i, PRESS, MON)
     expect(s.routines[0].ex[i]).toEqual(before)
+  })
+  it('for several days, each its own, with the numbers of now', () => {
+    const s = state(), i = at(s), ex = () => s.routines[0].ex[i]
+    swapOnce(s, 'A', i, PRESS, { id: HACK }, MON, MON); swapOnce(s, 'A', i, PRESS, { id: '0042' }, '2027-01-11', MON)
+    expect([list(s, MON)[i], list(s, '2027-01-11')[i], list(s, '2027-01-18')[i]]).toEqual([HACK, '0042', PRESS])
+    const { once, ...own } = ex()
+    s.routines[0].ex[i] = keepOnce({ ...own, sets: 6 }, ex(), MON)
+    expect([standIn(ex(), MON), standIn(ex(), '2027-01-11')]).toMatchObject([{ id: HACK, sets: 6 }, { id: '0042', sets: 6 }])
+    bringBack(s, 'A', i, PRESS, MON); expect(Object.keys(ex().once)).toEqual(['2027-01-11'])
+    swapOnce(s, 'A', i, PRESS, { id: HACK }, '2027-01-25', '2027-01-20'); expect(Object.keys(ex().once)).toEqual(['2027-01-25'])   // what is over is dropped
+    dropStandIn(ex(), HACK); expect(ex()).not.toHaveProperty('once')
   })
   it('goes along when the day is swapped', () => {
     const s = state(), i = at(s)
-    swapOnce(s, 'A', i, PRESS, { id: HACK }, MON); swapDays(s, MON, THU, MON)
+    swapOnce(s, 'A', i, PRESS, { id: HACK }, MON, MON); swapDays(s, MON, THU, MON)
     expect([list(s, MON)[i], list(s, THU)[i]]).toEqual([PRESS, HACK])
   })
   it('one that stands in is in the same pair, also when the pair is made or ended afterwards', () => {
     const s = state(), i = at(s), ex = s.routines[0].ex, pair = () => exercisesFor(s, s.routines[0], MON, MON)[i].sg
-    ex[i].sg = 'p'; swapOnce(s, 'A', i, PRESS, { id: HACK }, MON); expect(pair()).toBe('p')
+    ex[i].sg = 'p'; swapOnce(s, 'A', i, PRESS, { id: HACK }, MON, MON); expect(pair()).toBe('p')
     delete ex[i].sg; expect(pair()).toBeUndefined()
     ex[i].sg = 'q'; expect(pair()).toBe('q')
   })
   it('for good: every week, without the weight of the old exercise', () => {
     const s = state(), i = at(s)
     Object.assign(s.routines[0].ex[i], { weight: 180, inc: 10, notes: 'Feet high', sg: 'p' })
-    swapOnce(s, 'A', i, PRESS, { id: '0042' }, MON); swapAlways(s, 'A', i, PRESS, { id: HACK })
+    swapOnce(s, 'A', i, PRESS, { id: '0042' }, MON, MON); swapAlways(s, 'A', i, PRESS, { id: HACK })
     expect(s.routines[0].ex[i]).toMatchObject({ id: HACK, sets: 3, sg: 'p' })
     for (const key of ['weight', 'inc', 'notes', 'once', 'autoWeight']) expect(s.routines[0].ex[i]).not.toHaveProperty(key)
     expect([list(s, MON)[i], list(s, '2027-01-11')[i]]).toEqual([HACK, HACK])
   })
   it('does nothing when the workout changed meanwhile', () => {
     const s = state(), before = structuredClone(s)
-    swapAlways(s, 'A', 0, PRESS, { id: HACK }); swapOnce(s, 'A', 99, PRESS, { id: HACK }, MON); swapAlways(s, 'gone', 1, PRESS, { id: HACK })
+    swapAlways(s, 'A', 0, PRESS, { id: HACK }); swapOnce(s, 'A', 99, PRESS, { id: HACK }, MON, MON); swapAlways(s, 'gone', 1, PRESS, { id: HACK })
     expect(s).toEqual(before)
   })
   it('a cardio exercise gets numbers of its own', () => {
@@ -99,11 +138,11 @@ describe('one exercise', () => {
   })
   it('broken data counts as nothing', () => {
     const s = state()
-    for (const once of [1, {}, { d: MON }, { d: MON, ex: 'x' }, { d: MON, ex: {} }]) { s.routines[0].ex[1].once = once; expect(list(s, MON)[1]).toBe(s.routines[0].ex[1].id) }
+    for (const once of [1, 'x', [], {}, { [MON]: null }, { [MON]: 'x' }, { [MON]: {} }]) { s.routines[0].ex[1].once = once; expect(list(s, MON)[1]).toBe(s.routines[0].ex[1].id) }
   })
   it('stopping the plan leaves nothing of a swap', () => {
     const s = state()
-    swapOnce(s, 'A', 1, PRESS, { id: HACK }, MON); swapDays(s, MON, WED, MON); stopProgram(s)
+    swapOnce(s, 'A', 1, PRESS, { id: HACK }, MON, MON); swapDays(s, MON, WED, MON); stopProgram(s)
     expect([s.dayPlan, s.routines]).toEqual([{}, []])
   })
   it('knows where the app finds the weight', () => {
