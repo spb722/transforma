@@ -96,6 +96,14 @@ describe('the card of today', () => {
     state.S.workouts = []; state.S.week = {}
     expect(button('Rest day')).toContain('now-card'); expect(html()).not.toContain('btn primary')
   })
+  it('has the exercises and the swap under the green button, and on a rest day the swap alone', () => {
+    const quiet = () => (html().match(/<div class="trainer-quiet">.*?<\/div>/s)?.[0] || '').replace(/<svg.*?<\/svg>/gs, '').replace(/<\/button>/g, '|').replace(/<[^>]*>/g, '')
+    expect(quiet()).toBe('See exercises|Swap day|'); expect(button('Swap day')).toContain('aria-label="Swap day, Swimming, Wed 30 Dec"')
+    state.S.active = { id: 'a', name: 'Swimming', routineId: 'mine', entries: [] }; expect(quiet()).toBe('See exercises|Swap day|')
+    state.S.active = { id: 'a', name: 'My workout', routineId: null, entries: [] }; expect(quiet()).toBe('Swap day|')        // its exercises are not those of the plan
+    state.S.active = null; state.S.week = { 4: 'mine' }; expect(quiet()).toBe('Swap day|'); expect(button('Rest day')).toBe('')
+    state.S.week = { 3: 'mine' }; state.S.workouts.push({ id: 'w', d: '2026-12-30', routineId: 'mine', name: 'Swimming', entries: [] }); expect(quiet()).toBe('')
+  })
   it('shows that a trainer’s workout is being opened', () => {
     const occurrence = { id: 'o', state: 'scheduled', scheduledDate: '2026-12-30', prescription: { dayName: 'Legs', exercises: [] } }
     state.workspace = { relationship: { id: 'r', status: 'active', timeZone: 'UTC' }, workout: { content: { days: [] }, occurrences: [occurrence] }, occurrences: [occurrence] }
