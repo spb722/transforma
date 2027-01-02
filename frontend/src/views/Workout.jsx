@@ -24,7 +24,7 @@ import { glyphOf } from '../lib/glyphs.js'
 import { useCoachingStore } from '../store/useCoachingStore.js'
 import { hasActiveCoachPlan, ownAssignmentSchedule } from '../lib/coaching/schedule.js'
 import { zoneNote } from '../lib/coaching/words.js'
-import { assignedTargetLabel } from '../lib/coaching/logger.js'
+import { changedTarget } from '../lib/coaching/logger.js'
 import { SwapButton, useSwaps } from '../components/coaching/SwapDays.jsx'
 
 /* ---------- start chooser (no active workout) ---------- */
@@ -40,6 +40,7 @@ function StartChooser() {
   const [assignedError, setAssignedError] = useState('')
   const coachPlanActive = hasActiveCoachPlan(ownWorkspace)
   const swaps = useSwaps(coachPlanActive ? ownWorkspace : null)
+  const nextDay = assignedSchedule.upcoming.find(item => item.scheduledDate > assignedSchedule.relationshipDate && item.scheduledDate !== swaps.movedTo)
   const todayR = effectiveRoutine(S, todayISO())
   const todayOvr = S.dayPlan[todayISO()] !== undefined
   const others = S.routines.filter(r => r !== todayR)
@@ -57,6 +58,7 @@ function StartChooser() {
       <SwapButton swaps={swaps} className="btn plain" style={{ marginTop: 8 }} />
     </div> : <div className="card">
       <EmptyState icon={todayStatus?.state === 'completed' ? 'checkCircle' : 'moon'} title={todayStatus?.state === 'completed' ? t('Workout complete!') : todayStatus?.state === 'canceled' ? t('Day off') : t('Rest day')} description={todayStatus?.state === 'canceled' && t('Your trainer gave you this day off.')} />
+      {nextDay && <p className="muted small" style={{ marginBottom: 12, textAlign: 'center' }}>{t('Next: {0}', `${fmtDate(nextDay.scheduledDate, true)} · ${nextDay.prescription?.dayName || t('Workout')}`)}</p>}
       {swaps.line && <p className="muted small" style={{ marginBottom: 12, textAlign: 'center' }}>{swaps.line}</p>}
       <SwapButton swaps={swaps} className="btn plain" style={{ marginBottom: 8 }} />
       <Button onClick={() => nav('/plan')}>{t('See the full plan')}</Button>
@@ -156,15 +158,10 @@ function ExerciseBlock({ entryIdx, next, compact, locked, onToggle, onAnswer, on
     {entry.target?.left != null && <div className="small" style={{ marginBottom: 4 }}><b>{t('Stop when you could do {0} more', entry.target.left)}</b></div>}
     {entry.target?.why && <div className="small muted" style={{ marginBottom: 4 }}>{entry.target.why}</div>}
     {entry.target?.notes && <div className="card small" style={{ margin: '8px 0' }}><strong>{t('Note from your trainer')}</strong><div className="muted">{entry.target.notes}</div></div>}
-    {/* Where the app finds the weight, the rows below say all there is: the reps. */}
-    {locked && auto && entry.target.restSec > 0 && <div className="small dim">{entry.target.restSec}s {t('rest')}</div>}
-    {locked && !auto && <div className="card small" style={{ margin: '8px 0' }}>
-      <strong>{t('Prescribed targets')}</strong>
-      {(entry.target?.sets || []).map((set, index) => <div key={index}>{t('Set')} {index + 1}: {assignedTargetLabel(entry.target, set, displayUnit)}</div>)}
-      <div className="muted">{entry.target?.restSec || 0}s {t('rest')}</div>
-    </div>}
+    {/* What the trainer set is in the rows below. */}
+    {locked && entry.target?.restSec > 0 && <div className="small dim" style={{ margin: '8px 0' }}>{entry.target.restSec} s {t('rest')}</div>}
     <SetCard entry={entry} label={locked ? entry.name || ex.n : ex.n} unit={displayUnit} effort={effortOf(S)} rowKey={entryIdx} next={next}
-      locked={locked} timerBusy={!!working} onToggle={onToggle} onAnswer={onAnswer} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onSwap={onSwap} onRemove={onRemove} onStartTimed={onStartTimed} />
+      locked={locked} target={locked && !auto ? (set, i) => changedTarget(entry.target, entry.target?.sets?.[i], set, displayUnit) : undefined} timerBusy={!!working} onToggle={onToggle} onAnswer={onAnswer} onField={onField} onAddSet={onAddSet} onRemoveSet={onRemoveSet} onSwap={onSwap} onRemove={onRemove} onStartTimed={onStartTimed} />
   </>
 }
 
