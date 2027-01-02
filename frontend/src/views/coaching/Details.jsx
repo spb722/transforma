@@ -8,7 +8,7 @@ import { coachingApi, coachingMutation, mutationId, retryableCoachingMutation } 
 import { ACTIVITIES, ALLERGIES, DIETS, GOALS, HEALTH, MEALS, STEPS, STEP_NAMES, answered, blankAnswers, careOf, listed, missingForDiet, problemOf, startValue, summaryOf, wheel, withAnswer, without } from '../../lib/coaching/details.js'
 import { onTop, withOwn } from '../../lib/coaching/details-merge.js'
 import { coachingDoor } from '../../lib/coaching/doors.js'
-import { loadProblem, niceTime } from '../../lib/coaching/words.js'
+import { english, loadProblem, niceTime } from '../../lib/coaching/words.js'
 import { lastBW } from '../../lib/history.js'
 import { KG_PER_LB } from '../../lib/units.js'
 import { t } from '../../lib/i18n.js'
@@ -21,7 +21,6 @@ import { BackButton, Button, ConflictBanner, Row, Segmented, Skeleton } from '..
 
 const YEAR = new Date().getFullYear()
 const DAY = 24 * 60 * 60 * 1000
-const english = (text, ...values) => values.reduce((all, value, i) => all.replaceAll(`{${i}}`, value), text)
 const kilos = (weight, unit) => weight ? unit === 'lb' ? weight * KG_PER_LB : weight : null
 
 // The seven short pages, for three people: 'own' answers nobody else sees, a 'client' who shares them with
