@@ -125,7 +125,7 @@ function EffortCard({ S }) {
         <span className="v">{b.n ? b.n + ' · ' + Math.round(b.pct * 100) + '%' : '—'}</span>
       </div>)}
       <div className="small dim" style={{ marginTop: 8 }}>
-        {t('Most working sets belong close to failure without living there — half at the floor and half at the top average out to a healthy-looking middle.')}
+        {t('Good: most sets end with 1 to 3 reps left.')}
       </div>
     </>}
   </div>

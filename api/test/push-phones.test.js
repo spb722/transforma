@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { phoneService, readPhoneKey } from '../push-phones.js';
-import { newsText, PHONE_WORDS } from '../phone-words.js';
+import { newsText, PHONE_WORDS, phoneWords } from '../phone-words.js';
 import { tempCoachingData, testUsers } from './coaching-helpers.mjs';
 import { boot, until } from './push-server.mjs';
 
@@ -126,4 +126,9 @@ test('the real server: a phone is added, kept over sign-in of another person, an
 test('the real server without a key is as before', async t => {
   const server = await boot(t, []);
   assert.equal('phoneNews' in (await server.request('/api/config')).body, false);
+});
+
+test('the reminders speak the language of the app, and English when they do not know it', () => {
+  for (const [lang, words] of Object.entries(PHONE_WORDS)) { assert.equal(phoneWords(lang), words); for (const key of ['training', 'planned', 'restOver', 'nextSet']) assert.ok(words[key], `${lang}: ${key}`); }
+  for (const lang of [undefined, 'xx', 'constructor']) assert.equal(phoneWords(lang), PHONE_WORDS.en);
 });

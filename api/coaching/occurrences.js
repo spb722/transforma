@@ -83,14 +83,14 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
   const assertMutable = (row, version, { canceled = false } = {}) => {
     const today = dateInZone(now(), row.time_zone);
     const allowedState = canceled ? row.state === 'canceled' : row.state === 'scheduled';
-    if (!allowedState || row.scheduled_date < today) throw new HttpError(409, 'OCCURRENCE_LOCKED', 'Past, started, or completed sessions cannot change');
+    if (!allowedState || row.scheduled_date < today) throw new HttpError(409, 'OCCURRENCE_LOCKED', 'Past, started, or completed workouts cannot change');
     if (row.version !== version) throw new HttpError(409, 'VERSION_CONFLICT', 'Reload this occurrence before changing it');
     return today;
   };
 
   const assertAvailableDate = (row, target) => {
     const duplicate = store.db.prepare("SELECT id FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND id<>? AND state<>'canceled'").get(row.assignment_id, target, row.id);
-    if (duplicate || naturalCollision(row.assignment_id, target)) throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned session uses this date');
+    if (duplicate || naturalCollision(row.assignment_id, target)) throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned workout uses this date');
   };
 
   const service = {
@@ -106,7 +106,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
         let assignment = store.db.prepare("SELECT * FROM plan_assignments WHERE relationship_id=? AND kind='workout'").get(relationshipId);
         const occupied = store.db.prepare("SELECT id FROM workout_occurrences WHERE relationship_id=? AND scheduled_date=? AND state<>'canceled'").get(relationshipId, scheduledDate);
         if (occupied || (assignment && naturalCollision(assignment.id, scheduledDate))) {
-          throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned session uses this date. Choose an empty date or manage that workout.');
+          throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned workout uses this date. Choose an empty date or manage that workout.');
         }
         const at = now().toISOString();
         if (!assignment) {
@@ -195,7 +195,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
           const occupied = store.db.prepare("SELECT * FROM workout_occurrences WHERE assignment_id=? AND scheduled_date=? AND state<>'canceled'").get(result.id, wanted.date);
           if (occupied) {
             if (occupied.is_one_time || occupied.swap_json || !refuseTaken) continue;
-            throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned session uses ${wanted.date}`);
+            throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned workout uses ${wanted.date}`);
           }
           store.db.prepare(`INSERT INTO workout_occurrences
             (id,assignment_id,relationship_id,revision_id,recurrence_key,scheduled_date,original_date,prescription_json,created_at,updated_at)
@@ -218,7 +218,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
           if (!target) {
             const other = taken(existing.original_date);
             if (other.is_one_time || other.swap_json || !refuseTaken) continue;
-            throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned session uses ${existing.original_date}`);
+            throw new HttpError(409, 'DATE_OCCUPIED', `Another assigned workout uses ${existing.original_date}`);
           }
           store.db.prepare(`UPDATE workout_occurrences SET state='scheduled',cancellation_reason=NULL,recurrence_key=?,revision_id=?,
             prescription_json=?,prescription_override_json=?,scheduled_date=?,override_date=?,swap_json=?,updated_at=?,version=version+1 WHERE id=?`)
@@ -344,7 +344,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       if ((found?.id || null) !== (other?.occurrenceId || null)) throw new HttpError(409, 'VERSION_CONFLICT', 'Reload the schedule before changing it');
       if (found) assertMutable({ ...found, time_zone: row.time_zone }, expectedVersion(other.expectedVersion));
       else {
-        if (naturalCollision(row.assignment_id, target)) throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned session uses this date');
+        if (naturalCollision(row.assignment_id, target)) throw new HttpError(409, 'DATE_OCCUPIED', 'Another assigned workout uses this date');
         const dayOff = by === 'client' && store.db.prepare("SELECT id FROM workout_occurrences WHERE relationship_id=? AND scheduled_date=? AND cancellation_reason='explicit'").get(row.relationship_id, target);
         if (dayOff) throw new HttpError(409, 'DAY_OFF', 'Your trainer gave you a day off on this date');
       }
@@ -408,7 +408,7 @@ export function occurrenceService(store, { now = () => new Date() } = {}) {
       const version = expectedVersion(requestedVersion);
       const row = loadWritable(user, occurrenceId);
       const today = assertMutable(row, version, { canceled: true });
-      if (row.cancellation_reason !== 'explicit') throw new HttpError(409, 'OCCURRENCE_LOCKED', 'Only an explicitly canceled session can be restored');
+      if (row.cancellation_reason !== 'explicit') throw new HttpError(409, 'OCCURRENCE_LOCKED', 'Only an explicitly canceled workout can be restored');
       const target = scheduledDate || row.scheduled_date;
       if (!validIsoDate(target) || target < today) throw new HttpError(422, 'VALIDATION_ERROR', 'Choose today or a future date');
       assertAvailableDate(row, target);

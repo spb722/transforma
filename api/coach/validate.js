@@ -116,7 +116,7 @@ export function validatePlan(data, ctx = {}) {
     if (!ex.length) errors.push(`routines[${ri}] has no valid exercises`);
     routines.push({
       id: isStr(r.id) ? clampStr(r.id, 40) : 'r' + ri,
-      name: clampStr(r.name || 'Routine', 40),
+      name: clampStr(r.name || 'Workout', 40),
       emoji: clampStr(r.emoji || '🏋️', 8),
       ...(POLICIES.includes(r.prog) ? { prog: r.prog } : {}),
       ...(isStr(r.why) ? { why: clampStr(r.why, 400) } : {}),

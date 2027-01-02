@@ -153,7 +153,7 @@ export default function CoachIntake() {
       </>}
 
       {key === 'length' && <>
-        <h2 style={{ marginTop: 0 }}>{t('How long is a session?')}</h2>
+        <h2 style={{ marginTop: 0 }}>{t('How long is a workout?')}</h2>
         <Segmented options={SESSION_MIN.map(n => ({ value: n, label: n + ' ' + t('min') }))}
           value={p.sessionMin} onChange={v => set({ sessionMin: v })} />
         <div className="muted small" style={{ marginTop: 12 }}>{t('The Coach fits the volume to the time you actually have, including rest between sets.')}</div>
@@ -176,7 +176,7 @@ export default function CoachIntake() {
         <TextArea rows={4} maxLength={600} value={p.limitations} onChange={e => set({ limitations: e.target.value })}
           placeholder={t('e.g. “dodgy left shoulder — no barbell overhead press”')} />
         <div className="dim small" style={{ marginTop: 8, lineHeight: 1.5, color: 'var(--yellow-text)' }}>
-          {t('If something actually hurts, see a professional — the Coach will program conservatively but it cannot diagnose anything.')}
+          {t('If something actually hurts, see a professional. The Coach will plan carefully, but it cannot find out what is wrong.')}
         </div>
       </>}
 

@@ -1,7 +1,7 @@
 import { dateInZone } from './dates.js'
 import { occurrenceOnDate } from './schedule.js'
 
-const labels = { scheduled: 'Scheduled', started: 'In progress', in_progress: 'In progress', completed: 'Completed', day_off: 'Day off', no_workout: 'No workout', partial: 'Partial', zero: 'Finished with no sets', abandoned: 'Abandoned', missed: 'Missed' }
+const labels = { scheduled: 'Scheduled', started: 'In progress', in_progress: 'In progress', completed: 'Completed', day_off: 'Day off', no_workout: 'No workout', partial: 'Partly done', zero: 'No sets done', abandoned: 'No sets done', missed: 'Missed' }
 
 export function todayWorkout(workspace, now = new Date()) {
   const timeZone = workspace.relationship.timeZone || 'UTC'

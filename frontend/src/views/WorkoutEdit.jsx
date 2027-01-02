@@ -83,7 +83,7 @@ function Editor({ original }) {
     </Section>
 
     {!form.entries.length && S.routines.length > 0 && <>
-      <h4 className="sec">{t('Fill in from a routine')}</h4>
+      <h4 className="sec">{t('Fill in from your plan')}</h4>
       <div className="chips wedit-routines">{S.routines.filter(r => r.ex.length).map(r => <button key={r.id} className="chip" onClick={() => fillFrom(r)}>{r.name}</button>)}</div>
     </>}
     {form.entries.length > 0 && <p className="muted small">{t('Tick the sets you did. Only ticked sets are saved.')}</p>}

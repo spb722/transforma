@@ -138,7 +138,7 @@ export default function Invitations() {
     </div>
       {canShare() && <div className="coaching-share-wide"><Button variant="primary" icon="upload" onClick={sendLink}>Share link</Button><Button icon="link" onClick={copy}>Copy link</Button></div>}
       <div className="coaching-actions">{!canShare() && <Button variant="primary" onClick={copy}>Copy link</Button>}<Button onClick={() => revoke(share.id, share.clientName)}>Revoke</Button><Button onClick={() => { copySequence.current += 1; setShare(null); setCopyState('') }}>Done</Button></div></section>}
-    <section className="coaching-panel"><div className="coaching-panel-head"><div><h2>Invitation history</h2><p>Lost links cannot be recovered. Revoke the old invitation and create a replacement.</p></div></div>
+    <section className="coaching-panel"><div className="coaching-panel-head"><div><h2>Invitation history</h2>{items?.some(item => item.state === 'pending') && <p>Lost the link? Revoke the invitation and make a new one.</p>}</div></div>
       {loadError && <div className="coaching-error" role="alert"><p>{loadError}</p>{items && <p>Showing the last loaded invitations. They may be out of date.</p>}<div className="coaching-actions"><Button disabled={loading} onClick={load}>Try again</Button></div></div>}
       {items === null ? loading ? <div className="coaching-client-list" role="status" aria-label="Loading invitations"><SkeletonRow /><SkeletonRow /></div> : <p>Invitation history is unavailable.</p> : !items.length ? <EmptyState icon="link" description="No invitations yet." /> : <div className="coaching-client-list">{items.map(item => {
         const { title, label, detail } = describeInvitation(item)

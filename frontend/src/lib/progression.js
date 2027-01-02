@@ -196,7 +196,7 @@ export function nextPrescription(S, cfg, routine) {
     }
     if (stalls >= deloadAt) {
       const sec = deloadTo(last.goal || cfg.sec || 0, 5)
-      return { policy, kind: 'deload', sec, why: ['Short {0} sessions in a row — back off to {1}s and build up again.', stalls, sec] }
+      return { policy, kind: 'deload', sec, why: ['The time was too long {0} times. Go down to {1}s, then build up again.', stalls, sec] }
     }
     return { policy, kind: 'hold', sec: last.goal || cfg.sec, why: ['Last time came up short — same target again.'] }
   }
@@ -218,7 +218,7 @@ export function nextPrescription(S, cfg, routine) {
     if (last.ok) return { policy, kind: 'up', weight: snap(w + inc, inc), reps: bottom, why: ['Top of the rep range in every set — {0} {1} more, back to {2} reps.', inc, unit, bottom] }
     if (stalls >= deloadAt) {
       const dw = deloadTo(w, inc)
-      return { policy, kind: 'deload', weight: dw, reps: bottom, why: ['Stalled {0} sessions — deload to {1} {2}.', stalls, dw, unit] }
+      return { policy, kind: 'deload', weight: dw, reps: bottom, why: ['The weight was too much {0} times. Go down to {1} {2}, then build up again.', stalls, dw, unit] }
     }
     const aim = Math.min(top, Math.max(bottom, last.low + 1))
     return { policy, kind: 'hold', weight: w, reps: aim, why: ['Same weight — aim for {0} reps this time.', aim] }
@@ -242,7 +242,7 @@ export function nextPrescription(S, cfg, routine) {
     return {
       policy, kind: 'deload', weight: dw,
       why: stalls > 1
-        ? ['Missed reps {0} sessions running — reset to {1} {2} and work back up.', stalls, dw, unit]
+        ? ['You missed reps {0} times in a row. Go down to {1} {2}, then build up again.', stalls, dw, unit]
         : ['Missed reps — reset to {0} {1} and work back up.', dw, unit]
     }
   }

@@ -18,7 +18,7 @@ describe('today workout summary', () => {
   })
   it('keeps exact server result state, timing, and one-time occurrence without a recurring plan', () => {
     const occurrence = { id: 'one', scheduledDate: '2026-10-02', state: 'completed', oneTime: true, prescription: { dayName: 'Mobility', exercises: [{}] } }
-    const today = { date: '2026-10-02', state: 'zero', label: 'Finished with no sets', occurrenceId: 'one', workoutName: 'Mobility', exerciseCount: 1, startedAt: '2026-10-01T12:10:00Z', finishedAt: '2026-10-01T12:20:00Z' }
+    const today = { date: '2026-10-02', state: 'zero', label: 'No sets done', occurrenceId: 'one', workoutName: 'Mobility', exerciseCount: 1, startedAt: '2026-10-01T12:10:00Z', finishedAt: '2026-10-01T12:20:00Z' }
     const day = todayWorkout({ ...workspace, today, occurrences: [occurrence] }, now)
     expect(day.state).toBe('zero')
     expect(day.startedAt).toBe(today.startedAt)
