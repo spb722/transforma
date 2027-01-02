@@ -73,6 +73,12 @@ describe('one exercise', () => {
     swapOnce(s, 'A', i, PRESS, { id: HACK }, MON); swapDays(s, MON, THU, MON)
     expect([list(s, MON)[i], list(s, THU)[i]]).toEqual([PRESS, HACK])
   })
+  it('one that stands in is in the same pair, also when the pair is made or ended afterwards', () => {
+    const s = state(), i = at(s), ex = s.routines[0].ex, pair = () => exercisesFor(s, s.routines[0], MON, MON)[i].sg
+    ex[i].sg = 'p'; swapOnce(s, 'A', i, PRESS, { id: HACK }, MON); expect(pair()).toBe('p')
+    delete ex[i].sg; expect(pair()).toBeUndefined()
+    ex[i].sg = 'q'; expect(pair()).toBe('q')
+  })
   it('for good: every week, without the weight of the old exercise', () => {
     const s = state(), i = at(s)
     Object.assign(s.routines[0].ex[i], { weight: 180, inc: 10, sg: 'p' })

@@ -50,8 +50,13 @@ function inPlaceOf(ex, { id, autoWeight, why }) {
 const change = (s, routineId, index, was, fn) => { const ex = found(s, routineId)?.ex, e = ex?.[index]; if (e && e.id === was) ex[index] = fn(e) }
 // For good: every week.
 export const swapAlways = (s, routineId, index, was, option) => change(s, routineId, index, was, e => inPlaceOf(e, option))
-// Only on the date `iso`. The workout keeps its own exercise, and `exercisesFor` gives the other one on that date.
-export const swapOnce = (s, routineId, index, was, option, iso) => change(s, routineId, index, was, e => ({ ...e, once: { d: iso, ex: inPlaceOf(e, option) } }))
+/* Only on the date `d`. The workout keeps its own exercise, and `exercisesFor` gives the other one on that date, in the same
+   pair. The pair is not kept here as well: it can change until then. */
+export function onceFor(ex, option, d) {
+  const { sg, ...other } = inPlaceOf(ex, option)
+  return { ...ex, once: { d, ex: other } }
+}
+export const swapOnce = (s, routineId, index, was, option, iso) => change(s, routineId, index, was, e => onceFor(e, option, iso))
 export const bringBack = (s, routineId, index, was) => change(s, routineId, index, was, ({ once, ...e }) => e)
 // The exercise that stands in for `ex` on a date, or null.
 export const standIn = (ex, iso) => (ex.once?.d === iso && ex.once.ex?.id ? ex.once.ex : null)
